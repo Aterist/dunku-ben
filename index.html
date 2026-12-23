@@ -38,7 +38,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .cards{display:grid;gap:10px}
 .cards button{display:block;width:100%;padding:14px}
 .cards b{font-size:18px}
-.tag{color:var(--red);font-weight:600;font-size:14px;display:block}
+.tag{color:var(--red);font-weight:600;font-size:14px;display:block}.tag.up{color:#d5f26b}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 140px;text-align:center}
 </style>
 <canvas id="c" aria-label="Oyun alanı" data-ta></canvas>
@@ -137,6 +137,11 @@ const FOE={
  yuru:{r:12,hp:16,sp:62,d:8,x:1,n:'Yürüyen'},kos:{r:9,hp:10,sp:118,d:7,x:1,n:'Koşucu'},
  dev:{r:23,hp:95,sp:42,d:17,x:5,n:'Dev'},tukur:{r:13,hp:26,sp:55,d:8,x:2,n:'Tükürücü'}};
 const FIRST={w:'civi',b:{cok:1,sekme:1},hp:2400,gen:0};
+// Karşılık döngüsü: her silah birini yener, birine yenilir. Testere çivinin mermilerini keser, çivi dalganın menzili dışından vurur,
+// dalga saçmacıyı iter, saçma üstüne koşan testereyi dibinden parçalar.
+const BEATS={testere:'civi',civi:'dalga',dalga:'sacma',sacma:'testere'},CYC=['testere','civi','dalga','sacma'];
+const EDGE={up:1.3,upTaken:.8,down:.8,downTaken:1.2}; // güçlüyken verdiğin ve aldığın hasar çarpanı, zayıfken tersi
+const vs=(w,rv)=>BEATS[w]===rv?1:BEATS[rv]===w?-1:0;
 
 // ---------- Dil: Türkçe metin anahtardır, İngilizcesi EN'de. {0} {1} yerine değer gelir ----------
 const TR={WEP:JSON.parse(JSON.stringify(WEP)),UP:JSON.parse(JSON.stringify(UP)),FOE:Object.fromEntries(Object.entries(FOE).map(([k,v])=>[k,v.n]))};
@@ -190,7 +195,7 @@ const EN={
  "5 dakika hayatta kal, sonra rakibini yen. Kazanırsan build'in bir sonraki rakibin olur.":'Survive 5 minutes, then beat your rival. If you win, your build becomes your next rival.',
  'Meydan okumayı kopyala':'Copy challenge',"{0} senin build'ini yendi (süre {1}), rövanş istiyor":'{0} beat your build (time {1}) and wants a rematch',
  "Düello: kendi build'in":'Duel: your own build','Düello: {0} sana meydan okuyor':'Duel: {0} challenges you','Rakibin: Dünkü sen, {0}. nesil':'Your rival: yesterday you, generation {0}','Rakibin: Yabancı':'Your rival: Stranger',
- 'Sen {0} · {1} {2}':'You {0} · {1} {2}','Onun silahını seçersen ona %20 az hasar verirsin.':'Pick its weapon and you deal 20% less damage to it.','Düellodan çık, normal oyna':'Leave the duel, play normally',
+ 'Sen {0} · {1} {2}':'You {0} · {1} {2}','{0} bu rakibe karşı güçlü: ona %30 fazla vurursun, ondan %20 az yersin. {1} zayıf.':'{0} counters this rival: you deal 30% more damage and take 20% less. {1} is weak against it.','Kim kimi yener: {0}':'Who beats whom: {0}','Bu rakibe karşı güçlü':'Strong against this rival','Bu rakibe karşı zayıf':'Weak against this rival',' Karşılığı: {0}.':' Its counter: {0}.','Onun silahını seçersen ona %20 az hasar verirsin.':'Pick its weapon and you deal 20% less damage to it.','Düellodan çık, normal oyna':'Leave the duel, play normally',
  'Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
  'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
@@ -363,7 +368,7 @@ function hit(e,d,src,proc=true){
  d*=(1+.05*(G.L-1))*(1+lv('cam')*.55*(1-G.p.hp/G.p.max));
  if(e.fz>0&&lv('kirilma')){d*=1.4+.6*lv('kirilma');if(proc){burst(e.x,e.y,'#cdeeff',3);mark(e,'kir')}}
  if(src!=='zehir')mark(e,src==='silah'?{civi:'del',sacma:'del',testere:'kes',dalga:'dalga'}[G.w]:{sekme:'kes',zincir:'sok',iz:'yan',patlama:'yan'}[src],src==='silah'&&G.w==='sacma'&&R()<.6);
- if(e.boss){if(!e.visit)G.raw+=d;d*=1-resist();if(src==='silah')d*={civi:.9,sacma:1,testere:1.35,dalga:1.35}[G.w]}
+ if(e.boss){if(!e.visit)G.raw+=d;const v=vs(G.w,G.rv.w);d*=(1-resist())*(v>0?EDGE.up:v<0?EDGE.down:1);if(src==='silah')d*={civi:1.05,sacma:1,testere:1.35,dalga:1.35}[G.w]}
  d=Math.min(d,e.hp);e.hp-=d;e.fl=.08;G.dmg[src]=(G.dmg[src]||0)+d;
  if(proc){
   if(lv('zehir')){if(!(e.po>0))sfx('zehir',.3);e.po=Math.min(6*lv('zehir'),(e.po||0)+lv('zehir'));e.pt=3}
@@ -387,7 +392,7 @@ function kill(e){
 }
 function hurt(d,who,boss){
  const p=G.p;if(p.inv>0||G.over)return;
- if(boss){d*=(G.vis?VIS.dmg:1)*.75*(1+Math.min(.5,G.rv.gen*.05));if(p.slow>0&&rl('kirilma'))d*=1+.2*rl('kirilma');
+ if(boss){const v=vs(G.w,G.rv.w);d*=(G.vis?VIS.dmg:1)*.75*(1+Math.min(.5,G.rv.gen*.05))*(v>0?EDGE.upTaken:v<0?EDGE.downTaken:1);if(p.slow>0&&rl('kirilma'))d*=1+.2*rl('kirilma');
   if(rl('zehir'))p.po=1.5+rl('zehir');if(rl('buz'))p.slow=.7+.4*rl('buz');
   if(rl('vampir')&&G.boss)G.boss.hp=Math.min(G.boss.max,G.boss.hp+G.boss.max*.012*rl('vampir'))}
  p.hp-=d;p.inv=.45;G.shake=.25;burst(p.x,p.y,'#f6fbf4',8);sfx('acı',.12);const k=KIND[who];if(k==='zehir')sfx('zehir',.3);else if(k)mark(p,k);
@@ -407,18 +412,24 @@ function weapon(dt){
  const p=G.p,m=lv('cok'),pw=.88**m;let rate=1;
  if(lv('sabit'))rate=p.still>.35?1+.45*lv('sabit'):.88;
  if(G.w==='testere'){
-  G.ang+=dt*3.4*rate;const n=3+m,rad=72;G.blades=[];
-  for(let i=0;i<n;i++){const a=G.ang+i*TAU/n,b={x:p.x+Math.cos(a)*rad,y:p.y+Math.sin(a)*rad,r:14};G.blades.push(b);
-   for(const f of G.F)if(f.life>0&&dist(b,f)<b.r+f.r){f.life=0;burst(f.x,f.y,'#f6fbf4',2)}
-   for(const e of G.E)if(!e.dead&&!(e.sw>G.t)&&dist(b,e)<b.r+e.r){e.sw=G.t+.3/rate;if(!e.boss){const q=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(q)*9;e.y+=Math.sin(q)*9}
-    hit(e,27*pw,'silah');if(R()<.22*lv('sekme'))shard(e)}}
+  G.ang+=dt*4.2*rate;const n=3+m;G.blades=[];
+  for(let i=0;i<n;i++){const a=G.ang+i*TAU/n,rad=52+26*Math.sin(G.t*2.4+i*TAU/n),b={x:p.x+Math.cos(a)*rad,y:p.y+Math.sin(a)*rad,r:17};G.blades.push(b);
+   for(const f of G.F)if(f.life>0&&!f.hv&&dist(b,f)<b.r+f.r){f.life=0;burst(f.x,f.y,'#f6fbf4',2)}
+   for(const e of G.E)if(!e.dead&&!(e.sw>G.t)&&dist(b,e)<b.r+e.r){e.sw=G.t+.24/rate;if(!e.boss){const q=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(q)*12;e.y+=Math.sin(q)*12}
+    hit(e,30*pw,'silah');if(R()<.22*lv('sekme'))shard(e)}}
+  G.saws=G.saws||[];G.tcd=(G.tcd||0)-dt*rate;const far=G.boss&&!G.boss.dead&&dist(p,G.boss)<400?G.boss:near(p,340);
+  if(G.tcd<=0&&far&&dist(p,far)>110){G.tcd=1.4;const a=Math.atan2(far.y-p.y,far.x-p.x);G.saws.push({x:p.x,y:p.y,vx:Math.cos(a)*460,vy:Math.sin(a)*460,t:0,r:15,s:new Set()});sfx('kes',.2)}
+  for(const w of G.saws){w.t+=dt;if(w.t>.5){const a=Math.atan2(p.y-w.y,p.x-w.x);w.vx=Math.cos(a)*520;w.vy=Math.sin(a)*520}w.x+=w.vx*dt;w.y+=w.vy*dt;
+   for(const f of G.F)if(f.life>0&&!f.hv&&dist(w,f)<w.r+f.r)f.life=0;
+   for(const e of G.E)if(!e.dead&&!w.s.has(e)&&dist(w,e)<w.r+e.r){w.s.add(e);hit(e,30*pw,'silah');if(G.over)return}}
+  G.saws=G.saws.filter(w=>w.t<.5||dist(w,p)>20&&w.t<2);
   return}
  G.cd-=dt*rate;if(G.cd>0)return;
  if(G.w==='dalga'){G.cd=1.35;for(let i=0;i<=m;i++)G.rings.push({r:-i*50,d:29*pw,s:new Set()});sfx('dalga',.3);return}
- const e=near(p,G.w==='civi'?430:230);if(!e){G.cd=.05;return}
+ const e=near(p,G.w==='civi'?430:265);if(!e){G.cd=.05;return}
  const a=Math.atan2(e.y-p.y,e.x-p.x);
  if(G.w==='civi'){G.cd=.34;for(let i=0;i<=m;i++)shoot(a+(i-m/2)*.13,15*pw,560,.9,5,lv('sekme'));sfx('civi',.1)}
- else{G.cd=.85;const n=6+m*3;for(let i=0;i<n;i++)shoot(a+(i/(n-1)-.5)*(.75+.1*m),10.5*pw,500+R()*90,.36,5,lv('sekme'));sfx('sacma',.3)}
+ else{G.cd=.72;const n=7+m*3;for(let i=0;i<n;i++){shoot(a+(i/(n-1)-.5)*(.62+.1*m),12.5*pw,520+R()*90,.44,5,lv('sekme'));const q=G.B[G.B.length-1];q.pr=1;q.pb=1}sfx('sacma',.3)}
 }
 
 function bossAI(b,dt){
@@ -432,7 +443,7 @@ function bossAI(b,dt){
  b.x=clamp(b.x,30,W-30);b.y=clamp(b.y,30,W-30);
  b.cd-=dt*rate;b.ang=(b.ang||0)+dt*2.3*rate;const bn=rl('sekme');
  if(w==='civi'&&b.cd<=0){b.cd=1.05;const n=3+m*2;for(let i=0;i<n;i++)foeShot(b.x,b.y,a+(i-(n-1)/2)*.17,250,11,3,1,bn)}
- if(w==='sacma'){if(b.cd<.45&&b.aim==null)b.aim=a;if(b.cd<=0){b.cd=1.7;const n=9+m*3;for(let i=0;i<n;i++)foeShot(b.x,b.y,b.aim+(i/(n-1)-.5)*1.1,300+R()*60,12,.95+(bn?1.2:0),1,bn);b.aim=null}}
+ if(w==='sacma'){if(b.cd<.45&&b.aim==null)b.aim=a;if(b.cd<=0){b.cd=1.7;const n=9+m*3;for(let i=0;i<n;i++){foeShot(b.x,b.y,b.aim+(i/(n-1)-.5)*1.1,300+R()*60,12,.95+(bn?1.2:0),1,bn);if(G.F.length)G.F[G.F.length-1].hv=1}b.aim=null}}
  b.bl=[];
  if(w==='testere'){const n=3+m,rad=80+38*Math.sin(b.ph*1.5);for(let i=0;i<n;i++){const q=b.ang+i*TAU/n,z={x:b.x+Math.cos(q)*rad,y:b.y+Math.sin(q)*rad,r:14};b.bl.push(z);if(dist(z,p)<z.r+p.r-3)hurt(14,'Rakibin bıçağı',1)}
   if(bn&&b.cd<=0){b.cd=2.4;for(let i=0;i<3+bn;i++)foeShot(b.x,b.y,a+(i-(2+bn)/2)*.3,230,9,2.2,1,bn)}}
@@ -474,9 +485,10 @@ function step(dt){
  for(let i=0;i<G.E.length;i++){const a=G.E[i];if(a.boss)continue;for(let j=i+1;j<Math.min(G.E.length,i+26);j++){const b=G.E[j];if(b.boss)continue;const dx=b.x-a.x,dy=b.y-a.y,m=a.r+b.r,q=dx*dx+dy*dy;if(q<m*m&&q>.01){const l=Math.sqrt(q),f=(m-l)/l*.25;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}}}
  weapon(dt);
  for(const b of G.B){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
-  for(const e of G.E)if(!e.dead&&e!==b.last&&dist(b,e)<b.r+e.r){hit(e,b.d,b.sh?'sekme':'silah');if(G.over)return;b.last=e;
-   const q=b.b>0&&near(b,260,e);if(q){b.b--;b.d*=.8;b.life=.5;b.sh=1;const a=Math.atan2(q.y-b.y,q.x-b.x),s=Math.hypot(b.vx,b.vy);b.vx=Math.cos(a)*s;b.vy=Math.sin(a)*s}else b.life=0;break}}
- for(const r of G.rings){r.r+=330*dt;if(r.r>0)for(const e of G.E)if(!e.dead&&!r.s.has(e)&&dist(p,e)<r.r+e.r){r.s.add(e);hit(e,r.d,'silah');if(G.over)return;if(R()<.16*lv('sekme'))shard(e)}}
+  for(const e of G.E)if(!e.dead&&e!==b.last&&dist(b,e)<b.r+e.r){hit(e,b.d*(b.pb&&b.life>.33?1.4:1),b.sh?'sekme':'silah');if(G.over)return;b.last=e;
+   if(b.pb&&!e.boss){const s=Math.hypot(b.vx,b.vy)||1;e.x+=b.vx/s*7;e.y+=b.vy/s*7}
+   const q=b.b>0&&near(b,260,e);if(q){b.b--;b.d*=.8;b.life=.5;b.sh=1;const a=Math.atan2(q.y-b.y,q.x-b.x),s=Math.hypot(b.vx,b.vy);b.vx=Math.cos(a)*s;b.vy=Math.sin(a)*s}else if(b.pr>0){b.pr--;b.d*=.7}else b.life=0;break}}
+ for(const r of G.rings){r.r+=330*dt;if(r.r>0)for(const e of G.E)if(!e.dead&&!r.s.has(e)&&dist(p,e)<r.r+e.r){r.s.add(e);if(e.boss){const q=Math.atan2(e.y-p.y,e.x-p.x);e.x=clamp(e.x+Math.cos(q)*30,30,W-30);e.y=clamp(e.y+Math.sin(q)*30,30,W-30)}hit(e,r.d,'silah');if(G.over)return;if(R()<.16*lv('sekme'))shard(e)}}
  G.rings=G.rings.filter(r=>r.r<142);
  for(const f of G.fire){f.t-=dt;f.c=(f.c||0)-dt;if(f.c<=0){f.c=.3;for(const e of G.E)if(!e.dead&&dist(f,e)<f.r+e.r){if(e.ft>G.t)continue;e.ft=G.t+.28;hit(e,6+5*lv('iz'),'iz',false);if(G.over)return}}}
  const bm=G.boom;G.boom=[];for(const x of bm){x.t-=dt;if(x.t>0){G.boom.push(x);continue}G.parts.push({x:x.x,y:x.y,ring:x.r,t:.22,vx:0,vy:0,c:'#ffa53d'});sfx('boom',.12);for(const e of G.E)if(!e.dead&&dist(x,e)<x.r+e.r){hit(e,x.d,'patlama',false);if(G.over)return}}
@@ -554,7 +566,7 @@ function finish(win){
  snd(win?520:200,.5,'triangle',.09,win?1040:50);
  const tot=Object.values(G.dmg).reduce((a,b)=>a+b,0)||1,top=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,4);
  $('eT').textContent=L(win?(G.duel?(old.own?'Dünkü seni yendin.':'{0} yenildi.'):'Kazandın. Sıradaki rakibin bu halin.'):G.quit?'Run bırakıldı':G.boss?'Rakibin kazandı':'Sürü seni yedi',old.name);
- $('eS').textContent=win?L('Rakibi {0} saniyede yendin. ',Math.round(ft))+(G.duel?(old.own?L('Bir de başka silahla dene.'):(fo?L('Skor: sen {0}, {1} {2}. ',fo.me,old.name,fo.them):'')+L('Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.')):L("Şimdi bu build'i yenecek başka bir şey kur.")):G.quit?L('Rakibin seni bekliyor.'):L('Seni öldüren: {0}. Süre {1}.',L(G.killer),fmt(G.t))+(G.boss?L(' Rakibin %{0} canı kalmıştı.',Math.ceil(G.boss.hp/G.boss.max*100)):'')+L(' Aynı rakip seni bekliyor.');
+ $('eS').textContent=win?L('Rakibi {0} saniyede yendin. ',Math.round(ft))+(G.duel?(old.own?L('Bir de başka silahla dene.'):(fo?L('Skor: sen {0}, {1} {2}. ',fo.me,old.name,fo.them):'')+L('Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.')):L("Şimdi bu build'i yenecek başka bir şey kur.")):G.quit?L('Rakibin seni bekliyor.'):L('Seni öldüren: {0}. Süre {1}.',L(G.killer),fmt(G.t))+(G.boss?L(' Rakibin %{0} canı kalmıştı.',Math.ceil(G.boss.hp/G.boss.max*100)):'')+L(' Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',WEP[CYC.find(k=>BEATS[k]===old.w)].n):'');
  $('eD').innerHTML=`<p><b>${WEP[G.w].n}</b> · ${names(G.b)}</p><small style="margin-top:8px">${L('Hasarın nereden geldi')}</small>`+top.map(([k,v])=>`<div style="margin-top:8px">${k==='silah'?WEP[G.w].n:UP[k].n}: ${LANG==='en'?Math.round(v/tot*100)+'%':'%'+Math.round(v/tot*100)}<div style="height:10px;border-radius:5px;background:var(--ink);width:${Math.max(2,v/tot*100)}%"></div></div>`).join('');
  $('eSend').hidden=!win||(G.duel&&!G.rem);$('eSend').textContent=L(G.rem?'Rövanş gönder':'Arkadaşına meydan oku');setTimeout(()=>{if(mode==='end'){$('end').hidden=false;$('end').scrollTop=0}},450);
 }
@@ -568,10 +580,10 @@ function menu(){
  const r=D||S.rival;
  setLang(LANG);$('intro').textContent=L(D?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':'5 dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
  $('mine').hidden=!S.rival.gen;$('noMine').hidden=!!S.rival.gen;$('sendB').textContent=L('Meydan okumayı kopyala');$('nick').value=S.name||'';
- $('rival').innerHTML=`<b>${D?(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.own?L("Düello: kendi build'in"):L('Düello: {0} sana meydan okuyor',esc(D.name)))):(r.gen?L('Rakibin: Dünkü sen, {0}. nesil',r.gen):L('Rakibin: Yabancı'))}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}<ul><li><b>${WEP[r.w].n}:</b> ${WEP[r.w].r}</li>${Object.keys(r.b).map(k=>`<li><b>${UP[k].n} ${r.b[k]}:</b> ${UP[k].r}.</li>`).join('')}</ul><small>${L('Onun silahını seçersen ona %20 az hasar verirsin.')}</small>${D?'<button id="leave" style="margin-top:10px;width:100%;color:var(--ink)">'+L('Düellodan çık, normal oyna')+'</button>':''}`;
+ $('rival').innerHTML=`<b>${D?(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.own?L("Düello: kendi build'in"):L('Düello: {0} sana meydan okuyor',esc(D.name)))):(r.gen?L('Rakibin: Dünkü sen, {0}. nesil',r.gen):L('Rakibin: Yabancı'))}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}<ul><li><b>${WEP[r.w].n}:</b> ${WEP[r.w].r}</li>${Object.keys(r.b).map(k=>`<li><b>${UP[k].n} ${r.b[k]}:</b> ${UP[k].r}.</li>`).join('')}</ul><small>${L('{0} bu rakibe karşı güçlü: ona %30 fazla vurursun, ondan %20 az yersin. {1} zayıf.',WEP[CYC.find(k=>BEATS[k]===r.w)].n,WEP[BEATS[r.w]].n)} ${L('Onun silahını seçersen ona %20 az hasar verirsin.')}</small><small>${L('Kim kimi yener: {0}',CYC.concat(CYC[0]).map(k=>WEP[k].n).join(' > '))}</small>${D?'<button id="leave" style="margin-top:10px;width:100%;color:var(--ink)">'+L('Düellodan çık, normal oyna')+'</button>':''}`;
  const fl=Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6);
  $('foes').innerHTML=fl.length?'<small>'+L('Rakiplerin, skor senden yana')+'</small>'+fl.map(([k,f])=>`<div class="foe"><span>${esc(f.n||L('Arkadaşın'))}<br><b>${f.me} - ${f.them}</b></span><button data-f="${k}">${L("Son build'ine dövüş")}</button></div>`).join(''):'';
- $('weps').innerHTML=Object.keys(WEP).map(k=>`<button data-w="${k}"><b>${WEP[k].n}</b><small>${WEP[k].d}</small></button>`).join('');
+ $('weps').innerHTML=Object.keys(WEP).map(k=>{const v=vs(k,r.w);return`<button data-w="${k}"><b>${WEP[k].n}</b><small>${WEP[k].d}</small>${v?`<span class="tag${v>0?' up':''}">${L(v>0?'Bu rakibe karşı güçlü':'Bu rakibe karşı zayıf')}</span>`:''}</button>`}).join('');
  const h=S.hist.slice(0,10),wins=h.filter(x=>x.win).length;
  $('hist').innerHTML=h.length?`<b>${L('Son {0} run: {1} galibiyet',h.length,wins)}</b>`+h.map(x=>`<span><b>${x.win?L('Kazandı'):L('Öldü {0}',fmt(x.t))}</b> ${WEP[x.w].n} · ${names(x.b)}${x.vs?L(' · düello: {0}',esc(x.vs)):''}</span>`).join(''):'';
  $('copyB').hidden=!h.length;$('copyB').textContent=L('Sonuçları kopyala');labels();$('resetB').textContent=L('Rakibi sıfırla');sure=false;
@@ -632,7 +644,7 @@ function draw(){
   x.fillStyle='#ff6552';if(e.k==='tukur'){circ(e.x,e.y,e.r*.4);x.fill()}else{x.fillRect(e.x-e.r*.42,e.y-e.r*.2,e.r*.26,e.r*.34);x.fillRect(e.x+e.r*.16,e.y-e.r*.2,e.r*.26,e.r*.34)}fxDraw(e)}
  x.strokeStyle='#f6fbf4';for(const r of G.rings)if(r.r>0){x.globalAlpha=1-r.r/160;x.lineWidth=7;circ(p.x,p.y,r.r);x.stroke()}x.globalAlpha=1;
  x.fillStyle='#f6fbf4';for(const b of G.B){circ(b.x,b.y,b.r);x.fill()}
- if(G.w==='testere')for(const b of G.blades||[]){x.fillStyle='#f6fbf4';x.beginPath();for(let i=0;i<12;i++){const a=i*TAU/12+G.t*12,s=i%2?b.r:b.r*.65;x.lineTo(b.x+Math.cos(a)*s,b.y+Math.sin(a)*s)}x.fill()}
+ if(G.w==='testere')for(const b of (G.blades||[]).concat(G.saws||[])){x.fillStyle='#f6fbf4';x.beginPath();for(let i=0;i<12;i++){const a=i*TAU/12+G.t*12,s=i%2?b.r:b.r*.65;x.lineTo(b.x+Math.cos(a)*s,b.y+Math.sin(a)*s)}x.fill()}
  x.lineWidth=3;x.strokeStyle='#e9ffb0';for(const b of G.bolts){x.beginPath();x.moveTo(b.a.x,b.a.y);x.lineTo((b.a.x+b.b.x)/2+R()*24-12,(b.a.y+b.b.y)/2+R()*24-12);x.lineTo(b.b.x,b.b.y);x.stroke()}
  const b=G.boss||G.vis;if(b&&!b.dead){const d=dist(p,b)||1;
   if(b.aim!=null){x.fillStyle='#ff655244';x.beginPath();x.moveTo(b.x,b.y);x.arc(b.x,b.y,300,b.aim-.55,b.aim+.55);x.fill()}
@@ -654,6 +666,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(mode==='play'){acc+=dt;while(acc>=1/60&&mode==='play'){step(1/60);acc-=1/60}}
  if(G&&mode!=='menu')draw();requestAnimationFrame(loop)}
 menu();fromHash();requestAnimationFrame(loop);
-window.__t={enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},set S(v){S=v},get mode(){return mode},draw,FIRST,sched,AUD,MU,heat};
+window.__t={enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},set S(v){S=v},get mode(){return mode},draw,FIRST,vs,BEATS,EDGE,hit,hurt,sched,AUD,MU,heat};
 }
 </script></body></html>

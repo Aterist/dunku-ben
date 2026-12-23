@@ -91,4 +91,27 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  C.__t.S.mus=true;
  ok(C.errors.length===0,'sesli oyunda sayfa hatası yok '+C.errors.join(';'));
  ok(A.errors.length===0&&B.errors.length===0,'oyun boyunca sayfa hatası yok '+A.errors.concat(B.errors).join(';'));
+ console.log('Silah dengesi ve karşılık döngüsü');
+ const K=open(null,'tr-TR');const k=K.__t,WS=['civi','sacma','testere','dalga'];
+ ok(WS.every(w=>WS.filter(v=>k.BEATS[v]===w).length===1&&k.BEATS[w]!==w&&WS.includes(k.BEATS[w])),'her silah tam birini yener, tam birine yenilir');
+ let c=k.BEATS.testere,loop=['testere'];while(c!=='testere'&&loop.length<5){loop.push(c);c=k.BEATS[c]}
+ ok(loop.length===4,'dört silah tek bir döngü: '+loop.join(' > ')+' > testere');
+ // Rakip gelir, aynı darbeyi güçlü, nötr ve zayıf eşleşmede karşılaştırır
+ function duel(w,rw){k.S.rival={w:rw,b:{},hp:2400,gen:0};k.start(w);const G=k.G;G.visDone=true;G.t=G.run;k.step(1/60);
+  const b=G.boss,h0=b.hp;k.hit(b,100,'x');const dealt=h0-b.hp;G.p.inv=0;const p0=G.p.hp;k.hurt(10,'test',1);return{dealt,taken:p0-G.p.hp}}
+ const up=duel('testere','civi'),mid=duel('sacma','civi'),wk=duel('civi','testere'),nt=duel('civi','sacma');
+ ok(Math.abs(up.dealt/mid.dealt-1.3)<.01&&Math.abs(up.taken/mid.taken-.8)<.01,'karşılık silahı rakibe %30 fazla vurur, %20 az yer');
+ ok(Math.abs(wk.dealt/nt.dealt-.8)<.01&&Math.abs(wk.taken/nt.taken-1.2)<.01,'zayıf silah rakibe %20 az vurur, %20 fazla yer');
+ // Testere dibine yapışan düşmanı da keser
+ k.start('testere');let Gk=k.G;Gk.spawn=1e9;Gk.magN=99;Gk.visDone=true;const e={x:Gk.p.x+22,y:Gk.p.y,k:'yuru',r:12,hp:1e6,max:1e6,sp:0,d:0,xp:0,cd:99,id:999,h:{}};Gk.E.push(e);
+ for(let i=0;i<180;i++){e.x=Gk.p.x+22;e.y=Gk.p.y;k.step(1/60)}ok(e.hp<1e6-100,'testere dibindeki düşmanı keser');
+ // Saçma tanesi önündekini delip arkadakine de vurur
+ k.start('sacma');Gk=k.G;Gk.spawn=1e9;Gk.magN=99;Gk.visDone=true;const a1={x:Gk.p.x+60,y:Gk.p.y,k:'dev',r:16,hp:1e6,max:1e6,sp:0,d:0,xp:0,cd:99,id:998,h:{}},a2={...a1,x:Gk.p.x+110,id:997,h:{}};Gk.E.push(a1,a2);
+ for(let i=0;i<40;i++)k.step(1/60);ok(a1.hp<1e6&&a2.hp<1e6,'saçma öndekini delip arkadakine de vurur');
+ // Menüde güçlü ve zayıf etiketleri, iki dilde
+ const E=open(null,'en-US'); // ilk açılışta rakip Çivi
+ const mt=K.document.getElementById('menu').textContent,me=E.document.getElementById('menu').textContent;
+ ok(/güçlü/.test(mt)&&/zayıf/.test(mt)&&/Kim kimi yener/.test(mt),'menü karşılığı Türkçe gösteriyor');
+ ok(/Strong against this rival/.test(me)&&/Who beats whom/.test(me)&&!TRCH.test(me.replace(/Ali|Ben|Dünkü Ben|Türkçe/g,'')),'menü karşılığı İngilizce gösteriyor');
+ ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();

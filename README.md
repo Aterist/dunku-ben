@@ -10,6 +10,17 @@ Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretili
 - Efektler hasar türüne göre değişir: çivi ve saçma delme, testere kesme, ateş izi ve patlama yanma, zincir elektrik sesi çıkarır. Efektler müzikten kısıktır, menüdeki düğmeyle kısık, orta veya yüksek seçilir.
 - Aynı türler karakterin üstünde de görünür: kesik izi, delik, alev, elektrik kıvılcımı, zehir kabarcıkları ve buz dikenleri. Hareketi azaltma ayarı açıksa titreme yapılmaz.
 
+## Silahlar ve karşılık döngüsü
+
+Her silah birini yener, birine yenilir: **Testere > Çivi > Dalga > Saçma > Testere**.
+
+- Testere çivinin mermilerini keser, kaçan çivicinin peşinden bıçak fırlatır.
+- Çivi dalganın menzili dışından vurur.
+- Dalga halkaları rakibi geri iter, saçmacı yaklaşamaz.
+- Saçma taneleri testerenin bıçaklarından geçer, dipten vurunca daha sert.
+
+Karşılık silahıyla rakibe %30 fazla vurursun, ondan %20 az yersin. Zayıf silahla %20 az vurur, %20 fazla yersin. Rakibin silahının aynısı %20 daha az hasar demek. Menüde her silahın düğmesi o rakibe karşı güçlü mü zayıf mı yazar. Değerler `index.html` içinde `BEATS` ve `EDGE`.
+
 ## Hat nasıl çalışır
 
 - `main` dalına her gönderimde GitHub Actions önce testleri çalıştırır (`npm test`).
