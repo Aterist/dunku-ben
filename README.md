@@ -2,13 +2,21 @@
 
 Tarayıcıda oynanan bir roguelite. 5 dakika hayatta kalırsın, sonunda dünkü kazanan build'inle dövüşürsün. Arkadaşına build'ini bağlantıyla yollarsın, yenen rövanş gönderir, skor iki tarafta da tutulur. Oyun Türkçe ve İngilizce; telefonun diline göre açılır, menüdeki düğmeyle değişir.
 
+## Ses ve görseller
+
+Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretilir, ses dosyası ya da lisans gerektiren bir kaynak yoktur.
+
+- Müzik elektronik bir ritimdir. Run kızıştıkça dakikada 104 vuruştan 144'e hızlanır, katmanlar eklenir, rakip gelince 150 üstüne çıkıp sertleşir. Can azalınca ve seviye seçerken boğuklaşır.
+- Efektler hasar türüne göre değişir: çivi ve saçma delme, testere kesme, ateş izi ve patlama yanma, zincir elektrik sesi çıkarır. Efektler müzikten kısıktır, menüdeki düğmeyle kısık, orta veya yüksek seçilir.
+- Aynı türler karakterin üstünde de görünür: kesik izi, delik, alev, elektrik kıvılcımı, zehir kabarcıkları ve buz dikenleri. Hareketi azaltma ayarı açıksa titreme yapılmaz.
+
 ## Hat nasıl çalışır
 
 - `main` dalına her gönderimde GitHub Actions önce testleri çalıştırır (`npm test`).
 - Testler geçerse oyun GitHub Pages'e yayınlanır. Geçmezse eski sürüm yayında kalır.
 - Pull request'lerde yalnızca testler çalışır.
 
-Testler oyunu gerçek tarayıcı yerine jsdom'da açar: iki oyuncuyla meydan okuma, rövanş ve geri rövanş oynatır, skoru, eski bağlantıların okunmasını, kayıp ve normal run'ı, İngilizce ekranlarda Türkçe metin kalmadığını kontrol eder.
+Testler oyunu gerçek tarayıcı yerine jsdom'da açar: iki oyuncuyla meydan okuma, rövanş ve geri rövanş oynatır, skoru, eski bağlantıların okunmasını, kayıp ve normal run'ı, müziğin hızlandığını, her hasar türünün sesini ve izini, efektlerin yüksek olmadığını, İngilizce ekranlarda Türkçe metin kalmadığını kontrol eder.
 
 ## Kendi bilgisayarında
 

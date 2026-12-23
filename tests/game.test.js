@@ -6,7 +6,12 @@ const html=fs.readFileSync(FILE,'utf8');
 let fails=0;const ok=(c,m)=>{if(c)console.log('  ok  '+m);else{fails++;console.log('  FAIL '+m)}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TRCH=/[ğüşıöçİĞÜŞÖÇ]/;
-function open(hash,lang){
+// Tarayıcı sesi yerine sahte bir AudioContext: düğümleri sayar, geçersiz değer gelirse hata atar (gerçek tarayıcı da atar)
+function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)||!(t>=0))throw new Error('bad set '+v+' '+t)},exponentialRampToValueAtTime(v,t){if(!isFinite(v)||v<=0||!(t>=0))throw new Error('bad ramp '+v)},linearRampToValueAtTime(){},setTargetAtTime(v){if(!isFinite(v))throw new Error('bad target')},cancelScheduledValues(){}});
+ const node=()=>({connect:n=>n,disconnect(){},start(t){if(t!==undefined&&!(t>=0))throw new Error('bad start')},stop(){},frequency:P(),gain:P(),Q:P(),playbackRate:P(),threshold:P(),knee:P(),ratio:P(),attack:P(),release:P(),type:''});
+ w.__now=0;w.__src=0;
+ w.AudioContext=class{constructor(){this.sampleRate=8000;this.destination={}}get currentTime(){return w.__now}resume(){}createOscillator(){w.__src++;return node()}createGain(){return node()}createBiquadFilter(){return node()}createBufferSource(){w.__src++;return node()}createDynamicsCompressor(){return node()}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}}}
+function open(hash,lang,aud){
  const errors=[];
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://example.test/game/'+(hash?'#'+hash:''),
   beforeParse(w){w.TextEncoder=util.TextEncoder;w.TextDecoder=util.TextDecoder;
@@ -14,7 +19,7 @@ function open(hash,lang){
    Object.defineProperty(w.navigator,'language',{value:lang||'en-US'});
    const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});
    w.HTMLCanvasElement.prototype.getContext=()=>noop;w.matchMedia=()=>({matches:false});
-   w.addEventListener('error',e=>errors.push(e.message))},virtualConsole:new (require('jsdom').VirtualConsole)()});
+   if(aud)fakeAudio(w);w.addEventListener('error',e=>errors.push(e.message))},virtualConsole:new (require('jsdom').VirtualConsole)()});
  dom.window.errors=errors;return dom.window}
 function play(w,weapon,winIt){const t=w.__t;t.start(weapon);let i=0;
  while(!t.G.over&&i<40000){i++;const G=t.G;if(winIt)G.p.hp=G.p.max;else{G.p.inv=0}
@@ -61,5 +66,29 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   chk('menu');w.__t.start('testere');const g=w.__t.G;while(w.__t.mode!=='level'){g.p.hp=g.p.max;w.__t.step(1/60)}
   w.document.getElementById('level').hidden||chk('level');
   ok(seen.length===0,'İngilizce ekranlarda Türkçe metin kalmadı '+seen.join(' | '))}
+ console.log('Müzik, ses efektleri ve hasar görselleri');
+ const C=open(null,'tr-TR',true);await wait(30);
+ // Bir run oynatır; sahte saat oyun saatiyle ilerler, müzik zamanlayıcısı ve çizim de çalışır
+ function run(weapon,ups,until){const t=C.__t;t.start(weapon);const G=t.G;Object.assign(G.b,ups);const seen={},bpm={};let i=0,drawErr='';
+  while(!G.over&&i<60000){i++;G.p.hp=G.p.max;if(t.mode==='level'){t.take(G.offer[0]);continue}
+   if(G.boss&&G.t-G.bossT>6){G.boss.hp=Math.min(G.boss.hp,5);G.p.x=G.boss.x+50;G.p.y=G.boss.y}
+   t.step(1/60);C.__now=G.t;if(i%6===0)t.sched();
+   for(const e of G.E)for(const k of ['cut','pin','burn','shock','wv'])if(e[k]>0)seen[k]=1;
+   if(i%300===0){try{t.draw()}catch(e){drawErr=e.message}}
+   const s=Math.round(G.t);if(s===20||s===150||s===285)bpm[s]=t.AUD.bpm;if(G.boss&&G.t-G.bossT>4)bpm.boss=t.AUD.bpm;if(until&&G.t>until)break}
+  return{seen,bpm,drawErr}}
+ let r=run('testere',{zincir:2,iz:2,patlama:1,zehir:1,buz:2});const A1=C.__t.AUD;
+ ok(!r.drawErr,'efektler varken çizim hatasız '+r.drawErr);
+ ok(A1.notes>500&&C.__src>2000,'müzik çalıyor ('+A1.notes+' nota)');
+ ok(r.bpm[20]<r.bpm[150]&&r.bpm[150]<r.bpm[285]&&r.bpm[285]<r.bpm.boss,'müzik hızlanıyor: '+[r.bpm[20],r.bpm[150],r.bpm[285],r.bpm.boss].map(Math.round).join(' → ')+' vuruş/dk');
+ ok(A1.fx.kes>0&&r.seen.cut,'testere kesme sesi ve kesik izi');
+ ok(A1.fx.sok>0&&r.seen.shock,'zincir elektrik sesi ve çarpılma izi');
+ ok(A1.fx.yan>0&&r.seen.burn,'ateş izi yanma sesi ve alev');
+ ok(A1.fx.zehir>0&&A1.fx.buz>0&&A1.fx.boom>0,'zehir, buz ve patlama sesleri');
+ ok(A1.peak<=.4,'hiçbir efekt yüksek değil (en yüksek '+A1.peak+')');
+ r=run('civi',{},60);ok(C.__t.AUD.fx.civi>0&&C.__t.AUD.fx.del>0&&r.seen.pin,'çivi atış ve delme sesi, delik izi');
+ const n0=C.__t.AUD.notes;C.__t.S.mus=false;run('dalga',{},20);ok(C.__t.AUD.notes===n0&&C.__t.AUD.fx.dalga>0,'müzik kapalıyken nota yok, efektler sürüyor');
+ C.__t.S.mus=true;
+ ok(C.errors.length===0,'sesli oyunda sayfa hatası yok '+C.errors.join(';'));
  ok(A.errors.length===0&&B.errors.length===0,'oyun boyunca sayfa hatası yok '+A.errors.concat(B.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
