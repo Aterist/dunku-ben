@@ -65,5 +65,5 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
 - `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
 - `sunucu/`: düello sıralamasının Cloudflare sunucusu (`worker.mjs`), veritabanı (`sema.sql`), kurulum ve temizlik (`README.md`). Oyunla birlikte yayınlanmaz, ayrı yayınlanır.
-- `tests/sunucu.test.js`: sunucu testleri (sayma, hile ve ad süzgeci, gizlilik, oyunla uyum).
+- `tests/sunucu.test.js`: sunucu testleri (sayma, hile ve ad süzgeci, gizlilik, oyunla uyum) ve oyunun sunucuyla birlikte denendiği testler (katılma, bağlantı, sonuç gönderme, panel).
 - `.github/workflows/pages.yml`: test ve yayın. `.github/workflows/denge.yml`: PR'da kısa simülasyon ve fark yorumu; elle uzun simülasyon.
