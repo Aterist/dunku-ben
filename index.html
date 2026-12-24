@@ -635,7 +635,7 @@ function bossAI(b,dt){
  if(rl('ikiz'))foeTwin(b,dt,a);
  b.cd-=dt*hiz*don;b.ang=(b.ang||0)+dt*2.3*rate;const bn=rl('sekme');
  if(w==='civi'&&b.cd<=0){const k=kapi(b);b.cd=k?1.15:.1;if(k)yelpaze(b,k,4+m,.19,265,13,3)}
- if(w==='sacma'){if(b.cd<.35*hiz&&b.aim==null){b.kp=kapi(b);if(b.kp)b.aim=b.kp.a;else b.cd=.35*hiz+.1}if(b.cd<=0&&b.aim!=null){b.cd=1.7;const n=9+m*2;yelpaze(b,b.kp,n,1/(n-1),300,14,.95,60);b.aim=null}}
+ if(w==='sacma'){if(b.cd<.35*hiz&&b.aim==null){b.kp=kapi(b);if(b.kp)b.aim=b.kp.a;else b.cd=.35*hiz+.1}if(b.cd<=0&&b.aim!=null){b.cd=1.7;const n=9+m*3;yelpaze(b,b.kp,n,1/(n-1),300,14+m,.95+m*.1,60);b.aim=null}}
  b.bl=[];
  if(w==='testere'){const n=3+m,rad=80+38*Math.sin(b.ph*1.5);for(let i=0;i<n;i++){const q=b.ang+i*TAU/n,z={x:b.x+Math.cos(q)*rad,y:b.y+Math.sin(q)*rad,r:14};b.bl.push(z);if(dist(z,p)<z.r+p.r-3)hurt(14,'Rakibin bıçağı',1)}
   if(bn&&b.cd<=0){const k=kapi(b);b.cd=k?2.4:.1;if(k)yelpaze(b,k,3+bn,.3,230,9,2.2)}}
