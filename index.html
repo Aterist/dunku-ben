@@ -641,7 +641,7 @@ function bossAI(b,dt){
 function flow(e,dt){e.t-=dt;if(e.vx){e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.drip){const q=Math.exp(-3*dt);e.vx*=q;e.vy*=q}}}
 // ---------- İpuçları: ilk oyunlarda, sırası gelince bir kez görünür ----------
 const TIPS={yuru:()=>matchMedia('(pointer:coarse)').matches?'Parmağını basılı tut ve sürükle. Ateş otomatik.':'WASD veya oklarla yürü. Ateş otomatik.',damla:'Damlaları topla, seviye atla.',can:'Kırmızı olan her şey sana zarar verir.',halka:'Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.',yokla:'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.',final:"Onu yen, sıradaki rakibin bu build'in olsun.",oto:'Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.'};
-function tip(k){if(S.tips[k]||!TIPS[k])return;S.tips[k]=1;G.tq=G.tq||[];if(k==='final'||k==='yokla'){G.tq=[];G.tt=0;G.tq.push(k)}else G.tq.push(k)} // rakip gelince eski ipucu beklemez
+function tip(k){if(S.tips[k]||!TIPS[k])return;S.tips[k]=1;G.tq=G.tq||[];if(k==='final'||k==='yokla'){G.tq=[k,...G.tq.filter(q=>q==='oto')];G.tt=0}else G.tq.push(k)} // rakip gelince eski ipucu beklemez; nereden kapatılacağı (oto) silinmez, sonra gösterilir
 function tipTick(dt){const p=G.p;if(G.t>.4)tip('yuru');if(!S.tips.damla&&G.t>4&&G.gems.length>1)tip('damla');if(p.hp<p.max-1&&G.t>1)tip('can');if(G.mag&&!G.boss)tip('halka');if(G.vis)tip('yokla');if(G.boss)tip('final');
  G.tt=(G.tt||0)-dt;if(G.tt<=0){const k=G.tq&&G.tq.shift(),t=k?TIPS[k]:'';if(k){G.tip=L(typeof t==='function'?t():t);G.tt=4.2;save()}else G.tip=''}}
 function step(dt){
@@ -737,7 +737,7 @@ const offer=()=>{const own=Object.keys(G.b);let a=Object.keys(UP).filter(k=>lv(k
 const AUTO={wep:{civi:['cok','sekme'],sacma:['cok','patlama'],testere:['cok','zincir'],dalga:['cok','zehir'],mayin:['cok','patlama']},
  all:['zincir','zehir','salgin','patlama','cok','kalkan','buz','cam','ikiz','girdap','sekme','diken','hirs','kirilma','kumar','iz','vampir','sabit'],own:1.5,rival:2.5};
 function best(o){const q=[...new Set([...(AUTO.wep[G.w]||[]),...AUTO.all])],pt=k=>{const i=q.indexOf(k);return(i<0?q.length/2:i)+(G.rv.b[k]?AUTO.rival:0)-(lv(k)?AUTO.own:0)};return o.reduce((a,k)=>pt(k)<pt(a)?k:a)}
-function autoTake(){const k=best(G.offer);G.got=k==='can'?L('Nefes al'):L('{0} alındı',UP[k].n+' '+(lv(k)+1));G.gotT=G.t+2.5;tip('oto');take(k)}
+function autoTake(){const k=best(G.offer);if(!G.got)G.gotL=[];if(k==='can')G.got=L('Nefes al');else{G.gotL=[...G.gotL,UP[k].n+' '+(lv(k)+1)].slice(-3);G.got=L('{0} alındı',G.gotL.join(', '))}G.gotT=G.t+2.5;tip('oto');take(k)}
 function setAuto(v){S.auto=v;save();autoUI();if(v&&mode==='level')autoTake()}
 const autoUI=()=>{for(const e of document.querySelectorAll('[data-auto]'))e.checked=!!S.auto};
 for(const e of document.querySelectorAll('[data-auto]'))e.onchange=()=>{if(mode==='level'&&performance.now()-G.lvAt<=250)autoUI();else setAuto(e.checked)}; // ekran açılır açılmaz gelen dokunuş sayılmaz

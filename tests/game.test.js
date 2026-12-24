@@ -241,6 +241,9 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   t.draw();ok(new RegExp(t.UP[en].n+' '+t.G.b[en]+' alındı').test(txt(P,'chips')),'alınan güç ekranda yazar');
   const n1=say(),r0=t.G.rer;let sor=false;for(let i=0;i<4;i++){seviye();sor=sor||t.mode!=='play'||!el('level').hidden}ok(!sor&&say()===n1+4&&t.G.rer===r0,'açıkken sormadan alır, yeniden çekme hakkını harcamaz');
   for(let i=0;i<60*12;i++){t.G.p.hp=t.G.p.max;t.G.xp=0;t.step(1/60);t.G.oto=t.G.oto||/Kapatmak için oyunu duraklat/.test(t.G.tip||'')}t.draw();ok(t.G.oto&&!/alındı/.test(txt(P,'chips')),'nereden kapatılacağı bir kez söylenir, alınan gücün yazısı kaybolur');
+  seviye();const g1=t.G.gotL[0];seviye();ok(t.G.gotL.length===2&&txt(P,'chips').includes(g1+', '+t.G.gotL[1]+' alındı'),'art arda iki seviyede iki güç de yazar');
+  {const O=open(null,'tr-TR'),o=O.__t;o.start('civi');o.setAuto(true);o.G.xp=o.G.need;o.step(1/60);o.G.vis={dead:true,left:9,hp:1,max:1,x:0,y:0,r:1};let i=0,once=0,oto=0;const sira=[];
+   for(;i<60*20;i++){o.G.p.hp=o.G.p.max;o.G.xp=0;o.step(1/60);if(o.G.tip&&sira.at(-1)!==o.G.tip)sira.push(o.G.tip)}once=sira.findIndex(x=>/senin rakibin/.test(x));oto=sira.findIndex(x=>/Kapatmak için/.test(x));ok(once>=0&&oto>once,'rakip gelince kapatma ipucu silinmez, sonra çıkar')}
   ok(JSON.parse(P.localStorage.getItem('dunkuben1')).auto===true,'tercih cihazda saklanır');
   const Q=open(null,'en-US',false,{eski:P});ok(Q.__t.S.auto===true&&Q.document.querySelector('#menu [data-auto]').checked&&/Don't ask/.test(txt(Q,'level'))&&/Don't ask/.test(txt(Q,'pause')),'sayfa yenilenince hatırlanır, İngilizcesi var');
   el('pauseB').click();ok(t.mode==='pause'&&kutu('pause').checked,'duraklatma ekranında işaretli görünür');bas(kutu('pause'));ok(!t.S.auto&&t.mode==='pause','duraklatma ekranından kapanır');
