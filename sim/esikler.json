@@ -1,6 +1,6 @@
 {
   "aciklama": "Denge eşikleri. Ölçüler sim/rapor.json içindeki yollardır; oranlar botların kazanma oranıdır, insan oyuncuların değil. Yolda * varsa kural o düzeydeki her anahtara ayrı uygulanır. Eşiği gevşetmek ya da 'bilinen' listesine kayıt eklemek kullanıcı onayı ister.",
-  "durum": "ÖNERİ: ilk ölçüme (uzun, tohum 1, oyun 47d597f2b977) göre yazıldı, kullanıcı onayı bekliyor.",
+  "durum": "İlk ölçüme (uzun, tohum 1, oyun 47d597f2b977) göre yazıldı, 24 Aralık 2026'da PR #1 ile kabul edildi.",
   "enAzRun": 12,
   "kurallar": [
     {
