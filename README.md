@@ -49,7 +49,7 @@ Her değişiklik aynı yoldan geçer: fikir → plan → kod → test → denge 
 - Pull request'lerde testler ve kısa bir denge simülasyonu çalışır. Simülasyon ana dalla farkı PR'a yorum olarak yazar ve denge eşiklerini (`sim/esikler.json`) denetler.
 - Uzun simülasyon elle başlatılır: Actions > Denge simülasyonu > Run workflow.
 
-Testler oyunu gerçek tarayıcı yerine jsdom'da açar: iki oyuncuyla meydan okuma, rövanş ve geri rövanş oynatır, skoru, eski bağlantıların okunmasını, kayıp ve normal run'ı, müziğin hızlandığını, her hasar türünün sesini ve izini, efektlerin yüksek olmadığını, İngilizce ekranlarda Türkçe metin kalmadığını kontrol eder.
+Testler oyunu gerçek tarayıcı yerine jsdom'da açar: iki oyuncuyla meydan okuma, rövanş ve geri rövanş oynatır, skoru, eski bağlantıların okunmasını, gelen bağlantının adresten silinip düellonun yenilemede sürmesini, kendi bağlantın uyarısını, kayıp ve normal run'ı, müziğin hızlandığını, her hasar türünün sesini ve izini, efektlerin yüksek olmadığını, İngilizce ekranlarda Türkçe metin kalmadığını kontrol eder.
 
 ## Denge simülasyonu
 
