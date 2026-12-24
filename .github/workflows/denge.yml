@@ -1,0 +1,135 @@
+# Denge simülasyonu.
+# Pull request'te: kısa simülasyonu hem PR'ın hem ana dalın index.html'i ile oynatır, farkı PR'a yorum olarak yazar, eşikleri denetler.
+# Elle (Actions > Denge simülasyonu > Run workflow): uzun simülasyonu çalıştırır, raporu dosya olarak ekler.
+# Yayını etkilemez: yayın kuralı pages.yml'dedir ve yalnızca "npm test"e bağlıdır.
+name: Denge simülasyonu
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: Simülasyon boyu
+        type: choice
+        options: [uzun, kisa]
+        default: uzun
+      tohum:
+        description: Tohum (tam sayı)
+        default: '1'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: denge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr:
+    name: Kısa simülasyon ve ana dalla fark
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Ana dalın oyununu al
+        env:
+          ANA: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$ANA"
+          git show FETCH_HEAD:index.html > "$RUNNER_TEMP/ana.html"
+      - name: Bu değişikliği simüle et
+        run: node sim/calistir.js --mod kisa --cikti "$RUNNER_TEMP/pr"
+      - name: Ana dalı simüle et
+        # Simülasyon kodu PR'dan, oyun ana daldan: fark yalnızca oyundan gelir. Oyun dosyası aynıysa yeniden oynatmaya gerek yok.
+        run: |
+          if cmp -s index.html "$RUNNER_TEMP/ana.html"; then
+            cp -r "$RUNNER_TEMP/pr" "$RUNNER_TEMP/ana"
+          else
+            node sim/calistir.js --mod kisa --dosya "$RUNNER_TEMP/ana.html" --cikti "$RUNNER_TEMP/ana"
+          fi
+      - name: Özeti hazırla
+        id: ozet
+        run: |
+          set +e
+          O="$RUNNER_TEMP/ozet.md"
+          {
+            echo '<!-- denge-sim -->'
+            echo '## Denge simülasyonu: ana dalla fark'
+            echo
+            node sim/fark.js "$RUNNER_TEMP/ana/rapor.json" "$RUNNER_TEMP/pr/rapor.json"
+            echo
+            echo '### Eşikler'
+            echo
+          } > "$O"
+          node sim/esik.js "$RUNNER_TEMP/pr/rapor.json" sim/esikler.json >> "$O"
+          echo "esik=$?" >> "$GITHUB_OUTPUT"
+          if ! cmp -s sim/rapor.json "$RUNNER_TEMP/pr/rapor.json"; then
+            printf '\n> Not: depodaki `sim/rapor.json` bu koddan üretilenle aynı değil. Oyun veya simülasyon değiştiyse `npm run sim` çalıştırıp raporu da commit et.\n' >> "$O"
+          fi
+          printf '\nRaporun tamamı bu çalışmanın "denge-raporu" dosyasında.\n' >> "$O"
+          cat "$O" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: denge-raporu
+          path: |
+            ${{ runner.temp }}/pr/rapor.md
+            ${{ runner.temp }}/pr/rapor.json
+            ${{ runner.temp }}/ana/rapor.json
+      - name: Özeti PR'a yaz
+        # Çatal (fork) PR'larında yazma izni olmaz; o durumda özet yalnızca çalışma sayfasında görünür.
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync(process.env.RUNNER_TEMP + '/ozet.md', 'utf8');
+            const { owner, repo } = context.repo, issue_number = context.issue.number;
+            const list = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const eski = list.find((c) => c.body && c.body.startsWith('<!-- denge-sim -->'));
+            if (eski) await github.rest.issues.updateComment({ owner, repo, comment_id: eski.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - name: Eşik sonucu
+        if: steps.ozet.outputs.esik != '0'
+        run: |
+          echo "Yeni bir denge eşiği ihlali var. Özet yorumuna bak. Eşiği veya testi gevşetme; değişmesi gerekiyorsa nedenini PR'da yaz ve sor."
+          exit 1
+
+  uzun:
+    name: Uzun simülasyon
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Simülasyon
+        env:
+          MOD: ${{ inputs.mod }}
+          TOHUM: ${{ inputs.tohum }}
+        run: node sim/calistir.js --mod "$MOD" --tohum "$TOHUM" --cikti "$RUNNER_TEMP/rapor"
+      - name: Özet
+        id: ozet
+        run: |
+          set +e
+          cat "$RUNNER_TEMP/rapor/rapor.md" >> "$GITHUB_STEP_SUMMARY"
+          { echo; echo '## Eşikler'; echo; } >> "$GITHUB_STEP_SUMMARY"
+          node sim/esik.js "$RUNNER_TEMP/rapor/rapor.json" sim/esikler.json >> "$GITHUB_STEP_SUMMARY"
+          echo "esik=$?" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: denge-raporu-${{ inputs.mod }}-${{ inputs.tohum }}
+          path: ${{ runner.temp }}/rapor
+      - name: Eşik sonucu
+        if: steps.ozet.outputs.esik != '0'
+        run: exit 1
