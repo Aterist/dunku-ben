@@ -1,11 +1,12 @@
 -- Düello sıralamasının veritabanı (Cloudflare D1). Kurulum ve temizlik komutları: sunucu/README.md
 -- Galibiyet sayısını tetikleyiciler tutar: elle silinen ya da reddedilen galibiyet sayıdan kendiliğinden düşer.
 
--- durum: 0 açık, 1 gizli (listede görünmez). ad_durum: 0 uygun, 1 bakılacak, 2 reddedildi (1 ve 2 listede "Oyuncu" görünür)
+-- durum: 0 açık, 1 gizli (listede görünmez). ad_durum: 0 uygun, 1 bakılacak, 2 reddedildi (1 ve 2 listede "Oyuncu" görünür). ad_red: 1 ise önceki bir adı reddedildi, yenilerine de bakılır
 CREATE TABLE IF NOT EXISTS oyuncu (
   kimlik TEXT PRIMARY KEY,
   ad TEXT NOT NULL,
   ad_durum INTEGER NOT NULL DEFAULT 0,
+  ad_red INTEGER NOT NULL DEFAULT 0,
   durum INTEGER NOT NULL DEFAULT 0,
   galibiyet INTEGER NOT NULL DEFAULT 0,
   son INTEGER NOT NULL DEFAULT 0,
@@ -28,7 +29,7 @@ CREATE TABLE IF NOT EXISTS galibiyet (
 -- Kalıcı yasak: eklenen kimliğin adı ve galibiyetleri silinir, aynı kimlik bir daha katılamaz
 CREATE TABLE IF NOT EXISTS yasak (kimlik TEXT PRIMARY KEY, neden TEXT NOT NULL DEFAULT '', zaman INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
 
--- Günlük bağlantı sayacı: IP adresi değil, o günün tuzuyla karılmış özeti durur. İkisi de ertesi günün ilk isteğinde silinir
+-- Günlük bağlantı sayacı: IP adresi değil, o günün tuzuyla karılmış özeti durur. İkisi de sonraki günün ilk isteğinde silinir
 CREATE TABLE IF NOT EXISTS tuz (gun TEXT PRIMARY KEY, tuz TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS ag (gun TEXT NOT NULL, ag TEXT NOT NULL, ne TEXT NOT NULL, sayi INTEGER NOT NULL, PRIMARY KEY (gun, ag, ne)) WITHOUT ROWID;
 

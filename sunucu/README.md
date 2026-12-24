@@ -13,11 +13,16 @@ Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Cloudflare Pages
 
 ## Ne saklanır
 
-Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun özeti ve tarih. IP adresi saklanmaz: o güne özel tuzla karılmış özeti durur, ertesi günün ilk isteğinde tuzla birlikte silinir. Oyuncunun gizli kodu yalnızca kendi cihazındadır, tarayıcı verisi silinirse kaydı elle silmek gerekir.
+- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun özeti ve tarih.
+- IP adresi saklanmaz. O güne özel tuzla karılmış özeti durur; sonraki gün listeye ilk bakıldığında ya da ilk istek geldiğinde tuzla birlikte silinir.
+- Listeden çıkanın adı ve galibiyetleri silinir. Başkasına yenildiği düellolarda cihaz kodunun özeti o kişinin kaydında kalır.
+- Cloudflare veritabanının son 7 gününü geri yüklenebilir tutar (D1 Time Travel, kapatılamaz). Silinen bilgi bu yedekten 7 gün sonra çıkar.
+- Bağlantı kimliği taşıdığı için bağlantıyı bilen, sahibinin listedeki adını ve sayısını görebilir.
+- Oyuncunun gizli kodu yalnızca kendi cihazındadır, tarayıcı verisi silinirse kaydı elle silmek gerekir.
 
 ## Kurulum
 
-1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları çalıştır.
+1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 4 vermeli.
 2. Pages projesinin üretim ayarında veritabanını `DB` adıyla bağla.
 3. `worker.mjs` dosyasını `_worker.js` adıyla yükle.
 
@@ -39,6 +44,6 @@ UPDATE oyuncu SET ad_durum = 0 WHERE kimlik = 'KIMLIK';
 UPDATE galibiyet SET durum = 1 WHERE kimlik = 'KIMLIK' AND durum = 0;
 -- Listeden gizle, geri alınabilir (0 geri açar)
 UPDATE oyuncu SET durum = 1 WHERE kimlik = 'KIMLIK';
--- Kalıcı yasak: adı ve galibiyetleri siler, geri alınamaz
+-- Kalıcı yasak: adı ve galibiyetleri siler (yalnızca 7 günlük yedekten döner)
 INSERT INTO yasak (kimlik, neden) VALUES ('KIMLIK', 'hile');
 ```

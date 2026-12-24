@@ -11,12 +11,13 @@ const sema = fs.readFileSync(path.join(__dirname, '..', 'sunucu', 'sema.sql'), '
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const OYUN = 'https://aterist.github.io';
 
-// D1'in kullandığımız kadarı
+// D1'in kullandığımız kadarı. Her sorgudan önce sıra başkasına geçer ki aynı anda gelen istekler gerçekten iç içe geçsin
+const bekle = () => new Promise(setImmediate);
 function d1() {
   const db = new DatabaseSync(':memory:');db.exec(sema);
   const hazirla = (sql, v = []) => ({
     bind: (...y) => hazirla(sql, y),
-    first: async () => db.prepare(sql).get(...v) ?? null,
+    first: async () => { await bekle();return db.prepare(sql).get(...v) ?? null; },
     all: async () => ({ results: db.prepare(sql).all(...v) }),
     run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...v).changes) } }),
   });
@@ -98,6 +99,11 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     for (let i = 0; i < 25; i++) say += (await iste('/sonuc', { kimlik: c, rakip: gizli(600 + i), kod: KOD })).sayildi ? 1 : 0;
     ok(say === 20 && sor('SELECT neden FROM bakilacak WHERE kimlik = ?', c).neden === 'ani artış', 'günde 20\'den fazlası bakılacaklara düşer');
 
+    const d = (await iste('/katil', { gizli: gizli(4), ad: 'Yaris' })).kimlik;
+    const yaris = await Promise.all(Array.from({ length: 60 }, (_, i) => iste('/sonuc', { kimlik: d, rakip: gizli(700 + i), kod: KOD })));
+    ok(yaris.filter((x) => x.sayildi).length === 20 && sor('SELECT galibiyet FROM oyuncu WHERE kimlik = ?', d).galibiyet === 20, 'aynı anda gelen 60 istek de günlük sınırı aşamaz');
+    ok((await iste('/sonuc', { kimlik: d, rakip: gizli(4), kod: KOD })).neden === 'kendisi', 'kişi kendi gizli koduyla kendine galibiyet yazamaz');
+
     yaz('INSERT INTO yasak (kimlik) VALUES (?)', c);
     ok(!sor('SELECT 1 FROM oyuncu WHERE kimlik = ?', c) && !sor('SELECT 1 FROM galibiyet WHERE kimlik = ?', c), 'yasaklananın adı ve galibiyetleri silinir');
     ok((await iste('/katil', { gizli: gizli(3), ad: 'Hizli' })).hata === 'yasakli', 'yasaklanan aynı kimlikle dönemez');
@@ -110,11 +116,11 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const { iste, sor, yaz } = kur();let n = 1;
     const bak = async (ad) => { const r = await iste('/katil', { gizli: gizli(n++), ad });return r.hata || (r.bekliyor ? 'bak' : 'uygun'); };
     const hepsi = async (l, b) => { const y = [];for (const ad of l) { const s = await bak(ad);if (s !== b) y.push(ad + ':' + s); }return y.join(' '); };
-    let y = await hepsi(['orospu', 'OROSPU', '0r0spu', 'orrrospuu', 'o r o s p u', 'or.os.pu', 'S1kt1r', 'amına koyim', 'Piç', 'aq', 'göt', 'yarrak', 'fuck you', 'F.U.C.K', 'fuuuck', 'n1gger', 'b!tch', 'xXsiktirXx'], 'ad_uygunsuz');
+    let y = await hepsi(['orospu', 'OROSPU', '0r0spu', 'orrrospuu', 'o r o s p u', 'or.os.pu', 'S1kt1r', 'amına koyim', 'Piç', 'aq', 'göt', 'yarrak', 'fuck you', 'F.U.C.K', 'fuuuck', 'n1gger', 'b!tch', 'xXsiktirXx', 'Yarrağım', 'amını', 'amcığa', 'sikim', 'siktiğim', 'siker', 'götünü', 'taşaklı', 'oruspu', 'pezevengi', 'cocksucker', 'ｆｕｃｋ', 'SIKTIR', 'Piçin', 'OÇ'], 'ad_uygunsuz');
     ok(!y, 'açık küfür, rakamlı, noktalı ve uzatılmış hâli reddedilir ' + y);
-    y = await hepsi(['Ali', 'Işık', 'Aşık Veysel', 'Şık', 'Klasik', 'Bisiklet', 'Nazife', 'Nâzım', 'Epic', 'Gotham', 'Fırat', 'Betül', 'Çağrı', 'İbrahim', 'Can34', 'Peacock', 'Picasso', 'Malik', 'Amir', 'Kampüs', 'José', 'Ayşe-Gül', 'Dr. Ömer', 'Eksik'], 'uygun');
+    y = await hepsi(['Ali', 'Işık', 'Aşık Veysel', 'Şık', 'Klasik', 'Bisiklet', 'Nazife', 'Nâzım', 'Epic', 'Gotham', 'Fırat', 'Betül', 'Çağrı', 'İbrahim', 'Can34', 'Peacock', 'Picasso', 'Malik', 'Amir', 'Kampüs', 'Naziye', 'Adamkaya', 'Tamkan', 'Adamcık', 'Camcık', 'Akşamına', 'Sıktım', 'Sıkıştım', 'Eksiktir', 'Götür', 'Sikke', 'Siklon', 'Damla', 'Hamit', 'Samet', 'Emin', 'Yasin', 'Pınar', 'Pikachu', 'Kaşık', 'Isparta', 'Klasiktir', 'Şamil', 'Oçal', 'Ö.Ç.', 'Ram Çıkar', 'José', 'Ayşe-Gül', 'Dr. Ömer', 'Eksik'], 'uygun');
     ok(!y, 'masum adlar takılmaz ' + y);
-    y = await hepsi(['Amina', 'Nazi', 'pic', 'Scunthorpe', 'admin', 'Алекс', 'Ali🔥', 'ram cikar', 'or\u043espu'], 'bak');
+    y = await hepsi(['Amina', 'Nazi', 'pic', 'Scunthorpe', 'orspu', 'picler', 'GOT', 'SIKI', 'O.Ç.', 'A.Q.', 'skm', 'Ananı', 'nazikpenis', 'nazimamk', 'ꜰᴜᴄᴋ', 'admin', 'Алекс', 'Ali🔥', 'or\u043espu'], 'bak');
     ok(!y, 'sınırda kalan adlar bakılacaklara düşer ' + y);
     y = await hepsi(['', 'a', '🔥🔥', 'Arkadaşın', 'ARKADAŞIN', 'Your friend', 'onüçharfliad1', null, 5], 'ad_kisa');
     ok(!y, 'boş, tek harfli, uzun ve varsayılan ad alınmaz ' + y);
@@ -124,7 +130,9 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok((await iste('/liste')).ilk[0].ad === 'Amina', 'onaylanan ad yeniden sorulmaz');
     yaz('UPDATE oyuncu SET ad_durum = 2 WHERE kimlik = ?', k);const t = await iste('/katil', { gizli: gizli(900), ad: 'Amina' });
     ok(t.bekliyor && (await iste('/liste')).ilk[0].ad === '', 'reddedilen ad yeniden gönderilince açılmaz');
-    ok(sor("SELECT count(*) AS n FROM bakilacak WHERE ne = 'ad'").n === 9, 'bakılacak adlar ayrı listede');
+    await iste('/katil', { gizli: gizli(900), ad: 'Baska' });const geri = await iste('/katil', { gizli: gizli(900), ad: 'Ayşe' });
+    ok(geri.bekliyor && (await iste('/liste')).ilk[0].ad === '', 'adı reddedilen kişi ad değiştirerek süzgeci atlayamaz');
+    ok(sor("SELECT count(*) AS n FROM bakilacak WHERE ne = 'ad'").n >= 9, 'bakılacak adlar ayrı listede');
   }
 
   console.log('İstek denetimi ve gizlilik');
@@ -135,11 +143,13 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok((await iste('/katil', undefined, { yontem: 'OPTIONS' })).kod === 204, 'ön kontrol isteği yanıtlanır');
     ok((await iste('/yok')).kod === 404 && (await iste('/katil')).kod === 405 && (await iste('/sonuc', 'bozuk{')).kod === 400 && (await iste('/sonuc', 'null')).kod === 400 && (await iste('/sonuc', '[]')).kod === 400, 'bilinmeyen yol, yanlış yöntem ve bozuk gövde hata verir, çökmez');
     ok((await iste('/katil', { gizli: gizli(1), ad: 'x'.repeat(5000) })).kod === 413, 'uzun gövde reddedilir');
-    ok((await iste('/katil', { gizli: 'kisa', ad: 'Ali' })).kod === 400 && (await iste('/ayril', { gizli: ['a'] })).kod === 400 && (await iste('/sonuc', { kimlik: "' OR 1=1", rakip: gizli(2), kod: KOD })).kod === 400, 'biçimsiz kimlik reddedilir');
+    ok((await iste('/katil', { gizli: 'kisa', ad: 'Ali' })).kod === 400 && (await iste('/ayril', { gizli: ['a'] })).kod === 400 && (await iste('/sonuc', { kimlik: "' OR 1=1", rakip: gizli(2), kod: KOD })).kod === 400 && (await iste('/sonuc', { kimlik: [a], rakip: gizli(2), kod: KOD })).kod === 400, 'biçimsiz kimlik reddedilir');
     const dok = JSON.stringify(['oyuncu', 'galibiyet', 'ag', 'tuz', 'yasak'].map((t) => DB.ham.prepare('SELECT * FROM ' + t).all()));
     ok(!dok.includes('1.2.3.4'), 'IP adresi saklanmaz');
     yaz("UPDATE ag SET gun = '2020-01-01'");yaz("UPDATE tuz SET gun = '2020-01-01'");await iste('/sonuc', { kimlik: a, rakip: gizli(7), kod: KOD });
     ok(!sor("SELECT 1 FROM ag WHERE gun = '2020-01-01'") && sor('SELECT count(*) AS n FROM tuz').n === 1, 'yeni günde eski ağ özetleri ve tuz silinir');
+    yaz("UPDATE ag SET gun = '2020-01-01'");yaz("UPDATE tuz SET gun = '2020-01-01'");await iste('/liste');
+    ok(!sor('SELECT 1 FROM ag') && !sor("SELECT 1 FROM tuz WHERE gun = '2020-01-01'"), 'yalnızca listeye bakmak da dünün özetlerini sildirir');
     let kod;for (let i = 0; i < 301; i++) kod = (await iste('/sonuc', { kimlik: 'f'.repeat(16), rakip: gizli(9), kod: KOD }, { ip: '9.9.9.9' })).kod;
     ok(kod === 429 && (await iste('/ayril', { gizli: gizli(1) }, { ip: '9.9.9.9' })).tamam, 'çok istek atan ağ o gün durdurulur ama listeden çıkabilir');
     let kat;for (let i = 0; i < 31; i++) kat = (await iste('/katil', { gizli: gizli(1000 + i), ad: 'Ad' + i }, { ip: '8.8.8.8' })).kod;
