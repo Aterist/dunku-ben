@@ -14,6 +14,7 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
  ok(man.includes(`android:host="${site}"`)&&man.includes(`android:pathPrefix="${yol.slice(0,-1)}"`),'düello bağlantısının adresi uygulamaya tanıtılmış');
  const dis=[...new Set([...html.matchAll(/https?:\/\/([a-z0-9.-]+)/g)].map(m=>m[1]))].filter(h=>h!=='www.w3.org');
  ok(dis.every(h=>[site,sira,yazi].includes(h)),'oyun uygulamanın tanımadığı bir adrese gitmiyor: '+dis.join(', '));
+ ok(/get ac\(\)\{return ac\}/.test(html),'uygulama arka planda sesi durdurabiliyor (__t.ac)');
  console.log('Yazı tipleri uygulamanın içinde');
  const ist=/fonts\.googleapis\.com\/css2\?([^"]*)"/.exec(html)[1].split('&').filter(p=>p.startsWith('family=')).map(p=>p.slice(7).split(':wght@'));
  for(const [ad,kal] of ist)for(const k of kal.split(';'))for(const h of ['ğ','a']){const c=h.codePointAt(0);

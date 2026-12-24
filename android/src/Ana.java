@@ -10,6 +10,7 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.DisplayCutout;
 import android.view.View;
@@ -25,6 +26,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -46,6 +48,7 @@ public class Ana extends Activity {
  private WebView web;
  private ValueCallback<Uri[]> bekleyen;
  private boolean kamera, hazir;
+ private long durdu;
 
  @Override protected void onCreate(Bundle b) {
   super.onCreate(b);
@@ -57,7 +60,9 @@ public class Ana extends Activity {
   kenarlar();
   tamEkran();
   if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
-  kur(ADRES + duello(getIntent()));
+  // Android uygulamayı bellekten atıp yeniden kurarsa ilk açılıştaki düello bağlantısı bir daha işlenmesin
+  boolean yeni = b == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0;
+  kur(ADRES + (yeni ? duello(getIntent()) : ""));
  }
 
  private void kur(String adres) {
@@ -170,6 +175,10 @@ public class Ana extends Activity {
  @Override protected void onActivityResult(int istek, int sonuc, Intent veri) {
   super.onActivityResult(istek, sonuc, veri);
   if (istek != RESIM) return;
+  if (bekleyen == null) { // kamera açıkken Android uygulamayı bellekten atmış
+   if (sonuc == RESULT_OK) Toast.makeText(this, R.string.tekrar, Toast.LENGTH_LONG).show();
+   return;
+  }
   if (sonuc != RESULT_OK) resimVer(null);
   else if (!kamera) resimVer(veri == null ? null : veri.getData());
   else {
@@ -199,6 +208,7 @@ public class Ana extends Activity {
  // Arka planda ses çalmasın. Süren run'ı oyunun kendisi duraklatır.
  @Override protected void onStop() {
   super.onStop();
+  durdu = SystemClock.elapsedRealtime();
   web.evaluateJavascript("window.__t&&__t.ac&&__t.ac.suspend()", null);
   web.onPause();
  }
@@ -207,6 +217,11 @@ public class Ana extends Activity {
   super.onStart();
   web.onResume();
   web.evaluateJavascript("window.__t&&__t.ac&&__t.ac.resume()", null);
+  // Oyun bekleyen düello sonuçlarını sayfa açılırken gönderir. Uygulama günlerce açık kalabildiği için menüye dönüşte sayfa yenilenir.
+  if (hazir && bekleyen == null && durdu > 0 && SystemClock.elapsedRealtime() - durdu > 60000)
+   web.evaluateJavascript("window.__t&&__t.mode==='menu'&&document.getElementById('face').hidden", new ValueCallback<String>() {
+    @Override public void onReceiveValue(String y) { if ("true".equals(y)) { hazir = false; web.reload(); } }
+   });
  }
 
  @Override public void onWindowFocusChanged(boolean odak) {
@@ -221,7 +236,7 @@ public class Ana extends Activity {
    c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
    c.hide(WindowInsets.Type.systemBars());
   } else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
-   | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+   | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
  }
 
  // Kamera deliği ve klavye oyunun üstünü kapatmasın

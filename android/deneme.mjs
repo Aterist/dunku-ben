@@ -89,6 +89,8 @@ try {
   sh(`am force-stop ${PAKET}`); baglantiyla(ADRES + '#' + kod); await baglan();
   ok(await bekle(() => js('window.__t&&__t.D&&__t.D.name==="Ali"')), 'uygulama kapalıyken bağlantı düelloyla açtı');
   await js('document.getElementById("leave").click()');
+  sh('input keyevent HOME'); await wait(1500); sh(`am kill ${PAKET}`); await wait(1000); const oldu = !sh(`pidof ${PAKET} || true`); ac(); await baglan(); await bekle(() => js('window.__t&&__t.mode==="menu"')); await wait(500);
+  ok(oldu && await js('!__t.D'), 'Android uygulamayı bellekten atınca bırakılan düello geri gelmedi');
 
   console.log('Kopyala ve yapıştır');
   await js('(()=>{__t.S.rival={w:"civi",b:{zehir:1},gen:1,hp:3000};const e=document.getElementById("nick");e.value="Deneme";e.dispatchEvent(new Event("input"));document.getElementById("toMenu").click()})()');

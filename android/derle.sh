@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 CIKTI=$(realpath -m "${CIKTI:-cikti}"); GECICI=$(mktemp -d)
-mkdir -p "$CIKTI" "$GECICI"/{sinif,dex}
+mkdir -p "$CIKTI" "$GECICI"/{sinif,dex,r}
 PAKET=io.github.aterist.dunkuben; AD=Dunku-Ben
 cp -r res assets "$GECICI/"; cp ../index.html "$GECICI/assets/"
 if [ "${DENEME:-}" = 1 ]; then
@@ -22,8 +22,8 @@ if [ "${HATA_AYIKLA:-}" = 1 ]; then AD=$AD-hata; fi
 sed "s/PAKET\.foto/$PAKET.foto/" AndroidManifest.xml > "$GECICI/AndroidManifest.xml"
 "$BUILD_TOOLS/aapt2" compile --dir "$GECICI/res" -o "$GECICI/res.zip"
 "$BUILD_TOOLS/aapt2" link -I "$ANDROID_JAR" --manifest "$GECICI/AndroidManifest.xml" -A "$GECICI/assets" --rename-manifest-package "$PAKET" \
-  --version-code "$SURUM" --version-name "1.0.$SURUM" ${HATA_AYIKLA:+--debug-mode} -o "$GECICI/ham.apk" "$GECICI/res.zip"
-javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$ANDROID_JAR" -d "$GECICI/sinif" src/*.java
+  --version-code "$SURUM" --version-name "1.0.$SURUM" ${HATA_AYIKLA:+--debug-mode} --java "$GECICI/r" -o "$GECICI/ham.apk" "$GECICI/res.zip"
+javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$ANDROID_JAR" -d "$GECICI/sinif" src/*.java $(find "$GECICI/r" -name R.java)
 "$BUILD_TOOLS/d8" --release --min-api 26 --lib "$ANDROID_JAR" --output "$GECICI/dex" $(find "$GECICI/sinif" -name '*.class')
 (cd "$GECICI/dex" && zip -q ../ham.apk classes.dex)
 "$BUILD_TOOLS/zipalign" -f 4 "$GECICI/ham.apk" "$GECICI/hizali.apk"

@@ -1,2 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="ad">Dünkü Ben</string></resources>
+<resources><string name="ad">Dünkü Ben</string>
+ <string name="tekrar">Fotoğraf alınamadı, bir daha dene.</string></resources>
