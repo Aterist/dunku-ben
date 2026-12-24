@@ -566,7 +566,7 @@ function weapon(dt){
 }
 
 // ---------- Açık kapı: rakibin her atışında oyuncunun hemen yanında, gövdesinden geniş bir boşluk kalır ----------
-const KAPI={pay:5,seri:.7,adim:.45,mayin:10}; // gövdeye eklenen pay (px), atış hızının tavanı (1+seri), ardışık halkaların boşluk kayması, yerdeki en çok mayın
+const KAPI={pay:5,seri:.7,adim:.45,mayin:7}; // gövdeye eklenen pay (px), atış hızının tavanı (1+seri), ardışık halkaların boşluk kayması, yerdeki en çok mayın
 const seri=r=>r>1?1+KAPI.seri*(1-Math.exp((1-r)/KAPI.seri)):r; // hız yükseltmeleri üst üste binince atış aralığı sıfıra gitmesin
 // Kapı, rakipten oyuncuya bakan yönün bir yanındadır: duran oyuncu yine vurulur, bir adım yana kayan geçer.
 // Oraya yürüyüp beklemek güvenli olmalı: yolu duvar, sütun, mayın ya da havadaki mermi kesiyorsa öbür yana bakılır; iki yan da doluysa null döner ve rakip atışını bekletir.
@@ -598,7 +598,7 @@ function bossAI(b,dt){
  if(w==='testere'){const n=3+m,rad=80+38*Math.sin(b.ph*1.5);for(let i=0;i<n;i++){const q=b.ang+i*TAU/n,z={x:b.x+Math.cos(q)*rad,y:b.y+Math.sin(q)*rad,r:14};b.bl.push(z);if(dist(z,p)<z.r+p.r-3)hurt(14,'Rakibin bıçağı',1)}
   if(bn&&b.cd<=0){const k=kapi(b);b.cd=k?2.4:.1;if(k)yelpaze(b,k,3+bn,.3,230,9,2.2)}}
  if(w==='dalga'&&b.cd<=0){b.cd=2.5;let g=a+(R()-.5)*2.2;for(let i=0;i<=m;i++){G.fr.push({x:b.x,y:b.y,r:-i*75,g,hit:0});g+=(R()-.5)*2*KAPI.adim}const k=bn&&kapi(b);if(k)for(let i=0;i<2+bn;i++){const q=R()*TAU;if(!kapida(k,q))foeShot(b.x,b.y,q,220,9,2.6,1,i<bn?1:0)}}
- if(w==='mayin'&&b.cd<=0){const k=kapi(b);b.cd=k?1.45:.1;if(k){let y=G.zone.filter(z=>z.k==='mayin').length;for(let i=0;i<3+m;i++){const q=Math.atan2(p.fy,p.fx)+(i?(R()-.5)*2.6:0),l=i?45+R()*90:75;let x=p.x+Math.cos(q)*l,v=p.y+Math.sin(q)*l;if(Math.hypot(x-k.x,v-k.y)<27+p.r+KAPI.pay){x=2*p.x-x;v=2*p.y-v}if(y++<KAPI.mayin)G.zone.push({x:clamp(x,15,W-15),y:clamp(v,15,W-15),r:27,t:.7,life:2.8,k:'mayin'})}yelpaze(b,k,3+m,.2,245,11,2.6);sfx('uyari',.2)}}
+ if(w==='mayin'&&b.cd<=0){const k=kapi(b);b.cd=k?1.65:.1;if(k){let y=G.zone.filter(z=>z.k==='mayin').length;for(let i=0;i<2+m;i++){const q=Math.atan2(p.fy,p.fx)+(i?(R()-.5)*2.6:0),l=i?45+R()*90:75;let x=p.x+Math.cos(q)*l,v=p.y+Math.sin(q)*l;if(Math.hypot(x-k.x,v-k.y)<27+p.r+KAPI.pay){x=2*p.x-x;v=2*p.y-v}if(y++<KAPI.mayin)G.zone.push({x:clamp(x,15,W-15),y:clamp(v,15,W-15),r:27,t:.7,life:2.8,k:'mayin'})}yelpaze(b,k,3+m,.2,245,11,2.6);sfx('uyari',.2)}}
  b.sx=(b.sx??2.5)-dt*hiz*don;
  if(b.sx<=0){b.sx=3.4;
   if(rl('zincir'))for(let i=0;i<rl('zincir');i++)G.zone.push({x:p.x+(i?R()*200-100:0),y:p.y+(i?R()*200-100:0),r:46,t:.85,k:'yildirim'});
