@@ -123,7 +123,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
   <div id="foes"></div>
  </div>
  <details class="fold" id="topD"><summary data-t>Düello sıralaması</summary>
-  <small data-t>Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Aynı kişi bir kez sayılır.</small>
+  <small data-t>Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Aynı kişi bir kez sayılır. Seninle aynı internetten yenilen, elle onaylanana kadar sayılmaz.</small>
   <div id="topL"></div><small id="topMe" role="status"></small>
   <div><small id="topOk" data-t>Takma adın ve düello galibiyetlerin herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.</small>
    <label for="topN" style="display:block;margin:12px 0 4px" data-t>Listede görünecek takma ad</label><input id="topN" maxlength="12" autocomplete="off" placeholder="Takma adın" data-tp>
@@ -280,7 +280,7 @@ const EN={
  'Bu senin kendi bağlantın':'This is your own link','Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.':'To send you their own build, your friend has to beat yours and tap "Send rematch" at the end. You can still play against yourself.',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
  'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
- 'Düello sıralaması':'Duel leaderboard',"Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Aynı kişi bir kez sayılır.":'When someone opens your link and loses the final to your build, you get a win. The same person counts once.',
+ 'Düello sıralaması':'Duel leaderboard',"Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Aynı kişi bir kez sayılır. Seninle aynı internetten yenilen, elle onaylanana kadar sayılmaz.":'When someone opens your link and loses the final to your build, you get a win. The same person counts once. Someone who loses on the same internet as you does not count until approved by hand.',
  "Takma adın ve düello galibiyetlerin herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.":"Your nickname and duel wins are visible to everyone and stored on Cloudflare. Don't use your real name. You can leave the list at any time.",
  'Listede görünecek takma ad':'Nickname shown on the list','Takma adın':'Your nickname','Listeye katıl':'Join the list','Adı değiştir':'Change name','Listeden çık':'Leave the list','Emin misin? Galibiyetlerin silinir':'Sure? Your wins will be deleted',
  'Oyuncu':'Player','Liste yükleniyor':'Loading the list','Liste şu an açılamadı, sonra yeniden dene.':'The list could not be opened, try again later.','Liste henüz boş, ilk sırayı sen alabilirsin.':'The list is still empty, the top spot could be yours.',
@@ -346,8 +346,8 @@ async function copy(t,btn,ok){
  const a=document.createElement('textarea');a.className='out';a.readOnly=true;a.value=t;a.setAttribute('aria-label',L('Kopyalanacak metin'));
  if(!done){btn.after(a);a.focus();a.select();a.setSelectionRange(0,t.length);try{done=document.execCommand('copy')}catch{}if(done)a.remove()}
  btn.textContent=done?ok:L('Alttaki metne uzun basıp kopyala')}
-const send=btn=>copy(L('Dünkü Ben: build\'imi yenebilir misin? ')+URL0+'#'+enc(S.rival),btn,L('Kopyalandı, arkadaşına yapıştır'));
-const sendRem=btn=>{const r=G.rem,o=G.rv,f=o.id&&S.foes[o.id];
+const send=btn=>{agBildir();copy(L('Dünkü Ben: build\'imi yenebilir misin? ')+URL0+'#'+enc(S.rival),btn,L('Kopyalandı, arkadaşına yapıştır'))};
+const sendRem=btn=>{const r=G.rem,o=G.rv,f=o.id&&S.foes[o.id];agBildir();
  copy(L("Dünkü Ben: {0}, build'ini yendim (süre {1}).",o.name,fmt(r.t))+(f?L(' Skor {0}-{1}.',f.me,f.them):'')+L(' Rövanş? ')+URL0+'#'+enc(r,f?{to:o.id,t:r.t,me:f.me,them:f.them}:null),btn,L('Kopyalandı, arkadaşına yapıştır'))};
 
 // ---------- Düello sıralaması: sunucu/worker.mjs ile konuşur. Sunucu kapalıysa oyun bundan etkilenmez ----------
@@ -363,6 +363,8 @@ const kodYap=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(c=>c.toStri
 // Yanıtı ve durumunu döndürür; ağ yoksa ya da 8 saniyede yanıt gelmezse durum 0
 async function sor(yol,g){const c=new AbortController(),z=setTimeout(()=>c.abort(),8000);
  try{const y=await fetch(SIRA+yol,{signal:c.signal,...(g&&{method:'POST',body:JSON.stringify(g),keepalive:true})});return{...await y.json(),durum:y.status}}catch{return{durum:0}}finally{clearTimeout(z)}}
+// Listedeysen sunucu bugünkü ağını bilir: gizli pencereden ya da ikinci cihazdan kendine yenilmek sayılmasın
+const agBildir=()=>{const l=sira().liste;if(l?.k)sor('/ben',{gizli:l.g})};
 let yolda=false;
 async function bosalt(){if(yolda)return;yolda=true;
  try{while(sira().bekle.length){const q=T.bekle[0],y=await sor('/sonuc',q);if(!y.durum||y.durum===429||y.durum>=500)break;siraYaz(t=>{t.bekle=t.bekle.filter(e=>e.kimlik!==q.kimlik||e.kod!==q.kod)})}}finally{yolda=false}}
@@ -1107,7 +1109,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(G&&mode!=='menu')try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
  requestAnimationFrame(loop)}
 menu();loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu()}}catch{}
-requestAnimationFrame(loop);bosalt();
+requestAnimationFrame(loop);bosalt();agBildir();
 window.__t={set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},set S(v){S=v},get mode(){return mode},draw,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,hit,hurt,sched,AUD,MU,heat};
 }
 </script></body></html>
