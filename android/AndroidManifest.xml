@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sürüm numarası ve paket adı derle.sh'de verilir. İzin yalnızca internet: düello sıralaması için. Kamera, telefonun kendi kamera uygulamasıyla açılır. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.aterist.dunkuben">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+ <!-- allowBackup kapalı: oyun "fotoğrafın aslı hep bu cihazda kalır" diyor -->
+ <application android:label="@string/ad" android:icon="@mipmap/simge" android:theme="@style/Oyun" android:allowBackup="false" android:usesCleartextTraffic="false" android:appCategory="game">
+  <activity android:name="io.github.aterist.dunkuben.Ana" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+   android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|locale|layoutDirection|fontScale">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+   <!-- Düello bağlantıları -->
+   <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
+    <data android:scheme="https" android:host="aterist.github.io" android:pathPrefix="/dunku-ben"/></intent-filter>
+  </activity>
+  <provider android:name="io.github.aterist.dunkuben.Foto" android:authorities="PAKET.foto" android:exported="false" android:grantUriPermissions="true"/>
+ </application>
+</manifest>

@@ -23,7 +23,7 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 
 | Komut | Ne yapar | Süre |
 |---|---|---|
-| `npm test` | Oyun, simülasyon ve sunucu testleri | ~40 sn |
+| `npm test` | Oyun, simülasyon, sunucu ve Android kabuğu testleri | ~40 sn |
 | `npm run sim` | Kısa simülasyon (406 run), `sim/rapor.md` ve `sim/rapor.json` yazar | ~8 dk (2 çekirdek) |
 | `npm run sim:uzun` | Uzun simülasyon (1880 run), `sim/uzun/` altına yazar | ~40 dk |
 | `npm run sim:esik` | `sim/rapor.json`'u `sim/esikler.json` ile denetler; yeni ihlalde hata verir | anında |
@@ -43,7 +43,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - **Testler geçmeden yayın olmaz.** `.github/workflows/pages.yml` içindeki `deploy` işi `test` işine bağlı kalır.
 - **Denge sayısı değiştiren iş ile başka iş aynı PR'da olmaz.** Özellik PR'ı sayıya dokunmak zorundaysa bunu planda söyle.
 - **Rakibin uzak atışlarında neredeyse her zaman bir açık kapı kalır** (110 px'ten uzakta; üst üste binen atışlarda %5 kadarı kapanabilir, dibindeki atıştan tepki süresinde kaçılmaz). Yeni bir rakip atışı `kapi` ve `yelpaze` ile yazılır; `tests/kapi.test.js` en üst yükseltmelerde de denetler.
-- **Android APK kapsam dışı**, final sürümde yapılacak.
+- **Android uygulaması `android/` içindedir ve oyunu değiştirmeden sarar.** `index.html`'e uygulamaya özel kod ekleme; oyun yeni bir internet adresi ya da yazı tipi kullanırsa `android/` da güncellenir (`tests/android.test.js` denetler). İmza anahtarı ve parolası depoya asla girmez. Uygulamanın paket adı ve imzası değişmez, değişirse telefondaki sürüm güncellenemez.
 
 ## Simülasyonu okurken
 
@@ -69,4 +69,6 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
 - `sunucu/`: düello sıralamasının Cloudflare sunucusu (`worker.mjs`), veritabanı (`sema.sql`), kurulum ve temizlik (`README.md`). Oyunla birlikte yayınlanmaz, ayrı yayınlanır.
 - `tests/sunucu.test.js`: sunucu testleri (sayma, hile ve ad süzgeci, gizlilik, oyunla uyum) ve oyunun sunucuyla birlikte denendiği testler (katılma, bağlantı, sonuç gönderme, panel).
+- `android/`: Android uygulaması (`src/Ana.java`), derleme (`derle.sh`), sanal telefon denemesi (`deneme.mjs`), açıklama (`README.md`). `tests/android.test.js`: uygulamanın oyunla uyumu.
+- `.github/workflows/apk.yml`: PR'da sanal telefon denemesi, `main`'de imzalı APK'yı Releases'e koyma.
 - `.github/workflows/pages.yml`: test ve yayın. `.github/workflows/denge.yml`: PR'da kısa simülasyon ve fark yorumu; elle uzun simülasyon.
