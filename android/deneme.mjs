@@ -6,7 +6,7 @@ const [, , APK, EKRAN] = process.argv, PAKET = 'io.github.aterist.dunkuben.denem
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 }), sh = k => adb('shell', k).trim();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0; const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { fails++; console.log('  FAIL ' + m); } };
-const bekle = async (f, sn = 15) => { for (let i = 0; i < sn * 4; i++) { try { const y = await f(); if (y) return y; } catch { } await wait(250); } return null; };
+const bekle = async (f, sn = 15) => { const son = Date.now() + sn * 1000; do { try { const y = await f(); if (y) return y; } catch { } await wait(250); } while (Date.now() < son); return null; };
 mkdirSync(EKRAN, { recursive: true });
 const cek = ad => writeFileSync(`${EKRAN}/${ad}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26 }));
 
@@ -43,7 +43,7 @@ const baglantiyla = u => sh(`am start -W -a android.intent.action.VIEW -c androi
 // Ekrandaki bir düğmeyi adıyla ya da kimliğiyle bulup basar (galeri ve kamera uygulaması için)
 async function uiBas(re, sn = 15) {
   return bekle(() => { const x = sh('uiautomator dump /sdcard/u.xml > /dev/null; cat /sdcard/u.xml'), d = x.split('<node').find(n => re.test(n)), m = d && /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(d);
-    if (!m) return null; sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`); return true; }, sn);
+    if (!m) return null; console.log('     basılan: ' + ['resource-id', 'text', 'content-desc'].map(k => (new RegExp(` ${k}="([^"]*)"`).exec(d) || [])[1]).join(' | ')); sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`); return true; }, sn);
 }
 
 try {
@@ -111,17 +111,18 @@ try {
   cek('6-resim'); sh('mkdir -p /sdcard/Pictures');
   adb('push', `${EKRAN}/6-resim.png`, '/sdcard/Pictures/deneme-yuz.png'); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/deneme-yuz.png > /dev/null'); await wait(2000);
   await dokun('#pickB'); ok(await bekle(() => !onde().includes(PAKET), 8), 'galeri seçici açıldı'); await wait(2500); cek('7-galeri');
-  ok(await uiBas(/deneme-yuz|Photo taken|content-desc="[^"]*(photo|Photo|image|Image)[^"]*"[^>]*clickable="true"|thumbnail/), 'galeriden resim seçildi');
+  let secildi = false; for (let i = 0; i < 4 && !secildi; i++) secildi = await uiBas(/deneme-yuz|Photo taken|content-desc="[^"]*(photo|Photo|image|Image)[^"]*"[^>]*clickable="true"|thumbnail/) && await bekle(() => onde().includes(PAKET), 6);
+  if (!secildi) cek('7-galeri-kaldi'); ok(secildi, 'galeriden resim seçildi');
   ok(await bekle(() => js('!document.getElementById("face").hidden'), 15), 'seçilen resim kırpma ekranına geldi'); await wait(500); cek('8-kirpma');
   geri(); ok(await bekle(() => js('document.getElementById("face").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi kırpma ekranını kapattı');
   await dokun('#snapB'); ok(await bekle(() => /camera/i.test(onde()), 10), 'kamera açıldı'); await wait(4000); cek('9-kamera');
   for (let i = 0; i < 4 && !(await uiBas(/resource-id="[^"]*(shutter_button|done_button)"/, 3) && await bekle(() => onde().includes(PAKET), 6)); i++) await uiBas(/text="(NEXT|Next|While using the app|WHILE USING THE APP|OK)"|resource-id="[^"]*(confirm_button|permission_allow_foreground_only_button|done_button)"/, 3);
   ok(await bekle(() => js('!document.getElementById("face").hidden'), 15), 'çekilen fotoğraf kırpma ekranına geldi'); cek('10-cekilen');
-  await dokun('#faceOk'); await wait(500); ok(await js('!document.getElementById("dropB").hidden||document.getElementById("faceMsg").textContent'), 'yüz karaktere kondu'); await js('document.getElementById("menu").scrollTop=0'); await wait(500); cek('11-yuzlu-menu');
+  await dokun('#faceOk'); await wait(500); ok(await js('!document.getElementById("dropB").hidden'), 'yüz karaktere kondu'); await js('document.getElementById("menu").scrollTop=0'); await wait(500); cek('11-yuzlu-menu');
 
   console.log('İnternet varken sıralama');
-  sh('svc wifi enable; svc data enable'); await bekle(() => /1 received|1 packets received/.test(sh('ping -c 1 -W 2 1.1.1.1 2>&1 || true')), 30); await wait(3000);
-  ok(await js('fetch("https://dunku-ben-liste.pages.dev/liste").then(y=>y.status)') === 200, 'uygulama sıralama sunucusuna ulaştı');
+  sh('svc wifi enable; svc data enable'); 
+  ok(await bekle(() => js('fetch("https://dunku-ben-liste.pages.dev/liste",{signal:AbortSignal.timeout(8000)}).then(y=>y.status===200)'), 90), 'uygulama sıralama sunucusuna ulaştı');
 } catch (e) { fails++; console.log('  FAIL beklenmedik: ' + e.message); try { cek('hata'); } catch { } }
 const cokme = sh(`logcat -d -b crash | grep -A 12 ${PAKET} | head -40 || true`);
 ok(!cokme, 'uygulama hiç çökmedi ' + cokme);

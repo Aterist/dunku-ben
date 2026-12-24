@@ -215,6 +215,10 @@ public class Ana extends Activity {
 
  @Override protected void onResume() {
   super.onResume();
+  surdur();
+ }
+
+ private void surdur() {
   web.onResume();
   web.evaluateJavascript("window.__t&&__t.ac&&__t.ac.resume()", null);
  }
@@ -226,6 +230,7 @@ public class Ana extends Activity {
 
  @Override protected void onStart() {
   super.onStart();
+  surdur(); // galeriden dönen fotoğraf onResume'dan önce gelir, sayfa o an uyanık olmalı
   // Oyun bekleyen düello sonuçlarını sayfa açılırken gönderir. Uygulama günlerce açık kalabildiği için menüye dönüşte sayfa yenilenir.
   if (hazir && bekleyen == null && durdu > 0 && SystemClock.elapsedRealtime() - durdu > 60000)
    web.evaluateJavascript("window.__t&&__t.mode==='menu'&&document.getElementById('face').hidden", new ValueCallback<String>() {
