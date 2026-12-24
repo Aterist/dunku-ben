@@ -113,14 +113,14 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
 
   console.log('Ad süzgeci');
   {
-    const { iste, sor, yaz } = kur();let n = 1;
+    const { iste, sor, yaz } = kur(), say = {};let n = 1;
     const bak = async (ad) => { const r = await iste('/katil', { gizli: gizli(n++), ad });return r.hata || (r.bekliyor ? 'bak' : 'uygun'); };
-    const hepsi = async (l, b) => { const y = [];for (const ad of l) { const s = await bak(ad);if (s !== b) y.push(ad + ':' + s); }return y.join(' '); };
-    let y = await hepsi(['orospu', 'OROSPU', '0r0spu', 'orrrospuu', 'o r o s p u', 'or.os.pu', 'S1kt1r', 'amına koyim', 'Piç', 'aq', 'göt', 'yarrak', 'fuck you', 'F.U.C.K', 'fuuuck', 'n1gger', 'b!tch', 'xXsiktirXx', 'Yarrağım', 'amını', 'amcığa', 'sikim', 'siktiğim', 'siker', 'götünü', 'taşaklı', 'oruspu', 'pezevengi', 'cocksucker', 'ｆｕｃｋ', 'SIKTIR', 'Piçin', 'OÇ'], 'ad_uygunsuz');
+    const hepsi = async (l, b) => { const y = [];for (const ad of l) { say[b] = (say[b] || 0) + 1; const s = await bak(ad);if (s !== b) y.push(ad + ':' + s); }return y.join(' '); };
+    let y = await hepsi(['orospu', 'OROSPU', '0r0spu', 'orrrospuu', 'o r o s p u', 'or.os.pu', 'S1kt1r', 'amına koyim', 'Piç', 'aq', 'göt', 'yarrak', 'fuck you', 'F.U.C.K', 'fuuuck', 'n1gger', 'b!tch', 'xXsiktirXx', 'Yarrağım', 'amını', 'amcığa', 'sikim', 'siktiğim', 'siker', 'götünü', 'taşaklı', 'oruspu', 'pezevengi', 'cocksucker', 'ｆｕｃｋ', 'SIKTIR', 'Piçin', 'OÇ', 'babasiktir', 'anamasiktir', 's i k', 'S.İ.K', 'puştlar', 'amınoğlu', 'orosbu'], 'ad_uygunsuz');
     ok(!y, 'açık küfür, rakamlı, noktalı ve uzatılmış hâli reddedilir ' + y);
-    y = await hepsi(['Ali', 'Işık', 'Aşık Veysel', 'Şık', 'Klasik', 'Bisiklet', 'Nazife', 'Nâzım', 'Epic', 'Gotham', 'Fırat', 'Betül', 'Çağrı', 'İbrahim', 'Can34', 'Peacock', 'Picasso', 'Malik', 'Amir', 'Kampüs', 'Naziye', 'Adamkaya', 'Tamkan', 'Adamcık', 'Camcık', 'Akşamına', 'Sıktım', 'Sıkıştım', 'Eksiktir', 'Götür', 'Sikke', 'Siklon', 'Damla', 'Hamit', 'Samet', 'Emin', 'Yasin', 'Pınar', 'Pikachu', 'Kaşık', 'Isparta', 'Klasiktir', 'Şamil', 'Oçal', 'Ö.Ç.', 'Ram Çıkar', 'José', 'Ayşe-Gül', 'Dr. Ömer', 'Eksik'], 'uygun');
+    y = await hepsi(['Ali', 'Işık', 'Aşık Veysel', 'Şık', 'Klasik', 'Bisiklet', 'Nazife', 'Nâzım', 'Epic', 'Gotham', 'Fırat', 'Betül', 'Çağrı', 'İbrahim', 'Can34', 'Peacock', 'Picasso', 'Malik', 'Amir', 'Kampüs', 'Naziye', 'Adamkaya', 'Tamkan', 'Adamcık', 'Camcık', 'Akşamına', 'Sıktım', 'Sıkıştım', 'Eksiktir', 'Götür', 'Sikke', 'Siklon', 'Damla', 'Hamit', 'Samet', 'Emin', 'Yasin', 'Pınar', 'Pikachu', 'Kaşık', 'Isparta', 'Klasiktir', 'Şamil', 'Oçal', 'Ö.Ç.', 'Ram Çıkar', 'Götze', 'Cananım', 'Eksikler', 'José', 'Ayşe-Gül', 'Dr. Ömer', 'Eksik'], 'uygun');
     ok(!y, 'masum adlar takılmaz ' + y);
-    y = await hepsi(['Amina', 'Nazi', 'pic', 'Scunthorpe', 'orspu', 'picler', 'GOT', 'SIKI', 'O.Ç.', 'A.Q.', 'skm', 'Ananı', 'nazikpenis', 'nazimamk', 'ꜰᴜᴄᴋ', 'admin', 'Алекс', 'Ali🔥', 'or\u043espu'], 'bak');
+    y = await hepsi(['Amina', 'Nazi', 'pic', 'Scunthorpe', 'orspu', 'picler', 'Sikorski', 'sikinti', 'Ananı', 'GOT', 'SIKI', 'O.Ç.', 'A.Q.', 'skm', 'nazikpenis', 'nazimamk', 'ꜰᴜᴄᴋ', 'admin', 'Алекс', 'Ali🔥', 'or\u043espu'], 'bak');
     ok(!y, 'sınırda kalan adlar bakılacaklara düşer ' + y);
     y = await hepsi(['', 'a', '🔥🔥', 'Arkadaşın', 'ARKADAŞIN', 'Your friend', 'onüçharfliad1', null, 5], 'ad_kisa');
     ok(!y, 'boş, tek harfli, uzun ve varsayılan ad alınmaz ' + y);
@@ -132,7 +132,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok(t.bekliyor && (await iste('/liste')).ilk[0].ad === '', 'reddedilen ad yeniden gönderilince açılmaz');
     await iste('/katil', { gizli: gizli(900), ad: 'Baska' });const geri = await iste('/katil', { gizli: gizli(900), ad: 'Ayşe' });
     ok(geri.bekliyor && (await iste('/liste')).ilk[0].ad === '', 'adı reddedilen kişi ad değiştirerek süzgeci atlayamaz');
-    ok(sor("SELECT count(*) AS n FROM bakilacak WHERE ne = 'ad'").n >= 9, 'bakılacak adlar ayrı listede');
+    ok(sor("SELECT count(*) AS n FROM bakilacak WHERE ne = 'ad'").n === say.bak + 1, 'bakılacak adlar ayrı listede');
   }
 
   console.log('İstek denetimi ve gizlilik');

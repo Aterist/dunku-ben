@@ -31,13 +31,13 @@ function buildUygun(kod) {
 // ---------- Ad süzgeci ----------
 // red: listeye alınmaz. bak: listede "Oyuncu" görünür, oyunun sahibi bakar. Emin olunmayan her şey "bak" olur.
 // Turkce: Türkçe harfleri duran hâlde aranır, çünkü sık/sik, aşık/asik gibi çiftleri yalnızca harf ayırır. Duz: harfler sadeleşmiş hâlde aranır.
-const RED_TURKCE = /^(s+i+k+(?!k*e*$|ke|l)|a+m+ı+n+[ıa]|a+m+c+[ıi]+[kğ]|g+ö+t+(?!ü+r)|p+i+ç|o+ç+$)|s+i+k+(t+i+[rmğg]|e+r+i+m|e+y+i+m|e+c+e|i+y+i+m|i+[şs]|m+e+k)/;
-const RED_DUZ = ['orospu', 'oruspu', 'aminako', 'yarrak', 'yarrag', 'gotveren', 'gotlek', 'pezevenk', 'pezeveng', 'kahpe', 'kaltak', 'yavsak', 'serefsiz', 'gavat', 'ibne', 'tasak',
+const RED_TURKCE = /^(s+i+k+(?!k*e+$)(e+[rymc]|t+i|i+[mşyk]|m|$)|a+m+ı+n|a+m+c+[ıi]+[kğ]|g+ö+t+(?!ü+r|z|h)|p+i+ç|o+ç+$)|p+u+ş+t|s+i+k+(t+i+[rmğg]|e+r+i+m|e+y+i+m|e+c+e|i+y+i+m|i+[şs]|m+e+k)/;
+const RED_DUZ = ['orospu', 'oruspu', 'orosbu', 'aminako', 'yarrak', 'yarrag', 'gotveren', 'gotlek', 'pezevenk', 'pezeveng', 'kahpe', 'kaltak', 'yavsak', 'serefsiz', 'gavat', 'ibne', 'tasak',
   'fuck', 'motherf', 'asshole', 'bitch', 'nigger', 'nigga', 'faggot', 'whore', 'pussy', 'blowjob', 'cocksuck', 'hitler', 'porno'];
 const RED_TEK = ['amk', 'amq', 'aq', 'pust', 'cunt', 'cock', 'shit', 'slut', 'rape', 'rapist', 'penis', 'porn', 'fag'];
-const BAK_DUZ = ['amk', 'orsp', 'picler', 'vajina', 'sokam', 'sokayi', 'amina', 'amcik', 'amcig', 'siktir', 'siker', 'sikey', 'sikik', 'orosp', 'anani', 'gotver', 'nazi', 'cunt', 'shit', 'penis', 'vagina', 'porn', 'rapist', 'yarak', 'yarag', 'surtuk', 'fahise', 'terorist', 'admin', 'moderator', 'yonetici'];
+const BAK_DUZ = ['amk', 'orsp', 'picler', 'vajina', 'sokam', 'sokayi', 'amina', 'amcik', 'amcig', 'siktir', 'siker', 'sikey', 'sikik', 'orosp', 'gotver', 'nazi', 'cunt', 'shit', 'penis', 'vagina', 'porn', 'rapist', 'yarak', 'yarag', 'surtuk', 'fahise', 'terorist', 'admin', 'moderator', 'yonetici'];
 const BAK_TEK = ['sik', 'niga', 'fuk', 'fuq', 'siki', 'sikim', 'skm', 'skrm', 'sktr', 'skerim', 'got', 'gotu', 'gotum', 'gotun', 'gotunu', 'pic', 'pici', 'oc', 'am', 'ami', 'amini', 'amin', 'mal', 'gerizekali', 'salak', 'pkk', 'isis', 'isid', 'feto', 'kkk', 'sex', 'seks', 'anal', 'anus', 'mk', 'mq', 'mod', 'dick'];
-const MASUM_TURKCE = /(ek|kla|ba|ma|be)sik|[ıaâ]?şık|sıkı(?!m)/g;                       // eksik, klasik, ışık, âşık, sıkı
+const MASUM_TURKCE = /^(ek|kla)sik|[ıaâ]?şık|sıkı(?!m)/g; // eksik, klasik, ışık, âşık, sıkı
 const MASUM_DUZ = /naz(?=i[fklmry])|aksam|adam|damc|camc|tam(?=ka)|sikis/g;              // Nazif, Naziye, akşam, adamcık, camcı, Tamkan, sıkış
 const RAKAM = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', 9: 'g', '@': 'a', $: 's', '!': 'i', '|': 'i', '€': 'e' };
 const HARF = { ı: 'i', ğ: 'g', ş: 's', ç: 'c', ö: 'o', ü: 'u' }, OZEL = { ß: 'ss', æ: 'ae', ø: 'o', đ: 'd', ł: 'l' };
@@ -46,7 +46,7 @@ const turkce = (t) => [...kucuk(t)].map((c) => RAKAM[c] ?? OZEL[c] ?? (HARF[c] ?
 const duz = (t) => [...t].map((c) => HARF[c] ?? c).join('');
 // "orrrospu" gibi uzatmalar da yakalansın: her harf bir ya da daha çok kez geçebilir, çift harf en az iki kez
 const kalip = (l) => l.map((k) => k.replace(/(.)\1*/g, (h, c) => c + (h.length > 1 ? '{2,}' : '+'))).join('|');
-const redDuz = new RegExp(kalip(RED_DUZ) + '|^(?:' + kalip(RED_TEK) + ')$'), bakDuz = new RegExp(kalip(BAK_DUZ) + '|^(?:' + kalip(BAK_TEK) + ')$');
+const redDuz = new RegExp(kalip(RED_DUZ) + '|^(?:' + kalip(RED_TEK) + ')$'), bakDuz = new RegExp('^anani|' + kalip(BAK_DUZ) + '|^(?:' + kalip(BAK_TEK) + ')$');
 const kotu = (t) => RED_TURKCE.test(t.replace(MASUM_TURKCE, 'x')) || redDuz.test(duz(t));
 
 // Tam genişlikli harfleri düzeltir, görünmez karakterleri atar, boşlukları toplar
@@ -55,9 +55,9 @@ function adBak(ad) {
   if ([...ad].length > 12 || [...ad].filter((c) => /[\p{L}\p{N}]/u.test(c)).length < 2) return 'uzunluk';
   if (/^arkada[sş][iı]n$|^your friend$/.test(kucuk(ad))) return 'uzunluk'; // adını yazmamış oyuncuya oyunun verdiği ad
   const kelime = turkce(ad).split(/[^\p{L}]+/u).filter(Boolean), butun = kelime.join('');
-  const aralikli = kelime.length > 1 && butun.length > 3 && kelime.every((k) => k.length <= 2); // "o r o s p u"; "A. Q." ise ad kısaltması olabilir
+  const aralikli = kelime.length > 1 && (kelime.length > 2 || butun.length > 3) && kelime.every((k) => k.length <= 2); // "o r o s p u"; "A. Q." ise ad kısaltması olabilir
   if (kelime.some(kotu) || (aralikli && kotu(butun))) return /I/.test(ad) && !/ı|İ/.test(ad) && !kelime.some((k) => redDuz.test(duz(k)) || /sikt[iı]r|siker/.test(k)) ? 'bak' : 'red'; // büyük I hem ı hem i olabilir: SIKI
-  if (kelime.some((k) => bakDuz.test(duz(k.replace(MASUM_TURKCE, 'x')).replace(MASUM_DUZ, 'x'))) || (kelime.length > 1 && kotu(butun))) return 'bak';
+  if (kelime.some((k) => /^sik(?!k?e$|l)/.test(k) || bakDuz.test(duz(k.replace(MASUM_TURKCE, 'x')).replace(MASUM_DUZ, 'x'))) || (kelime.length > 1 && kotu(butun))) return 'bak';
   if (/[^a-zA-Z0-9\u00c0-\u017f ._\-'!?*+&]/.test(ad)) return 'bak'; // başka alfabe, simge, süslü harf
   return 'uygun';
 }
@@ -166,7 +166,7 @@ async function cevapla(istek, env) {
   if (url.pathname === '/liste' && istek.method === 'GET') {
     // Dünden kalan ağ özeti varsa listeye bakmak da sildirir
     const gun = bugun(Date.now());
-    if (await db.prepare('SELECT 1 FROM tuz WHERE gun < ? LIMIT 1').bind(gun).first()) await gunTuzu(db, gun, true);
+    if (await db.prepare('SELECT 1 FROM tuz WHERE gun < ?1 UNION ALL SELECT 1 FROM ag WHERE gun < ?1 LIMIT 1').bind(gun).first()) await gunTuzu(db, gun, true);
     return liste(db, url.searchParams.get('kimlik') || '');
   }
   if (!is) throw new Hata(404, 'yok');
