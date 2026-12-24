@@ -209,6 +209,10 @@ public class Ana extends Activity {
  // onStop değil onPause: Android onStop'u saniyelerce geciktirebiliyor, o sırada oyun arkada oynamaya devam ederdi.
  @Override protected void onPause() {
   super.onPause();
+  if (bekleyen == null) durdur(); // galeri uygulamanın üstünde açılır, seçilen resim sayfa uyanıkken gelmeli
+ }
+
+ private void durdur() {
   web.evaluateJavascript("window.__t&&__t.ac&&__t.ac.suspend()", null);
   web.onPause();
  }
@@ -225,6 +229,7 @@ public class Ana extends Activity {
 
  @Override protected void onStop() {
   super.onStop();
+  durdur();
   durdu = SystemClock.elapsedRealtime();
  }
 

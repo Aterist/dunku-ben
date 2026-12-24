@@ -39,6 +39,7 @@ const ac = (...e) => sh(['am start -W -n', ANA, ...e].join(' '));
 // Ana ekrana çık, sonra Android'in bellek açmak için yaptığı gibi uygulamayı arka planda öldür
 const oldur = () => { sh('input keyevent HOME; sleep 1.5'); const pid = sh(`pidof ${PAKET}`); sh(`run-as ${PAKET} kill -9 ${pid}; sleep 1`); if (sh(`pidof ${PAKET} || true`).split(' ').includes(pid)) throw new Error('uygulama kapanmadı'); };
 const menude = async () => { await baglan(); await bekle(() => js('window.__t&&__t.mode==="menu"')); };
+const durumYaz = async () => { console.log('     önde: ' + onde() + '\n     sayfa: ' + await js('document.visibilityState+", "+__t.mode+", "+document.getElementById("faceMsg").textContent').catch(e => e.message)); return false; };
 const baglantiyla = u => sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${u}' -p ${PAKET}`);
 // Ekrandaki bir düğmeyi adıyla ya da kimliğiyle bulup basar (galeri ve kamera uygulaması için)
 async function uiBas(re, sn = 15) {
@@ -113,11 +114,11 @@ try {
   await dokun('#pickB'); ok(await bekle(() => !onde().includes(PAKET), 8), 'galeri seçici açıldı'); await wait(2500); cek('7-galeri');
   let secildi = false; for (let i = 0; i < 4 && !secildi; i++) secildi = await uiBas(/deneme-yuz|Photo taken|content-desc="[^"]*(photo|Photo|image|Image)[^"]*"[^>]*clickable="true"|thumbnail/) && await bekle(() => onde().includes(PAKET), 6);
   if (!secildi) cek('7-galeri-kaldi'); ok(secildi, 'galeriden resim seçildi');
-  ok(await bekle(() => js('!document.getElementById("face").hidden'), 15), 'seçilen resim kırpma ekranına geldi'); await wait(500); cek('8-kirpma');
+  ok(await bekle(() => js('!document.getElementById("face").hidden'), 15) || await durumYaz(), 'seçilen resim kırpma ekranına geldi'); await wait(500); cek('8-kirpma');
   geri(); ok(await bekle(() => js('document.getElementById("face").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi kırpma ekranını kapattı');
   await dokun('#snapB'); ok(await bekle(() => /camera/i.test(onde()), 10), 'kamera açıldı'); await wait(4000); cek('9-kamera');
   for (let i = 0; i < 4 && !(await uiBas(/resource-id="[^"]*(shutter_button|done_button)"/, 3) && await bekle(() => onde().includes(PAKET), 6)); i++) await uiBas(/text="(NEXT|Next|While using the app|WHILE USING THE APP|OK)"|resource-id="[^"]*(confirm_button|permission_allow_foreground_only_button|done_button)"/, 3);
-  ok(await bekle(() => js('!document.getElementById("face").hidden'), 15), 'çekilen fotoğraf kırpma ekranına geldi'); cek('10-cekilen');
+  ok(await bekle(() => js('!document.getElementById("face").hidden'), 15) || await durumYaz(), 'çekilen fotoğraf kırpma ekranına geldi'); cek('10-cekilen');
   await dokun('#faceOk'); await wait(500); ok(await js('!document.getElementById("dropB").hidden'), 'yüz karaktere kondu'); await js('document.getElementById("menu").scrollTop=0'); await wait(500); cek('11-yuzlu-menu');
 
   console.log('İnternet varken sıralama');
