@@ -89,15 +89,15 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 <div id="menu" class="ov"><div class="in">
  <div class="lang"><h1 data-t>Dünkü Ben</h1><button id="langB" aria-label="Dil / Language"></button></div>
  <svg class="duel" viewBox="0 0 640 260" role="img" aria-label="Kapüşonlu beyaz oyuncu ve yerden ayağa kalkan mürekkep gölgesi" data-ta>
-  <defs><clipPath id="cm"><circle cx="113" cy="124" r="32"/></clipPath><clipPath id="cr"><circle cx="446" cy="116" r="43"/></clipPath><filter id="ink" x="-10%" y="-10%" width="120%" height="125%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="15"/></filter>
+  <defs><filter id="ink" x="-10%" y="-10%" width="120%" height="125%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="15"/></filter>
   <filter id="wash" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .02" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .04 0 0 0 0 .2 0 0 0 0 .2 .9 .6 0 0 -.45"/></filter></defs>
   <rect width="640" height="260" fill="#3a8c83"/><rect width="640" height="260" filter="url(#wash)"/>
   <g filter="url(#ink)" fill="#0a1c20"><path d="M70 208C170 192 290 216 390 204L556 208Q420 236 260 222Q140 228 70 208Z"/><path transform="translate(592 -32) scale(-1.3 1.18)" d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z"/><circle cx="592" cy="80" r="7"/><circle cx="342" cy="96" r="6"/><circle cx="326" cy="140" r="4"/><circle cx="606" cy="130" r="4"/><circle cx="572" cy="42" r="5"/></g>
   <path filter="url(#ink)" transform="translate(592 -32) scale(-1.3 1.18)" d="M66 156Q44 146 18 160L26 168 14 180Q42 172 64 176ZM60 150Q104 176 150 150L151 168Q104 196 58 168Z" fill="#ff6552"/>
-  <image id="cvRv" x="403" y="73" width="86" height="86" clip-path="url(#cr)" hidden/>
+  <image id="cvRv" x="395" y="48" width="120" height="120" hidden/>
   <g id="cvE2" fill="#ff6552"><path d="M412 100l28 15-3 10q-20-4-25-25zM480 100l-28 15 3 10q20-4 25-25z"/></g>
   <path d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z" fill="#fffef8" stroke="#0a1c20" stroke-width="6" stroke-linejoin="round"/>
-  <circle cx="113" cy="124" r="32" fill="#0a1c20"/><image id="cvMe" x="81" y="92" width="64" height="64" clip-path="url(#cm)" hidden/>
+  <circle id="cvB1" cx="113" cy="124" r="32" fill="#0a1c20"/><image id="cvMe" x="54" y="65" width="100" height="100" hidden/>
   <path d="M66 156Q44 146 18 160L26 168 14 180Q42 172 64 176ZM60 150Q104 176 150 150L151 168Q104 196 58 168Z" fill="#28b8c9" stroke="#0a1c20" stroke-width="5" stroke-linejoin="round"/><g id="cvE1" stroke="#9ff3ff" stroke-width="6" stroke-linecap="round"><path d="M98 118l14 7M138 118l-14 7"/></g>
  </svg>
  <p id="intro"></p>
@@ -309,7 +309,7 @@ function dec(t){const m=/d-([0-4])([0-3]{12}(?:[0-3]{6})?)-(\d{1,3})-([0-9a-z]{2
 const PX=24,B64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_~',TON=['#0a1c20','#5c1f2b','#c2473d','#ff9b80'];
 const pack=a=>{let t='';for(let i=0;i<a.length;i+=3)t+=B64[a[i]*16+a[i+1]*4+a[i+2]];return t};
 const unpack=t=>[...t].flatMap(c=>{const v=B64.indexOf(c);return[v>>4,v>>2&3,v&3]});
-function pixels(t){const c=document.createElement('canvas');c.width=c.height=PX*6;const k=c.getContext('2d');unpack(t).forEach((v,i)=>{k.fillStyle=TON[v];k.fillRect(i%PX*6,(i/PX|0)*6,6,6)});return c}
+function pixels(t){const c=document.createElement('canvas');c.width=c.height=PX*6;const k=c.getContext('2d');unpack(t).forEach((v,i)=>{k.fillStyle=TON[v];k.fillRect(i%PX*6,(i/PX|0)*6,6,6)});c.px=1;return c} // px: 8-bit resim işareti (fuse)
 // Gelen bağlantıyı al: rakibi kaydet, rövanşsa skoru eşitle (iki taraftan büyük olan geçerli, aynı bağlantı iki kez sayılmaz)
 function adopt(d){
  if(d.id&&d.id===S.id){D={...d,own:true};return}
@@ -862,9 +862,9 @@ function figure(o,R0,col,line,eye,fx,fy,mv,img,drip){const w=calm?0:Math.sin(G.t
  {const sc=drip?'#ff6552':'#28b8c9',bk=Math.abs(fx)>.15?-Math.sign(fx):-1,ln=mv?1.5:.75,sy=R0*.2;x.fillStyle=sc;x.strokeStyle=drip?'#040d10':INK;x.lineWidth=Math.max(1.4,R0*.08);
   for(const k of [0,1]){const w2=calm?0:Math.sin(G.t*(mv?14:4)+k*1.3)*R0*.2,ex=bk*R0*(.6+ln*(1-k*.25)),ey=sy+R0*(mv?-.1:.55)+k*R0*.35-fy*R0*.5+w2;x.beginPath();x.moveTo(bk*R0*.45,sy-R0*.12);x.quadraticCurveTo(bk*R0*(.6+ln*.4),sy-R0*.25-w2,ex,ey-R0*.16);x.lineTo(ex-bk*R0*.12,ey+R0*.02);x.lineTo(ex+bk*R0*.02,ey+R0*.2);x.quadraticCurveTo(bk*R0*(.6+ln*.4),sy+R0*.2-w2,bk*R0*.45,sy+R0*.2);x.closePath();x.fill();x.stroke()}
   x.beginPath();x.moveTo(-R0*.8,sy-R0*.14);x.quadraticCurveTo(0,sy+R0*.2,R0*.8,sy-R0*.14);x.lineTo(R0*.8,sy+R0*.14);x.quadraticCurveTo(0,sy+R0*.52,-R0*.8,sy+R0*.14);x.closePath();x.fill();x.stroke()}
- const hx=img?0:fx*R0*.2,hy=-R0*.5+fy*R0*.1,q=img?R0*.72:R0*.55;x.fillStyle=drip?'#040d10':INK;circ(hx,hy,q);x.fill();
- if(img){x.save();x.clip();if(G.flip&&!drip||drip&&fx<0)x.scale(-1,1);x.imageSmoothingEnabled=!(drip&&img.width===PX*6);x.drawImage(img,-q,hy-q,q*2,q*2);x.restore();circ(hx,hy,q);x.strokeStyle=line;x.lineWidth=R0*.1;x.stroke()}
- else{x.strokeStyle=eye;x.lineWidth=R0*.15;x.beginPath();for(const k of [-1,1]){const ex=hx+fx*R0*.1+k*R0*.24;x.moveTo(ex+k*R0*.13,hy-R0*.1);x.lineTo(ex-k*R0*.1,hy+R0*.05)}x.stroke()}
+ const hx=img?0:fx*R0*.2,hy=-R0*.5+fy*R0*(img?.05:.1),q=img?R0*.72:R0*.55;
+ if(img){const e=q*1.25;x.save();if(G.flip&&!drip||drip&&fx<0)x.scale(-1,1);x.drawImage(fuse(img,drip),-e,hy-e,e*2,e*2);x.restore()}
+ else{x.fillStyle=drip?'#040d10':INK;circ(hx,hy,q);x.fill();x.strokeStyle=eye;x.lineWidth=R0*.15;x.beginPath();for(const k of [-1,1]){const ex=hx+fx*R0*.1+k*R0*.24;x.moveTo(ex+k*R0*.13,hy-R0*.1);x.lineTo(ex-k*R0*.1,hy+R0*.05)}x.stroke()}
  x.restore()}
 
 // ---------- Kendi yüzün: 1:1 fotoğraf bu cihazda saklanır. Oyuncu fotoğrafın kendisi, "dünkü sen" onun mürekkep hâli ----------
@@ -878,10 +878,22 @@ function tones(src){ // ışığı dengeler, iki kare döndürür: temiz ve mür
  const px=[],st=n/PX,cell=[];for(let y=0;y<PX;y++)for(let u=0;u<PX;u++){let t=0;for(let i=0;i<st;i++)for(let j2=0;j2<st;j2++)t+=g(l[(y*st+i)*n+u*st+j2]);cell.push(t/st/st)}
  const so=[...cell].sort((u,v)=>u-v),c0=so[PX*PX*.03|0],c1=Math.max(c0+.15,so[PX*PX*.97|0]);cell.forEach((v,i)=>{const dth=([0,2,3,1][(i%PX%2)+((i/PX|0)%2)*2]-1.5)*.1;px.push(clamp(Math.floor(clamp((v-c0)/(c1-c0),0,1)*3.99+dth),0,3))}); // hafif sıralı titreşim, 8-bit dokusu
  return{me,rv,px:pack(px)}}
+// Yüz çerçevesiz oturur: kenarı mürekkebe, mürekkep de başlığa karışır. Resim başına bir kez hazırlanır, her karede yalnızca çizilir.
+// 180'lik karenin ortasındaki 144 yüzdür. [a0,a1]: yarıçapa göre solmanın başladığı ve bittiği yer (1 = yüz karesinin kenarı); a0 küçüldükçe geçiş yumuşar.
+const FUSE=new WeakMap();
+function fuse(img,drip){if(FUSE.has(img))return FUSE.get(img);
+ const n=180,st=img.px?6:1,mk=()=>{const c=document.createElement('canvas');c.width=c.height=n;return c}; // 8-bit yüz piksel piksel solar
+ const soft=(a0,a1,paint)=>{const c=mk(),k=c.getContext('2d'),d=k.createImageData(n,n),at=i=>((i/st|0)+.5)*st/72-1.25;
+  for(let i=0;i<n*n;i++){const u=at(i%n),v=at(i/n|0),a=Math.atan2(v,u),e=1+.04*Math.sin(a*3+1)+.02*Math.sin(a*7+2),t=clamp((a1-Math.hypot(u*1.08,v)/e)/(a1-a0),0,1);d.data[i*4+3]=255*t*t*(3-2*t)}
+  k.putImageData(d,0,0);k.globalCompositeOperation='source-in';paint(k);return c};
+ const c=mk(),k=c.getContext('2d');
+ k.drawImage(soft(.74,1.1,q=>{q.fillStyle=drip?'#040d10':INK;q.fillRect(0,0,n,n)}),0,0);
+ k.drawImage(soft(drip?.66:.55,drip?.98:.95,q=>q.drawImage(img,18,18,144,144)),0,0);
+ FUSE.set(img,c);return c}
 function tile(c,im,a,b,rad,line){c.save();c.beginPath();c.roundRect(a-rad,b-rad,rad*2,rad*2,rad*.5);c.clip();c.drawImage(im,a-rad,b-rad,rad*2,rad*2);c.restore();c.beginPath();c.roundRect(a-rad,b-rad,rad*2,rad*2,rad*.5);c.strokeStyle=line;c.lineWidth=rad*.14;c.stroke()}
 const rivalPic=(d,own)=>own?face&&face.rv:d&&d.img; // rakibin yüzü: kendi build'inse senin mürekkebin, arkadaşınsa bağlantıyla gelen 8-bit yüz
-function faceUI(){const rp=D?rivalPic(D,D.own):face&&face.rv,set=(k,im,ey)=>{const e=$(k);im?e.removeAttribute('hidden'):e.setAttribute('hidden','');e.style.display=im?'':'none';$(ey).style.display=im?'none':'';if(im)try{e.setAttribute('href',im.toDataURL())}catch{}};
- set('cvMe',face&&face.me,'cvE1');set('cvRv',rp,'cvE2');$('meC').hidden=$('dropB').hidden=$('pxRow').hidden=!face;$('faceMsg').textContent=L(faceMsg||'Karakterin sen ol. Fotoğrafın aslı hep bu cihazda kalır.');
+function faceUI(){const rp=D?rivalPic(D,D.own):face&&face.rv,set=(k,im,drip,...ey)=>{const e=$(k);im?e.removeAttribute('hidden'):e.setAttribute('hidden','');e.style.display=im?'':'none';for(const q of ey)$(q).style.display=im?'none':'';if(im)try{e.setAttribute('href',fuse(im,drip).toDataURL())}catch{}};
+ set('cvMe',face&&face.me,false,'cvE1','cvB1');set('cvRv',rp,true,'cvE2');$('meC').hidden=$('dropB').hidden=$('pxRow').hidden=!face;$('faceMsg').textContent=L(faceMsg||'Karakterin sen ol. Fotoğrafın aslı hep bu cihazda kalır.');
  $('eFace').hidden=!face||$('eSend').hidden;for(const k of ['pxB','eFace'])$(k).textContent=L(S.sendFace?'8-bit yüzün bağlantıyla gidiyor':'8-bit yüzün gitmiyor, eklemek için dokun');for(const k of ['pxB','eFace'])$(k).setAttribute('aria-pressed',!!S.sendFace);
  if(face){const c=$('meC').getContext('2d');c.clearRect(0,0,128,128);tile(c,face.me,64,64,57,INK);const p=$('pxC').getContext('2d');p.clearRect(0,0,144,144);tile(p,pixels(face.px),72,72,66,'#ff6552')}}
 function loadFace(){let u=null;try{u=localStorage.getItem(FKEY)}catch{}if(!u||!u.startsWith('data:image/'))return;const im=new Image();im.onload=()=>{try{face=tones(im);faceUI()}catch{}};im.src=u}
