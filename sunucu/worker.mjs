@@ -1,6 +1,7 @@
 // Dünkü Ben düello sıralaması: Cloudflare Pages üzerinde çalışan küçük sunucu, veriyi D1'de (env.DB, sema.sql) tutar.
 // Oyundan ayrı yayınlanır; kurulum, yayın ve temizlik sunucu/README.md içinde. Dış paket kullanmaz.
 //   POST /katil  {gizli, ad}         listeye katıl ya da ad değiştir
+//   POST /ben    {gizli}             bugünkü ağını işaretle, o ağdan gelen galibiyet sayılmasın
 //   POST /ayril  {gizli}             adı ve galibiyetleri sil
 //   POST /sonuc  {kimlik, rakip, kod} kimlik'in build'i, bağlantıyı açan rakip'i finalde yendi
 //   GET  /liste?kimlik=              ilk 10 ve istenirse kendi sıran
