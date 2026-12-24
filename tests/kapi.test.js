@@ -13,11 +13,11 @@ function tekAtis(w, b, mesafe, tohum, yan) {
   t.start('civi');
   const G = t.G, p = G.p; G.visDone = true; G.magN = 99; G.spawn = 99; G.t = G.run; t.inp.x = t.inp.y = 0; t.step(ADIM);
   const r = G.boss, aci = tohum * 2.4; r.x = p.x + Math.cos(aci) * mesafe; r.y = p.y + Math.sin(aci) * mesafe; r.vx = 0;
-  G.F = []; G.zone = []; G.fr = []; G.spawn = 99; r.cd = w === 'sacma' ? 0.44 : 0;
-  const a = Math.atan2(p.y - r.y, p.x - r.x), tepki = w === 'sacma' ? 0.1 : TEPKI, can = p.hp = p.max;
+  G.F = []; G.zone = []; G.fr = []; G.spawn = 99; r.cd = w === 'sacma' ? 0.35 : 0; // saçma önce koniyi gösterir
+  const a = Math.atan2(p.y - r.y, p.x - r.x), can = p.hp = p.max;
   let atti = false;
   for (let i = 0; i < 1.2 / ADIM; i++) {
-    const z = i * ADIM, yuru = yan && z >= tepki && z < tepki + 22 / 178;
+    const z = i * ADIM, yuru = yan && z >= TEPKI && z < TEPKI + 22 / 178;
     t.inp.x = yuru ? -Math.sin(a) * yan : 0; t.inp.y = yuru ? Math.cos(a) * yan : 0;
     G.spawn = 99; G.xp = 0; t.step(ADIM);
     if (G.F.length || G.zone.length) { atti = true; r.cd = 99; } // yalnızca bu atış ölçülür

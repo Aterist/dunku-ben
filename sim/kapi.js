@@ -2,7 +2,7 @@
 // Açık kapı ölçümü: rakip her atış yaptığında "buradan kaçılır mıydı" diye bakar. Kullanım: node sim/kapi.js [--dosya index.html] [--tohum 1] [--sure 40]
 // Yöntem: atış anında alandaki bütün mermi, halka ve yer tehlikeleri kopyalanır. Oyuncu TEPKI kadar durur, sonra 33 basit
 // hareketten birini yapar: olduğu yerde kalır, 16 yönden birine ADIMLIK kayıp durur ya da o yöne düz yürür. UFUK boyunca hiçbir şeye
-// değmeyen hareketler sayılır. Hiç yoksa o atış "kapalı"dır. Saçma ateşten 0,45 sn önce koniyi gösterdiği için onda tepki süresi sıfırdır.
+// değmeyen hareketler sayılır. Hiç yoksa o atış "kapalı"dır. Saçma ateşten 0,35 sn önce koniyi gösterdiği için onda tepki süresi sıfırdır.
 // Rakibe YAKIN'dan daha yakınken yapılan atışlar ayrı sayılır: orada mermi tepki süresinden önce gelir, kaçış rakipten uzak durmaktır.
 // Sonraki atışlar ve rakibin kendi hareketi hesaba katılmaz; insan yolda yön de değiştirebilir.
 const fs = require('fs');
@@ -19,6 +19,7 @@ const SENARYO = {
   ilk: { ad: 'İlk rakip', b: { cok: 1, sekme: 1 }, gen: 0, can: 0.6 },
   gelismis: { ad: 'Gelişmiş rakip', b: { cok: 3, zehir: 3, salgin: 3, patlama: 3, zincir: 3, sekme: 3 }, gen: 3, can: 0.6 },
   enUst: { ad: 'En üst atış', b: EN_UST, gen: 8, can: 0.15 },
+  ikizli: { ad: 'En üst atış ve İkiz', b: { ...EN_UST, ikiz: 3 }, gen: 8, can: 0.15 },
 };
 
 // Atış anındaki tehlikelerden kaçıran hareket sayısı (0..33)
@@ -27,7 +28,7 @@ function kurtaran(G) {
   const yol = [{ vx: 0, vy: 0, x: p.x, y: p.y, dur: 0, ok: true }], tepki = G.rv.w === 'sacma' ? 0 : TEPKI;
   for (let k = 0; k < YON; k++) for (const dur of [ADIMLIK / HIZ, 9]) yol.push({ vx: Math.cos((k * 2 * Math.PI) / YON) * HIZ, vy: Math.sin((k * 2 * Math.PI) / YON) * HIZ, x: p.x, y: p.y, dur, ok: true });
   const F = G.F.filter((f) => f.life > 0).map((f) => ({ x: f.x, y: f.y, vx: f.vx, vy: f.vy, life: f.life, b: f.b, r: f.r }));
-  const H = G.fr.filter((h) => !h.hit).map((h) => ({ x: h.x, y: h.y, r: h.r, g: h.g }));
+  const H = G.fr.filter((h) => !h.hit).map((h) => ({ x: h.x, y: h.y, r: h.r, g: h.g, gap: h.gap || 0.62, max: h.max || 430 }));
   const Z = G.zone.map((z) => ({ x: z.x, y: z.y, r: z.r, k: z.k, t: z.t, live: z.t > 0 ? (z.k === 'yildirim' ? 0.15 : z.k === 'bomba' ? 0.1 : z.life || 3.5) : z.live }));
   for (let i = 1; i <= n; i++) {
     for (const f of F) {
@@ -43,7 +44,7 @@ function kurtaran(G) {
       if (i * dt > tepki && i * dt <= tepki + y.dur) { y.x = kirp(y.x + y.vx * dt, r, W - r); y.y = kirp(y.y + y.vy * dt, r, W - r); }
       if (F.some((f) => f.life > 0 && Math.hypot(f.x - y.x, f.y - y.y) < f.r + r - 3)) { y.ok = false; continue; }
       if (Z.some((z) => z.t <= 0 && z.live > 0 && z.k !== 'girdap' && Math.hypot(z.x - y.x, z.y - y.y) < z.r + r - (z.k === 'mayin' ? 8 : 6))) { y.ok = false; continue; }
-      if (H.some((h) => { if (h.r <= 0 || Math.abs(Math.hypot(h.x - y.x, h.y - y.y) - h.r) >= r) return false; const q = Math.atan2(y.y - h.y, y.x - h.x) - h.g; return Math.abs(Math.atan2(Math.sin(q), Math.cos(q))) > 0.62; })) y.ok = false;
+      if (H.some((h) => { if (h.r <= 0 || h.r >= h.max || Math.abs(Math.hypot(h.x - y.x, h.y - y.y) - h.r) >= r) return false; const q = Math.atan2(y.y - h.y, y.x - h.x) - h.g; return Math.abs(Math.atan2(Math.sin(q), Math.cos(q))) > h.gap; })) y.ok = false;
     }
   }
   return yol.filter((y) => y.ok).length;
