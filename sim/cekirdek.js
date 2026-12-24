@@ -61,7 +61,9 @@ function pencere(html) {
     BEATS: Object.fromEntries(t.WK.map((k) => [k, [].concat(kopya(t.BEATS[k]))])), // her silahın yendikleri, dizi olarak
     need: Object.fromEntries(t.UK.filter((k) => t.UP[k].need).map((k) => [k, t.UP[k].need])), ad,
   };
-  return { w, t, rnd, hatalar, oyun, kapat: () => w.close() };
+  // Oyunun ilk açılıştaki kaydı: her run bunun temiz bir kopyasıyla başlar, böylece oyun kayda yeni alan eklerse simülasyon bozulmaz
+  const kayit = JSON.stringify(t.S);
+  return { w, t, rnd, hatalar, oyun, kayit, kapat: () => w.close() };
 }
 
 // Tek run. is: {silah, rakip:{w,b,hp,gen}, arena, tohum, duello}. duello: rakip bir meydan okuma gibi oynanır (2 dakika, hızlı seviye, Meydan). Kaydı döndürür; S.rival ve S.ar oyunun kendi kuralıyla güncellenir.
@@ -70,7 +72,7 @@ function oyna(P, is, bot) {
   rnd.kur(is.tohum);
   const botRnd = uretec(is.tohum ^ 0x9e3779b9); // botun kararları oyunun zar akışını bozmasın diye ayrı akış
   t.D = null;
-  t.S = { rival: JSON.parse(JSON.stringify(is.rakip)), hist: [], mute: true, mus: false, id: 'aaaaaa', foes: {}, lang: 'tr', ar: is.arena || 'meydan' };
+  t.S = { ...JSON.parse(P.kayit), rival: JSON.parse(JSON.stringify(is.rakip)), hist: [], foes: {}, mute: true, mus: false, lang: 'tr', ar: is.arena || 'meydan' };
   t.inp.x = 0; t.inp.y = 0;
   if (is.duello) t.D = { ...JSON.parse(JSON.stringify(is.rakip)), name: 'Rakip', id: '', to: '', code: '' };
   t.start(is.silah);

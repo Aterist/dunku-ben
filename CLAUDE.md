@@ -30,7 +30,7 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 | `npm run sim:esik -- sim/uzun/rapor.json` | Aynı denetim, uzun rapor için | anında |
 | `npm run sim:fark -- eski.json yeni.json` | İki raporu karşılaştırır | anında |
 
-Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x --ham 1 --dosya baska.html`. `--grup` yalnızca bir bölümü oynatır (`matris`, `yukseltme`, `nesil`, `arena`, `zincir`), `--ham 1` her run'ın kaydını `ham.json`'a yazar. Depodaki raporlar her zaman tohum 1 ile üretilir.
+Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x --ham 1 --dosya baska.html`. `--grup` yalnızca bir bölümü oynatır (`matris`, `yukseltme`, `nesil`, `arena`, `zincir`), `--ham 1` her run'ın kaydını `ham.json`'a yazar. Depodaki raporlar her zaman tohum 1 ile üretilir. Her raporun başında ölçtüğü oyunun özeti yazar; `sim/uzun/rapor.md` daha eski bir sürümü ölçüyor olabilir, denge kararından önce yenile.
 
 ## Kurallar
 
