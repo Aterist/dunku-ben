@@ -1,0 +1,163 @@
+// Düello sıralaması sunucusunun testleri: sunucu/worker.mjs'i Node'un kendi SQLite'ı üzerinde, ağa çıkmadan çalıştırır.
+// Çalıştırma: npm test
+process.removeAllListeners('warning');process.on('warning', (w) => { if (w.name !== 'ExperimentalWarning') console.warn(w); });
+const fs = require('fs');
+const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
+
+let fails = 0;
+const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { fails++; console.log('  FAIL ' + m); } };
+const sema = fs.readFileSync(path.join(__dirname, '..', 'sunucu', 'sema.sql'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const OYUN = 'https://aterist.github.io';
+
+// D1'in kullandığımız kadarı
+function d1() {
+  const db = new DatabaseSync(':memory:');db.exec(sema);
+  const hazirla = (sql, v = []) => ({
+    bind: (...y) => hazirla(sql, y),
+    first: async () => db.prepare(sql).get(...v) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...v) }),
+    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...v).changes) } }),
+  });
+  return { ham: db, prepare: (s) => hazirla(s), batch: async (l) => { db.exec('BEGIN');try { const r = [];for (const x of l) r.push(await x.run());db.exec('COMMIT');return r; } catch (h) { db.exec('ROLLBACK');throw h; } } };
+}
+const gizli = (n) => n.toString(16).padStart(32, '0');
+const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 can
+
+(async () => {
+  const sunucu = (await import('../sunucu/worker.mjs')).default;
+  const kur = () => {
+    const DB = d1();let n = 0;
+    const iste = async (yol, govde, { ip, koken = OYUN, yontem } = {}) => {
+      const h = { 'cf-connecting-ip': ip ?? `10.0.${++n >> 8}.${n & 255}` };if (koken) h.origin = koken;
+      const c = await sunucu.fetch(new Request('https://liste.test' + yol, { method: yontem || (govde === undefined ? 'GET' : 'POST'), headers: h, body: govde === undefined ? undefined : typeof govde === 'string' ? govde : JSON.stringify(govde) }), { DB });
+      const m = await c.text();return { kod: c.status, bas: c.headers, ...(m ? JSON.parse(m) : {}) };
+    };
+    return { DB, iste, sor: (s, ...v) => DB.ham.prepare(s).get(...v), yaz: (s, ...v) => DB.ham.prepare(s).run(...v) };
+  };
+
+  console.log('Katılma ve sayma');
+  {
+    const { iste, sor, DB } = kur();
+    const a = await iste('/katil', { gizli: gizli(1), ad: '  Ali \u200b ' });
+    ok(a.kod === 200 && /^[0-9a-f]{16}$/.test(a.kimlik) && a.ad === 'Ali' && !a.bekliyor, 'katılan kimliğini alır, ad temizlenir');
+    ok(!JSON.stringify(sor('SELECT * FROM oyuncu')).includes(gizli(1)), 'gizli kod veritabanına yazılmaz');
+    ok((await iste('/liste')).ilk.length === 0, 'galibiyeti olmayan listede görünmez');
+    ok((await iste('/liste?kimlik=' + a.kimlik)).ben.sira === null, 'galibiyetsiz oyuncunun sırası boş');
+    ok((await iste('/sonuc', { kimlik: a.kimlik, rakip: gizli(100), kod: KOD })).sayildi, 'yenilen ilk kişi sayılır');
+    const t = await iste('/sonuc', { kimlik: a.kimlik, rakip: gizli(100), kod: 'd-1100000000000-3-2s0' });
+    ok(!t.sayildi && t.neden === 'tekrar', 'aynı kişi başka build\'e yenilse de ikinci kez sayılmaz');
+    ok((await iste('/sonuc', { kimlik: a.kimlik, rakip: gizli(101), kod: KOD })).sayildi, 'başka kişi sayılır');
+    const ayni = await Promise.all([1, 2, 3].map(() => iste('/sonuc', { kimlik: a.kimlik, rakip: gizli(102), kod: KOD })));
+    ok(ayni.filter((x) => x.sayildi).length === 1, 'aynı sonuç aynı anda üç kez gelirse bir kez sayılır');
+    const l = await iste('/liste?kimlik=' + a.kimlik);
+    ok(l.ilk.length === 1 && l.ilk[0].ad === 'Ali' && l.ilk[0].galibiyet === 3 && l.ilk[0].ben && l.ben.sira === 1, 'listede ad, 3 galibiyet ve kendi satırı');
+    ok(!JSON.stringify(l).includes(a.kimlik), 'liste kimlikleri göstermez');
+    ok(!DB.ham.prepare('SELECT rakip FROM galibiyet').all().some((r) => r.rakip === gizli(100)), 'yenilenin cihaz kodu olduğu gibi saklanmaz');
+    ok((await iste('/sonuc', { kimlik: 'f'.repeat(16), rakip: gizli(1), kod: KOD })).neden === 'kayitsiz', 'listeye katılmamış kişiye galibiyet yazılmaz');
+    ok((await iste('/katil', { gizli: gizli(1), ad: 'Veli' })).kimlik === a.kimlik && (await iste('/liste')).ilk[0].ad === 'Veli', 'ad değişir, galibiyetler kalır');
+    ok((await iste('/ayril', { gizli: gizli(1) })).tamam && !sor('SELECT 1 FROM oyuncu') && !sor('SELECT 1 FROM galibiyet'), 'ayrılınca ad ve galibiyetler silinir');
+    ok(!sor('SELECT 1 FROM yasak') && (await iste('/katil', { gizli: gizli(1), ad: 'Ali' })).kod === 200, 'ayrılan yeniden katılabilir');
+  }
+
+  console.log('Sıralama');
+  {
+    const { iste, yaz } = kur(), k = [];
+    for (let i = 0; i < 14; i++) { k.push((await iste('/katil', { gizli: gizli(i + 1), ad: 'Oyun' + i })).kimlik);yaz('UPDATE oyuncu SET galibiyet = ?, son = ? WHERE kimlik = ?', i < 2 ? 50 : 40 - i, i ? 5 : 9, k[i]); }
+    const l = await iste('/liste?kimlik=' + k[12]);
+    ok(l.ilk.length === 10 && l.ilk[0].ad === 'Oyun1' && l.ilk[1].ad === 'Oyun0', 'ilk 10 gelir, eşitlikte o sayıya önce ulaşan üstte');
+    ok(l.ben.sira === 13 && l.ben.galibiyet === 28, 'ilk 10 dışındaki kendi sırasını görür');
+    yaz('UPDATE oyuncu SET durum = 1 WHERE kimlik = ?', k[1]);
+    const g = await iste('/liste?kimlik=' + k[1]);
+    ok(g.ilk[0].ad === 'Oyun0' && g.ben.sira === null && g.ben.gizli && (await iste('/liste?kimlik=' + k[12])).ben.sira === 12, 'gizlenen listeden düşer, arkasındakiler bir basamak çıkar');
+  }
+
+  console.log('Hile süzgeci');
+  {
+    const { iste, sor, yaz } = kur(), a = (await iste('/katil', { gizli: gizli(1), ad: 'Ali' })).kimlik;let r = 200;
+    const dene = async (kod) => (await iste('/sonuc', { kimlik: a, rakip: gizli(r++), kod })).hata === 'build';
+    ok(await dene('d-0111111100000-2-20g'), '6\'dan fazla farklı yükseltme reddedilir');
+    ok(await dene('d-0010000000000-2-20g') && await dene('d-0000100000000-2-20g'), 'zehirsiz salgın ve buzsuz kırılma reddedilir');
+    ok(await dene('d-5110000000000-2-20g') && await dene('d-0410000000000-2-20g'), 'olmayan silah ve 3\'ten büyük seviye reddedilir');
+    ok(await dene('d-0110000000000-1-' + (20000).toString(36)) && !await dene('d-0110000000000-9-' + (20000).toString(36)), '1. nesilde 20000 can olmaz, 9. nesilde olur');
+    ok(await dene('d-0110000000000-0-1uo') && await dene('d-0110000000000-2-zz') && await dene('merhaba') && await dene(KOD + '-416c69'), 'nesilsiz, canı düşük, bozuk ya da fazlalı kod reddedilir');
+    // Oyunun kendi kuralıyla büyüyen can hiçbir nesilde takılmaz
+    let hp = 2400, iyi = true;for (let g = 1; g < 12; g++) { hp = Math.round(hp * 1.35);iyi = iyi && !await dene(`d-0110000000000-${g}-${Math.min(20000, hp).toString(36)}`); }
+    ok(iyi, 'oyunda ulaşılabilen en yüksek can her nesilde kabul edilir');
+    hp = 2400;iyi = true;for (let g = 1; g < 12; g++) { hp = Math.round(hp * .95);iyi = iyi && !await dene(`d-0110000000000-${g}-${Math.max(1500, hp).toString(36)}`); }
+    ok(iyi, 'oyunda ulaşılabilen en düşük can her nesilde kabul edilir');
+
+    const b = (await iste('/katil', { gizli: gizli(2), ad: 'Hile' })).kimlik, ayni = [];
+    for (let i = 0; i < 5; i++) ayni.push(await iste('/sonuc', { kimlik: b, rakip: gizli(500 + i), kod: KOD }, { ip: '2a02:ff0:1:2::' + (i + 1) }));
+    ok(ayni.slice(0, 3).every((x) => x.sayildi) && ayni.slice(3).every((x) => x.neden === 'bakilacak'), 'aynı ağdan günde 3 galibiyet sayılır, fazlası bakılacaklara düşer');
+    ok(sor('SELECT * FROM bakilacak WHERE ne = \'galibiyet\' AND kimlik = ?', b).adet === 2, 'bakılacak galibiyetler tek satırda toplanır');
+    yaz('UPDATE galibiyet SET durum = 1 WHERE kimlik = ? AND durum = 0', b);ok(sor('SELECT galibiyet FROM oyuncu WHERE kimlik = ?', b).galibiyet === 5, 'elle onaylanan galibiyet sayıya eklenir');
+    yaz('UPDATE galibiyet SET durum = 2 WHERE kimlik = ?', b);ok(sor('SELECT galibiyet FROM oyuncu WHERE kimlik = ?', b).galibiyet === 0, 'elle reddedilen sayıdan düşer');
+    const c = (await iste('/katil', { gizli: gizli(3), ad: 'Hizli' })).kimlik;let say = 0;
+    for (let i = 0; i < 25; i++) say += (await iste('/sonuc', { kimlik: c, rakip: gizli(600 + i), kod: KOD })).sayildi ? 1 : 0;
+    ok(say === 20 && sor('SELECT neden FROM bakilacak WHERE kimlik = ?', c).neden === 'ani artış', 'günde 20\'den fazlası bakılacaklara düşer');
+
+    yaz('INSERT INTO yasak (kimlik) VALUES (?)', c);
+    ok(!sor('SELECT 1 FROM oyuncu WHERE kimlik = ?', c) && !sor('SELECT 1 FROM galibiyet WHERE kimlik = ?', c), 'yasaklananın adı ve galibiyetleri silinir');
+    ok((await iste('/katil', { gizli: gizli(3), ad: 'Hizli' })).hata === 'yasakli', 'yasaklanan aynı kimlikle dönemez');
+    yaz('UPDATE oyuncu SET durum = 1 WHERE kimlik = ?', b);await iste('/ayril', { gizli: gizli(2) });
+    ok((await iste('/katil', { gizli: gizli(2), ad: 'Hile' })).hata === 'yasakli' && !sor('SELECT 1 FROM oyuncu WHERE kimlik = ?', b), 'gizlenen ayrılıp temiz sayfa açamaz');
+  }
+
+  console.log('Ad süzgeci');
+  {
+    const { iste, sor, yaz } = kur();let n = 1;
+    const bak = async (ad) => { const r = await iste('/katil', { gizli: gizli(n++), ad });return r.hata || (r.bekliyor ? 'bak' : 'uygun'); };
+    const hepsi = async (l, b) => { const y = [];for (const ad of l) { const s = await bak(ad);if (s !== b) y.push(ad + ':' + s); }return y.join(' '); };
+    let y = await hepsi(['orospu', 'OROSPU', '0r0spu', 'orrrospuu', 'o r o s p u', 'or.os.pu', 'S1kt1r', 'amına koyim', 'Piç', 'aq', 'göt', 'yarrak', 'fuck you', 'F.U.C.K', 'fuuuck', 'n1gger', 'b!tch', 'xXsiktirXx'], 'ad_uygunsuz');
+    ok(!y, 'açık küfür, rakamlı, noktalı ve uzatılmış hâli reddedilir ' + y);
+    y = await hepsi(['Ali', 'Işık', 'Aşık Veysel', 'Şık', 'Klasik', 'Bisiklet', 'Nazife', 'Nâzım', 'Epic', 'Gotham', 'Fırat', 'Betül', 'Çağrı', 'İbrahim', 'Can34', 'Peacock', 'Picasso', 'Malik', 'Amir', 'Kampüs', 'José', 'Ayşe-Gül', 'Dr. Ömer', 'Eksik'], 'uygun');
+    ok(!y, 'masum adlar takılmaz ' + y);
+    y = await hepsi(['Amina', 'Nazi', 'pic', 'Scunthorpe', 'admin', 'Алекс', 'Ali🔥', 'ram cikar', 'or\u043espu'], 'bak');
+    ok(!y, 'sınırda kalan adlar bakılacaklara düşer ' + y);
+    y = await hepsi(['', 'a', '🔥🔥', 'Arkadaşın', 'ARKADAŞIN', 'Your friend', 'onüçharfliad1', null, 5], 'ad_kisa');
+    ok(!y, 'boş, tek harfli, uzun ve varsayılan ad alınmaz ' + y);
+    const k = (await iste('/katil', { gizli: gizli(900), ad: 'Amina' })).kimlik;await iste('/sonuc', { kimlik: k, rakip: gizli(901), kod: KOD });
+    let l = await iste('/liste?kimlik=' + k);ok(l.ilk[0].ad === '' && l.ben.ad === '' && l.ben.sira === 1 && !JSON.stringify(l).includes('Amina'), 'bakılmamış ad listeye boş gider, galibiyeti sayılır');
+    yaz('UPDATE oyuncu SET ad_durum = 0 WHERE kimlik = ?', k);await iste('/katil', { gizli: gizli(900), ad: 'Amina' });
+    ok((await iste('/liste')).ilk[0].ad === 'Amina', 'onaylanan ad yeniden sorulmaz');
+    yaz('UPDATE oyuncu SET ad_durum = 2 WHERE kimlik = ?', k);const t = await iste('/katil', { gizli: gizli(900), ad: 'Amina' });
+    ok(t.bekliyor && (await iste('/liste')).ilk[0].ad === '', 'reddedilen ad yeniden gönderilince açılmaz');
+    ok(sor("SELECT count(*) AS n FROM bakilacak WHERE ne = 'ad'").n === 9, 'bakılacak adlar ayrı listede');
+  }
+
+  console.log('İstek denetimi ve gizlilik');
+  {
+    const { DB, iste, sor, yaz } = kur(), a = (await iste('/katil', { gizli: gizli(1), ad: 'Ali' }, { ip: '1.2.3.4' })).kimlik;
+    const r = await iste('/liste');ok(r.bas.get('access-control-allow-origin') === OYUN && r.bas.get('x-robots-tag') === 'noindex' && !r.bas.get('set-cookie'), 'yanıt yalnızca oyunun adresine açık, çerez yok');
+    ok((await iste('/liste', undefined, { koken: 'https://baska.example' })).kod === 403 && (await iste('/liste', undefined, { koken: null })).kod === 200, 'başka siteden istek reddedilir, adresi doğrudan açmak çalışır');
+    ok((await iste('/katil', undefined, { yontem: 'OPTIONS' })).kod === 204, 'ön kontrol isteği yanıtlanır');
+    ok((await iste('/yok')).kod === 404 && (await iste('/katil')).kod === 405 && (await iste('/sonuc', 'bozuk{')).kod === 400 && (await iste('/sonuc', 'null')).kod === 400 && (await iste('/sonuc', '[]')).kod === 400, 'bilinmeyen yol, yanlış yöntem ve bozuk gövde hata verir, çökmez');
+    ok((await iste('/katil', { gizli: gizli(1), ad: 'x'.repeat(5000) })).kod === 413, 'uzun gövde reddedilir');
+    ok((await iste('/katil', { gizli: 'kisa', ad: 'Ali' })).kod === 400 && (await iste('/ayril', { gizli: ['a'] })).kod === 400 && (await iste('/sonuc', { kimlik: "' OR 1=1", rakip: gizli(2), kod: KOD })).kod === 400, 'biçimsiz kimlik reddedilir');
+    const dok = JSON.stringify(['oyuncu', 'galibiyet', 'ag', 'tuz', 'yasak'].map((t) => DB.ham.prepare('SELECT * FROM ' + t).all()));
+    ok(!dok.includes('1.2.3.4'), 'IP adresi saklanmaz');
+    yaz("UPDATE ag SET gun = '2020-01-01'");yaz("UPDATE tuz SET gun = '2020-01-01'");await iste('/sonuc', { kimlik: a, rakip: gizli(7), kod: KOD });
+    ok(!sor("SELECT 1 FROM ag WHERE gun = '2020-01-01'") && sor('SELECT count(*) AS n FROM tuz').n === 1, 'yeni günde eski ağ özetleri ve tuz silinir');
+    let kod;for (let i = 0; i < 301; i++) kod = (await iste('/sonuc', { kimlik: 'f'.repeat(16), rakip: gizli(9), kod: KOD }, { ip: '9.9.9.9' })).kod;
+    ok(kod === 429 && (await iste('/ayril', { gizli: gizli(1) }, { ip: '9.9.9.9' })).tamam, 'çok istek atan ağ o gün durdurulur ama listeden çıkabilir');
+    let kat;for (let i = 0; i < 31; i++) kat = (await iste('/katil', { gizli: gizli(1000 + i), ad: 'Ad' + i }, { ip: '8.8.8.8' })).kod;
+    ok(kat === 429, 'bir ağdan günde en çok 30 yeni kayıt');
+    const e = console.error;console.error = () => {};const c = await sunucu.fetch(new Request('https://liste.test/liste'), {});console.error = e;
+    ok(c.status === 500 && await c.text() === '{"hata":"sunucu"}', 'iç hata ayrıntı sızdırmaz');
+  }
+
+  console.log('Sunucu oyunla uyumlu');
+  {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'sunucu', 'worker.mjs'), 'utf8');
+    const dizi = (ad) => JSON.parse(new RegExp(`\\b${ad}=(\\[[^\\]]*\\])`).exec(html)[1].replace(/'/g, '"')), UK = dizi('UK');
+    ok(src.includes(`SILAH = ${dizi('WK').length}, YUKSELTME = ${UK.length}, EN_COK = 6`) && html.includes('own.length<6'), 'silah ve yükseltme sayısı oyunla aynı');
+    const gerek = [...html.matchAll(/^ (\w+):\{n:'[^']*',need:'(\w+)'/gm)].map((m) => [UK.indexOf(m[1]), UK.indexOf(m[2])]);
+    ok(gerek.length > 0 && src.includes('GEREK = ' + JSON.stringify(gerek).replace(/,/g, ', ')), 'birbirine bağlı yükseltmeler oyunla aynı');
+    ok(/const FIRST=\{[^}]*\},hp:2400,gen:0\}/.test(html) && (html.match(/old\.hp\*1\.35\)/g) || []).length === 2 && src.includes('ILK_CAN = 2400, ARTIS = 1.35, CAN = [1500, 20000]') && html.includes('clamp(Math.round(v.hp),1500,20000)'), 'rakip canının başlangıcı ve artışı oyunla aynı');
+  }
+
+  if (fails) { console.log(fails + ' test başarısız');process.exit(1); }
+  console.log('Sunucu testleri geçti');
+})().catch((h) => { console.error(h);process.exit(1); });
