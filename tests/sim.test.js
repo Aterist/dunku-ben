@@ -34,6 +34,10 @@ ok(r.every((x) => x.sure > 5 && x.seviye >= 1 && ['kazandı', 'öldü', 'zaman a
 ok(r.filter((x) => !x.kazandi && x.sonuc === 'öldü').every((x) => x.olduren && x.olduren !== '?'), 'ölen run\'da öldüren yazıyor');
 const d = JSON.stringify(oyna(P2, { ...IS[0], tohum: tohumla(8, 'a') }, botBul('acemi', P2.oyun)));
 ok(d !== JSON.stringify(r[0]), 'farklı tohum farklı sonuç verir');
+// Görsel zar (V) oynanışı etkilemez: aynı oynanış tohumu, farklı görsel tohum, aynı sonuç
+const gor = (is, v) => { P2.t.vseed = v; return JSON.stringify(oyna(P2, is, botBul(is.bot, P2.oyun))); };
+const GELISMIS = { silah: 'dalga', bot: 'zorla:kumar', rakip: { w: 'sacma', b: { cok: 3, zehir: 3, salgin: 3, patlama: 3, zincir: 3, sekme: 3 }, hp: 5000, gen: 3 }, arena: 'meydan', tohum: tohumla(7, 'e') };
+ok(gor(IS[1], 1) === gor(IS[1], 987654321) && gor(IS[1], 5) === JSON.stringify(r[1]) && gor(GELISMIS, 1) === gor(GELISMIS, 42), 'görsel rastgelelik değişince run sonucu değişmez');
 ok(P1.hatalar.length === 0 && P2.hatalar.length === 0, 'botlar oynarken sayfa hatası yok ' + P1.hatalar.concat(P2.hatalar).join(';'));
 ok(r.every((x, i) => x.arena === IS[i].arena), 'her run istenen arenada oynanır');
 // İş listesi, rapor, eşik denetimi ve karşılaştırma
