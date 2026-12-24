@@ -194,6 +194,13 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  n.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px};const plain=n.enc(n.S.rival);ok(!plain.includes(px),'yüz kapalıyken bağlantıya girmez');
  n.S.sendFace=true;const withF=n.enc(n.S.rival,{to:'abcdef',t:12,me:1,them:0}),df=n.dec('Selam https://x.y/#'+withF+' hadi');
  ok(df&&df.img&&df.raw===withF&&df.code===withF.slice(0,-195)&&df.sme===1&&withF.length<300,'yüzlü bağlantı çözülüyor ('+withF.length+' harf)');
+ // Yüz çerçevesiz oturur: geçiş resim başına bir kez hazırlanır, menüde yüz varken yedek daire ve gözler gizlenir
+ {const D2=N.document,shown=i=>D2.getElementById(i).style.display!=='none',menuYuz=()=>{D2.getElementById('langB').click();return ['cvMe','cvRv','cvB1','cvE1','cvE2'].map(i=>+shown(i)).join('')};
+  n.S.rival.own=true;const yuzlu=menuYuz();n.start('civi');n.step(1/60);const B2=n.G.p;n.G.vis={x:B2.x+60,y:B2.y,r:26,hp:9,max:9,id:3,bl:[]};n.G.rv.own=true;n.draw();
+  const ce=D2.createElement;let yeni=0;D2.createElement=function(t){if(t==='canvas')yeni++;return ce.apply(this,arguments)};for(let i=0;i<5;i++)n.draw();const sabit=yeni;n.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px};n.draw();D2.createElement=ce;
+  ok(sabit===0&&yeni===6,'yüz geçişi her karede değil, resim değişince hazırlanır ('+sabit+'/'+yeni+')');
+  D2.getElementById('dropB').click();const yuzsuz=menuYuz();ok(yuzlu==='11000'&&yuzsuz==='00111','menüde yüz varken yedek çizim gizli, yüz kalkınca geri gelir ('+yuzlu+'/'+yuzsuz+')');
+  n.face={me:{},rv:{},px};N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI')}
  N.document.getElementById('dropB').click();ok(N.localStorage.getItem('dunkuben_yuz')===null,'fotoğrafı kaldır düğmesi siler');
  ok(N.errors.length===0,'yeni içerikte sayfa hatası yok '+N.errors.join(';'));
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
