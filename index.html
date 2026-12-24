@@ -268,6 +268,7 @@ const EN={
  'Parmağını basılı tut ve sürükle. Ateş otomatik.':'Press and drag to move. Firing is automatic.','WASD veya oklarla yürü. Ateş otomatik.':'Move with WASD or arrows. Firing is automatic.','Damlaları topla, seviye atla.':'Collect the drops to level up.','Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.':'Stand in the green ring for 2.5 seconds: all XP on the ground is yours.',
  'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.':'This is your rival. Wound it now and it starts the final hurt.',"Onu yen, sıradaki rakibin bu build'in olsun.":'Beat it and this build becomes your next rival.','Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.':'Every pick cuts both ways: if you win, your rival gets this power too.','Kim kimi yener: {0}':'Who beats whom: {0}','Bu rakibe karşı güçlü':'Strong against this rival','Bu rakibe karşı zayıf':'Weak against this rival',' Karşılığı: {0}.':' Its counter: {0}.','Düellodan çık, normal oyna':'Leave the duel, play normally',
  'Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
+ 'Bu senin kendi bağlantın':'This is your own link','Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.':'To send you their own build, your friend has to beat yours and tap "Send rematch" at the end. You can still play against yourself.',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
  'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
  'Bu bir meydan okuma kodu değil.':"This isn't a challenge code.",'KAZANDI':'WON','öldü':'died','düello: {0}':'duel: {0}','rakip nesil {0}':'rival generation {0}',' | öldüren: {0}':' | killed by: {0}','Kopyalandı':'Copied','Seviye {0}':'Level {0}'};
@@ -296,7 +297,7 @@ const names=b=>Object.keys(b).map(k=>UP[k].n+' '+b[k]).join(', ')||L('yükseltme
 
 // ---------- Düello: build bir bağlantıya sığar ----------
 const URL0=/(^|\.)github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://aterist.github.io/dunku-ben/',WK=['civi','sacma','testere','dalga','mayin'],UK=['zehir','salgin','buz','kirilma','zincir','patlama','cok','sekme','cam','vampir','sabit','iz','kalkan','ikiz','kumar','hirs','diken','girdap']; // sıra değişirse eski bağlantılar bozulur
-let D=null;
+const DKEY='dunkuben_duello';let D=null;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hex=t=>[...new TextEncoder().encode((t||'').trim())].map(c=>c.toString(16).padStart(2,'0')).join('');
 // Eski bağlantılar da çalışır. Sona eklenenler: gönderenin kimliği, rövanşsa alıcının kimliği, yenme süresi ve gönderene göre skor
@@ -311,12 +312,17 @@ const pack=a=>{let t='';for(let i=0;i<a.length;i+=3)t+=B64[a[i]*16+a[i+1]*4+a[i+
 const unpack=t=>[...t].flatMap(c=>{const v=B64.indexOf(c);return[v>>4,v>>2&3,v&3]});
 function pixels(t){const c=document.createElement('canvas');c.width=c.height=PX*6;const k=c.getContext('2d');unpack(t).forEach((v,i)=>{k.fillStyle=TON[v];k.fillRect(i%PX*6,(i/PX|0)*6,6,6)});return c}
 // Gelen bağlantıyı al: rakibi kaydet, rövanşsa skoru eşitle (iki taraftan büyük olan geçerli, aynı bağlantı iki kez sayılmaz)
+// Düello bu sekmede saklanır, sayfa yenilenince sürer. Saklanabildiyse true döner. mine: bağlantı oyuncunun kendisininki
 function adopt(d){
- if(d.id&&d.id===S.id){D={...d,own:true};return}
+ let kept=false;try{sessionStorage.setItem(DKEY,d.raw);kept=true}catch{}
+ if(d.id&&d.id===S.id){D={...d,own:true,mine:true};return kept}
  if(d.id){const f=S.foes[d.id]||(S.foes[d.id]={me:0,them:0});f.n=d.name;f.last=d.raw;f.at=Date.now();
   if(d.to===S.id){f.me=Math.max(f.me,d.sthem);f.them=Math.max(f.them,d.sme)}
   const ids=Object.keys(S.foes).sort((a,b)=>(S.foes[b].at||0)-(S.foes[a].at||0));ids.slice(20).forEach(k=>delete S.foes[k]);save()}
- D=d}
+ D=d;return kept}
+// Adres çubuğunda gelen bağlantı kalırsa sayfayı paylaşan kişi, gönderenin bağlantısını kendisine geri yollar
+const bare=()=>{if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{location.hash=''}};
+const leave=()=>{D=null;try{sessionStorage.removeItem(DKEY)}catch{}bare()};
 // İndirilen dosyada pano izni olmayabilir: önce pano, sonra eski yöntem, o da olmazsa metni düğmenin altında göster
 async function copy(t,btn,ok){
  btn.nextElementSibling?.classList.contains('out')&&btn.nextElementSibling.remove();
@@ -721,7 +727,7 @@ function finish(win){
  $('eSend').hidden=!win||(G.duel&&!G.rem);$('eSend').textContent=L(G.rem?'Rövanş gönder':'Arkadaşına meydan oku');faceUI();setTimeout(()=>{if(mode==='end'){$('end').hidden=false;$('end').scrollTop=0}},G.quit?250:1100);
 }
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
-$('again').onclick=()=>start(lastW);$('toMenu').onclick=menu;
+$('again').onclick=()=>start(lastW);$('toMenu').onclick=()=>{menu();fromHash()}; // run sırasında açılan bağlantı adreste bekler
 
 // ---------- Menü ----------
 function menu(){
@@ -730,7 +736,7 @@ function menu(){
  const r=D||S.rival;
  setLang(LANG);faceUI();$('intro').textContent=L(D?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':'5 dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
  $('mine').hidden=!S.rival.gen;$('noMine').hidden=!!S.rival.gen;$('sendB').textContent=L('Meydan okumayı kopyala');$('nick').value=S.name||'';
- $('rival').innerHTML=`<b>${D?(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.own?L("Düello: kendi build'in"):L('Düello: {0} sana meydan okuyor',esc(D.name)))):(r.gen?L('Rakibin: Dünkü sen, {0}. nesil',r.gen):L('Rakibin: Yabancı'))}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}<div class="pick">${L('Silahı {0}. Ona güçlü olanlar: {1}.','<b>'+WEP[r.w].n+'</b>','<b>'+wn(beatenBy(r.w))+'</b>')}</div>
+ $('rival').innerHTML=`<b>${D?(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.mine?L('Bu senin kendi bağlantın'):D.own?L("Düello: kendi build'in"):L('Düello: {0} sana meydan okuyor',esc(D.name)))):(r.gen?L('Rakibin: Dünkü sen, {0}. nesil',r.gen):L('Rakibin: Yabancı'))}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}${D&&D.mine?`<small>${L('Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.')}</small>`:''}<div class="pick">${L('Silahı {0}. Ona güçlü olanlar: {1}.','<b>'+WEP[r.w].n+'</b>','<b>'+wn(beatenBy(r.w))+'</b>')}</div>
   <details><summary>${L("Rakibin build'i ve silah tablosu")}</summary><ul><li><b>${WEP[r.w].n}:</b> ${WEP[r.w].r}</li>${Object.keys(r.b).map(k=>`<li><b>${UP[k].n} ${r.b[k]}:</b> ${UP[k].r}.</li>`).join('')}</ul><small>${L('Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.',wn(BEATS[r.w]))}</small><small>${L('Kim kimi yener: {0}',CYC.map(k=>WEP[k].n+' > '+wn(BEATS[k])).join(' · '))}</small></details>${D?'<button id="leave" style="margin-top:10px;width:100%;color:var(--ink)">'+L('Düellodan çık, normal oyna')+'</button>':''}`;
  const ak=D?'meydan':S.ar;$('arena').textContent=L('Arena: {0}. {1}',ARENA[ak].n,ARENA[ak].d);
  const fl=Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6);
@@ -746,10 +752,10 @@ $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradak
 $('selfB').onclick=()=>{D={...S.rival,own:true};menu()};
 $('sendB').onclick=()=>send($('sendB'));$('eSend').onclick=()=>G.rem?sendRem($('eSend')):send($('eSend'));
 $('nick').oninput=()=>{S.name=$('nick').value;save();$('sendB').textContent=L('Meydan okumayı kopyala')};
-$('rival').onclick=e=>{if(e.target.id==='leave'){D=null;if(location.hash)location.hash='';menu()}};
+$('rival').onclick=e=>{if(e.target.id==='leave'){leave();menu()}};
 $('foes').onclick=e=>{const b=e.target.closest('button'),f=b&&S.foes[b.dataset.f],d=f&&dec(f.last);if(d){adopt(d);menu()}};
 $('code').oninput=()=>{const v=$('code').value,d=dec(v);if(d){adopt(d);$('code').value='';$('codeMsg').textContent='';menu()}else $('codeMsg').textContent=v.trim()?L('Bu bir meydan okuma kodu değil.'):''};
-const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){adopt(d);menu()}};
+const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){if(adopt(d))bare();menu()}}; // saklanamadıysa adres kalır, düello yenilemede yine sürer
 addEventListener('hashchange',fromHash);
 $('weps').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.w)};
 const labels=()=>{$('muteB').textContent=L(S.mute?'Sesi aç':'Sesi kapat');$('musB').textContent=L(S.mus===false?'Müziği aç':'Müziği kapat');$('fxB').textContent=L('Efekt sesi: {0}',L(['kısık','orta','yüksek'][S.fxv??1]))};
@@ -757,7 +763,7 @@ $('muteB').onclick=()=>{S.mute=!S.mute;save();vol();labels()};
 $('musB').onclick=()=>{S.mus=S.mus===false;save();vol();labels()};
 $('fxB').onclick=()=>{S.fxv=((S.fxv??1)+1)%3;save();audio();vol();labels();sfx('kes',0)};
 $('langB').onclick=()=>{S.lang=LANG==='en'?'tr':'en';save();setLang(S.lang);menu()};
-$('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}D=null;S.rival=FIRST;S.hist=[];save();menu()};
+$('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];save();menu()};
 $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'öldü')} ${fmt(x.t)} | ${WEP[x.w].n} | ${names(x.b)} | ${x.vs?L('düello: {0}',x.vs):L('rakip nesil {0}',x.gen)}${x.k?L(' | öldüren: {0}',L(x.k)):''}`).join('\n');
  copy(s,$('copyB'),L('Kopyalandı'))};
 const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=WEP[G.w].n+' · '+names(G.b);$('pause').hidden=false}else if(mode==='pause'){mode='play';$('pause').hidden=true}};
@@ -976,7 +982,8 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(mode==='play'){acc+=dt;while(acc>=1/60&&mode==='play'){step(1/60);acc-=1/60}}
  else if(mode==='end'&&G.gibs.length+G.parts.length){const q=dt*.55;gibTick(q);for(const e of G.parts)flow(e,q);G.parts=G.parts.filter(e=>e.t>0);G.shake-=dt} // son darbe ağır çekimde dağılır
  if(G&&mode!=='menu')draw();requestAnimationFrame(loop)}
-menu();loadFace();fromHash();requestAnimationFrame(loop);
+menu();loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu()}}catch{}
+requestAnimationFrame(loop);
 window.__t={set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},set S(v){S=v},get mode(){return mode},draw,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,WK,UK,spawn,gore,HOW,hit,hurt,sched,AUD,MU,heat};
 }
 </script></body></html>
