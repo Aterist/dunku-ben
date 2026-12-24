@@ -135,8 +135,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Oyuncunun gölgesi, seçilen silahı kullanır; hasarı "ikiz" sayılır
  {const kind=G=>[G.B.some(b=>b.src==='ikiz'&&!b.pb)&&'civi',G.B.filter(b=>b.src==='ikiz'&&b.pb).length===5&&'sacma',(G.tb||[]).length===4&&'testere',G.rings.some(r=>r.src==='ikiz')&&'dalga',G.mines.some(m=>m.src==='ikiz')&&'mayin'].filter(Boolean).join();
   let kinds='',dmg='',up='';for(const w of WS){const run=l=>{n.start(w);g=quiet();g.p.hp=g.p.max=1e9;g.b.ikiz=l;q=foe(g,'dev',80);q.d=0;const seen=new Set();for(let i=0;i<900;i++){q.x=g.p.x+(w==='testere'?45:80);q.y=g.p.y;n.step(1/60);const z=kind(g);if(z)seen.add(z)}return[[...seen].join(),g.dmg]};
-   const [z,d3]=run(3),d1=run(1)[1];if(z!==w)kinds+=w+':'+z+' ';if(!(d3.ikiz>0))dmg+=w+' ';if(!(d3.ikiz>d1.ikiz*1.3&&(w==='civi'||d3.ikiz<d3.silah)))up+=w+':'+[d1.ikiz,d3.ikiz,d3.silah].map(Math.round)+' '}
-  ok(!kinds,'ikiz her silahta o silahı kullanır '+kinds);ok(!dmg,'ikizin hasarı kendi hanesine yazılır '+dmg);ok(!up,'ikiz seviyeyle güçlenir, Çivi dışında ana silahı geçmez '+up);
+   const [z,d3]=run(3),d1=run(1)[1];if(z!==w)kinds+=w+':'+z+' ';if(!(d3.ikiz>0))dmg+=w+' ';if(!(d3.ikiz>d1.ikiz*1.3&&d3.ikiz<d3.silah))up+=w+':'+[d1.ikiz,d3.ikiz,d3.silah].map(Math.round)+' '}
+  ok(!kinds,'ikiz her silahta o silahı kullanır '+kinds);ok(!dmg,'ikizin hasarı kendi hanesine yazılır '+dmg);ok(!up,'ikiz seviyeyle güçlenir, ana silahı geçmez '+up);
   // Gölgenin halkası gölgeden açılır: oyuncudan uzaktaki ama gölgenin dibindeki düşmana değer, ana halka değmez
   n.start('dalga');g=quiet();g.b.ikiz=3;g.cd=1e9;q=foe(g,'dev',0);const gx=g.p.x-300,gy=g.p.y;let own=false;for(let i=0;i<200;i++){g.path.fill({x:gx,y:gy});g.path=Array.from({length:54},()=>({x:gx,y:gy}));q.x=gx+60;q.y=gy;n.step(1/60);own=own||g.dmg.silah>0}ok(g.dmg.ikiz>0&&!own,'gölgenin halkası gölgenin çevresini vurur');
   // Gölgenin mayınları ana silahın mayın sınırını doldurmaz
@@ -147,7 +147,17 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const fire=w=>{const b=setup(w);b.cl={x:g.p.x-240,y:g.p.y,cd:1};let warn=0,i=0;while(!g.F.length&&!g.fr.length&&!g.zone.length&&i++<200){b.cd=1e9;b.x=g.p.x+400;g.spawn=1e9;n.step(1/60);if(b.cl.aim!=null)warn+=1/60}return warn};
   for(const w of WS){fire(w);if(!want[w]())bad+=w+' ';n.draw()}ok(!bad,'rakibin gölgesi rakibin silahını kullanır '+bad);
   const wr=fire('sacma'),as=g.F.map(f=>Math.atan2(f.vy,f.vx)).sort((a,b)=>a-b),gapPx=Math.min(...as.slice(1).map((a,i)=>a-as[i]))*200;ok(wr>.5&&gapPx>2*(g.p.r+6-3),'gölgenin saçması önceden görünür, tanelerin arasından geçilir ('+gapPx.toFixed(0)+' piksel)');
-  fire('dalga');ok(g.fr[0].gap>.62,'gölgenin halkasında boşluk ana halkadan geniş');
+  fire('dalga');ok(g.fr[0].gap>=.85,'gölgenin halkasında boşluk ana halkadan belirgin geniş');
+  // Hasar ve sıklık: rakibin ana silahının tek vuruşundan zayıf, 3. seviyede bile 1,2 saniyeden seyrek
+  const FT=n.FTWIN,ana={civi:11,sacma:12,testere:14,dalga:14,mayin:15};ok(WS.every(w=>FT[w].d<ana[w]&&FT[w].cd-3*FT[w].cut>=1.2),'rakibin gölgesi ana silahından zayıf ve seyrek vurur');
+  // Gölge kendi yerini bulur: duvar dibinde, köşede ve gölgeye yürürken bile yakından ateş etmez
+  let yakin=0,atis=0;for(const w of WS)for(const [px,py,vx] of [[14,750,0],[14,14,0],[1486,1486,0],[750,750,1]]){const b=setup(w),seen=new Set();n.inp.x=vx;g.p.x=px;g.p.y=py;
+   for(let i=0;i<60*14;i++){b.cd=1e9;g.spawn=1e9;g.p.y=py;if(!vx)g.p.x=px;b.x=vx?g.p.x-200:px<750?px+220:px-220;b.y=py;n.step(1/60);
+    for(const o of [...g.F,...g.fr])if(!seen.has(o)){seen.add(o);atis++;if(dist2(b.cl,g.p)<(w==='sacma'?60:n.FNEAR-8))yakin++}
+    if(w==='mayin')for(const z of g.zone)if(!seen.has(z)){seen.add(z);atis++;if(dist2(z,g.p)<z.r+g.p.r-8)yakin++}}}
+  n.inp.x=0;ok(atis>60&&!yakin,'rakibin gölgesi duvarda ve köşede de dibinden vurmaz ('+atis+' saldırı, '+yakin+' yakın)');
+  // Yoklamada da gölge gelir, rakip gidince saldırısı temizlenir
+  n.S.rival={w:'testere',b:{ikiz:3},hp:2400,gen:0};n.start('civi');g=n.G;g.spawn=1e9;g.magN=99;g.p.hp=g.p.max=1e9;g.cd=1e9;g.t=150;let vs1=false;for(let i=0;i<60*16;i++){g.spawn=1e9;g.cd=1e9;n.step(1/60);vs1=vs1||!!(g.vis&&g.F.some(f=>f.saw))}ok(vs1&&!g.vis&&!g.F.some(f=>f.saw),'yoklamada da rakibin gölgesi saldırır, sonra iz kalmaz');
   let foot=0;for(let i=0;i<60;i++){fire('mayin');const z=g.zone[0];if(dist2(z,g.p)<z.r+g.p.r-8||z.t<.8)foot++}ok(!foot,'gölgenin mayını oyuncunun ayağının altına düşmez, önceden görünür');
   // Gölgenin mayını kendi kendine patlayınca mermi saçmaz, testeresi bıçak hasarı sayılır
   g.zone[0].t=.01;g.zone[0].x=g.p.x+300;let spr=0;for(let i=0;i<200;i++){g.boss.cd=1e9;g.boss.cl.cd=1e9;g.spawn=1e9;n.step(1/60);spr=Math.max(spr,g.F.length)}ok(spr===0,'gölgenin mayını parça saçmaz');
