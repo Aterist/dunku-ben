@@ -1,6 +1,6 @@
 # Denge raporu
 
-Mod **kisa**, tohum **1**, **406** run, oyun özeti `6d1cb21d7a12`.
+Mod **kisa**, tohum **1**, **406** run, oyun özeti `5f942677a48a`.
 
 Karşılık döngüsü: Çivi > Dalga ve Mayın; Saçma > Testere ve Çivi; Testere > Çivi ve Dalga; Dalga > Saçma ve Mayın; Mayın > Testere ve Saçma.
 
@@ -14,9 +14,9 @@ Rakip her silahta aynı build'i taşır: Çoğalma 1, Sekme 1, 2400 can, nesil 0
 
 | Bot | Run | Kazanma | Rakibe ulaşma | Ulaşınca kazanma | Ort. seviye |
 |---|---|---|---|---|---|
-| acemi | 50 | %14 (%7-26) | %20 | %70 | 11.1 |
-| orta | 50 | %50 (%37-63) | %54 | %93 | 15.8 |
-| iyi | 50 | %96 (%87-99) | %100 | %96 | 19 |
+| acemi | 50 | %10 (%4-21) | %16 | %63 | 10.9 |
+| orta | 50 | %44 (%31-58) | %52 | %85 | 15.7 |
+| iyi | 50 | %98 (%90-100) | %100 | %98 | 19 |
 
 Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık silahı, ▼ zayıf silah.
 
@@ -24,21 +24,21 @@ Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık s
 
 | Oyuncu \ Rakip | Çivi | Saçma | Testere | Dalga | Mayın | Toplam |
 |---|---|---|---|---|---|---|
-| Çivi | %0 | %50 ▼ | %0 ▼ | %0 ▲ | %0 ▲ | %10 |
+| Çivi | %0 | %50 ▼ | %0 ▼ | %0 ▲ | %50 ▲ | %20 |
 | Saçma | %0 ▲ | %0 | %0 ▲ | %0 ▼ | %0 ▼ | %0 |
-| Testere | %0 ▲ | %50 ▼ | %0 | %50 ▲ | %50 ▼ | %30 |
-| Dalga | %0 ▼ | %50 ▲ | %0 ▼ | %50 | %0 ▲ | %20 |
+| Testere | %0 ▲ | %0 ▼ | %0 | %50 ▲ | %0 ▼ | %10 |
+| Dalga | %0 ▼ | %0 ▲ | %0 ▼ | %50 | %0 ▲ | %10 |
 | Mayın | %0 ▼ | %0 ▲ | %50 ▲ | %0 ▼ | %0 | %10 |
 
 **orta**
 
 | Oyuncu \ Rakip | Çivi | Saçma | Testere | Dalga | Mayın | Toplam |
 |---|---|---|---|---|---|---|
-| Çivi | %0 | %50 ▼ | %50 ▼ | %0 ▲ | %0 ▲ | %20 |
-| Saçma | %50 ▲ | %100 | %0 ▲ | %100 ▼ | %50 ▼ | %60 |
-| Testere | %100 ▲ | %50 ▼ | %100 | %50 ▲ | %50 ▼ | %70 |
-| Dalga | %0 ▼ | %100 ▲ | %50 ▼ | %50 | %100 ▲ | %60 |
-| Mayın | %0 ▼ | %50 ▲ | %50 ▲ | %50 ▼ | %50 | %40 |
+| Çivi | %0 | %50 ▼ | %50 ▼ | %0 ▲ | %50 ▲ | %30 |
+| Saçma | %50 ▲ | %50 | %0 ▲ | %50 ▼ | %0 ▼ | %30 |
+| Testere | %100 ▲ | %0 ▼ | %50 | %100 ▲ | %50 ▼ | %60 |
+| Dalga | %0 ▼ | %100 ▲ | %0 ▼ | %50 | %100 ▲ | %50 |
+| Mayın | %0 ▼ | %100 ▲ | %50 ▲ | %100 ▼ | %0 | %50 |
 
 **iyi**
 
@@ -47,39 +47,39 @@ Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık s
 | Çivi | %100 | %100 ▼ | %100 ▼ | %100 ▲ | %100 ▲ | %100 |
 | Saçma | %100 ▲ | %100 | %100 ▲ | %100 ▼ | %100 ▼ | %100 |
 | Testere | %100 ▲ | %100 ▼ | %100 | %100 ▲ | %100 ▼ | %100 |
-| Dalga | %0 ▼ | %100 ▲ | %100 ▼ | %100 | %100 ▲ | %80 |
-| Mayın | %100 ▼ | %100 ▲ | %100 ▲ | %100 ▼ | %100 | %100 |
+| Dalga | %100 ▼ | %100 ▲ | %100 ▼ | %100 | %100 ▲ | %100 |
+| Mayın | %50 ▼ | %100 ▲ | %100 ▲ | %100 ▼ | %100 | %90 |
 
 Karşılık kenarları (bu kademedeki botlar birlikte). Güçlü taraf: soldaki silahla sağdakine karşı; zayıf taraf: tersi.
 
 | Kenar | Güçlü taraf kazanma | Zayıf taraf kazanma | Fark (puan) |
 |---|---|---|---|
-| Çivi > Dalga | %33 (%10-70) | %0 (%0-39) | 33 |
-| Çivi > Mayın | %33 (%10-70) | %33 (%10-70) | 0 |
-| Saçma > Testere | %33 (%10-70) | %67 (%30-90) | -33 |
+| Çivi > Dalga | %33 (%10-70) | %33 (%10-70) | 0 |
+| Çivi > Mayın | %67 (%30-90) | %17 (%3-56) | 50 |
+| Saçma > Testere | %33 (%10-70) | %33 (%10-70) | 0 |
 | Saçma > Çivi | %50 (%19-81) | %67 (%30-90) | -17 |
 | Testere > Çivi | %67 (%30-90) | %50 (%19-81) | 17 |
-| Testere > Dalga | %67 (%30-90) | %50 (%19-81) | 17 |
-| Dalga > Saçma | %83 (%44-97) | %67 (%30-90) | 17 |
-| Dalga > Mayın | %67 (%30-90) | %50 (%19-81) | 17 |
-| Mayın > Testere | %67 (%30-90) | %67 (%30-90) | 0 |
-| Mayın > Saçma | %50 (%19-81) | %50 (%19-81) | 0 |
+| Testere > Dalga | %83 (%44-97) | %33 (%10-70) | 50 |
+| Dalga > Saçma | %67 (%30-90) | %50 (%19-81) | 17 |
+| Dalga > Mayın | %67 (%30-90) | %67 (%30-90) | 0 |
+| Mayın > Testere | %67 (%30-90) | %50 (%19-81) | 17 |
+| Mayın > Saçma | %67 (%30-90) | %33 (%10-70) | 33 |
 
 | Bot | Karşılık silahıyla | Aynı silahla | Zayıf silahla |
 |---|---|---|---|
-| acemi | %15 (%5-36) | %10 (%2-40) | %15 (%5-36) |
-| orta | %50 (%30-70) | %60 (%31-83) | %45 (%26-66) |
-| iyi | %100 (%84-100) | %100 (%72-100) | %90 (%70-97) |
+| acemi | %15 (%5-36) | %10 (%2-40) | %5 (%1-24) |
+| orta | %65 (%43-82) | %30 (%11-60) | %30 (%15-52) |
+| iyi | %100 (%84-100) | %100 (%72-100) | %95 (%76-99) |
 
 Silah gücü (bu kademedeki botlar ve bütün eşleşmeler birlikte):
 
 | Silah | Oyuncunun elinde kazanma | Rakibe ulaşma | Rakibin elindeyken oyuncu kazanma |
 |---|---|---|---|
-| Çivi | %43 (%27-61) | %47 | %37 (%22-54) |
-| Saçma | %53 (%36-70) | %53 | %67 (%49-81) |
-| Testere | %67 (%49-81) | %67 | %53 (%36-70) |
-| Dalga | %53 (%36-70) | %70 | %57 (%39-73) |
-| Mayın | %50 (%33-67) | %53 | %53 (%36-70) |
+| Çivi | %50 (%33-67) | %50 | %40 (%25-58) |
+| Saçma | %43 (%27-61) | %47 | %57 (%39-73) |
+| Testere | %57 (%39-73) | %60 | %47 (%30-64) |
+| Dalga | %53 (%36-70) | %67 | %60 (%42-75) |
+| Mayın | %50 (%33-67) | %57 | %50 (%33-67) |
 
 ## 2. Gelişmiş rakip
 
@@ -87,8 +87,8 @@ Rakip her silahta aynı build'i taşır: Çoğalma 3, Zehir 3, Salgın 3, Patlam
 
 | Bot | Run | Kazanma | Rakibe ulaşma | Ulaşınca kazanma | Ort. seviye |
 |---|---|---|---|---|---|
-| orta | 50 | %4 (%1-13) | %34 | %12 | 13.3 |
-| iyi | 50 | %20 (%11-33) | %72 | %28 | 16.7 |
+| orta | 50 | %6 (%2-16) | %42 | %14 | 14 |
+| iyi | 50 | %24 (%14-37) | %76 | %32 | 17.2 |
 
 Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık silahı, ▼ zayıf silah.
 
@@ -100,47 +100,47 @@ Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık s
 | Saçma | %0 ▲ | %0 | %0 ▲ | %0 ▼ | %0 ▼ | %0 |
 | Testere | %0 ▲ | %0 ▼ | %0 | %0 ▲ | %0 ▼ | %0 |
 | Dalga | %0 ▼ | %100 ▲ | %0 ▼ | %0 | %0 ▲ | %20 |
-| Mayın | %0 ▼ | %0 ▲ | %0 ▲ | %0 ▼ | %0 | %0 |
+| Mayın | %0 ▼ | %0 ▲ | %50 ▲ | %0 ▼ | %0 | %10 |
 
 **iyi**
 
 | Oyuncu \ Rakip | Çivi | Saçma | Testere | Dalga | Mayın | Toplam |
 |---|---|---|---|---|---|---|
-| Çivi | %0 | %0 ▼ | %0 ▼ | %50 ▲ | %0 ▲ | %10 |
-| Saçma | %0 ▲ | %50 | %100 ▲ | %0 ▼ | %0 ▼ | %30 |
-| Testere | %100 ▲ | %50 ▼ | %0 | %0 ▲ | %0 ▼ | %30 |
-| Dalga | %0 ▼ | %100 ▲ | %0 ▼ | %0 | %0 ▲ | %20 |
-| Mayın | %0 ▼ | %50 ▲ | %0 ▲ | %0 ▼ | %0 | %10 |
+| Çivi | %0 | %50 ▼ | %0 ▼ | %50 ▲ | %50 ▲ | %30 |
+| Saçma | %0 ▲ | %0 | %100 ▲ | %0 ▼ | %50 ▼ | %30 |
+| Testere | %50 ▲ | %0 ▼ | %0 | %0 ▲ | %0 ▼ | %10 |
+| Dalga | %0 ▼ | %100 ▲ | %0 ▼ | %50 | %0 ▲ | %30 |
+| Mayın | %0 ▼ | %100 ▲ | %0 ▲ | %0 ▼ | %0 | %20 |
 
 Karşılık kenarları (bu kademedeki botlar birlikte). Güçlü taraf: soldaki silahla sağdakine karşı; zayıf taraf: tersi.
 
 | Kenar | Güçlü taraf kazanma | Zayıf taraf kazanma | Fark (puan) |
 |---|---|---|---|
 | Çivi > Dalga | %25 (%5-70) | %0 (%0-49) | 25 |
-| Çivi > Mayın | %0 (%0-49) | %0 (%0-49) | 0 |
-| Saçma > Testere | %50 (%15-85) | %25 (%5-70) | 25 |
-| Saçma > Çivi | %0 (%0-49) | %0 (%0-49) | 0 |
-| Testere > Çivi | %50 (%15-85) | %0 (%0-49) | 50 |
+| Çivi > Mayın | %25 (%5-70) | %0 (%0-49) | 25 |
+| Saçma > Testere | %50 (%15-85) | %0 (%0-49) | 50 |
+| Saçma > Çivi | %0 (%0-49) | %25 (%5-70) | -25 |
+| Testere > Çivi | %25 (%5-70) | %0 (%0-49) | 25 |
 | Testere > Dalga | %0 (%0-49) | %0 (%0-49) | 0 |
 | Dalga > Saçma | %100 (%51-100) | %0 (%0-49) | 100 |
 | Dalga > Mayın | %0 (%0-49) | %0 (%0-49) | 0 |
-| Mayın > Testere | %0 (%0-49) | %0 (%0-49) | 0 |
-| Mayın > Saçma | %25 (%5-70) | %0 (%0-49) | 25 |
+| Mayın > Testere | %25 (%5-70) | %0 (%0-49) | 25 |
+| Mayın > Saçma | %50 (%15-85) | %25 (%5-70) | 25 |
 
 | Bot | Karşılık silahıyla | Aynı silahla | Zayıf silahla |
 |---|---|---|---|
-| orta | %10 (%3-30) | %0 (%0-28) | %0 (%0-16) |
-| iyi | %40 (%22-61) | %10 (%2-40) | %5 (%1-24) |
+| orta | %15 (%5-36) | %0 (%0-28) | %0 (%0-16) |
+| iyi | %45 (%26-66) | %10 (%2-40) | %10 (%3-30) |
 
 Silah gücü (bu kademedeki botlar ve bütün eşleşmeler birlikte):
 
 | Silah | Oyuncunun elinde kazanma | Rakibe ulaşma | Rakibin elindeyken oyuncu kazanma |
 |---|---|---|---|
-| Çivi | %5 (%1-24) | %40 | %10 (%3-30) |
-| Saçma | %15 (%5-36) | %50 | %35 (%18-57) |
-| Testere | %15 (%5-36) | %70 | %10 (%3-30) |
-| Dalga | %20 (%8-42) | %65 | %5 (%1-24) |
-| Mayın | %5 (%1-24) | %40 | %0 (%0-16) |
+| Çivi | %15 (%5-36) | %45 | %5 (%1-24) |
+| Saçma | %15 (%5-36) | %55 | %35 (%18-57) |
+| Testere | %5 (%1-24) | %70 | %15 (%5-36) |
+| Dalga | %25 (%11-47) | %65 | %10 (%3-30) |
+| Mayın | %15 (%5-36) | %60 | %10 (%3-30) |
 
 ## 3. Yükseltmeler
 
@@ -148,24 +148,24 @@ Orta bot gibi yürüyen bot, oyunun ilk rakibine karşı, silahlar sırayla. Tab
 
 | Yükseltme | Öncelik verince kazanma | Tabandan fark (puan) | Ort. düzey | Matriste alanlar | Matriste almayanlar |
 |---|---|---|---|---|---|
-| Çoğalma | %50 (%15-85) | +50 | 3 | %45 (143) | %26 (107) |
-| Salgın | %50 (%15-85) | +50 | 2.25 | %61 (62) | %29 (188) |
-| Zehir | %50 (%15-85) | +50 | 3 | %45 (128) | %29 (122) |
-| Buz | %25 (%5-70) | +25 | 2.75 | %29 (68) | %40 (182) |
-| Son Nefes | %25 (%5-70) | +25 | 2.75 | %30 (56) | %39 (194) |
-| Diken | %25 (%5-70) | +25 | 2.25 | %35 (60) | %37 (190) |
-| Hırs | %25 (%5-70) | +25 | 2.25 | %36 (58) | %37 (192) |
-| Ateş İzi | %25 (%5-70) | +25 | 2.25 | %26 (47) | %39 (203) |
-| Kalkan | %25 (%5-70) | +25 | 3 | %45 (83) | %33 (167) |
-| Sekme | %25 (%5-70) | +25 | 0.75 | %37 (81) | %37 (169) |
-| Girdap | %0 (%0-49) | 0 | 2 | %32 (77) | %39 (173) |
-| İkiz | %0 (%0-49) | 0 | 1 | %42 (120) | %32 (130) |
-| Kırılma | %0 (%0-49) | 0 | 1 | %21 (14) | %38 (236) |
-| Kumar | %0 (%0-49) | 0 | 2 | %26 (61) | %40 (189) |
-| Patlama | %0 (%0-49) | 0 | 2 | %51 (108) | %26 (142) |
-| Siper | %0 (%0-49) | 0 | 2.75 | %24 (55) | %41 (195) |
-| Vampir | %0 (%0-49) | 0 | 0.5 | %28 (50) | %39 (200) |
-| Zincir | %0 (%0-49) | 0 | 2.5 | %47 (126) | %27 (124) |
+| Hırs | %50 (%15-85) | +50 | 2.25 | %34 (59) | %37 (191) |
+| Salgın | %50 (%15-85) | +50 | 2.25 | %61 (64) | %28 (186) |
+| Son Nefes | %25 (%5-70) | +25 | 2.75 | %31 (55) | %38 (195) |
+| Çoğalma | %25 (%5-70) | +25 | 2.75 | %45 (144) | %25 (106) |
+| Diken | %25 (%5-70) | +25 | 2.25 | %30 (60) | %38 (190) |
+| Ateş İzi | %25 (%5-70) | +25 | 2.25 | %20 (44) | %40 (206) |
+| Kalkan | %25 (%5-70) | +25 | 3 | %43 (90) | %33 (160) |
+| Kumar | %25 (%5-70) | +25 | 2 | %17 (63) | %43 (187) |
+| Siper | %25 (%5-70) | +25 | 2.75 | %17 (59) | %42 (191) |
+| Sekme | %25 (%5-70) | +25 | 0.75 | %37 (73) | %36 (177) |
+| Zehir | %25 (%5-70) | +25 | 3 | %47 (133) | %25 (117) |
+| Buz | %0 (%0-49) | 0 | 2.75 | %32 (69) | %38 (181) |
+| Girdap | %0 (%0-49) | 0 | 2 | %36 (78) | %37 (172) |
+| İkiz | %0 (%0-49) | 0 | 1 | %41 (116) | %33 (134) |
+| Kırılma | %0 (%0-49) | 0 | 1 | %17 (12) | %37 (238) |
+| Patlama | %0 (%0-49) | 0 | 2 | %52 (104) | %25 (146) |
+| Vampir | %0 (%0-49) | 0 | 0.75 | %30 (50) | %38 (200) |
+| Zincir | %0 (%0-49) | 0 | 2.5 | %48 (128) | %25 (122) |
 
 Son iki sütun deney değil ilişkidir: uzun yaşayan run daha çok yükseltme toplar, o yüzden "alanlar" çoğu zaman daha iyi görünür.
 
@@ -175,9 +175,9 @@ Silah matrisindeki (iki kademe birlikte) kaybedilen run'lar: nerede, kaçıncı 
 
 | Bot | Sürüde | Yoklamada | Rakipte | Zaman aşımı | 0-1 dk | 1-2 | 2-3 | 3-4 | 4-5 | 5+ | En çok öldüren |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| acemi | 38 | 2 | 3 | 0 | 0 | 16 | 16 | 6 | 2 | 3 | Tükürücü 15, Fitilli 8, Yürüyen 8 |
-| orta | 36 | 20 | 17 | 0 | 0 | 2 | 37 | 12 | 5 | 17 | Tükürücü 20, Rakibin mermisi 13, Dev 6 |
-| iyi | 6 | 8 | 28 | 0 | 0 | 0 | 10 | 4 | 0 | 28 | Rakibin zehri 13, Rakibin mermisi 11, Rakibin bıçağı 6 |
+| acemi | 41 | 1 | 3 | 0 | 0 | 16 | 12 | 11 | 3 | 3 | Tükürücü 15, Dev 9, Yürüyen 7 |
+| orta | 39 | 14 | 22 | 0 | 0 | 2 | 31 | 17 | 3 | 22 | Tükürücü 23, Rakibin mermisi 13, Rakibin zehri 10 |
+| iyi | 6 | 6 | 27 | 0 | 0 | 0 | 9 | 2 | 1 | 27 | Rakibin zehri 15, Rakibin mermisi 7, Rakibin dalgası 4 |
 
 ## 5. Arenalar
 
@@ -185,10 +185,10 @@ Silah matrisindeki (iki kademe birlikte) kaybedilen run'lar: nerede, kaçıncı 
 
 | Arena | acemi | orta | iyi |
 |---|---|---|---|
-| Meydan | %0 (%0-43), ulaşma %0 | %0 (%0-43), ulaşma %40 | %60 (%23-88), ulaşma %100 |
-| Sütunlar | %0 (%0-43), ulaşma %0 | %40 (%12-77), ulaşma %60 | %80 (%38-96), ulaşma %100 |
-| Bataklık | %0 (%0-43), ulaşma %20 | %20 (%4-62), ulaşma %40 | %60 (%23-88), ulaşma %100 |
-| Fırtına | %20 (%4-62), ulaşma %20 | %40 (%12-77), ulaşma %60 | %80 (%38-96), ulaşma %100 |
+| Meydan | %0 (%0-43), ulaşma %0 | %20 (%4-62), ulaşma %60 | %80 (%38-96), ulaşma %100 |
+| Sütunlar | %20 (%4-62), ulaşma %40 | %0 (%0-43), ulaşma %40 | %100 (%57-100), ulaşma %100 |
+| Bataklık | %0 (%0-43), ulaşma %20 | %40 (%12-77), ulaşma %60 | %60 (%23-88), ulaşma %100 |
+| Fırtına | %20 (%4-62), ulaşma %20 | %40 (%12-77), ulaşma %60 | %100 (%57-100), ulaşma %100 |
 
 ## 6. Nesil
 
@@ -196,7 +196,7 @@ Oyunun ilk rakibinin build'i, silahlar sırayla; yalnızca nesil sayısı deği�
 
 | Nesil | Orta bot | İyi bot |
 |---|---|---|
-| 0 | %50 (%9-91) | %100 (%34-100) |
+| 0 | %0 (%0-66) | %100 (%34-100) |
 | 1 | %0 (%0-66) | %100 (%34-100) |
 | 3 | %0 (%0-66) | %100 (%34-100) |
 | 5 | %0 (%0-66) | %100 (%34-100) |
