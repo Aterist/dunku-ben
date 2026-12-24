@@ -36,6 +36,9 @@ async function dokun(sec) { // gerçek parmak dokunuşu
 const geri = () => sh('input keyevent BACK');
 const onde = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"');
 const ac = (...e) => sh(['am start -W -n', ANA, ...e].join(' '));
+// Ana ekrana çık, sonra Android'in bellek açmak için yaptığı gibi uygulamayı arka planda öldür
+const oldur = () => { sh('input keyevent HOME; sleep 1.5'); const pid = sh(`pidof ${PAKET}`); sh(`run-as ${PAKET} kill -9 ${pid}; sleep 1`); if (sh(`pidof ${PAKET} || true`).split(' ').includes(pid)) throw new Error('uygulama kapanmadı'); };
+const menude = async () => { await baglan(); await bekle(() => js('window.__t&&__t.mode==="menu"')); };
 const baglantiyla = u => sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${u}' -p ${PAKET}`);
 // Ekrandaki bir düğmeyi adıyla ya da kimliğiyle bulup basar (galeri ve kamera uygulaması için)
 async function uiBas(re, sn = 15) {
@@ -73,13 +76,16 @@ try {
   ok(await js('__t.mode') !== 'play', 'ana ekrana çıkınca run durdu'); ok(await js('__t.ac.state') === 'suspended', 'arka planda ses sustu');
   ac(); ok(await bekle(() => js('__t.ac.state==="running"'), 5), 'dönünce ses geri geldi');
   await js('__t.mode==="level"&&document.querySelector("#picks button").click()'); if (await js('__t.mode') === 'play') { geri(); await wait(800); }
+  await js('__t.G.t=Math.max(__t.G.t,25)'); // oyun 20 saniyeden kısa bırakılan run'ı geçmişe yazmaz
   await dokun('#quit'); await bekle(() => js('!document.getElementById("end").hidden'), 5);
   geri(); ok(await bekle(() => js('__t.mode==="menu"'), 5), 'bitiş ekranında geri: menüye döndü');
 
   console.log('Kayıt');
   await dokun('#langB'); const dil = await js('document.documentElement.lang'), kimlik = await js('__t.S.id'), gecmis = await js('__t.S.hist.length');
-  await wait(2000); sh(`am force-stop ${PAKET}`); ac(); await baglan(); await bekle(() => js('window.__t&&__t.mode==="menu"'));
-  ok(await js('__t.S.id') === kimlik && await js('document.documentElement.lang') === dil && await js('__t.S.hist.length') === gecmis && gecmis > 0, 'uygulama kapanıp açılınca kayıt, dil ve geçmiş duruyor');
+  const durum = `[__t.S.id===${JSON.stringify(kimlik)},__t.S.hist.length,document.documentElement.lang].join()`;
+  ok(gecmis > 0, 'biten run geçmişe yazıldı');
+  await wait(500); oldur(); ac(); await menude();
+  const simdi = await js(durum); ok(simdi === ['true', gecmis, dil].join(), 'değişiklikten hemen sonra ana ekrana çıkılıp uygulama bellekten atılınca kayıt duruyor (' + simdi + ')');
 
   console.log('Düello bağlantısı');
   const kod = await js('(()=>{const id=__t.S.id,n=__t.S.name;__t.S.id="abc123";__t.S.name="Ali";const k=__t.enc({w:"sacma",b:{zehir:2,buz:1},gen:3,hp:3000});__t.S.id=id;__t.S.name=n;return k})()');
@@ -89,8 +95,8 @@ try {
   sh(`am force-stop ${PAKET}`); baglantiyla(ADRES + '#' + kod); await baglan();
   ok(await bekle(() => js('window.__t&&__t.D&&__t.D.name==="Ali"')), 'uygulama kapalıyken bağlantı düelloyla açtı');
   await js('document.getElementById("leave").click()');
-  sh('input keyevent HOME'); await wait(1500); sh(`am kill ${PAKET}`); await wait(1000); const oldu = !sh(`pidof ${PAKET} || true`); ac(); await baglan(); await bekle(() => js('window.__t&&__t.mode==="menu"')); await wait(500);
-  ok(oldu && await js('!__t.D'), 'Android uygulamayı bellekten atınca bırakılan düello geri gelmedi');
+  oldur(); ac(); await menude(); await wait(500);
+  ok(await js('!__t.D'), 'Android uygulamayı bellekten atınca bırakılan düello geri gelmedi');
 
   console.log('Kopyala ve yapıştır');
   await js('(()=>{__t.S.rival={w:"civi",b:{zehir:1},gen:1,hp:3000};const e=document.getElementById("nick");e.value="Deneme";e.dispatchEvent(new Event("input"));document.getElementById("toMenu").click()})()');
