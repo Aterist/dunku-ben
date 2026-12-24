@@ -167,7 +167,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  {const D2=N.document,shown=i=>D2.getElementById(i).style.display!=='none',menuYuz=()=>{D2.getElementById('langB').click();return ['cvMe','cvRv','cvB1','cvE1','cvE2'].map(i=>+shown(i)).join('')};
   n.S.rival.own=true;const yuzlu=menuYuz();n.start('civi');n.step(1/60);const B2=n.G.p;n.G.vis={x:B2.x+60,y:B2.y,r:26,hp:9,max:9,id:3,bl:[]};n.G.rv.own=true;n.draw();
   const ce=D2.createElement;let yeni=0;D2.createElement=function(t){if(t==='canvas')yeni++;return ce.apply(this,arguments)};for(let i=0;i<5;i++)n.draw();const sabit=yeni;n.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px};n.draw();D2.createElement=ce;
-  ok(sabit===0&&yeni>0,'yüz geçişi her karede değil, resim değişince hazırlanır ('+sabit+'/'+yeni+')');
+  ok(sabit===0&&yeni===6,'yüz geçişi her karede değil, resim değişince hazırlanır ('+sabit+'/'+yeni+')');
   D2.getElementById('dropB').click();const yuzsuz=menuYuz();ok(yuzlu==='11000'&&yuzsuz==='00111','menüde yüz varken yedek çizim gizli, yüz kalkınca geri gelir ('+yuzlu+'/'+yuzsuz+')');
   n.face={me:{},rv:{},px};N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI')}
  N.document.getElementById('dropB').click();ok(N.localStorage.getItem('dunkuben_yuz')===null,'fotoğrafı kaldır düğmesi siler');
