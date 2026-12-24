@@ -35,6 +35,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #bossbar i{display:block;height:100%;background:var(--red)}
 #chips{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:13px}
 #chips span{background:#0d312fcc;border-radius:6px;padding:3px 8px}
+#chips .got{flex-basis:100%;background:none;text-align:center;font-size:18px;font-weight:600;color:var(--gem);text-shadow:0 1px 3px #0a1c20,0 0 10px #0a1c20}
 #banner{position:absolute;top:24%;left:0;right:0;text-align:center;font:800 26px/1.1 Unbounded,sans-serif;padding:0 16px}
 .ov{position:fixed;inset:0;overflow-y:auto;background:#17504dfa;padding:20px 16px 32px}
 .in{max-width:680px;margin:0 auto;display:grid;gap:16px}
@@ -84,6 +85,7 @@ textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:11
 #crop{position:static;inset:auto;width:min(100%,320px);height:auto;aspect-ratio:1;border-radius:22%;margin:0 auto;display:block;background:var(--deep);touch-action:none;cursor:grab}
 .prev{display:flex;justify-content:center;gap:28px;text-align:center}.prev canvas{position:static;inset:auto;width:76px;height:76px;display:block;margin:0 auto 4px}
 #zoom{padding:0;background:none;accent-color:var(--gem)}
+.chk{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600;touch-action:manipulation}.chk input{width:26px;height:26px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--gem);cursor:pointer}
 input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
 </style>
 <div id="menu" class="ov"><div class="in">
@@ -123,7 +125,8 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
  </div>
  <details class="fold"><summary data-t>Nasıl oynanır</summary><ul id="how"><li data-t>Telefonda ekrana basıp sürükle, bilgisayarda WASD veya oklar. Ateş otomatik.</li><li data-t>Damla topla, seviye atla, her seviyede bir güç seç. En fazla 6 farklı güç taşırsın.</li><li data-t>Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.</li><li data-t>Yarı yolda rakibin seni yoklar. O an yaralarsan finale eksik canla gelir.</li><li data-t>Kırmızı olan her şey sana zarar verir.</li></ul><button id="tipB" data-t>İpuçlarını oyunda tekrar göster</button></details>
  <details class="fold" id="histD"><summary data-t>Geçmiş run'ların</summary><div id="hist"></div><button id="copyB">Sonuçları kopyala</button></details>
- <details class="fold"><summary data-t>Ses ve ayarlar</summary><div class="row"><button id="muteB"></button><button id="musB"></button><button id="fxB"></button><button id="resetB">Rakibi sıfırla</button></div></details>
+ <details class="fold"><summary data-t>Ses ve ayarlar</summary><div class="row"><button id="muteB"></button><button id="musB"></button><button id="fxB"></button><button id="resetB">Rakibi sıfırla</button></div>
+  <label class="chk"><input type="checkbox" data-auto><span data-t>Seviye atlayınca sorma, en iyi gücü seç</span></label></details>
 </div></div>
 
 <div id="face" class="ov" hidden><div class="in"><h2 data-t>Yüzünü kareye sığdır</h2>
@@ -134,10 +137,12 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 
 <div id="level" class="ov" hidden><div class="in">
  <h2 id="lvT"></h2><div class="cards" id="picks"></div>
+ <label class="chk"><input type="checkbox" data-auto><span data-t>Bir daha sorma, en iyiyi seç</span></label>
  <button id="reroll" class="go"></button><small id="own"></small>
 </div></div>
 
 <div id="pause" class="ov" hidden><div class="in"><h2 data-t>Duraklatıldı</h2><small id="pOwn"></small>
+ <label class="chk"><input type="checkbox" data-auto><span data-t>Seviye atlayınca sorma, en iyi gücü seç</span></label>
  <button id="resume" class="go" data-t>Devam et</button><button id="quit" class="go" data-t>Run'ı bırak</button></div></div>
 
 <div id="end" class="ov" hidden><div class="in"><h2 id="eT"></h2><p id="eS"></p><div id="eD"></div>
@@ -271,6 +276,7 @@ const EN={
  'Bu senin kendi bağlantın':'This is your own link','Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.':'To send you their own build, your friend has to beat yours and tap "Send rematch" at the end. You can still play against yourself.',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
  'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
+ 'Bir daha sorma, en iyiyi seç':"Don't ask again, pick the best",'Seviye atlayınca sorma, en iyi gücü seç':"Don't ask on level up, pick the best power",'{0} alındı':'Got {0}','Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.':'Your powers are picked for you. Pause the game to turn this off.',
  'Bu bir meydan okuma kodu değil.':"This isn't a challenge code.",'KAZANDI':'WON','öldü':'died','düello: {0}':'duel: {0}','rakip nesil {0}':'rival generation {0}',' | öldüren: {0}':' | killed by: {0}','Kopyalandı':'Copied','Seviye {0}':'Level {0}'};
 let LANG='tr';
 const L=(t,...a)=>(LANG==='en'&&EN[t]||t).replace(/\{(\d)\}/g,(_,i)=>a[i]);
@@ -602,7 +608,7 @@ function bossAI(b,dt){
 
 function flow(e,dt){e.t-=dt;if(e.vx){e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.drip){const q=Math.exp(-3*dt);e.vx*=q;e.vy*=q}}}
 // ---------- İpuçları: ilk oyunlarda, sırası gelince bir kez görünür ----------
-const TIPS={yuru:()=>matchMedia('(pointer:coarse)').matches?'Parmağını basılı tut ve sürükle. Ateş otomatik.':'WASD veya oklarla yürü. Ateş otomatik.',damla:'Damlaları topla, seviye atla.',can:'Kırmızı olan her şey sana zarar verir.',halka:'Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.',yokla:'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.',final:"Onu yen, sıradaki rakibin bu build'in olsun."};
+const TIPS={yuru:()=>matchMedia('(pointer:coarse)').matches?'Parmağını basılı tut ve sürükle. Ateş otomatik.':'WASD veya oklarla yürü. Ateş otomatik.',damla:'Damlaları topla, seviye atla.',can:'Kırmızı olan her şey sana zarar verir.',halka:'Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.',yokla:'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.',final:"Onu yen, sıradaki rakibin bu build'in olsun.",oto:'Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.'};
 function tip(k){if(S.tips[k]||!TIPS[k])return;S.tips[k]=1;G.tq=G.tq||[];if(k==='final'||k==='yokla'){G.tq=[];G.tt=0;G.tq.push(k)}else G.tq.push(k)} // rakip gelince eski ipucu beklemez
 function tipTick(dt){const p=G.p;if(G.t>.4)tip('yuru');if(!S.tips.damla&&G.t>4&&G.gems.length>1)tip('damla');if(p.hp<p.max-1&&G.t>1)tip('can');if(G.mag&&!G.boss)tip('halka');if(G.vis)tip('yokla');if(G.boss)tip('final');
  G.tt=(G.tt||0)-dt;if(G.tt<=0){const k=G.tq&&G.tq.shift(),t=k?TIPS[k]:'';if(k){G.tip=L(typeof t==='function'?t():t);G.tt=4.2;save()}else G.tip=''}}
@@ -694,20 +700,29 @@ function magnet(dt){
 // ---------- Seviye ----------
 const offer=()=>{const own=Object.keys(G.b);let a=Object.keys(UP).filter(k=>lv(k)<3&&(lv(k)||own.length<6)&&(!UP[k].need||lv(UP[k].need)));
  const o=[];while(o.length<3&&a.length){const w=a.map(k=>lv(k)||(UP[k].need)?1.8:1);let q=R()*w.reduce((x,y)=>x+y,0),i=0;while(i<a.length-1&&(q-=w[i])>0)i++;o.push(a.splice(i,1)[0])}return o}; // 18 yükseltme arasında build kurulabilsin diye sahip oldukların biraz daha sık çıkar
+// Otomatik seçim: "bir daha sorma" açıkken teklifin en iyisi sorulmadan alınır. Zar atmaz, yeniden çekmez.
+// Sıra: silaha uyan güçler, sonra genel sıra. Elindekini büyütmek öne, rakibinde de olan geriye alınır (rakip son kazanan build'in: build'ler tekrar etmesin).
+const AUTO={wep:{civi:['cok','sekme'],sacma:['cok','patlama'],testere:['cok','zincir'],dalga:['cok','zehir'],mayin:['cok','patlama']},
+ all:['zincir','zehir','salgin','patlama','cok','kalkan','buz','cam','ikiz','girdap','sekme','diken','hirs','kirilma','kumar','iz','vampir','sabit'],own:1.5,rival:2.5};
+function best(o){const q=[...new Set([...(AUTO.wep[G.w]||[]),...AUTO.all])],pt=k=>{const i=q.indexOf(k);return(i<0?q.length/2:i)+(G.rv.b[k]?AUTO.rival:0)-(lv(k)?AUTO.own:0)};return o.reduce((a,k)=>pt(k)<pt(a)?k:a)}
+function autoTake(){const k=best(G.offer);G.got=k==='can'?L('Nefes al'):L('{0} alındı',UP[k].n+' '+(lv(k)+1));G.gotT=G.t+2.5;tip('oto');take(k)}
+function setAuto(v){S.auto=v;save();autoUI();if(v&&mode==='level')autoTake()}
+const autoUI=()=>{for(const e of document.querySelectorAll('[data-auto]'))e.checked=!!S.auto};
+for(const e of document.querySelectorAll('[data-auto]'))e.onchange=()=>{if(mode==='level'&&performance.now()-G.lvAt<=250)autoUI();else setAuto(e.checked)}; // ekran açılır açılmaz gelen dokunuş sayılmaz
 function take(k){if(k==='can')G.p.hp=Math.min(G.p.max,G.p.hp+30);else{G.b[k]=lv(k)+1;if(k==='vampir'){G.p.max-=10;G.p.hp=Math.min(G.p.hp,G.p.max)}}chips();$('level').hidden=true;mode='play'}
 function levelUp(){
  mode='level';snd(440,.2,'triangle',.06,880);
- const o=offer();if(!o.length)o.push('can');G.offer=o;if(window.__bot)return;
+ const o=offer();if(!o.length)o.push('can');G.offer=o;if(window.__bot)return;if(S.auto)return autoTake();
  $('lvT').textContent=L('Seviye {0}: birini seç',G.L);
  $('picks').innerHTML=o.map((k,i)=>k==='can'?`<button data-k="can"><b>${L('Nefes al')}</b><small>${L('30 can kazan.')}</small></button>`:
   `<button data-k="${k}"><b>${UP[k].n} ${lv(k)+1}</b><small>${UP[k].d}</small><small>${L('Rakip olursan: {0}.',UP[k].r)}</small>${G.rv.b[k]?'<span class="tag">'+L('Rakibinde de var, ona karşı %8 az hasar')+'</span>':''}</button>`).join('');
  $('reroll').textContent=L('Yeniden çek ({0})',G.rer);$('reroll').hidden=!G.rer;
  $('own').textContent=G.L===2&&S.hist.length<2?L('Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.'):L('Sende: {0}. En fazla 6 farklı yükseltme.',names(G.b));
- $('level').hidden=false;$('level').scrollTop=0;G.lvAt=performance.now();
+ $('level').hidden=false;$('level').scrollTop=0;G.lvAt=performance.now();autoUI();
 }
 $('picks').onclick=e=>{const b=e.target.closest('button');if(b&&performance.now()-G.lvAt>250)take(b.dataset.k)};
 $('reroll').onclick=()=>{if(G.rer>0){G.rer--;levelUp()}};
-const chips=()=>{$('chips').innerHTML=[WEP[G.w].n,...Object.keys(G.b).map(k=>UP[k].n+' '+G.b[k])].map(s=>`<span>${s}</span>`).join('')};
+const chips=()=>{$('chips').innerHTML=(G.got?`<span class="got">${G.got}</span>`:'')+[WEP[G.w].n,...Object.keys(G.b).map(k=>UP[k].n+' '+G.b[k])].map(s=>`<span>${s}</span>`).join('')};
 
 // ---------- Bitiş ----------
 function finish(win){
@@ -745,7 +760,7 @@ function menu(){
  $('weps').innerHTML=Object.keys(WEP).sort((a,b)=>vs(b,r.w)-vs(a,r.w)).map(k=>{const v=vs(k,r.w);return`<button data-w="${k}"><b>${WEP[k].n}</b><small>${WEP[k].d}</small>${v?`<span class="tag${v>0?' up':''}">${L(v>0?'Bu rakibe karşı güçlü':'Bu rakibe karşı zayıf')}</span>`:''}</button>`}).join('');
  const h=S.hist.slice(0,10),wins=h.filter(x=>x.win).length;
  $('hist').innerHTML=h.length?`<b>${L('Son {0} run: {1} galibiyet',h.length,wins)}</b>`+h.map(x=>`<span><b>${x.win?L('Kazandı'):L('Öldü {0}',fmt(x.t))}</b> ${WEP[x.w].n} · ${names(x.b)}${x.vs?L(' · düello: {0}',esc(x.vs)):''}</span>`).join(''):'';
- $('histD').hidden=!h.length;$('copyB').textContent=L('Sonuçları kopyala');labels();$('resetB').textContent=L('Rakibi sıfırla');sure=false;
+ $('histD').hidden=!h.length;$('copyB').textContent=L('Sonuçları kopyala');labels();autoUI();$('resetB').textContent=L('Rakibi sıfırla');sure=false;
 }
 let sure=false;
 $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradaki run\'da görünecek')};
@@ -766,14 +781,14 @@ $('langB').onclick=()=>{S.lang=LANG==='en'?'tr':'en';save();setLang(S.lang);menu
 $('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];save();menu()};
 $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'öldü')} ${fmt(x.t)} | ${WEP[x.w].n} | ${names(x.b)} | ${x.vs?L('düello: {0}',x.vs):L('rakip nesil {0}',x.gen)}${x.k?L(' | öldüren: {0}',L(x.k)):''}`).join('\n');
  copy(s,$('copyB'),L('Kopyalandı'))};
-const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=WEP[G.w].n+' · '+names(G.b);$('pause').hidden=false}else if(mode==='pause'){mode='play';$('pause').hidden=true}};
+const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=WEP[G.w].n+' · '+names(G.b);autoUI();$('pause').hidden=false}else if(mode==='pause'){mode='play';$('pause').hidden=true}};
 $('pauseB').onclick=pause;$('resume').onclick=pause;$('quit').onclick=()=>{G.quit=true;G.killer='bırakıldı';$('pause').hidden=true;finish(false)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
 
 // ---------- Girdi ----------
 const keys={},KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
 const rd=()=>{inp.x=(keys.r?1:0)-(keys.l?1:0);inp.y=(keys.d?1:0)-(keys.u?1:0)};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
  if(e.code==='Escape')pause();const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
 addEventListener('keyup',e=>{if(KM[e.code]){keys[KM[e.code]]=0;rd()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;rd()});
@@ -984,7 +999,7 @@ function draw(){
   x.fillStyle='#0a2523';x.fillRect(p.x-22,p.y+22,44,6);x.fillStyle=p.hp/p.max<.35?'#ff6552':'#f6fbf4';x.fillRect(p.x-21,p.y+23,42*clamp(p.hp/p.max,0,1),4)}
  if(joy&&mode==='play'){x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=.3;x.fillStyle='#f6fbf4';circ(joy.x,joy.y,52);x.fill();circ(joy.cx,joy.cy,22);x.fill();x.globalAlpha=1}
  $('xp').firstElementChild.style.width=clamp(G.xp/G.need*100,0,100)+'%';$('lvl').textContent=L('Seviye {0}',G.L);
- $('clock').textContent=G.boss?fmt(G.t-G.bossT):fmt(Math.max(0,G.run-G.t));$('banner').textContent=G.banT>0&&!G.tip?G.ban:'';if($('tip').textContent!==(G.tip||''))$('tip').textContent=G.tip||'';
+ $('clock').textContent=G.boss?fmt(G.t-G.bossT):fmt(Math.max(0,G.run-G.t));$('banner').textContent=G.banT>0&&!G.tip?G.ban:'';if($('tip').textContent!==(G.tip||''))$('tip').textContent=G.tip||'';if(G.got&&G.t>G.gotT){G.got='';chips()}
  if(b)$('bossbar').querySelector('i').style.width=clamp(b.hp/b.max*100,0,100)+'%';
 }
 let last=0,acc=0;
@@ -996,6 +1011,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(G&&mode!=='menu')draw();requestAnimationFrame(loop)}
 menu();loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu()}}catch{}
 requestAnimationFrame(loop);
-window.__t={set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},set S(v){S=v},get mode(){return mode},draw,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,WK,UK,spawn,gore,HOW,hit,hurt,sched,AUD,MU,heat};
+window.__t={set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},set S(v){S=v},get mode(){return mode},draw,best,AUTO,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,WK,UK,spawn,gore,HOW,hit,hurt,sched,AUD,MU,heat};
 }
 </script></body></html>

@@ -28,6 +28,7 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 | `npm run sim:uzun` | Uzun simülasyon (1880 run), `sim/uzun/` altına yazar | ~40 dk |
 | `npm run sim:esik` | `sim/rapor.json`'u `sim/esikler.json` ile denetler; yeni ihlalde hata verir | anında |
 | `npm run sim:esik -- sim/uzun/rapor.json` | Aynı denetim, uzun rapor için | anında |
+| `node sim/secim.js 4` | "Bir daha sorma, en iyiyi seç" seçimini rastgele ve bot seçimleriyle karşılaştırır, ekrana yazar | ~30 dk (4 çekirdek) |
 | `npm run sim:fark -- eski.json yeni.json` | İki raporu karşılaştırır | anında |
 
 Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x --ham 1 --dosya baska.html`. `--grup` yalnızca bir bölümü oynatır (`matris`, `yukseltme`, `nesil`, `arena`, `zincir`), `--ham 1` her run'ın kaydını `ham.json`'a yazar. Depodaki raporlar her zaman tohum 1 ile üretilir. Her raporun başında ölçtüğü oyunun özeti yazar; `sim/uzun/rapor.md` daha eski bir sürümü ölçüyor olabilir, denge kararından önce yenile.
@@ -53,7 +54,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - Oynanışta `R` tüketen bir değişiklik (yeni düşman, yeni zar atışı) bütün run'ları yeniden karar. Bu durumda kısa simülasyon yalnızca büyük kaymaları yakalar; `sim:fark` çıktısında "gürültü olabilir" satırları tek başına denge değişikliği sayılmaz, kuşkuluysa uzun simülasyona bak.
 - Aynı tohum, aynı `index.html` ve aynı Node sürümü her zaman aynı raporu verir. Vermiyorsa oynanışa tohumsuz rastgelelik girmiştir: oynanışın zarı yalnızca `R` (`Math.random`) olmalı; `V`, `Date.now()` ve `crypto` oynanışı etkilememeli.
 - Simülasyon oyuna yalnızca `window.__t`, `window.__bot` ve `Math.random` üzerinden dokunur. Oyunda bunlardan birini değiştirirsen `sim/cekirdek.js` ve testleri de güncelle.
-- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
+- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Oyundaki otomatik seçimin sırasına da ekle (`index.html` içinde `AUTO`). Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
 - Silah matrisi Meydan arenasında oynanır; arenaların etkisi raporun "Arenalar" bölümündedir.
 - Adım süresi 1/60 saniyedir ve değişmez; büyütmek oyunun dengesini değiştirir.
 
@@ -62,6 +63,6 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `VIS` (yoklama), `MAG` (çekim noktası), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
 - `tests/game.test.js`: oyun testleri (düello, rövanş, çeviri, ses, karşılık döngüsü).
 - `tests/sim.test.js`: simülasyon testleri (aynı tohum aynı sonuç).
-- `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
+- `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/secim.js`: otomatik seçim ölçümü. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
 - `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
 - `.github/workflows/pages.yml`: test ve yayın. `.github/workflows/denge.yml`: PR'da kısa simülasyon ve fark yorumu; elle uzun simülasyon.

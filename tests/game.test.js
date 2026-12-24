@@ -186,6 +186,30 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // İpuçları ilk run'da sırayla çıkar, bir kez görünür
  {const P=open(null,'tr-TR'),t=P.__t;t.start('civi');const seen=new Set();for(let i=0;i<60*75;i++){t.G.p.hp=60;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.tip)seen.add(t.G.tip)}
   t.start('civi');let again=0;for(let i=0;i<300;i++){if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.tip)again++}ok(seen.size===4&&!again,'ipuçları ilk run\'da çıkar, sonra tekrarlanmaz ('+seen.size+')')}
+ // Otomatik seçim: "Bir daha sorma, en iyiyi seç" her seviye ekranında durur, açıkken ekran çıkmaz, duraklatma ve ayarlardan kapanır
+ {const P=open(null,'tr-TR'),t=P.__t,D1=P.document,el=i=>D1.getElementById(i),kutu=i=>el(i).querySelector('[data-auto]'),bas=c=>c.click();
+  const seviye=()=>{const L0=t.G.L;t.G.xp=t.G.need;for(let i=0;i<5&&t.G.L===L0;i++){t.G.p.hp=t.G.p.max;t.step(1/60)}},say=()=>Object.values(t.G.b).reduce((a,b)=>a+b,0);
+  t.start('civi');ok(!t.S.auto&&D1.querySelectorAll('[data-auto]').length===3,'otomatik seçim kapalı başlar, seviye, duraklatma ve ayarlarda kutucuğu var');
+  let hep=true;for(let i=0;i<3;i++){seviye();hep=hep&&t.mode==='level'&&!el('level').hidden&&!kutu('level').checked;t.take(t.G.offer[0])}ok(hep,'kapalıyken her seviyede ekran ve boş kutucuk çıkar');
+  seviye();bas(kutu('level'));ok(t.mode==='level'&&!t.S.auto&&!kutu('level').checked,'ekran açılır açılmaz gelen dokunuş kutucuğu işaretlemez');
+  await wait(300);const n0=say(),en=t.best(t.G.offer);bas(kutu('level'));
+  ok(t.mode==='play'&&el('level').hidden&&say()===n0+1&&t.G.b[en]&&t.S.auto===true,'işaretleyince bu seviyenin en iyisi hemen alınır, oyun sürer');
+  t.draw();ok(new RegExp(t.UP[en].n+' '+t.G.b[en]+' alındı').test(txt(P,'chips')),'alınan güç ekranda yazar');
+  const n1=say(),r0=t.G.rer;let sor=false;for(let i=0;i<4;i++){seviye();sor=sor||t.mode!=='play'||!el('level').hidden}ok(!sor&&say()===n1+4&&t.G.rer===r0,'açıkken sormadan alır, yeniden çekme hakkını harcamaz');
+  for(let i=0;i<60*12;i++){t.G.p.hp=t.G.p.max;t.G.xp=0;t.step(1/60);t.G.oto=t.G.oto||/Kapatmak için oyunu duraklat/.test(t.G.tip||'')}t.draw();ok(t.G.oto&&!/alındı/.test(txt(P,'chips')),'nereden kapatılacağı bir kez söylenir, alınan gücün yazısı kaybolur');
+  ok(JSON.parse(P.localStorage.getItem('dunkuben1')).auto===true,'tercih cihazda saklanır');
+  const Q=open(null,'en-US',false,{eski:P});ok(Q.__t.S.auto===true&&Q.document.querySelector('#menu [data-auto]').checked&&/Don't ask/.test(txt(Q,'level'))&&/Don't ask/.test(txt(Q,'pause')),'sayfa yenilenince hatırlanır, İngilizcesi var');
+  el('pauseB').click();ok(t.mode==='pause'&&kutu('pause').checked,'duraklatma ekranında işaretli görünür');bas(kutu('pause'));ok(!t.S.auto&&t.mode==='pause','duraklatma ekranından kapanır');
+  kutu('pause').dispatchEvent(new P.KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}));ok(t.mode==='play','odak kutucuktayken Escape çalışır');
+  seviye();ok(t.mode==='level'&&!el('level').hidden&&!kutu('level').checked,'kapatınca seçim ekranı geri gelir');t.take(t.G.offer[0]);
+  // Seçim kuralı
+  t.start('civi');t.G.rv={...t.G.rv,b:{}};ok(t.best(['sabit','cok','hirs'])==='cok'&&t.best(['can'])==='can','silaha uyan güç öne geçer, tek seçenek alınır');
+  t.G.b={buz:1};ok(t.best(['cam','buz'])==='buz','elindekini büyütür');t.G.b={};t.G.rv.b={zincir:3};ok(t.best(['zincir','zehir'])==='zehir','rakipte olan güç geriye düşer');
+  ok(t.UK.every(k=>t.AUTO.all.includes(k))&&t.AUTO.all.length===t.UK.length&&t.WK.every(w=>t.AUTO.wep[w]&&t.AUTO.wep[w].every(k=>t.UP[k])),'otomatik seçim her silahı ve yükseltmeyi tanıyor');
+  // Seçim zar atmaz: teklif aynı kalır
+  {const zar=P.Math.random;let k=0;P.Math.random=()=>{k++;return zar()};t.best(['zincir','zehir','cam']);P.Math.random=zar;ok(k===0,'otomatik seçim zar atmaz')}
+  // Bütün güçler dolunca da takılmaz
+  t.setAuto(true);t.start('dalga');let dur=false;for(let i=0;i<30;i++){seviye();dur=dur||t.mode!=='play'}ok(!dur&&Object.keys(t.G.b).length<=6&&P.errors.length===0,'bütün güçler dolunca da oyun durmaz '+P.errors.join(';'))}
  // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
  N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI');n.S.rival={w:'civi',b:{},gen:1,hp:2400};
  ok(!/GIZLI|data:/.test(n.enc(n.S.rival))&&!JSON.stringify(n.S).includes('GIZLI'),'yüz fotoğrafı bağlantıya ve kayda karışmaz');
