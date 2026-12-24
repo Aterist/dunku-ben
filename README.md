@@ -73,6 +73,12 @@ npm run sim
 
 Oyunu açmak için `index.html` dosyasını tarayıcıda açman yeter.
 
+## Okunaklılık kuralları
+
+- Süs parçaları her zaman mermilerin ve oyuncunun altında çizilir. Tehlike işaretleri (`warn`) renk olmadan da ayırt edilir: mayın çentikli çember, yıldırım zikzak, bomba daralan halka, zehir kabarcık, ateş üçgen.
+- Ses sınırı dolunca hasar, kalkan ve rakip mayını sesleri için ayrılmış iki yer vardır (`CRIT`).
+- Yeni oyuncuya kurallar oyun içinde, sırası gelince bir kez gösterilir (`TIPS`). Menüde uzun metin açılır bölümlerdedir.
+
 ## Yeni metin eklerken
 
 Oyundaki her metin Türkçe yazılır ve `L('...')` içine alınır. İngilizcesi `EN` sözlüğüne eklenir. Eklemeyi unutursan test bunu yakalar.
