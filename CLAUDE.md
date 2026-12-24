@@ -14,7 +14,7 @@ Her oyun değişikliği bu sırayla ilerler. Adım atlanmaz.
 4. **Test**: `npm test`. Yeni davranış için test ekle.
 5. **Denge simülasyonu**: `npm run sim`, sonra `npm run sim:esik`. Değişen `sim/rapor.md` ve `sim/rapor.json` commit'e girer.
 6. **İnceleme**: `/incele`. Kodu yazmamış ayrı bir ajan bakar.
-7. **PR**: ne değişti, testler, denge farkı. Birleştirmeyi kullanıcı yapar.
+7. **PR**: ne değişti, testler, denge farkı. GitHub kontrolleri geçince kullanıcıya sormadan birleştir, yayını kontrol et. Test ya da denge eşiği bozulursa birleştirme, kullanıcıya yaz.
 8. **Yayın**: `main`'e birleşince GitHub Actions testleri çalıştırır, geçerse Pages'e yayınlar.
 
 Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorunlarını bulur, `/incele` bağımsız inceleme yaptırır.
@@ -34,7 +34,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 
 ## Kurallar
 
-- **`main`'e doğrudan gönderme.** `main`'e giden her şey yayına çıkar. Dal ve PR kullan; birleştirmeyi kullanıcı yapar.
+- **`main`'e doğrudan gönderme.** `main`'e giden her şey yayına çıkar. Dal ve PR kullan; kontroller geçince sormadan birleştir.
 - **Oyun tek `index.html` olarak kalır.** Derleme adımı, paket, ayrı JS veya CSS dosyası ekleme.
 - **`WK` ve `UK` sırasını değiştirme.** Eski meydan okuma bağlantıları bozulur. Yeni silah veya yükseltme sona eklenir.
 - **Her metin `L('...')` içinde Türkçe yazılır**, İngilizcesi `EN` sözlüğüne eklenir. Silah, yükseltme ve düşman adları `EN_WEP`, `EN_UP`, `EN_FOE` içindedir.
