@@ -581,7 +581,7 @@ function weapon(dt){
 }
 
 // Rakibin gölgesi: oyuncunun öbür yanında durur, rakibin silahını küçük ve seyrek kullanır. Her saldırısında kaçacak yer kalır: tek çivi, dar ve önceden görünen saçma, tek testere, boşluğu geniş ve arenanın ortasına bakan halka, tek mayın.
-const FNEAR=150; // gölge bundan yakınken saldırıya başlamaz: tepki verip çekilecek süre kalsın
+const FNEAR=150; // gölge bundan yakınken ateş etmez, uzaklaşır (saçma nişan alabilir ama 0,6 sn önceden görünür ve geri çekilir): tepki verip çekilecek süre kalsın
 const FTWIN={civi:{cd:2.5,cut:.4,d:9},sacma:{cd:3.6,cut:.4,d:7},testere:{cd:2.8,cut:.4,d:10},dalga:{cd:3.6,cut:.4,d:9,gap:.9},mayin:{cd:2.8,cut:.4,d:11}};
 function foeTwin(b,dt,a){
  const p=G.p,w=G.rv.w,T=FTWIN[w],c=b.cl=b.cl||{x:b.x,y:b.y,cd:2};
