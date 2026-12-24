@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // İki raporu karşılaştırır (örneğin ana dal ile PR). Kullanım: npm run sim:fark -- eski/rapor.json yeni/rapor.json [--md dosya]
 // Yalnızca en az 12 run'a dayanan ve 10 puan ya da daha çok değişen ölçüleri listeler. Güven aralıkları ayrışıyorsa "belirgin" der.
-// Oyunda rastgele sayı tüketen her değişiklik (yalnızca görsel olsa bile) bütün run'ları yeniden karar; küçük farklar bu yüzden gürültüdür.
+// Oynanışın zarını (R) tüketen her değişiklik bütün run'ları yeniden karar; küçük farklar bu yüzden gürültüdür.
 const fs = require('fs');
 const { aralik } = require('./ozet');
 const { NESIL, KADEME, BOT } = require('./senaryolar');
@@ -48,7 +48,7 @@ function karsilastir(A, B) {
   if (sat.length) c.push('', `En az ${EN_AZ_RUN} run'a dayanan ve 10 puan ya da daha çok değişen ${sat.length} ölçü${sat.length > 15 ? ' (ilk 15)' : ''}:`, '', '| Ölçü | Ana dal | Bu değişiklik | Fark (puan) | Güven | Run |', '|---|---|---|---|---|---|', ...sat.slice(0, 15).map((x) => x[2]));
   if (az) c.push('', `${az} ölçü daha 10 puandan çok değişti ama ${EN_AZ_RUN} run'dan azına dayanıyor; listelenmedi.`);
   if (yeni.length) c.push('', `Ana dalda karşılığı olmayan ${yeni.length} yeni ölçü var (yeni içerik): ${yeni.slice(0, 8).join('; ')}${yeni.length > 8 ? '; ...' : ''}.`);
-  c.push('', 'Oyunda rastgele sayı tüketen her değişiklik, yalnızca görsel olsa bile, bütün run\'ları yeniden karar; "gürültü olabilir" satırları tek başına bir denge değişikliği göstermez. Emin olmak için uzun simülasyonu çalıştır. Botlar insan değildir; bu tablo oyunun daha eğlenceli olup olmadığını göstermez.');
+  c.push('', 'Oynanışın zarını (`R`) tüketen bir değişiklik bütün run\'ları yeniden karar; "gürültü olabilir" satırları tek başına bir denge değişikliği göstermez. Emin olmak için uzun simülasyonu çalıştır. Yalnızca süs (`V`) değişikliğinde hiçbir ölçü oynamamalı. Botlar insan değildir; bu tablo oyunun daha eğlenceli olup olmadığını göstermez.');
   return c.join('\n');
 }
 
