@@ -28,6 +28,7 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 | `npm run sim:uzun` | Uzun simülasyon (1880 run), `sim/uzun/` altına yazar | ~40 dk |
 | `npm run sim:esik` | `sim/rapor.json`'u `sim/esikler.json` ile denetler; yeni ihlalde hata verir | anında |
 | `npm run sim:esik -- sim/uzun/rapor.json` | Aynı denetim, uzun rapor için | anında |
+| `npm run sim:kapi` | Rakibin atışlarında kaçış kalıyor mu, silah silah ölçer (`-- --dosya baska.html` ile eski sürüm) | ~10 sn |
 | `npm run sim:fark -- eski.json yeni.json` | İki raporu karşılaştırır | anında |
 
 Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x --ham 1 --dosya baska.html`. `--grup` yalnızca bir bölümü oynatır (`matris`, `yukseltme`, `nesil`, `arena`, `zincir`), `--ham 1` her run'ın kaydını `ham.json`'a yazar. Depodaki raporlar her zaman tohum 1 ile üretilir. Her raporun başında ölçtüğü oyunun özeti yazar; `sim/uzun/rapor.md` daha eski bir sürümü ölçüyor olabilir, denge kararından önce yenile.
@@ -41,6 +42,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - **Testi geçirmek için testi veya eşiği gevşetme.** Değişmesi gerekiyorsa nedenini söyle ve sor. `sim/esikler.json` içindeki `bilinen` listesine kullanıcı onayı olmadan kayıt ekleme.
 - **Testler geçmeden yayın olmaz.** `.github/workflows/pages.yml` içindeki `deploy` işi `test` işine bağlı kalır.
 - **Denge sayısı değiştiren iş ile başka iş aynı PR'da olmaz.** Özellik PR'ı sayıya dokunmak zorundaysa bunu planda söyle.
+- **Rakibin uzak atışlarında neredeyse her zaman bir açık kapı kalır** (110 px'ten uzakta; üst üste binen atışlarda %5 kadarı kapanabilir, dibindeki atıştan tepki süresinde kaçılmaz). Yeni bir rakip atışı `kapi` ve `yelpaze` ile yazılır; `tests/kapi.test.js` en üst yükseltmelerde de denetler.
 - **Android APK kapsam dışı**, final sürümde yapılacak.
 
 ## Simülasyonu okurken
@@ -59,9 +61,10 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 
 ## Dosyalar
 
-- `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `VIS` (yoklama), `MAG` (çekim noktası), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
+- `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `KAPI` (rakip atışlarının boşluğu ve hız tavanı), `VIS` (yoklama), `MAG` (çekim noktası), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
 - `tests/game.test.js`: oyun testleri (düello, rövanş, çeviri, ses, karşılık döngüsü).
 - `tests/sim.test.js`: simülasyon testleri (aynı tohum aynı sonuç).
+- `tests/kapi.test.js`, `sim/kapi.js`: rakibin atışlarında kaçış boşluğu testi ve ölçümü.
 - `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
 - `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
 - `sunucu/`: düello sıralamasının Cloudflare sunucusu (`worker.mjs`), veritabanı (`sema.sql`), kurulum ve temizlik (`README.md`). Oyunla birlikte yayınlanmaz, ayrı yayınlanır.

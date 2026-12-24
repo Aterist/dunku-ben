@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+// Açık kapı ölçümü: rakip her atış yaptığında "buradan kaçılır mıydı" diye bakar. Kullanım: node sim/kapi.js [--dosya index.html] [--tohum 1] [--sure 40]
+// Yöntem: atış anında alandaki bütün mermi, halka ve yer tehlikeleri kopyalanır. Oyuncu TEPKI kadar durur, sonra 33 basit
+// hareketten birini yapar: olduğu yerde kalır, 16 yönden birine ADIMLIK kayıp durur ya da o yöne düz yürür. UFUK boyunca hiçbir şeye
+// değmeyen hareketler sayılır. Hiç yoksa o atış "kapalı"dır. Saçma ateşten 0,35 sn önce koniyi gösterdiği için onda tepki süresi sıfırdır.
+// Rakibe YAKIN'dan daha yakınken yapılan atışlar ayrı sayılır: orada mermi tepki süresinden önce gelir, kaçış rakipten uzak durmaktır.
+// Sonraki atışlar ve rakibin kendi hareketi hesaba katılmaz; insan yolda yön de değiştirebilir.
+const fs = require('fs');
+const path = require('path');
+const { pencere, uretec, tohumla, ADIM } = require('./cekirdek');
+const { BOTLAR } = require('./botlar');
+
+const W = 1500, HIZ = 178, TEPKI = 0.25, UFUK = 1.4, YON = 16, ADIMLIK = 26, YAKIN = 110;
+const kirp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+// En üst düzey atış yükseltmeleri. Zemin etkileri (yıldırım, zehir, bomba, girdap) ayrı senaryodadır.
+const EN_UST = { cok: 3, sekme: 3, cam: 3, sabit: 3, hirs: 3 };
+const SENARYO = {
+  ilk: { ad: 'İlk rakip', b: { cok: 1, sekme: 1 }, gen: 0, can: 0.6 },
+  gelismis: { ad: 'Gelişmiş rakip', b: { cok: 3, zehir: 3, salgin: 3, patlama: 3, zincir: 3, sekme: 3 }, gen: 3, can: 0.6 },
+  enUst: { ad: 'En üst atış', b: EN_UST, gen: 8, can: 0.15 },
+  ikizli: { ad: 'En üst atış ve İkiz', b: { ...EN_UST, ikiz: 3 }, gen: 8, can: 0.15 },
+};
+
+// Atış anındaki tehlikelerden kaçıran hareket sayısı (0..33)
+function kurtaran(G) {
+  const p = G.p, dt = 1 / 30, n = Math.round(UFUK / dt), r = p.r;
+  const yol = [{ vx: 0, vy: 0, x: p.x, y: p.y, dur: 0, ok: true }], tepki = G.rv.w === 'sacma' ? 0 : TEPKI;
+  for (let k = 0; k < YON; k++) for (const dur of [ADIMLIK / HIZ, 9]) yol.push({ vx: Math.cos((k * 2 * Math.PI) / YON) * HIZ, vy: Math.sin((k * 2 * Math.PI) / YON) * HIZ, x: p.x, y: p.y, dur, ok: true });
+  const F = G.F.filter((f) => f.life > 0).map((f) => ({ x: f.x, y: f.y, vx: f.vx, vy: f.vy, life: f.life, b: f.b, r: f.r }));
+  const H = G.fr.filter((h) => !h.hit).map((h) => ({ x: h.x, y: h.y, r: h.r, g: h.g, gap: h.gap || 0.62, max: h.max || 430 }));
+  const Z = G.zone.map((z) => ({ x: z.x, y: z.y, r: z.r, k: z.k, t: z.t, live: z.t > 0 ? (z.k === 'yildirim' ? 0.15 : z.k === 'bomba' ? 0.1 : z.life || 3.5) : z.live }));
+  for (let i = 1; i <= n; i++) {
+    for (const f of F) {
+      f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt;
+      if (f.x < 0 || f.x > W || f.y < 0 || f.y > W) {
+        if (f.b > 0) { f.b--; if (f.x < 0 || f.x > W) f.vx *= -1; else f.vy *= -1; f.x = kirp(f.x, 1, W - 1); f.y = kirp(f.y, 1, W - 1); f.life += 0.8; } else f.life = 0;
+      }
+    }
+    for (const h of H) h.r += 195 * dt;
+    for (const z of Z) { if (z.t > 0) z.t -= dt; else z.live -= dt; }
+    for (const y of yol) {
+      if (!y.ok) continue;
+      if (i * dt > tepki && i * dt <= tepki + y.dur) { y.x = kirp(y.x + y.vx * dt, r, W - r); y.y = kirp(y.y + y.vy * dt, r, W - r); }
+      if (F.some((f) => f.life > 0 && Math.hypot(f.x - y.x, f.y - y.y) < f.r + r - 3)) { y.ok = false; continue; }
+      if (Z.some((z) => z.t <= 0 && z.live > 0 && z.k !== 'girdap' && Math.hypot(z.x - y.x, z.y - y.y) < z.r + r - (z.k === 'mayin' ? 8 : 6))) { y.ok = false; continue; }
+      if (H.some((h) => { if (h.r <= 0 || h.r >= h.max || Math.abs(Math.hypot(h.x - y.x, h.y - y.y) - h.r) >= r) return false; const q = Math.atan2(y.y - h.y, y.x - h.x) - h.g; return Math.abs(Math.atan2(Math.sin(q), Math.cos(q))) > h.gap; })) y.ok = false;
+    }
+  }
+  return yol.filter((y) => y.ok).length;
+}
+
+// Bir rakip dövüşünü oynatır; iki tarafın canı sabit tutulur, her atışta kapıya bakılır
+function dovus(P, senaryo, rakipSilah, silah, tohum, sure) {
+  const { t, rnd } = P, S = SENARYO[senaryo], bot = BOTLAR.iyi, bz = uretec(tohum ^ 0x9e3779b9);
+  rnd.kur(tohum);
+  t.D = null;
+  t.S = { ...JSON.parse(P.kayit), rival: { w: rakipSilah, b: { ...S.b }, hp: 5000, gen: S.gen }, hist: [], foes: {}, mute: true, mus: false, lang: 'tr', ar: 'meydan' };
+  t.start(silah);
+  const G = t.G, d = bot.basla(G, bz), K = [], dip = [], ara = [];
+  G.visDone = true; G.magN = 99; G.t = G.run;
+  let n = 0, onceki = 9, son = 0, mermi = 0, mermiEn = 0;
+  while (n * ADIM < sure) {
+    G.spawn = 9; G.xp = 0; // yalnızca rakip
+    if (n % bot.tepki === 0) bot.yuru(G, t.inp, d, bz);
+    t.step(ADIM); n++;
+    const b = G.boss;
+    G.p.hp = G.p.max; b.hp = b.max * S.can; b.fz = 0; G.over = false;
+    mermi += G.F.length; mermiEn = Math.max(mermiEn, G.F.length);
+    if (b.cd > onceki + 0.2) { (Math.hypot(G.p.x - b.x, G.p.y - b.y) >= YAKIN ? K : dip).push(kurtaran(G)); if (son) ara.push((n - son) * ADIM); son = n; }
+    onceki = b.cd;
+  }
+  t.inp.x = 0; t.inp.y = 0;
+  return { K, dip, ara, mermi: mermi / n, mermiEn };
+}
+
+function olc(P, senaryo, rw, tohum, sure) {
+  const K = [], ara = []; let m = 0, en = 0, dip = 0;
+  for (const silah of P.oyun.WK) { const r = dovus(P, senaryo, rw, silah, tohumla(tohum, `kapi/${senaryo}/${rw}/${silah}`), sure); K.push(...r.K); dip += r.dip.length; ara.push(...r.ara); m += r.mermi / P.oyun.WK.length; en = Math.max(en, r.mermiEn); }
+  const ort = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+  return { atis: K.length, dip, kapali: K.filter((k) => !k).length / (K.length || 1), dar: K.filter((k) => k < 3).length / (K.length || 1), yon: ort(K), ara: ort(ara), enKisa: Math.min(...ara), mermi: m, mermiEn: en };
+}
+
+module.exports = { kurtaran, dovus, olc, SENARYO, TEPKI, UFUK, YON };
+
+if (require.main === module) {
+  const o = { dosya: path.join(__dirname, '..', 'index.html'), tohum: 1, sure: 40 };
+  for (let i = 2; i < process.argv.length; i += 2) { const k = process.argv[i].replace(/^--/, ''); if (!(k in o)) throw new Error('Bilinmeyen seçenek: ' + process.argv[i]); o[k] = typeof o[k] === 'number' ? Number(process.argv[i + 1]) : process.argv[i + 1]; }
+  const P = pencere(fs.readFileSync(o.dosya, 'utf8'));
+  console.log('| Rakip | Silahı | Atış (dipten) | Atış arası (en kısa) | Alandaki mermi (en çok) | Kapalı atış | 3 hareketten az | Ort. kurtaran hareket (33 üzerinden) |\n|---|---|---|---|---|---|---|---|');
+  for (const s of Object.keys(SENARYO)) for (const rw of P.oyun.WK) {
+    const r = olc(P, s, rw, o.tohum, o.sure);
+    if (!r.atis) { console.log(`| ${SENARYO[s].ad} | ${P.oyun.ad[rw]} | 0 (${r.dip}) | | ${r.mermi.toFixed(1)} (${r.mermiEn}) | | | |`); continue; }
+    console.log(`| ${SENARYO[s].ad} | ${P.oyun.ad[rw]} | ${r.atis} (${r.dip}) | ${r.ara.toFixed(2)} sn (${r.enKisa.toFixed(2)}) | ${r.mermi.toFixed(1)} (${r.mermiEn}) | %${Math.round(r.kapali * 100)} | %${Math.round(r.dar * 100)} | ${r.yon.toFixed(1)} |`);
+  }
+  P.kapat();
+}
