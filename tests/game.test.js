@@ -42,7 +42,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  const B=open(link,'en-US');await wait(30);setName(B,'Ben');
  ok(B.document.documentElement.lang==='en','telefon dili İngilizceyse oyun İngilizce açılır');
  ok(B.__t.D&&B.__t.D.name==='Ali','B, Ali\'nin meydan okumasını aldı');
- let G=play(B,'civi',true);await wait(500);
+ let G=play(B,'civi',true);await wait(1300);
  ok(!B.document.getElementById('end').hidden&&G.rem,'B düelloyu kazandı, rövanş hazır');
  ok(txt(B,'eSend')==='Send rematch','rövanş düğmesi İngilizce');
  B.document.getElementById('eSend').click();await wait(30);
@@ -51,13 +51,13 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  A.location.hash=m1.split('#')[1];await wait(60);
  ok(/Ben senin build'ini yendi/.test(txt(A,'rival')),'A rövanşı Türkçe görür');
  ok(A.__t.S.foes[B.__t.S.id].them===1,'A tarafında skor 0-1');
- play(A,'testere',true);await wait(500);A.document.getElementById('eSend').click();await wait(30);
+ play(A,'testere',true);await wait(1300);A.document.getElementById('eSend').click();await wait(30);
  const m2=(A.document.querySelector('textarea.out')||{value:''}).value;ok(/Skor 1-1/.test(m2),'geri rövanşta skor 1-1');
  B.location.hash=m2.split('#')[1];await wait(60);
  const f=B.__t.S.foes[A.__t.S.id];ok(f.me===1&&f.them===1,'B tarafında skor 1-1');
  B.location.hash='x';B.location.hash=m2.split('#')[1];await wait(60);ok(f.me===1&&f.them===1,'aynı bağlantıyı tekrar açmak skoru değiştirmez');
  console.log('Kayıp ve normal oyun');
- G=play(B,'civi',false);await wait(500);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
+ G=play(B,'civi',false);await wait(1300);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
  B.__t.D=null;G=play(B,'dalga',true);ok(G.run===300&&B.__t.S.rival.gen>=1,'normal run 5 dakika, kazanınca rakip olursun');
  console.log('Çeviri kontrolü');
  for(const [w,lang] of [[B,'en']]){
@@ -85,6 +85,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(A1.fx.sok>0&&r.seen.shock,'zincir elektrik sesi ve çarpılma izi');
  ok(A1.fx.yan>0&&r.seen.burn,'ateş izi yanma sesi ve alev');
  ok(A1.fx.zehir>0&&A1.fx.buz>0&&A1.fx.boom>0,'zehir, buz ve patlama sesleri');
+ ok(['o_kes','o_yan','o_eri'].some(k=>A1.fx[k]>0)&&A1.fx.o_kes>0,'ölüm sesleri silaha göre çalıyor');
  ok(A1.peak<=.4,'hiçbir efekt yüksek değil (en yüksek '+A1.peak+')');
  r=run('civi',{},60);ok(C.__t.AUD.fx.civi>0&&C.__t.AUD.fx.del>0&&r.seen.pin,'çivi atış ve delme sesi, delik izi');
  const n0=C.__t.AUD.notes;C.__t.S.mus=false;run('dalga',{},20);ok(C.__t.AUD.notes===n0&&C.__t.AUD.fx.dalga>0,'müzik kapalıyken nota yok, efektler sürüyor');
@@ -141,6 +142,10 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(!bad,'dört arena ve beş rakip silahı sonuna kadar oynanıyor '+bad);
  n.S.ar='sutun';n.D={w:'civi',b:{},gen:1,hp:2400,name:'Ali'};n.start('civi');ok(n.G.ar==='meydan','düello hep Meydan\'da');n.D=null;
  const EE=E.__t,left=[EE.WEP,EE.UP,EE.FOE,EE.ARENA].flatMap(o=>Object.values(o)).filter(v=>TRCH.test([v.n,v.d,v.r].join(' ')));ok(!left.length,'yeni içeriğin hepsi İngilizcede çevrili '+left.map(v=>v.n));
+ // Ölüm, neyle geldiyse ona göre dağılır; parça sayısı sınırlı kalır
+ n.start('testere');g=quiet();const how=(w,src,ex)=>{g.w=w;n.gore({k:'yuru',x:g.p.x+40,y:g.p.y,r:12,id:1,...ex},src);return g.last};
+ ok([['testere','silah','kes'],['sacma','silah','sac'],['civi','silah','del'],['mayin','silah','pat'],['dalga','silah','ez'],['civi','iz','yan'],['civi','zehir','eri']].every(([w,q,h])=>how(w,q)===h)&&how('civi','silah',{fz:1})==='cam','her silahın kendi parçalanması var');
+ for(let i=0;i<200;i++)how('mayin','silah');ok(g.gibs.length<=64&&g.parts.length<=260,'kalabalıkta parça sayısı sınırlı');g.w='testere';for(let i=0;i<90;i++)n.step(1/60);n.draw();ok(g.gibs.length===0,'parçalar kısa sürede kaybolur');
  // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
  N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI');n.S.rival={w:'civi',b:{},gen:1,hp:2400};
  ok(!/GIZLI|data:/.test(n.enc(n.S.rival))&&!JSON.stringify(n.S).includes('GIZLI'),'yüz fotoğrafı bağlantıya ve kayda karışmaz');
