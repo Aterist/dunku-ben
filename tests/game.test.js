@@ -265,7 +265,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Seviye ekranı: üç seçenek birden "Rakibinde de var" uyarısı taşımaz. Güç zaten sendeyse uyarı çıkmaz, çünkü ceza güç başına bir kez işler
  {const P=open(null,'tr-TR'),t=P.__t,el=i=>P.document.getElementById(i),kart=()=>[...el('picks').querySelectorAll('button')],kir=b=>!!b.querySelector('.tag');
   // sen: elindeki güçler, rv: rakibinkiler. n kez "Yeniden çek" ile teklif alır, ekrandaki kartları sayar
-  const dene=(sen,rv,n)=>{const kur=(a,v)=>Object.fromEntries(a.map(k=>[k,v]));t.start('civi');t.G.rv={...t.G.rv,b:kur(rv,2)};t.G.b=kur(sen,1);const r={hepsi:0,yanlis:0,ikisi:0,tekrar:0,uc:0,elde:0};
+  const dene=(sen,rv,n)=>{const kur=(a,v)=>Object.fromEntries(a.map(k=>[k,v]));t.start('civi');t.G.rv={...t.G.rv,b:kur(rv,2)};t.G.b=kur(sen,1);const r={hepsi:0,yanlis:0,ikisi:0,uc:0,elde:0};
    for(let i=0;i<n;i++){t.G.rer=1;el('reroll').click();const b=kart(),k=b.map(x=>x.dataset.k);if(b.every(kir))r.hepsi++;if(b.filter(kir).length===2)r.ikisi++;if(b.some((x,j)=>kir(x)!==(rv.includes(k[j])&&!sen.includes(k[j]))))r.yanlis++;if(new Set(k).size===3)r.uc++;if(k.some(x=>sen.includes(x)))r.elde++}return r};
   const rv=['zincir','diken','cam','zehir','kalkan','patlama'],a=dene(['hirs','sekme','buz','cok','ikiz'],rv,600),b=dene([],['zehir','buz','zincir','patlama','cok','sekme','cam','vampir','sabit','iz','kalkan','ikiz','kumar','hirs'],300);
   ok(!a.hepsi&&!b.hepsi&&a.uc===600&&b.uc===300,'üç seçenek birden kırmızı çıkmaz, üçü de farklıdır');

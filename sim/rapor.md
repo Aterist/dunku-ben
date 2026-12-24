@@ -1,6 +1,6 @@
 # Denge raporu
 
-Mod **kisa**, tohum **1**, **406** run, oyun özeti `9ef452c7e5e9`.
+Mod **kisa**, tohum **1**, **406** run, oyun özeti `19cd819b1b2b`.
 
 Karşılık döngüsü: Çivi > Dalga ve Mayın; Saçma > Testere ve Çivi; Testere > Çivi ve Dalga; Dalga > Saçma ve Mayın; Mayın > Testere ve Saçma.
 
@@ -88,7 +88,7 @@ Rakip her silahta aynı build'i taşır: Çoğalma 3, Zehir 3, Salgın 3, Patlam
 | Bot | Run | Kazanma | Rakibe ulaşma | Ulaşınca kazanma | Ort. seviye |
 |---|---|---|---|---|---|
 | orta | 50 | %6 (%2-16) | %40 | %15 | 13.9 |
-| iyi | 50 | %24 (%14-37) | %78 | %31 | 17.2 |
+| iyi | 50 | %22 (%13-35) | %76 | %29 | 17 |
 
 Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık silahı, ▼ zayıf silah.
 
@@ -109,7 +109,7 @@ Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık s
 | Çivi | %0 | %50 ▼ | %0 ▼ | %50 ▲ | %50 ▲ | %30 |
 | Saçma | %0 ▲ | %50 | %100 ▲ | %0 ▼ | %50 ▼ | %40 |
 | Testere | %50 ▲ | %0 ▼ | %0 | %0 ▲ | %0 ▼ | %10 |
-| Dalga | %0 ▼ | %100 ▲ | %0 ▼ | %50 | %0 ▲ | %30 |
+| Dalga | %0 ▼ | %100 ▲ | %0 ▼ | %0 | %0 ▲ | %20 |
 | Mayın | %0 ▼ | %50 ▲ | %0 ▲ | %0 ▼ | %0 | %10 |
 
 Karşılık kenarları (bu kademedeki botlar birlikte). Güçlü taraf: soldaki silahla sağdakine karşı; zayıf taraf: tersi.
@@ -130,7 +130,7 @@ Karşılık kenarları (bu kademedeki botlar birlikte). Güçlü taraf: soldaki 
 | Bot | Karşılık silahıyla | Aynı silahla | Zayıf silahla |
 |---|---|---|---|
 | orta | %15 (%5-36) | %0 (%0-28) | %0 (%0-16) |
-| iyi | %40 (%22-61) | %20 (%6-51) | %10 (%3-30) |
+| iyi | %40 (%22-61) | %10 (%2-40) | %10 (%3-30) |
 
 Silah gücü (bu kademedeki botlar ve bütün eşleşmeler birlikte):
 
@@ -138,8 +138,8 @@ Silah gücü (bu kademedeki botlar ve bütün eşleşmeler birlikte):
 |---|---|---|---|
 | Çivi | %15 (%5-36) | %50 | %5 (%1-24) |
 | Saçma | %20 (%8-42) | %55 | %35 (%18-57) |
-| Testere | %5 (%1-24) | %70 | %15 (%5-36) |
-| Dalga | %25 (%11-47) | %65 | %10 (%3-30) |
+| Testere | %5 (%1-24) | %65 | %15 (%5-36) |
+| Dalga | %20 (%8-42) | %65 | %5 (%1-24) |
 | Mayın | %10 (%3-30) | %55 | %10 (%3-30) |
 
 ## 3. Yükseltmeler
@@ -148,24 +148,24 @@ Orta bot gibi yürüyen bot, oyunun ilk rakibine karşı, silahlar sırayla. Tab
 
 | Yükseltme | Öncelik verince kazanma | Tabandan fark (puan) | Ort. düzey | Matriste alanlar | Matriste almayanlar |
 |---|---|---|---|---|---|
-| Hırs | %50 (%15-85) | +50 | 2.25 | %29 (59) | %40 (191) |
+| Hırs | %50 (%15-85) | +50 | 2.25 | %28 (60) | %39 (190) |
 | Salgın | %50 (%15-85) | +50 | 2.25 | %63 (64) | %28 (186) |
-| Son Nefes | %25 (%5-70) | +25 | 2.75 | %30 (57) | %39 (193) |
-| Çoğalma | %25 (%5-70) | +25 | 2.75 | %46 (143) | %25 (107) |
+| Son Nefes | %25 (%5-70) | +25 | 2.75 | %29 (58) | %39 (192) |
+| Çoğalma | %25 (%5-70) | +25 | 2.75 | %45 (144) | %25 (106) |
 | Diken | %25 (%5-70) | +25 | 2.25 | %31 (61) | %39 (189) |
 | Ateş İzi | %25 (%5-70) | +25 | 2.25 | %23 (43) | %40 (207) |
-| Kalkan | %25 (%5-70) | +25 | 3 | %44 (89) | %34 (161) |
-| Kumar | %25 (%5-70) | +25 | 2 | %21 (63) | %43 (187) |
-| Siper | %25 (%5-70) | +25 | 2.75 | %21 (57) | %42 (193) |
-| Sekme | %25 (%5-70) | +25 | 0.75 | %41 (75) | %35 (175) |
-| Zehir | %25 (%5-70) | +25 | 3 | %49 (131) | %24 (119) |
+| Kalkan | %25 (%5-70) | +25 | 3 | %44 (86) | %33 (164) |
+| Kumar | %25 (%5-70) | +25 | 2 | %20 (65) | %43 (185) |
+| Siper | %25 (%5-70) | +25 | 2.75 | %20 (59) | %42 (191) |
+| Sekme | %25 (%5-70) | +25 | 0.75 | %41 (76) | %35 (174) |
+| Zehir | %25 (%5-70) | +25 | 3 | %48 (130) | %24 (120) |
 | Buz | %0 (%0-49) | 0 | 2.75 | %32 (69) | %39 (181) |
-| Girdap | %0 (%0-49) | 0 | 2 | %33 (79) | %39 (171) |
-| İkiz | %0 (%0-49) | 0 | 1 | %42 (116) | %33 (134) |
+| Girdap | %0 (%0-49) | 0 | 2 | %31 (81) | %40 (169) |
+| İkiz | %0 (%0-49) | 0 | 1 | %41 (116) | %33 (134) |
 | Kırılma | %0 (%0-49) | 0 | 1 | %17 (12) | %38 (238) |
-| Patlama | %0 (%0-49) | 0 | 2 | %52 (103) | %27 (147) |
-| Vampir | %0 (%0-49) | 0 | 0.75 | %31 (49) | %39 (201) |
-| Zincir | %0 (%0-49) | 0 | 2.5 | %48 (129) | %26 (121) |
+| Patlama | %0 (%0-49) | 0 | 2 | %53 (101) | %26 (149) |
+| Vampir | %0 (%0-49) | 0 | 0.75 | %31 (49) | %38 (201) |
+| Zincir | %0 (%0-49) | 0 | 2.5 | %48 (127) | %25 (123) |
 
 Son iki sütun deney değil ilişkidir: uzun yaşayan run daha çok yükseltme toplar, o yüzden "alanlar" çoğu zaman daha iyi görünür.
 
@@ -176,8 +176,8 @@ Silah matrisindeki (iki kademe birlikte) kaybedilen run'lar: nerede, kaçıncı 
 | Bot | Sürüde | Yoklamada | Rakipte | Zaman aşımı | 0-1 dk | 1-2 | 2-3 | 3-4 | 4-5 | 5+ | En çok öldüren |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | acemi | 40 | 1 | 2 | 0 | 0 | 16 | 12 | 9 | 4 | 2 | Tükürücü 15, Dev 8, Yürüyen 8 |
-| orta | 40 | 14 | 21 | 0 | 0 | 2 | 30 | 18 | 4 | 21 | Tükürücü 25, Rakibin mermisi 12, Rakibin zehri 8 |
-| iyi | 5 | 6 | 28 | 0 | 0 | 0 | 9 | 2 | 0 | 28 | Rakibin zehri 15, Rakibin mermisi 7, Rakibin dalgası 4 |
+| orta | 40 | 14 | 21 | 0 | 0 | 3 | 29 | 18 | 4 | 21 | Tükürücü 27, Rakibin mermisi 13, Rakibin zehri 8 |
+| iyi | 5 | 7 | 28 | 0 | 0 | 0 | 11 | 1 | 0 | 28 | Rakibin zehri 15, Rakibin mermisi 9, Rakibin dalgası 4 |
 
 ## 5. Arenalar
 
