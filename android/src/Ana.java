@@ -205,18 +205,27 @@ public class Ana extends Activity {
   } catch (IOException e) { return "0"; }
  }
 
- // Arka planda ses çalmasın. Süren run'ı oyunun kendisi duraklatır.
- @Override protected void onStop() {
-  super.onStop();
-  durdu = SystemClock.elapsedRealtime();
+ // Uygulamadan çıkınca ses sussun; sayfa gizlenince süren run'ı oyunun kendisi duraklatır.
+ // onStop değil onPause: Android onStop'u saniyelerce geciktirebiliyor, o sırada oyun arkada oynamaya devam ederdi.
+ @Override protected void onPause() {
+  super.onPause();
   web.evaluateJavascript("window.__t&&__t.ac&&__t.ac.suspend()", null);
   web.onPause();
  }
 
- @Override protected void onStart() {
-  super.onStart();
+ @Override protected void onResume() {
+  super.onResume();
   web.onResume();
   web.evaluateJavascript("window.__t&&__t.ac&&__t.ac.resume()", null);
+ }
+
+ @Override protected void onStop() {
+  super.onStop();
+  durdu = SystemClock.elapsedRealtime();
+ }
+
+ @Override protected void onStart() {
+  super.onStart();
   // Oyun bekleyen düello sonuçlarını sayfa açılırken gönderir. Uygulama günlerce açık kalabildiği için menüye dönüşte sayfa yenilenir.
   if (hazir && bekleyen == null && durdu > 0 && SystemClock.elapsedRealtime() - durdu > 60000)
    web.evaluateJavascript("window.__t&&__t.mode==='menu'&&document.getElementById('face').hidden", new ValueCallback<String>() {

@@ -72,8 +72,8 @@ try {
   geri(); await wait(1500); ok(!onde().includes(PAKET), 'duraklatılmışken geri: uygulama arka plana geçti');
   ac(); await wait(1000); ok(await js('__t.mode') === 'pause', 'dönünce run aynı yerde duruyor');
   await dokun('#resume'); ok(await js('__t.mode') === 'play', 'devam etti');
-  sh('input keyevent HOME'); await wait(1500);
-  ok(await js('__t.mode') !== 'play', 'ana ekrana çıkınca run durdu'); ok(await js('__t.ac.state') === 'suspended', 'arka planda ses sustu');
+  sh('input keyevent HOME');
+  ok(await bekle(() => js('__t.mode!=="play"'), 5), 'ana ekrana çıkınca run durdu'); ok(await bekle(() => js('__t.ac.state==="suspended"'), 5), 'arka planda ses sustu');
   ac(); ok(await bekle(() => js('__t.ac.state==="running"'), 5), 'dönünce ses geri geldi');
   await js('__t.mode==="level"&&document.querySelector("#picks button").click()'); if (await js('__t.mode') === 'play') { geri(); await wait(800); }
   await js('__t.G.t=Math.max(__t.G.t,25)'); // oyun 20 saniyeden kısa bırakılan run'ı geçmişe yazmaz
