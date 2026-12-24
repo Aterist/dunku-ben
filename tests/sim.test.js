@@ -52,6 +52,27 @@ const E = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'sim', 'esikler.
 const S = denetle(R, E);
 ok(S.length >= E.kurallar.length && S.every((x) => x.olcum !== 'yok'), 'her eşik kuralı raporda bir ölçü buluyor ' + S.filter((x) => x.olcum === 'yok').map((x) => x.ad).join('; '));
 ok(new Set(S.map((x) => x.ad)).size === S.length && (E.bilinen || []).every((b) => S.some((x) => x.ad === b.kural)), 'kural adları tekil, bilinen ihlaller var olan kurallara bağlı');
+// Bozuk rapor sessizce geçmez: eksik ölçünün kuralı kaybolmaz, geçersiz sayı "tamam" sayılmaz; az run'lı geçerli ölçü ayrı kalır
+const boz = (f) => { const X = JSON.parse(JSON.stringify(R)); f(X); return denetle(X, E); };
+const bozuklar = (L) => L.filter((x) => x.sonuc === 'bozuk');
+const donguSayisi = S.filter((x) => x.ad.startsWith('Gelişmiş rakip: karşılık kenarı')).length;
+ok(!bozuklar(S).length, 'sağlam raporda bozuk ölçü yok');
+const e1 = boz((X) => { delete X.kademe.gelismis.dongu; }), e2 = boz((X) => { delete X.kademe.gelismis.dongu['sacma>civi']; }), e3 = boz((X) => { delete X.yukseltme.oncelik; });
+ok(e1.length === S.length && bozuklar(e1).length === donguSayisi && donguSayisi === 20, 'silinen karşılık tablosunun her kuralı bozuk çıkar');
+ok(e2.length === S.length && bozuklar(e2).length === 2 && bozuklar(e2).every((x) => x.ad.includes('Saçma > Çivi')), 'silinen tek kenar bozuk çıkar');
+ok(e3.length === S.length && bozuklar(e3).length === P1.oyun.UK.length, 'silinen yükseltme tablosunun her kuralı bozuk çıkar');
+const kBoz = (v) => { const L = boz((X) => { const g = X.kademe.ilk.genel.acemi; g.n = 50; if (v === undefined) delete g.k; else g.k = v; }); return L.find((x) => x.ad === 'İlk rakip: acemi bot kazanma').sonuc; };
+ok([undefined, null, 'x', -1, 51].every((v) => kBoz(v) === 'bozuk') && kBoz(10) === 'tamam', 'eksik ya da geçersiz galibiyet sayısı "tamam" sayılmaz');
+const az = boz((X) => { Object.assign(X.kademe.ilk.genel.acemi, { n: 3, k: 1 }); }).find((x) => x.ad === 'İlk rakip: acemi bot kazanma');
+ok(az.sonuc === 'ölçülemedi' && az.olcum === 'n=3', 'geçerli ama az run\'lı ölçü "ölçülemedi" kalır');
+// Komutun çıkış kodu: sağlam rapor 0, bozuk rapor 1
+const gecici = fs.mkdtempSync(path.join(require('os').tmpdir(), 'esik-'));
+const cikis = (X, ad) => { const f = path.join(gecici, ad); fs.writeFileSync(f, JSON.stringify(X)); return require('child_process').spawnSync(process.execPath, [path.join(__dirname, '..', 'sim', 'esik.js'), f], { encoding: 'utf8' }); };
+const depo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'sim', 'rapor.json'), 'utf8')), eksik = JSON.parse(JSON.stringify(depo));
+delete eksik.kademe.ilk.genel.acemi.k;
+const c0 = cikis(depo, 'saglam.json'), c1 = cikis(eksik, 'bozuk.json');
+fs.rmSync(gecici, { recursive: true });
+ok(c0.status === 0 && c1.status === 1 && c1.stderr.includes('Bozuk rapor'), 'eşik komutu bozuk raporda hata verir');
 ok(karsilastir(R, R).includes('değişmedi'), 'aynı raporun farkı "değişmedi" der');
 // Simülasyon içeriği oyundan okur; botların tanımadığı silah ya da yükseltme kalmasın
 ok(JSON.stringify(P1.oyun.WK) === JSON.stringify([...P1.t.WK]) && JSON.stringify(P1.oyun.UK) === JSON.stringify([...P1.t.UK]), 'simülasyonun silah ve yükseltme listesi oyundaki WK ve UK ile aynı');
