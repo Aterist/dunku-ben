@@ -576,9 +576,9 @@ function kapi(b){const p=G.p,a=Math.atan2(p.y-b.y,p.x-b.x),h=Math.asin(Math.min(
    if(G.F.some(f=>f.life>t&&Math.hypot(f.x+f.vx*t-x,f.y+f.vy*t-y)<f.r+p.r)||G.zone.some(z=>z.k!=='girdap'&&z.t<t&&(z.t>0||z.live>t)&&Math.hypot(z.x-x,z.y-y)<z.r+p.r-5))return null}
   return{a,s,h,g:a+s*h*1.05,x:q.x,y:q.y}},z=R()<.5?1:-1;return bak(z)||bak(-z)}
 const kapida=(k,a)=>{const q=a-k.g;return Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))<k.h};
-// Yelpaze atışı: ilk mermi ortaya, sonrakiler sırayla iki yana; kapıya düşen atılmaz. En çok Sekme düzeyi kadar mermi seker.
-function yelpaze(b,k,n,ara,sp,d,life,ek){let bn=rl('sekme');for(let i=0;i<n;i++){const a=k.a+((i+1)>>1)*(i&1?-1:1)*k.s*ara;if(kapida(k,a))continue;
-  const c=G.F.length;foeShot(b.x,b.y,a,sp+(ek?R()*ek:0),d,life,1,bn>0&&i?1:0);if(i&&bn>0)bn--;if(ek&&G.F.length>c)G.F[c].hv=1}}
+// Yelpaze atışı: ilk mermi ortaya, sonrakiler sırayla iki yana; kapıya düşen atılmaz. En çok Sekme düzeyi kadar mermi seker; saçma (ek>0) çok ve kısa ömürlü olduğundan iki katı seker, sekenler daha uzun yaşar.
+function yelpaze(b,k,n,ara,sp,d,life,ek){let bn=rl('sekme')*(ek?2:1);for(let i=0;i<n;i++){const a=k.a+((i+1)>>1)*(i&1?-1:1)*k.s*ara;if(kapida(k,a))continue;
+  const c=G.F.length,z=bn>0&&i?1:0;foeShot(b.x,b.y,a,sp+(ek?R()*ek:0),d,life+(ek&&z?1.2:0),1,z);bn-=z;if(ek&&G.F.length>c)G.F[c].hv=1}}
 
 function bossAI(b,dt){
  const p=G.p,rv=G.rv,w=rv.w,a=Math.atan2(p.y-b.y,p.x-b.x),d=dist(p,b),m=rv.b.cok||0,low=1-b.hp/b.max,gen=Math.min(8,rv.gen);
@@ -592,8 +592,8 @@ function bossAI(b,dt){
  if(rl('kalkan')){b.shield=(b.shield||0)-dt;b.sk=(b.sk??5)-dt;if(b.sk<=0){b.sk=9;b.shield=1.2+.4*rl('kalkan');sfx('kalkan',.1)}}
  if(rl('ikiz')){const tx=clamp(p.x+Math.cos(a)*240,30,W-30),ty=clamp(p.y+Math.sin(a)*240,30,W-30);b.cl=b.cl||{x:b.x,y:b.y,cd:2};b.cl.x+=(tx-b.cl.x)*dt*1.4;b.cl.y+=(ty-b.cl.y)*dt*1.4;b.cl.cd-=dt;if(b.cl.cd<=0){b.cl.cd=2.5-.4*rl('ikiz');foeShot(b.cl.x,b.cl.y,Math.atan2(p.y-b.cl.y,p.x-b.cl.x),230,9,2.4,1)}}
  b.cd-=dt*hiz*don;b.ang=(b.ang||0)+dt*2.3*rate;const bn=rl('sekme');
- if(w==='civi'&&b.cd<=0){const k=kapi(b);b.cd=k?1.05:.1;if(k)yelpaze(b,k,3+m,.19,250,11,3)}
- if(w==='sacma'){if(b.cd<.45&&b.aim==null){b.kp=kapi(b);if(b.kp)b.aim=b.kp.a;else b.cd=.5}if(b.cd<=0&&b.aim!=null){b.cd=1.7;const n=9+m*2;yelpaze(b,b.kp,n,1/(n-1),300,12,.95,60);b.aim=null}}
+ if(w==='civi'&&b.cd<=0){const k=kapi(b);b.cd=k?1.05:.1;if(k)yelpaze(b,k,4+m,.19,265,13,3)}
+ if(w==='sacma'){if(b.cd<.35&&b.aim==null){b.kp=kapi(b);if(b.kp)b.aim=b.kp.a;else b.cd=.5}if(b.cd<=0&&b.aim!=null){b.cd=1.45;const n=9+m*2;yelpaze(b,b.kp,n,1/(n-1),300,14,.95,60);b.aim=null}}
  b.bl=[];
  if(w==='testere'){const n=3+m,rad=80+38*Math.sin(b.ph*1.5);for(let i=0;i<n;i++){const q=b.ang+i*TAU/n,z={x:b.x+Math.cos(q)*rad,y:b.y+Math.sin(q)*rad,r:14};b.bl.push(z);if(dist(z,p)<z.r+p.r-3)hurt(14,'Rakibin bıçağı',1)}
   if(bn&&b.cd<=0){const k=kapi(b);b.cd=k?2.4:.1;if(k)yelpaze(b,k,3+bn,.3,230,9,2.2)}}
