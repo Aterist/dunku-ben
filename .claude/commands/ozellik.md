@@ -20,6 +20,6 @@ Bu fikri CLAUDE.md'deki hattan geçir. Sırayı bozma, adım atlama. Türkçe ve
    - Yeni eşik ihlali varsa eşiği değiştirme; değişikliği düzelt ya da kullanıcıya sor.
    - Yeni silah ya da yükseltme eklediysen `sim/botlar.js` tablolarına ekle (eklemezsen `npm test` hata verir). Yeni tehlike türü ya da `window.__t` değişikliği varsa `sim/cekirdek.js` ve botların `alan` işlevini de güncelle.
 7. **İnceleme.** `/incele` çalıştır. Bulunan sorunları düzelt, 5. ve 6. adımı tekrarla.
-8. **Commit ve PR.** Kod, testler ve yenilenen `sim/rapor.*` birlikte commit edilir. `git push -u origin <dal>`, sonra `gh pr create`. PR metninde: ne değişti, test sonucu, denge farkı tablosu (ölçülen), bunun oyuncu için ne anlama gelebileceği (tahmin, öyle etiketle), incelemede bulunanlar. Birleştirme: kullanıcı yapar.
+8. **Commit ve PR.** Kod, testler ve yenilenen `sim/rapor.*` birlikte commit edilir. `git push -u origin <dal>`, sonra `gh pr create`. PR metninde: ne değişti, test sonucu, denge farkı tablosu (ölçülen), bunun oyuncu için ne anlama gelebileceği (tahmin, öyle etiketle), incelemede bulunanlar. Birleştirme: GitHub kontrolleri geçince kullanıcıya sormadan; test ya da denge eşiği bozulursa birleştirme, kullanıcıya yaz.
 
 Oyunun eğlenceli olup olmadığına karar verme; kullanıcıya yayın öncesi kendisinin oynayıp bakması gereken şeyi bir cümleyle söyle.
