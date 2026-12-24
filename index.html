@@ -788,8 +788,12 @@ function magnet(dt){
 }
 
 // ---------- Seviye ----------
-const offer=()=>{const own=Object.keys(G.b);let a=Object.keys(UP).filter(k=>lv(k)<3&&(lv(k)||own.length<6)&&(!UP[k].need||lv(UP[k].need)));
- const o=[];while(o.length<3&&a.length){const w=a.map(k=>lv(k)||(UP[k].need)?1.8:1);let q=R()*w.reduce((x,y)=>x+y,0),i=0;while(i<a.length-1&&(q-=w[i])>0)i++;o.push(a.splice(i,1)[0])}return o}; // 18 yükseltme arasında build kurulabilsin diye sahip oldukların biraz daha sık çıkar
+// Kırmızı uyarı: rakibinde olan bir gücü ilk kez almak ona vurduğun hasarı düşürür (resist). Güç sende zaten varsa ceza da işlemiştir, büyütmek artırmaz.
+const dup=k=>G.rv.b[k]&&!lv(k);
+const offer=()=>{const own=Object.keys(G.b),a=Object.keys(UP).filter(k=>lv(k)<3&&(lv(k)||own.length<6)&&(!UP[k].need||lv(UP[k].need)));
+ const pull=a=>{const w=a.map(k=>lv(k)||(UP[k].need)?1.8:1);let q=R()*w.reduce((x,y)=>x+y,0),i=0;while(i<a.length-1&&(q-=w[i])>0)i++;return a.splice(i,1)[0]}; // 18 yükseltme arasında build kurulabilsin diye sahip oldukların biraz daha sık çıkar
+ const o=[];while(o.length<3&&a.length)o.push(pull(a));
+ const f=a.filter(k=>!dup(k));if(f.length&&o.every(dup))o[2]=pull(f);return o}; // üçü birden kırmızı çıkmaz: sonuncunun yerine kırmızısız biri çekilir
 // Otomatik seçim: "bir daha sorma" açıkken teklifin en iyisi sorulmadan alınır. Zar atmaz, yeniden çekmez.
 // Sıra: silaha uyan güçler, sonra genel sıra. Elindekini büyütmek öne, rakibinde de olan geriye alınır (rakip son kazanan build'in: build'ler tekrar etmesin).
 const AUTO={wep:{civi:['cok','sekme'],sacma:['cok','patlama'],testere:['cok','zincir'],dalga:['cok','zehir'],mayin:['cok','patlama']},
@@ -805,7 +809,7 @@ function levelUp(){
  const o=offer();if(!o.length)o.push('can');G.offer=o;if(window.__bot)return;if(S.auto)return autoTake();
  $('lvT').textContent=L('Seviye {0}: birini seç',G.L);
  $('picks').innerHTML=o.map((k,i)=>k==='can'?`<button data-k="can"><b>${L('Nefes al')}</b><small>${L('30 can kazan.')}</small></button>`:
-  `<button data-k="${k}"><b>${UP[k].n} ${lv(k)+1}</b><small>${UP[k].d}</small><small>${L('Rakip olursan: {0}.',UP[k].r)}</small>${G.rv.b[k]?'<span class="tag">'+L('Rakibinde de var, ona karşı %8 az hasar')+'</span>':''}</button>`).join('');
+  `<button data-k="${k}"><b>${UP[k].n} ${lv(k)+1}</b><small>${UP[k].d}</small><small>${L('Rakip olursan: {0}.',UP[k].r)}</small>${dup(k)?'<span class="tag">'+L('Rakibinde de var, ona karşı %8 az hasar')+'</span>':''}</button>`).join('');
  $('reroll').textContent=L('Yeniden çek ({0})',G.rer);$('reroll').hidden=!G.rer;
  $('own').textContent=G.L===2&&S.hist.length<2?L('Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.'):L('Sende: {0}. En fazla 6 farklı yükseltme.',names(G.b));
  $('level').hidden=false;$('level').scrollTop=0;G.lvAt=performance.now();autoUI();

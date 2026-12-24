@@ -262,6 +262,18 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const zar=P.Math.random;let k=0;P.Math.random=()=>{k++;return zar()};t.best(['zincir','zehir','cam']);P.Math.random=zar;ok(k===0,'otomatik seçim zar atmaz')}
   // Bütün güçler dolunca da takılmaz
   t.setAuto(true);t.start('dalga');let dur=false;for(let i=0;i<30;i++){seviye();dur=dur||t.mode!=='play'}ok(!dur&&Object.keys(t.G.b).length<=6&&P.errors.length===0,'bütün güçler dolunca da oyun durmaz '+P.errors.join(';'))}
+ // Seviye ekranı: üç seçenek birden "Rakibinde de var" uyarısı taşımaz. Güç zaten sendeyse uyarı çıkmaz, çünkü ceza güç başına bir kez işler
+ {const P=open(null,'tr-TR'),t=P.__t,el=i=>P.document.getElementById(i),kart=()=>[...el('picks').querySelectorAll('button')],kir=b=>!!b.querySelector('.tag');
+  // sen: elindeki güçler, rv: rakibinkiler. n kez "Yeniden çek" ile teklif alır, ekrandaki kartları sayar
+  const dene=(sen,rv,n)=>{const kur=(a,v)=>Object.fromEntries(a.map(k=>[k,v]));t.start('civi');t.G.rv={...t.G.rv,b:kur(rv,2)};t.G.b=kur(sen,1);const r={hepsi:0,yanlis:0,ikisi:0,uc:0,elde:0};
+   for(let i=0;i<n;i++){t.G.rer=1;el('reroll').click();const b=kart(),k=b.map(x=>x.dataset.k);if(b.every(kir))r.hepsi++;if(b.filter(kir).length===2)r.ikisi++;if(b.some((x,j)=>kir(x)!==(rv.includes(k[j])&&!sen.includes(k[j]))))r.yanlis++;if(new Set(k).size===3)r.uc++;if(k.some(x=>sen.includes(x)))r.elde++}return r};
+  const rv=['zincir','diken','cam','zehir','kalkan','patlama'],a=dene(['hirs','sekme','buz','cok','ikiz'],rv,600),b=dene([],['zehir','buz','zincir','patlama','cok','sekme','cam','vampir','sabit','iz','kalkan','ikiz','kumar','hirs'],300);
+  ok(!a.hepsi&&!b.hepsi&&a.uc===600&&b.uc===300,'üç seçenek birden kırmızı çıkmaz, üçü de farklıdır');
+  ok(a.ikisi>0&&b.ikisi>200&&!a.yanlis&&!b.yanlis,'rakipte olan yeni güçler yine çıkar ve kırmızı uyarılıdır');
+  const c=dene(rv,rv,50);ok(!c.hepsi&&!c.yanlis&&c.elde===50,'elindekini büyütürken kırmızı uyarı çıkmaz');
+  // Uyarının dediği doğru mu: rakibe giden hasar gücü ilk alışta düşer, büyütünce düşmez
+  t.start('dalga');t.G.rv={...t.G.rv,w:'civi',b:{diken:1}};const vur=()=>{const e={x:0,y:0,r:10,hp:1e6,max:1e6,boss:true};t.hit(e,100,'silah',false);return 1e6-e.hp};
+  t.G.b={};const h0=vur();t.G.b={diken:1};const h1=vur();t.G.b={diken:3};const h3=vur();ok(h1<h0&&h3===h1,'rakipte olan güç hasarı bir kez düşürür, büyütmek yeniden düşürmez ('+[h0,h1,h3].map(x=>x.toFixed(1))+')')}
  // Her silah, her arena ve her rakiple her adım çizilir: tek bir çizim hatası oyunu dondurur
  {const P=open(null,'tr-TR'),t=P.__t,W=Object.keys(t.WEP),A=Object.keys(t.ARENA);let err='';
   W.forEach((w,i)=>{for(const t0 of [0,149.5,299.5]){const all={};t.UK.forEach((u,j)=>{if((j+i)%3===0)all[u]=2});t.S.ar=A[(i+(t0|0))%A.length];t.S.rival={w:W[(i+2)%W.length],b:all,gen:2,hp:6000};t.start(w);const G=t.G;if(t0)t.UK.forEach((u,j)=>{if(j%5===i)G.b[u]=3});G.t=t0;
