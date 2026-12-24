@@ -146,6 +146,15 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  n.start('testere');g=quiet();const how=(w,src,ex)=>{g.w=w;n.gore({k:'yuru',x:g.p.x+40,y:g.p.y,r:12,id:1,...ex},src);return g.last};
  ok([['testere','silah','kes'],['sacma','silah','sac'],['civi','silah','del'],['mayin','silah','pat'],['dalga','silah','ez'],['civi','iz','yan'],['civi','zehir','eri']].every(([w,q,h])=>how(w,q)===h)&&how('civi','silah',{fz:1})==='cam','her silahın kendi parçalanması var');
  for(let i=0;i<200;i++)how('mayin','silah');ok(g.gibs.length<=64&&g.parts.length<=260,'kalabalıkta parça sayısı sınırlı');g.w='testere';for(let i=0;i<90;i++)n.step(1/60);n.draw();ok(g.gibs.length===0,'parçalar kısa sürede kaybolur');
+ // Skor: A, B, tekrar A bağlantılarını yenmek 2 puandır, sayfa yenilense de
+ {const mk=(b)=>'d-0'+b+'-1-1ul-416c69-abc123',win=(w,c)=>{const t=w.__t,d=t.dec(c);w.document.getElementById('code').value=c;w.document.getElementById('code').oninput();play(w,'testere',true);void d},P=open(null,'tr-TR'),c1=mk('110000000000'),c2=mk('220000000000');
+  win(P,c1);win(P,c2);const kept=P.localStorage.getItem('dunkuben1');const Q=open(null,'tr-TR');Q.__t.S=JSON.parse(kept);win(Q,c1);ok(Q.__t.S.foes.abc123.me===2,'aynı meydan okuma araya başkası girse ve sayfa yenilense de bir kez sayılır')}
+ // Kritik ses: kalabalıkta 22 yer doluyken bile hasar sesi çalar
+ {const t=C.__t;C.__now=9999;t.start('civi');const f0=t.AUD.fx['acı']||0;C.__now+=1;for(const k of Object.keys({del:1,kes:1,sok:1,yan:1,boom:1,buz:1,kir:1,zehir:1,o_kes:1,o_sac:1,o_del:1,o_ez:1,o_pat:1,o_yan:1,o_eri:1,olum:1,xp:1,at:1,civi:1,sacma:1,dalga:1,girdap:1,cek:1}))t.sfx(k,0);
+  const x0=t.AUD.fx.xp||0;t.sfx('xp',0);t.G.p.inv=0;t.hurt(5,'Yürüyen');const x1=t.AUD.fx.xp||0,f1=t.AUD.fx['acı']||0;ok(x1===x0&&f1===f0+1,'ses sınırı doluyken hasar sesi kaybolmaz')}
+ // İpuçları ilk run'da sırayla çıkar, bir kez görünür
+ {const P=open(null,'tr-TR'),t=P.__t;t.start('civi');const seen=new Set();for(let i=0;i<60*75;i++){t.G.p.hp=60;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.tip)seen.add(t.G.tip)}
+  t.start('civi');let again=0;for(let i=0;i<300;i++){if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.tip)again++}ok(seen.size===4&&!again,'ipuçları ilk run\'da çıkar, sonra tekrarlanmaz ('+seen.size+')')}
  // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
  N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI');n.S.rival={w:'civi',b:{},gen:1,hp:2400};
  ok(!/GIZLI|data:/.test(n.enc(n.S.rival))&&!JSON.stringify(n.S).includes('GIZLI'),'yüz fotoğrafı bağlantıya ve kayda karışmaz');
