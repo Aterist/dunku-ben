@@ -2,7 +2,7 @@
 // Çalıştırma: node tests/kapi.test.js (npm test'in parçası)
 const fs = require('fs'), path = require('path');
 const { pencere, ADIM } = require('../sim/cekirdek');
-const { olc, TEPKI } = require('../sim/kapi');
+const { olc, kurtaran, TEPKI } = require('../sim/kapi');
 let hata = 0; const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { hata++; console.log('  FAIL ' + m); } };
 const P = pencere(fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'index.html'), 'utf8')), t = P.t, ad = P.oyun.ad;
 
@@ -40,10 +40,37 @@ for (const w of ['civi', 'sacma', 'mayin']) {
   ok(durunca >= n * 0.9, `${ad[w]}: duran oyuncu hâlâ vuruluyor (${durunca}/${n})`);
 }
 
+console.log('Duvar dibinde ve köşede');
+// Oyuncu (x, y)'de durur, rakip gelmiştir
+function kur(w, b, x, y, tohum) {
+  P.rnd.kur(tohum);
+  t.D = null; t.S = { ...JSON.parse(P.kayit), rival: { w, b, hp: 5000, gen: 0 }, mute: true, mus: false, lang: 'tr', ar: 'meydan' };
+  t.start('civi');
+  const G = t.G; G.visDone = true; G.magN = 99; G.spawn = 99; G.t = G.run; t.inp.x = t.inp.y = 0; G.p.x = x; G.p.y = y; t.step(ADIM); G.F = []; G.zone = []; G.fr = [];
+  return G;
+}
+for (const w of ['civi', 'sacma', 'mayin']) {
+  let enAz = 1e9, vuran = 0, yer = 0, n = 0, kapali = 0;
+  for (const [x, y] of [[13, 13], [1487, 13], [1487, 1487], [13, 1487], [13, 750], [750, 13], [25, 25]]) {
+    const G = kur(w, { cok: 1, sekme: 1 }, x, y, 31); let atis = 0, kayip = 0; yer++;
+    for (let i = 0; i < 20 / ADIM; i++) { const c = G.boss.cd; G.spawn = 99; G.xp = 0; G.boss.hp = G.boss.max; t.step(ADIM); if (G.boss.cd > c + 0.6) atis++; kayip += G.p.max - G.p.hp; G.p.hp = G.p.max; G.over = false; }
+    enAz = Math.min(enAz, atis); if (kayip > 0) vuran++;
+    for (const sekme of [0, 3]) for (let s = 1; s <= 10; s++) { // tek atış: rakip arenanın içinde, silahın menzilinde
+      const G = kur(w, { cok: 3, sekme }, x, y, s * 13), m = w === 'sacma' ? 160 : 200; let q = s * 2.4;
+      while (Math.min(x + Math.cos(q) * m, y + Math.sin(q) * m) < 30 || Math.max(x + Math.cos(q) * m, y + Math.sin(q) * m) > 1470) q += 0.3;
+      G.boss.x = x + Math.cos(q) * m; G.boss.y = y + Math.sin(q) * m; G.boss.cd = w === 'sacma' ? 0.35 : 0;
+      for (let i = 0; i < 60 && !G.F.length; i++) { G.spawn = 99; t.step(ADIM); }
+      n++; if (!kurtaran(G)) kapali++;
+    }
+  }
+  ok(enAz >= 8 && vuran === yer, `${ad[w]}: köşe ve duvar sığınak değil, duran oyuncuya ateş edilir (20 sn'de en az ${enAz} atış, ${vuran}/${yer} yerde vuruldu)`);
+  ok(kapali <= n * 0.05, `${ad[w]}: duvar dibinde de kaçış var (kapalı ${kapali}/${n})`);
+}
+
 console.log('Dövüş içinde, üst üste atışlarla');
 for (const w of P.oyun.WK) {
   const ilk = olc(P, 'ilk', w, 1, 40), ust = olc(P, 'enUst', w, 1, 40);
-  ok(ilk.kapali <= 0.05 && ust.kapali <= 0.08, `${ad[w]}: kaçışsız atış ilk rakipte %${Math.round(ilk.kapali * 100)}, en üst düzeyde %${Math.round(ust.kapali * 100)}`);
+  ok(ilk.kapali <= 0.05 && ust.kapali <= 0.08, `${ad[w]}: kaçışsız atış ilk rakipte %${Math.round(ilk.kapali * 100)}, en üst düzeyde %${Math.round(ust.kapali * 100)} (110 px'ten uzak ${ilk.atis} ve ${ust.atis} atış)`);
   ok(ust.enKisa >= 0.55 && ust.ara < ilk.ara * 0.75, `${ad[w]}: atış aralığı en üstte ${ust.enKisa.toFixed(2)} sn, yükseltmeler yine hızlandırıyor (ilk rakip ${ilk.ara.toFixed(2)} sn)`);
 }
 ok(!P.hatalar.length, 'sayfa hatası yok ' + P.hatalar.join('; '));

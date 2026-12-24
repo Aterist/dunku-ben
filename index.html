@@ -566,18 +566,22 @@ function weapon(dt){
 }
 
 // ---------- Açık kapı: rakibin her atışında oyuncunun hemen yanında, gövdesinden geniş bir boşluk kalır ----------
-const KAPI={pay:5,seri:.7,adim:.45,mayin:7}; // gövdeye eklenen pay (px), atış hızının tavanı (1+seri), ardışık halkaların boşluk kayması, yerdeki en çok mayın
+const KAPI={pay:5,seri:.7,adim:.45,mayin:7,bekle:9}; // gövdeye eklenen pay (px), atış hızının tavanı (1+seri), ardışık halkaların boşluk kayması, yerdeki en çok mayın, kapı ararken en çok deneme
 const seri=r=>r>1?1+KAPI.seri*(1-Math.exp((1-r)/KAPI.seri)):r; // hız yükseltmeleri üst üste binince atış aralığı sıfıra gitmesin
-// Kapı, rakipten oyuncuya bakan yönün bir yanındadır: duran oyuncu yine vurulur, bir adım yana kayan geçer.
-// Oraya yürüyüp beklemek güvenli olmalı: yolu duvar, sütun, mayın ya da havadaki mermi kesiyorsa öbür yana bakılır; iki yan da doluysa null döner ve rakip atışını bekletir.
-function kapi(b){const p=G.p,a=Math.atan2(p.y-b.y,p.x-b.x),h=Math.asin(Math.min(.8,(p.r+3+KAPI.pay)/Math.max(dist(p,b),45))),L=(p.r+3+KAPI.pay)*1.05;
- const bak=s=>{const q={x:p.x-Math.sin(a)*s*L,y:p.y+Math.cos(a)*s*L};if(q.x<p.r||q.x>W-p.r||q.y<p.r||q.y>W-p.r||pil().some(o=>dist(o,q)<o.r+p.r))return null;
-  for(let t=.1;t<1.25;t+=.1){const u=clamp((t-.2)*150/L,0,1),x=p.x+(q.x-p.x)*u,y=p.y+(q.y-p.y)*u;
+// Kapı, rakipten oyuncuya bakan yönün bir yanındadır: duran oyuncu yine vurulur, bir adım yana kayan geçer. Yan nokta duvarın dışına düşüyorsa duvar boyunca kayılacak yer seçilir, böylece köşede de kapı vardır.
+// Oraya yürüyüp beklemek güvenli olmalı: yolu sütun, mayın ya da havadaki mermi kesiyorsa öbür yana bakılır; iki yan da doluysa null döner ve rakip atışını bekletir.
+// Bekleme en çok KAPI.bekle deneme sürer, sonra yalnızca duvar ve sütuna bakılır: hiçbir yer rakibi susturan sığınak olmaz.
+function kapi(b){const p=G.p,a=Math.atan2(p.y-b.y,p.x-b.x),h=Math.asin(Math.min(.8,(p.r+3+KAPI.pay)/Math.max(dist(p,b),45))),L=(p.r+3+KAPI.pay)*1.05,sa=Math.sin(a),ca=Math.cos(a),ic=q=>q.x>=p.r&&q.x<=W-p.r&&q.y>=p.r&&q.y<=W-p.r,zor=(b.bk||0)>=KAPI.bekle;
+ const bak=(s,kati)=>{let q={x:p.x-sa*s*L,y:p.y+ca*s*L};
+  if(!ic(q)){const x=clamp(q.x,p.r,W-p.r),y=clamp(q.y,p.r,W-p.r);q=[{x,y:p.y+(s*L+(x-p.x)*sa)/ca},{x:p.x+((y-p.y)*ca-s*L)/sa,y}].filter(o=>ic(o)&&dist(o,p)<L*2).sort((m,n)=>dist(m,p)-dist(n,p))[0];if(!q)return null}
+  if(pil().some(o=>dist(o,q)<o.r+p.r))return null;const l=dist(q,p);
+  if(kati)for(let t=.1;t<1.25;t+=.1){const u=clamp((t-.2)*150/l,0,1),x=p.x+(q.x-p.x)*u,y=p.y+(q.y-p.y)*u;
    if(G.F.some(f=>f.life>t&&Math.hypot(f.x+f.vx*t-x,f.y+f.vy*t-y)<f.r+p.r)||G.zone.some(z=>z.k!=='girdap'&&z.t<t&&(z.t>0||z.live>t)&&Math.hypot(z.x-x,z.y-y)<z.r+p.r-5))return null}
-  return{a,s,h,g:a+s*h*1.05,x:q.x,y:q.y}},z=R()<.5?1:-1;return bak(z)||bak(-z)}
+  let e=(Math.atan2(q.y-b.y,q.x-b.x)-a)*s;e=Math.atan2(Math.sin(e),Math.cos(e));return{a,s,h,g:a+s*Math.max(h*1.05,e),x:q.x,y:q.y}},z=R()<.5?1:-1,k=bak(z,1)||bak(-z,1)||(zor?bak(z)||bak(-z)||{a,s:z,h,g:a+z*h*1.05,x:p.x-sa*z*L,y:p.y+ca*z*L}:null);
+ b.bk=k?0:(b.bk||0)+1;return k}
 const kapida=(k,a)=>{const q=a-k.g;return Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))<k.h};
-// Yelpaze atışı: ilk mermi ortaya, sonrakiler sırayla iki yana; kapıya düşen atılmaz. En çok Sekme düzeyi kadar mermi seker; saçma (ek>0) çok ve kısa ömürlü olduğundan iki katı seker, sekenler daha uzun yaşar.
-function yelpaze(b,k,n,ara,sp,d,life,ek){let bn=rl('sekme')*(ek?2:1);for(let i=0;i<n;i++){const a=k.a+((i+1)>>1)*(i&1?-1:1)*k.s*ara;if(kapida(k,a))continue;
+// Yelpaze atışı: ilk mermi ortaya, sonrakiler sırayla iki yana; kapıya düşen atılmaz. En çok Sekme düzeyi kadar mermi seker; saçma (ek>0) çok ve kısa ömürlü olduğundan iki katı seker, sekenler daha uzun yaşar. Oyuncu duvar dibindeyken saçma sekmez, yoksa dönen taneler kapıyı kapatır.
+function yelpaze(b,k,n,ara,sp,d,life,ek){const p=G.p,dip=Math.min(p.x,p.y,W-p.x,W-p.y)<70;let bn=ek&&dip?0:rl('sekme')*(ek?2:1);for(let i=0;i<n;i++){const a=k.a+((i+1)>>1)*(i&1?-1:1)*k.s*ara;if(kapida(k,a))continue;
   const c=G.F.length,z=bn>0&&i?1:0;foeShot(b.x,b.y,a,sp+(ek?R()*ek:0),d,life+(ek&&z?1.2:0),1,z);bn-=z;if(ek&&G.F.length>c)G.F[c].hv=1}}
 
 function bossAI(b,dt){
@@ -592,13 +596,13 @@ function bossAI(b,dt){
  if(rl('kalkan')){b.shield=(b.shield||0)-dt;b.sk=(b.sk??5)-dt;if(b.sk<=0){b.sk=9;b.shield=1.2+.4*rl('kalkan');sfx('kalkan',.1)}}
  if(rl('ikiz')){const tx=clamp(p.x+Math.cos(a)*240,30,W-30),ty=clamp(p.y+Math.sin(a)*240,30,W-30);b.cl=b.cl||{x:b.x,y:b.y,cd:2};b.cl.x+=(tx-b.cl.x)*dt*1.4;b.cl.y+=(ty-b.cl.y)*dt*1.4;b.cl.cd-=dt;if(b.cl.cd<=0){b.cl.cd=2.5-.4*rl('ikiz');foeShot(b.cl.x,b.cl.y,Math.atan2(p.y-b.cl.y,p.x-b.cl.x),230,9,2.4,1)}}
  b.cd-=dt*hiz*don;b.ang=(b.ang||0)+dt*2.3*rate;const bn=rl('sekme');
- if(w==='civi'&&b.cd<=0){const k=kapi(b);b.cd=k?1.05:.1;if(k)yelpaze(b,k,4+m,.19,265,13,3)}
- if(w==='sacma'){if(b.cd<.35&&b.aim==null){b.kp=kapi(b);if(b.kp)b.aim=b.kp.a;else b.cd=.5}if(b.cd<=0&&b.aim!=null){b.cd=1.45;const n=9+m*2;yelpaze(b,b.kp,n,1/(n-1),300,14,.95,60);b.aim=null}}
+ if(w==='civi'&&b.cd<=0){const k=kapi(b);b.cd=k?1.15:.1;if(k)yelpaze(b,k,4+m,.19,265,13,3)}
+ if(w==='sacma'){if(b.cd<.35*hiz&&b.aim==null){b.kp=kapi(b);if(b.kp)b.aim=b.kp.a;else b.cd=.35*hiz+.1}if(b.cd<=0&&b.aim!=null){b.cd=1.7;const n=9+m*2;yelpaze(b,b.kp,n,1/(n-1),300,14,.95,60);b.aim=null}}
  b.bl=[];
  if(w==='testere'){const n=3+m,rad=80+38*Math.sin(b.ph*1.5);for(let i=0;i<n;i++){const q=b.ang+i*TAU/n,z={x:b.x+Math.cos(q)*rad,y:b.y+Math.sin(q)*rad,r:14};b.bl.push(z);if(dist(z,p)<z.r+p.r-3)hurt(14,'Rakibin bıçağı',1)}
   if(bn&&b.cd<=0){const k=kapi(b);b.cd=k?2.4:.1;if(k)yelpaze(b,k,3+bn,.3,230,9,2.2)}}
  if(w==='dalga'&&b.cd<=0){b.cd=2.5;let g=a+(R()-.5)*2.2;for(let i=0;i<=m;i++){G.fr.push({x:b.x,y:b.y,r:-i*75,g,hit:0});g+=(R()-.5)*2*KAPI.adim}const k=bn&&kapi(b);if(k)for(let i=0;i<2+bn;i++){const q=R()*TAU;if(!kapida(k,q))foeShot(b.x,b.y,q,220,9,2.6,1,i<bn?1:0)}}
- if(w==='mayin'&&b.cd<=0){const k=kapi(b);b.cd=k?1.65:.1;if(k){let y=G.zone.filter(z=>z.k==='mayin').length;for(let i=0;i<2+m;i++){const q=Math.atan2(p.fy,p.fx)+(i?(R()-.5)*2.6:0),l=i?45+R()*90:75;let x=p.x+Math.cos(q)*l,v=p.y+Math.sin(q)*l;if(Math.hypot(x-k.x,v-k.y)<27+p.r+KAPI.pay){x=2*p.x-x;v=2*p.y-v}if(y++<KAPI.mayin)G.zone.push({x:clamp(x,15,W-15),y:clamp(v,15,W-15),r:27,t:.7,life:2.8,k:'mayin'})}yelpaze(b,k,3+m,.2,245,11,2.6);sfx('uyari',.2)}}
+ if(w==='mayin'&&b.cd<=0){const k=kapi(b);b.cd=k?1.65:.1;if(k){let y=G.zone.filter(z=>z.k==='mayin').length;for(let i=0;i<2+m;i++){const q=Math.atan2(p.fy,p.fx)+(i?(R()-.5)*2.6:0),l=i?45+R()*90:75;let x=p.x+Math.cos(q)*l,v=p.y+Math.sin(q)*l;if(Math.hypot(x-k.x,v-k.y)<27+p.r+KAPI.pay){x=2*p.x-x;v=2*p.y-v}x=clamp(x,15,W-15);v=clamp(v,15,W-15);if(Math.hypot(x-k.x,v-k.y)>=27+p.r+KAPI.pay&&y++<KAPI.mayin)G.zone.push({x,y:v,r:27,t:.7,life:2.8,k:'mayin'})}yelpaze(b,k,3+m,.2,245,11,2.6);sfx('uyari',.2)}}
  b.sx=(b.sx??2.5)-dt*hiz*don;
  if(b.sx<=0){b.sx=3.4;
   if(rl('zincir'))for(let i=0;i<rl('zincir');i++)G.zone.push({x:p.x+(i?R()*200-100:0),y:p.y+(i?R()*200-100:0),r:46,t:.85,k:'yildirim'});
