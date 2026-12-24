@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Denge simülasyonu. Kullanım: npm run sim -- [--mod kisa|uzun] [--tohum 1] [--dosya index.html] [--cikti sim] [--isci N] [--grup matris|yukseltme|nesil|zincir] [--ham 1]
+// Denge simülasyonu. Kullanım: npm run sim -- [--mod kisa|uzun] [--tohum 1] [--dosya index.html] [--cikti sim] [--isci N] [--grup matris|yukseltme|nesil|arena|zincir] [--ham 1]
 // --ham 1: her run'ın kaydını da ham.json'a yazar (git'e girmez), ayrıntılı inceleme için.
 // Aynı mod, tohum ve index.html her zaman aynı rapor.json ve rapor.md dosyasını üretir.
 const fs = require('fs');
@@ -23,17 +23,19 @@ function secenekler(argv) {
   return o;
 }
 
-// Bir işi oynatır. Zincir işi art arda run'lardır, rakip oyunun kendi kuralıyla değişir.
-function isYap(P, is, BEATS) {
-  if (is.grup !== 'zincir') return [oyna(P, is, botBul(is.bot))];
-  const kayit = [];
-  let rakip = JSON.parse(JSON.stringify(require('./senaryolar').ILK_RAKIP));
+// Bir işi oynatır. Zincir işi art arda run'lardır: rakip ve arena oyunun kendi kuralıyla değişir.
+function isYap(P, is) {
+  if (is.grup !== 'zincir') return [oyna(P, is, botBul(is.bot, P.oyun))];
+  const { BEATS, WK, FIRST } = P.oyun, kayit = [];
+  let rakip = JSON.parse(JSON.stringify(FIRST)), arena = 'meydan';
   for (let n = 0; n < is.boy; n++) {
-    const karsilik = Object.keys(BEATS).find((k) => BEATS[k] === rakip.w);
-    const silah = is.politika === 'karsilik' ? karsilik : is.sabitSilah;
-    const r = oyna(P, { silah, rakip, tohum: tohumla(is.tohum, 'adim' + n) }, botBul(is.bot));
+    // "karsilik": rakibi yenen silahlardan biri (sırayla), "sabit": hep aynı silah
+    const yenenler = WK.filter((k) => BEATS[k].includes(rakip.w));
+    const silah = is.politika === 'karsilik' && yenenler.length ? yenenler[n % yenenler.length] : is.sabitSilah;
+    const r = oyna(P, { silah, rakip, arena, tohum: tohumla(is.tohum, 'adim' + n) }, botBul(is.bot, P.oyun));
     kayit.push({ ...r, adim: n, silah, rakipNesil: rakip.gen, rakipCanPuan: rakip.hp, rakipSilah: rakip.w });
     if (r.yeniRakip) rakip = r.yeniRakip;
+    arena = r.sonrakiArena;
   }
   return kayit;
 }
@@ -41,10 +43,9 @@ function isYap(P, is, BEATS) {
 // ---------- İşçi süreç ----------
 if (process.argv[2] === '--isciSureci') {
   const P = pencere(fs.readFileSync(process.argv[3], 'utf8'));
-  const BEATS = { ...P.t.BEATS };
   process.on('message', (m) => {
     if (m.bitti) { P.kapat(); process.exit(0); }
-    try { process.send({ i: m.i, kayit: isYap(P, m.is, BEATS), hata: P.hatalar.splice(0) }); } catch (e) { process.send({ i: m.i, cokme: String(e && e.stack || e) }); }
+    try { process.send({ i: m.i, kayit: isYap(P, m.is), hata: P.hatalar.splice(0) }); } catch (e) { process.send({ i: m.i, cokme: String(e && e.stack || e) }); }
   });
   process.send({ hazir: true });
   return;
@@ -54,9 +55,9 @@ if (process.argv[2] === '--isciSureci') {
 async function calistir(o) {
   const html = fs.readFileSync(o.dosya, 'utf8');
   const P = pencere(html);
-  const oyun = { BEATS: { ...P.t.BEATS }, EDGE: { ...P.t.EDGE }, ozet: crypto.createHash('sha256').update(html).digest('hex').slice(0, 12) };
+  const oyun = { ...P.oyun, ozet: crypto.createHash('sha256').update(html).digest('hex').slice(0, 12) };
   P.kapat();
-  const L = isler(o.mod, o.tohum, o.grup);
+  const L = isler(o.mod, o.tohum, oyun, o.grup);
   if (!L.length) throw new Error('Bu mod ve grupta iş yok');
   const sonuc = new Array(L.length);
   let sira = 0, biten = 0;

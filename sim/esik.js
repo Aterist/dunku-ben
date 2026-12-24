@@ -4,7 +4,7 @@
 // ölçülemedi (run sayısı az). Yalnızca "bilinen" listesinde olmayan ihlal çıkış kodunu 1 yapar.
 const fs = require('fs');
 const path = require('path');
-const { aralik, AD } = require('./ozet');
+const { aralik } = require('./ozet');
 
 const al = (R, yol) => yol.split('.').reduce((o, k) => (o == null ? o : o[k]), R);
 const yz = (v) => (v < 0 ? '-' : '') + '%' + Math.round(Math.abs(v) * 100);
@@ -16,7 +16,8 @@ function farkAralik(a, b) {
   return [d - Math.sqrt((pa - la) ** 2 + (ub - pb) ** 2), d + Math.sqrt((ua - pa) ** 2 + (pb - lb) ** 2)];
 }
 function karar(deger, alt, ust, k) {
-  const altta = k.enAz != null && deger < k.enAz, ustte = k.enCok != null && deger > k.enCok;
+  const e = 1e-9; // 0,1 gibi sınırlar kayan noktada tam tutmaz; sınırın üstündeki değer içeride sayılır
+  const altta = k.enAz != null && deger < k.enAz - e, ustte = k.enCok != null && deger > k.enCok + e;
   if (!altta && !ustte) return 'tamam';
   if ((altta && ust < k.enAz) || (ustte && alt > k.enCok)) return 'ihlal';
   return 'sınırda';
@@ -27,13 +28,14 @@ function ac(R, k) {
   const alanlar = ['olcu', 'a', 'b'].filter((f) => typeof k[f] === 'string' && k[f].includes('*'));
   if (!alanlar.length) return [k];
   const y = k[alanlar[0]], ust = al(R, y.slice(0, y.indexOf('.*')));
-  return Object.keys(ust || {}).map((key) => { const n = { ...k, ad: `${k.ad} [${AD[key] || key}]` }; for (const f of alanlar) n[f] = k[f].replace('*', key); return n; });
+  return Object.keys(ust || {}).map((key) => { const AD = R.oyun.ad || {}, etiket = key.split('>').map((x) => AD[x] || x).join(' > ');
+    const n = { ...k, ad: `${k.ad} [${etiket}]` }; for (const f of alanlar) n[f] = k[f].replace('*', key); return n; });
 }
 const oran = (o, k) => ({ n: o.n, k: o[k.alan || 'k'] }); // alan: 'u' rakibe ulaşma oranını ölçer
 
 function denetle(R, E) {
-  const enAzRun = E.enAzRun || 1;
   return E.kurallar.flatMap((k) => ac(R, k)).map((k) => {
+    const enAzRun = k.enAzRun || E.enAzRun || 1; // kural kendi alt sınırını verebilir
     const bic = k.tur === 'oran' ? yz : pu;
     const s = { ad: k.ad, sinir: [k.enAz != null ? 'en az ' + bic(k.enAz) : '', k.enCok != null ? 'en çok ' + bic(k.enCok) : ''].filter(Boolean).join(', ') };
     if (k.tur === 'oran') {

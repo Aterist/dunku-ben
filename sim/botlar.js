@@ -5,24 +5,29 @@ const W = 1500;
 const uz = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const kirp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
+// Aşağıdaki tablolar botların silah ve yükseltme bilgisidir. Oyuna yeni silah ya da yükseltme eklenince buraya da eklenir;
+// eklenmezse bot VARSAYILAN ile oynar ve tests/sim.test.js "bot bu içeriği tanımıyor" diye hata verir.
+const VARSAYILAN = { mesafe: 150, kacis: 100 };
 // Rakiple dövüşürken tutulan mesafe, oyuncunun silahına göre
-const MESAFE_ORTA = { civi: 300, sacma: 95, testere: 60, dalga: 105 };
+const MESAFE_ORTA = { civi: 300, sacma: 95, testere: 60, dalga: 105, mayin: 160 };
 // İyi bot rakibin silahını da hesaba katar: [oyuncu silahı][rakip silahı]
 const MESAFE_IYI = {
-  civi: { civi: 370, sacma: 380, testere: 330, dalga: 360 },
-  sacma: { civi: 80, sacma: 80, testere: 165, dalga: 80 },
-  testere: { civi: 60, sacma: 60, testere: 60, dalga: 60 },
-  dalga: { civi: 105, sacma: 110, testere: 125, dalga: 105 },
+  civi: { civi: 370, sacma: 380, testere: 330, dalga: 360, mayin: 370 },
+  sacma: { civi: 80, sacma: 80, testere: 165, dalga: 80, mayin: 80 },
+  testere: { civi: 60, sacma: 60, testere: 60, dalga: 60, mayin: 60 },
+  dalga: { civi: 105, sacma: 110, testere: 125, dalga: 105, mayin: 105 },
+  mayin: { civi: 200, sacma: 200, testere: 175, dalga: 190, mayin: 200 },
 };
 // Sürüden ne kadar uzak durulur: yakın silahlar düşmanı yanına ister
-const KACIS = { civi: 150, sacma: 105, testere: 62, dalga: 95 };
-// İyi botun yükseltme önceliği (botu yazanın tahmini; ölçüm değil)
-const ONCELIK = {
-  civi: ['cok', 'sekme', 'zincir', 'zehir', 'salgin', 'patlama', 'buz', 'kirilma', 'cam', 'iz', 'sabit', 'vampir'],
-  sacma: ['cok', 'patlama', 'zehir', 'salgin', 'zincir', 'sekme', 'buz', 'kirilma', 'cam', 'iz', 'vampir', 'sabit'],
-  testere: ['cok', 'zincir', 'zehir', 'salgin', 'patlama', 'iz', 'buz', 'kirilma', 'sekme', 'cam', 'vampir', 'sabit'],
-  dalga: ['cok', 'zehir', 'salgin', 'patlama', 'zincir', 'buz', 'kirilma', 'sekme', 'iz', 'cam', 'vampir', 'sabit'],
-};
+const KACIS = { civi: 150, sacma: 105, testere: 62, dalga: 95, mayin: 120 };
+// İyi botun yükseltme önceliği: önce silaha özel ikisi, sonra genel sıra (botu yazanın tahmini; ölçüm değil)
+const ONCELIK_SILAH = { civi: ['cok', 'sekme'], sacma: ['cok', 'patlama'], testere: ['cok', 'zincir'], dalga: ['cok', 'zehir'], mayin: ['cok', 'patlama'] };
+const ONCELIK_GENEL = ['cok', 'zincir', 'zehir', 'salgin', 'patlama', 'ikiz', 'kalkan', 'girdap', 'sekme', 'buz', 'kirilma', 'hirs', 'kumar', 'iz', 'cam', 'diken', 'vampir', 'sabit'];
+const oncelik = (w) => [...new Set([...(ONCELIK_SILAH[w] || []), ...ONCELIK_GENEL])];
+const mesafeOrta = (G) => MESAFE_ORTA[G.w] || VARSAYILAN.mesafe;
+const mesafeIyi = (G) => (MESAFE_IYI[G.w] || {})[G.rv.w] || mesafeOrta(G);
+// Botların tanıdığı içerik: testin "oyundaki her şey burada var mı" denetimi için
+const TANINAN = { silah: Object.keys(MESAFE_ORTA).filter((w) => MESAFE_IYI[w] && KACIS[w] && ONCELIK_SILAH[w]), yukseltme: ONCELIK_GENEL };
 
 function yaz(inp, x, y) {
   const l = Math.hypot(x, y);
@@ -34,7 +39,7 @@ function alan(G, d, A) {
   const p = G.p;
   let x = 0, y = 0;
   const it = (o, k) => { const l = uz(p, o) || 1; x += ((p.x - o.x) / l) * k; y += ((p.y - o.y) / l) * k; };
-  const kac = KACIS[G.w] * A.kacis;
+  const kac = (KACIS[G.w] || VARSAYILAN.kacis) * A.kacis;
   let yakin = 0;
   for (const e of G.E) {
     if (e.dead || e.boss) continue;
@@ -56,8 +61,20 @@ function alan(G, d, A) {
       if (m < 0.5) { const v = Math.sqrt(v2); x += (-f.vy / v) * k; y += (f.vx / v) * k; } else { x += (mx / m) * k; y += (my / m) * k; }
     } else if (l < 95) it(f, 1.1 * (1 - l / 95));
   }
-  // Yerdeki tehlike alanları (yıldırım, bomba, ateş, birikinti)
-  if (A.bolge) for (const z of G.zone) { const l = uz(p, z); if (l < z.r + p.r + 22) it(z, 2.4); }
+  // Yerdeki tehlike alanları (yıldırım, bomba, ateş, birikinti, mayın, girdap) ve Fırtına arenasında düşecek yıldırımlar
+  if (A.bolge) {
+    for (const z of G.zone) { const l = uz(p, z); if (l < z.r + p.r + 22) it(z, 2.4); }
+    for (const z of G.sky || []) { if (z.hit) continue; const l = uz(p, z); if (l < z.r + p.r + 18) it(z, 2.6); }
+  }
+  // Sütunlar arenası: sütuna yapışma, yanından dolan
+  if (A.bolge && G.ar === 'sutun') for (const q of G.obs || []) {
+    const l = uz(p, q), bos = l - q.r - p.r;
+    if (bos > 34) continue;
+    const k = 1 - Math.max(0, bos) / 34, ux = (p.x - q.x) / (l || 1), uy = (p.y - q.y) / (l || 1);
+    x += ux * k * 1.6; y += uy * k * 1.6;
+    const yon = d.sutunYon || (d.sutunYon = d.rnd() < 0.5 ? -1 : 1); // hep aynı yandan dolan, kararsız kalma
+    x += -uy * yon * k * 1.2; y += ux * yon * k * 1.2;
+  }
   // Rakibin dalga halkası: iyi bot halkanın boşluğuna yürür
   if (A.halka) for (const r of G.fr) {
     if (r.hit) continue;
@@ -110,7 +127,7 @@ const acemi = {
     for (const e of G.E) { if (e.dead || e.boss) continue; const l = uz(p, e) - e.r; if (l < ed) { ed = l; en = e; } }
     if (en) { const l = uz(p, en) || 1; x += ((p.x - en.x) / l) * 1.6; y += ((p.y - en.y) / l) * 1.6; }
     const b = G.boss || G.vis;
-    if (b && !b.dead) { const l = uz(p, b) || 1, ist = MESAFE_ORTA[G.w]; const k = l > ist + 80 ? 0.9 : l < ist - 60 ? -0.6 : 0; x += ((b.x - p.x) / l) * k; y += ((b.y - p.y) / l) * k; }
+    if (b && !b.dead) { const l = uz(p, b) || 1, ist = mesafeOrta(G); const k = l > ist + 80 ? 0.9 : l < ist - 60 ? -0.6 : 0; x += ((b.x - p.x) / l) * k; y += ((b.y - p.y) / l) * k; }
     if (p.x < 60) x += 1; if (p.x > W - 60) x -= 1; if (p.y < 60) y += 1; if (p.y > W - 60) y -= 1;
     yaz(inp, x, y);
   },
@@ -118,7 +135,7 @@ const acemi = {
 };
 
 // ---------- Orta: sürüden kaçar, çekim noktasına gider, elindeki yükseltmeyi büyütür ----------
-const ORTA_AYAR = { kacis: 1, mermiR: 95, ongoru: false, bolge: true, halka: false, duvar: 110, cekim: 1.3, xp: 0.5, xpR: 190, rakipK: 1.1, donus: 0.55, mesafe: (G) => MESAFE_ORTA[G.w] };
+const ORTA_AYAR = { kacis: 1, mermiR: 95, ongoru: false, bolge: true, halka: false, duvar: 110, cekim: 1.3, xp: 0.5, xpR: 190, rakipK: 1.1, donus: 0.55, mesafe: mesafeOrta };
 const orta = {
   ad: 'orta', tepki: 15, // 0,25 saniye
   basla: (G, rnd) => ({ rnd }),
@@ -131,15 +148,15 @@ const orta = {
 };
 
 // ---------- İyi: merminin yolunu görür, halkanın boşluğunu bulur, rakibe göre mesafe tutar, kombo kurar ----------
-const IYI_AYAR = { kacis: 1.1, mermiR: 300, ongoru: true, bolge: true, halka: true, duvar: 150, cekim: 1.6, xp: 0.8, xpR: 300, rakipK: 1.4, donus: 0.75, mesafe: (G) => MESAFE_IYI[G.w][G.rv.w] };
+const IYI_AYAR = { kacis: 1.1, mermiR: 300, ongoru: true, bolge: true, halka: true, duvar: 150, cekim: 1.6, xp: 0.8, xpR: 300, rakipK: 1.4, donus: 0.75, mesafe: mesafeIyi };
 const iyi = {
   ad: 'iyi', tepki: 9, // 0,15 saniye: hızlı bir insanın tepkisi, daha hızlısı insanüstü olurdu
   basla: (G, rnd) => ({ rnd }),
   yuru(G, inp, d) { const v = alan(G, d, IYI_AYAR); yaz(inp, v.x, v.y); },
   sec(G, teklif, d, rnd, yenidenCek) {
-    const sira = ONCELIK[G.w];
-    // Rakipte de olan yükseltme ona karşı %8 az vurur; sırada biraz geriye at
-    const puan = (k) => { const i = sira.indexOf(k); return i < 0 ? 99 : i + (G.rv.b[k] ? 2.5 : 0) - (G.b[k] ? 1.5 : 0); };
+    const sira = oncelik(G.w), orta_ = sira.length / 2;
+    // Tanımadığı yükseltmeyi sıranın ortasına koyar. Rakipte de olan yükseltme ona karşı %8 az vurur; sırada biraz geriye atar.
+    const puan = (k) => { const i = sira.indexOf(k); return (i < 0 ? orta_ : i) + (G.rv.b[k] ? 2.5 : 0) - (G.b[k] ? 1.5 : 0); };
     let t = teklif;
     if (G.rer > 0 && Math.min(...t.map(puan)) > 5) t = yenidenCek();
     return [...t].sort((a, b) => puan(a) - puan(b))[0];
@@ -147,24 +164,23 @@ const iyi = {
 };
 
 // ---------- Yükseltme ölçümü için: orta bot gibi yürür, verilen yükseltmeyi (ve ön şartını) her gördüğünde alır, gerisini rastgele seçer ----------
-const ONSART = { salgin: 'zehir', kirilma: 'buz' };
-const zorla = (hedef) => ({
+const zorla = (hedef, onsart) => ({
   ad: hedef ? 'öncelik:' + hedef : 'rastgele seçim', tepki: orta.tepki, basla: orta.basla, yuru: orta.yuru,
   sec(G, teklif, d, rnd) {
     const sec = teklif[(rnd() * teklif.length) | 0]; // zar her durumda atılır, akış aynı kalsın
     if (!hedef) return sec;
     if (teklif.includes(hedef)) return hedef;
-    const on = ONSART[hedef];
-    if (on && !G.b[hedef] && !G.b[on] && teklif.includes(on)) return on;
+    if (onsart && !G.b[hedef] && !G.b[onsart] && teklif.includes(onsart)) return onsart;
     return sec;
   },
 });
 
 const BOTLAR = { acemi, orta, iyi };
-function botBul(ad) {
+// oyun: cekirdek.js'in oyundan okuduğu içerik (ön şartlar için)
+function botBul(ad, oyun) {
   if (BOTLAR[ad]) return BOTLAR[ad];
   if (ad === 'rastgele') return zorla(null);
-  if (ad.startsWith('zorla:')) return zorla(ad.slice(6));
+  if (ad.startsWith('zorla:')) { const h = ad.slice(6); return zorla(h, oyun && oyun.need[h]); }
   throw new Error('Bilinmeyen bot: ' + ad);
 }
-module.exports = { BOTLAR, botBul, zorla, ONSART };
+module.exports = { BOTLAR, botBul, zorla, TANINAN };

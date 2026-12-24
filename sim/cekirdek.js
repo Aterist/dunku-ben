@@ -49,18 +49,28 @@ function pencere(html) {
       w.addEventListener('error', (e) => hatalar.push(e.message));
     },
   });
-  const w = dom.window;
-  if (!w.__t) throw new Error('Oyun açılamadı: window.__t yok. ' + hatalar.join('; '));
-  return { w, t: w.__t, rnd, hatalar, kapat: () => w.close() };
+  const w = dom.window, t = w.__t;
+  if (!t) throw new Error('Oyun açılamadı: window.__t yok. ' + hatalar.join('; '));
+  for (const k of ['WK', 'UK', 'WEP', 'UP', 'ARENA', 'BEATS', 'FIRST']) if (!t[k]) throw new Error('Bu oyun sürümü window.__t içinde ' + k + ' vermiyor; simülasyon içeriği oyundan okur.');
+  // İçerik oyundan okunur: yeni silah, yükseltme veya arena eklenince simülasyon kendiliğinden kapsar
+  const kopya = (o) => JSON.parse(JSON.stringify(o));
+  const ad = {};
+  for (const o of [t.WEP, t.UP, t.ARENA]) for (const k of Object.keys(o)) ad[k] = o[k].n;
+  const oyun = {
+    WK: [...t.WK], UK: [...t.UK], ARENA: Object.keys(t.ARENA), FIRST: kopya(t.FIRST), EDGE: kopya(t.EDGE),
+    BEATS: Object.fromEntries(t.WK.map((k) => [k, [].concat(kopya(t.BEATS[k]))])), // her silahın yendikleri, dizi olarak
+    need: Object.fromEntries(t.UK.filter((k) => t.UP[k].need).map((k) => [k, t.UP[k].need])), ad,
+  };
+  return { w, t, rnd, hatalar, oyun, kapat: () => w.close() };
 }
 
-// Tek run. is: {silah, rakip:{w,b,hp,gen}, bot, tohum}. Kaydı döndürür; S.rival oyunun kendi kuralıyla güncellenir.
+// Tek run. is: {silah, rakip:{w,b,hp,gen}, arena, tohum}. Kaydı döndürür; S.rival ve S.ar oyunun kendi kuralıyla güncellenir.
 function oyna(P, is, bot) {
   const { t, rnd, w } = P;
   rnd.kur(is.tohum);
   const botRnd = uretec(is.tohum ^ 0x9e3779b9); // botun kararları oyunun zar akışını bozmasın diye ayrı akış
   t.D = null;
-  t.S = { rival: JSON.parse(JSON.stringify(is.rakip)), hist: [], mute: true, mus: false, id: 'aaaaaa', foes: {}, lang: 'tr' };
+  t.S = { rival: JSON.parse(JSON.stringify(is.rakip)), hist: [], mute: true, mus: false, id: 'aaaaaa', foes: {}, lang: 'tr', ar: is.arena || 'meydan' };
   t.inp.x = 0; t.inp.y = 0;
   t.start(is.silah);
   const G = t.G;
@@ -90,6 +100,7 @@ function oyna(P, is, bot) {
     rakipSure: G.boss ? +(G.t - G.bossT).toFixed(1) : null,
     olduren: kazandi || zamanAsimi ? '' : G.killer || '?',
     seviye: G.L,
+    arena: G.ar,
     build: { ...G.b },
     rakipCan: G.boss ? +(Math.max(0, G.boss.hp) / G.boss.max).toFixed(3) : null,
     kalanCan: +(Math.max(0, G.p.hp) / G.p.max).toFixed(3),
@@ -99,6 +110,7 @@ function oyna(P, is, bot) {
     yoklamaGordu,
     hasar,
     yeniRakip: kazandi ? JSON.parse(JSON.stringify(t.S.rival)) : null,
+    sonrakiArena: t.S.ar,
   };
 }
 

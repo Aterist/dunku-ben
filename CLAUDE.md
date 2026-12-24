@@ -24,13 +24,13 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 | Komut | Ne yapar | Süre |
 |---|---|---|
 | `npm test` | Oyun ve simülasyon testleri | ~40 sn |
-| `npm run sim` | Kısa simülasyon (384 run), `sim/rapor.md` ve `sim/rapor.json` yazar | ~7 dk (2 çekirdek) |
-| `npm run sim:uzun` | Uzun simülasyon (1696 run), `sim/uzun/` altına yazar | ~30 dk |
+| `npm run sim` | Kısa simülasyon (406 run), `sim/rapor.md` ve `sim/rapor.json` yazar | ~8 dk (2 çekirdek) |
+| `npm run sim:uzun` | Uzun simülasyon (1880 run), `sim/uzun/` altına yazar | ~40 dk |
 | `npm run sim:esik` | `sim/rapor.json`'u `sim/esikler.json` ile denetler; yeni ihlalde hata verir | anında |
 | `npm run sim:esik -- sim/uzun/rapor.json` | Aynı denetim, uzun rapor için | anında |
 | `npm run sim:fark -- eski.json yeni.json` | İki raporu karşılaştırır | anında |
 
-Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x --ham 1 --dosya baska.html`. `--grup` yalnızca bir bölümü oynatır (`matris`, `yukseltme`, `nesil`, `zincir`), `--ham 1` her run'ın kaydını `ham.json`'a yazar. Depodaki raporlar her zaman tohum 1 ile üretilir.
+Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x --ham 1 --dosya baska.html`. `--grup` yalnızca bir bölümü oynatır (`matris`, `yukseltme`, `nesil`, `arena`, `zincir`), `--ham 1` her run'ın kaydını `ham.json`'a yazar. Depodaki raporlar her zaman tohum 1 ile üretilir.
 
 ## Kurallar
 
@@ -47,10 +47,12 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 
 - Botlar insan değildir. Raporda **ölçülen** (botların sonuçları) ile **tahmin** (bunun insan oyuncu için anlamı) ayrı tutulur. "Eğlenceli mi" kararı kullanıcınındır; simülasyondan bu sonucu çıkarma.
 - Üç bot var: acemi (rastgele gezer, rastgele seçer), orta (sürüden kaçar, elindekini büyütür), iyi (mermi yolunu görür, rakibe göre mesafe tutar, kombo kurar). İyi botun yükseltme sırası (`sim/botlar.js` içinde `ONCELIK`) bir tahmindir.
-- Parantez içindeki aralık %95 güven aralığıdır. Kısa simülasyonda hücre başına 3 run vardır; tek hücreye bakıp karar verme, toplamlara ve uzun rapora bak.
+- Parantez içindeki aralık %95 güven aralığıdır. Kısa simülasyonda hücre başına 2 run vardır; tek hücreye bakıp karar verme, toplamlara ve uzun rapora bak.
 - Eşik sonuçları: **tamam**, **sınırda** (ölçüm eşiğin dışında ama run sayısı kesin demeye yetmiyor; uzun simülasyonla bak), **ihlal** (güven aralığı tümüyle eşiğin dışında), **bilinen ihlal** (kullanıcının bildiği, düzeltilmeyi bekleyen sorun), **ölçülemedi** (run az).
 - Aynı tohum, aynı `index.html` ve aynı Node sürümü her zaman aynı raporu verir. Vermiyorsa bir yere tohumsuz rastgelelik girmiştir: oyunda rastgelelik yalnızca `R` (`Math.random`) üzerinden alınır, `Date.now()` ve `crypto` oynanışı etkilememeli.
 - Simülasyon oyuna yalnızca `window.__t`, `window.__bot` ve `Math.random` üzerinden dokunur. Oyunda bunlardan birini değiştirirsen `sim/cekirdek.js` ve testleri de güncelle.
+- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
+- Silah matrisi Meydan arenasında oynanır; arenaların etkisi raporun "Arenalar" bölümündedir.
 - Adım süresi 1/60 saniyedir ve değişmez; büyütmek oyunun dengesini değiştirir.
 
 ## Dosyalar

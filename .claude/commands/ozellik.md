@@ -18,7 +18,7 @@ Bu fikri CLAUDE.md'deki hattan geçir. Sırayı bozma, adım atlama. Türkçe ve
 6. **Simülasyon.** Önce `cp sim/rapor.json /tmp/once.json`, sonra `npm run sim`, `npm run sim:fark -- /tmp/once.json sim/rapor.json` ve `npm run sim:esik`.
    - Planla uyuşmayan bir fark varsa dur ve söyle.
    - Yeni eşik ihlali varsa eşiği değiştirme; değişikliği düzelt ya da kullanıcıya sor.
-   - Bot arayüzü etkilendiyse (yeni silah, yükseltme, `window.__t` değişikliği) `sim/` ve `tests/sim.test.js`'i de güncelle.
+   - Yeni silah ya da yükseltme eklediysen `sim/botlar.js` tablolarına ekle (eklemezsen `npm test` hata verir). Yeni tehlike türü ya da `window.__t` değişikliği varsa `sim/cekirdek.js` ve botların `alan` işlevini de güncelle.
 7. **İnceleme.** `/incele` çalıştır. Bulunan sorunları düzelt, 5. ve 6. adımı tekrarla.
 8. **Commit ve PR.** Kod, testler ve yenilenen `sim/rapor.*` birlikte commit edilir. `git push -u origin <dal>`, sonra `gh pr create`. PR metninde: ne değişti, test sonucu, denge farkı tablosu (ölçülen), bunun oyuncu için ne anlama gelebileceği (tahmin, öyle etiketle), incelemede bulunanlar. Birleştirme: kullanıcı yapar.
 
