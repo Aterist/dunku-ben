@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menüdeki çizimin aynısı: önde beyaz oyuncu, arkasında mürekkep gölgesi -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+ <group android:translateX="92" android:translateY="-1" android:scaleX="-0.36" android:scaleY="0.36">
+  <path android:fillColor="#0a1c20" android:pathData="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198L130 214L112 200L96 215L80 200L64 212L48 204C56 180 57 160 59 134C57 92 74 67 104 66Z"/>
+  <path android:strokeColor="#ff6552" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M94 116L108 123M136 116L122 123"/>
+ </group>
+ <group android:translateX="8" android:translateY="8" android:scaleX="0.36" android:scaleY="0.36">
+  <path android:fillColor="#fffef8" android:strokeColor="#0a1c20" android:strokeWidth="7" android:strokeLineJoin="round" android:pathData="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198L130 214L112 200L96 215L80 200L64 212L48 204C56 180 57 160 59 134C57 92 74 67 104 66Z"/>
+  <path android:fillColor="#0a1c20" android:pathData="M81 124A32 32 0 1 1 145 124A32 32 0 1 1 81 124Z"/>
+  <path android:fillColor="#28b8c9" android:strokeColor="#0a1c20" android:strokeWidth="6" android:strokeLineJoin="round" android:pathData="M66 156Q44 146 18 160L26 168L14 180Q42 172 64 176ZM60 150Q104 176 150 150L151 168Q104 196 58 168Z"/>
+  <path android:strokeColor="#9ff3ff" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M98 118L112 125M138 118L124 125"/>
+ </group>
+</vector>

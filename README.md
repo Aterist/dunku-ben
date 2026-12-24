@@ -63,6 +63,10 @@ npm run sim:esik   # eşik denetimi
 
 Rapor silah eşleşmelerini, yükseltmeleri, ölüm anı ve nedenini, rakip nesli arttıkça zorluğu ölçer. Botlar insan değildir: rapor oyunun dengesini gösterir, eğlenceli olup olmadığını göstermez.
 
+## Android uygulaması
+
+Oyun, içindeki her şeyle birlikte bir APK olarak da kurulur ve internetsiz oynanır. Son sürüm: [Dunku-Ben.apk](https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk). Nasıl derlendiği ve imzalandığı `android/README.md` içinde.
+
 ## Kendi bilgisayarında
 
 ```

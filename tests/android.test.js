@@ -1,0 +1,37 @@
+// Android kabuğu ile oyunun uyumu. APK derlemez, Android SDK istemez; telefondaki davranışı android/deneme.mjs dener.
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const path=require('path');const util=require('util');const nodeCrypto=require('crypto');
+const oku=(...p)=>fs.readFileSync(path.join(__dirname,'..',...p),'utf8');
+let fails=0;const ok=(c,m)=>{if(c)console.log('  ok  '+m);else{fails++;console.log('  FAIL '+m)}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const html=oku('index.html'),ana=oku('android','src','Ana.java'),man=oku('android','AndroidManifest.xml'),css=oku('android','assets','yazi','yazi.css'),geri=oku('android','assets','geri.js');
+const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
+(async()=>{
+ console.log('Adresler');
+ const site=sabit('SITE'),yol=sabit('YOL'),sira=sabit('SIRA'),yazi=sabit('YAZI');
+ ok(html.includes(`:'https://${site}${yol}',WK=`),'uygulama oyunu, bağlantılarda yazan adresle açıyor');
+ ok(html.includes(`const SIRA='https://${sira}'`),'sıralama sunucusunun adresi oyundakiyle aynı');
+ ok(oku('sunucu','worker.mjs').includes(`const OYUN = 'https://${site}'`),'sunucu uygulamanın adresini kabul ediyor');
+ ok(man.includes(`android:host="${site}"`)&&man.includes(`android:pathPrefix="${yol.slice(0,-1)}"`),'düello bağlantısının adresi uygulamaya tanıtılmış');
+ const dis=[...new Set([...html.matchAll(/https?:\/\/([a-z0-9.-]+)/g)].map(m=>m[1]))].filter(h=>h!=='www.w3.org');
+ ok(dis.every(h=>[site,sira,yazi].includes(h)),'oyun uygulamanın tanımadığı bir adrese gitmiyor: '+dis.join(', '));
+ ok(/get ac\(\)\{return ac\}/.test(html),'uygulama arka planda sesi durdurabiliyor (__t.ac)');
+ console.log('Yazı tipleri uygulamanın içinde');
+ const ist=/fonts\.googleapis\.com\/css2\?([^"]*)"/.exec(html)[1].split('&').filter(p=>p.startsWith('family=')).map(p=>p.slice(7).split(':wght@'));
+ for(const [ad,kal] of ist)for(const k of kal.split(';'))for(const h of ['ğ','a']){const c=h.codePointAt(0);
+  ok(css.split('@font-face').some(f=>f.includes(`'${ad.replace(/\+/g,' ')}'`)&&f.includes(`font-weight: ${k};`)&&[...f.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/g)].some(m=>c>=parseInt(m[1],16)&&c<=parseInt(m[2]||m[1],16))),`${ad} ${k}: "${h}" harfi var`)}
+ const dosya=[...css.matchAll(/url\((.*?)\)/g)].map(m=>m[1]);
+ ok(dosya.length>0&&dosya.every(u=>u.startsWith(`https://${site}${yol}yazi/`)&&/^[a-z-]+\.woff2$/.test(u.split('/').pop())&&fs.existsSync(path.join(__dirname,'..','android','assets','yazi',u.split('/').pop()))),'yazı dosyalarının hepsi yerinde');
+ console.log('İzinler');
+ ok([...man.matchAll(/uses-permission android:name="([^"]*)"/g)].map(m=>m[1]).join()==='android.permission.INTERNET','tek izin internet');
+ ok(man.includes('android:allowBackup="false"'),'yüz fotoğrafı bulut yedeğine gitmiyor');
+ console.log('Geri düğmesi');
+ const w=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:`https://${site}${yol}`,virtualConsole:new VirtualConsole(),beforeParse(w){
+  w.TextEncoder=util.TextEncoder;w.TextDecoder=util.TextDecoder;if(!w.crypto||!w.crypto.getRandomValues)w.crypto={getRandomValues:a=>nodeCrypto.randomFillSync(a)};w.fetch=async()=>{throw new Error('ağ yok')};
+  const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});w.HTMLCanvasElement.prototype.getContext=()=>noop;w.matchMedia=()=>({matches:false})}}).window;
+ const $=i=>w.document.getElementById(i),bas=()=>w.eval(geri);
+ ok(bas()===0,'menüde: uygulama arka plana geçer');
+ $('face').hidden=false;ok(bas()===1&&$('face').hidden,'yüz kırpma ekranı kapanır');
+ w.__t.start('civi');ok(bas()===1&&w.__t.mode==='pause'&&!$('pause').hidden,'run sırasında: duraklatır');
+ ok(bas()===0&&w.__t.mode==='pause','duraklatılmışken: run durur, uygulama arka plana geçer');
+ $('quit').click();await wait(400);ok(w.__t.mode==='end'&&bas()===1&&w.__t.mode==='menu','bitiş ekranından menüye döner');
+ console.log(fails?`\n${fails} HATA`:'\nAndroid testleri geçti');process.exit(fails?1:0)})();

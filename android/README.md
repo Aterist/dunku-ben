@@ -1,0 +1,20 @@
+# Android uygulaması
+
+`index.html`'i olduğu gibi içine alan küçük bir kabuk. Kütüphane ve Gradle yok, yalnızca Android SDK araçları (`derle.sh`). En az Android 8.
+
+- **İnternetsiz:** Oyun ve yazı tipleri uygulamanın içinde. Sayfa `https://aterist.github.io/dunku-ben/` adresiyle açılır ama bu adrese giden istek internete çıkmaz, `Ana.java` uygulamanın içindeki dosyayı verir. Bu yüzden düello bağlantıları doğru adresi taşır ve sıralama sunucusunda ayar gerekmez.
+- **İnternet yalnızca sıralama için:** Oyunun gittiği tek dış adres sıralama sunucusudur. Bağlantı yokken biten düellonun sonucu bekler, sonra gönderilir.
+- **Kayıtlar** uygulamanın kendi alanındadır; tarayıcıdaki kayıtla ortak değildir. Uygulama silinirse kayıtlar da silinir, üzerine güncelleme kurulursa kalır.
+- **Geri düğmesi:** Run sırasında duraklatır, bitiş ekranında menüye döner, menüde uygulamayı arka plana alır (`assets/geri.js`).
+- **Düello bağlantısı:** Android 12 ve sonrası bağlantıları kendiliğinden tarayıcıda açar. Uygulamada açılması için: Ayarlar > Uygulamalar > Dünkü Ben > Varsayılan olarak aç > Desteklenen bağlantıları ekle. Bağlantı menüdeki kutuya yapıştırılınca da çalışır.
+- **Fotoğraf:** Kamera izni istemez, telefonun kendi kamera uygulamasını açar. Çekilen dosya kısa süre sonra silinir; oyun yalnızca kendi küçük kopyasını saklar.
+
+## Yayın
+
+`main`'de oyun ya da bu klasör değişince `.github/workflows/apk.yml` testleri çalıştırır, APK'yı imzalar ve Releases'e `v1.0.<sayı>` olarak koyar. Sayı commit sayısıdır, kendiliğinden büyür.
+
+Gereken iki gizli değer (Settings > Secrets and variables > Actions), TPIC Maaş deposundakilerin aynısı: `KEYSTORE_B64` (key.jks'in base64 metni) ve `KEYSTORE_PASS` (parola). Eklenmemişse APK yayınlanmaz, geri kalan her şey çalışır. İmza beklenen anahtarın değilse derleme durur. Anahtar kaybolursa telefondaki uygulama güncellenemez, silinip yeniden kurulur.
+
+## Deneme
+
+Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.
