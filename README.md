@@ -10,6 +10,8 @@ Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretili
 - Efektler hasar türüne göre değişir: çivi ve saçma delme, testere kesme, ateş izi ve patlama yanma, zincir elektrik sesi çıkarır. Efektler müzikten kısıktır, menüdeki düğmeyle kısık, orta veya yüksek seçilir.
 - Aynı türler karakterin üstünde de görünür: kesik izi, delik, alev, elektrik kıvılcımı, zehir kabarcıkları ve buz dikenleri. Hareketi azaltma ayarı açıksa titreme yapılmaz.
 
+Çizim stili mürekkep ve suluboyadır: oyuncu temiz kâğıt gibi parlak, sürü mürekkep lekesi, rakip oyuncunun akan mürekkep hâlidir. Ölen düşmanlar zeminde iz bırakır. Her arenanın kendi rengi vardır. Resim dosyası yoktur, hepsi kodda çizilir (`sprite`, `paint`, `hero`, `shade`). Telefon yetişemezse çözünürlük kendiliğinden düşer.
+
 ## Silahlar ve karşılık döngüsü
 
 Her silah ikisini yener, ikisine yenilir:
