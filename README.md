@@ -10,16 +10,35 @@ Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretili
 - Efektler hasar türüne göre değişir: çivi ve saçma delme, testere kesme, ateş izi ve patlama yanma, zincir elektrik sesi çıkarır. Efektler müzikten kısıktır, menüdeki düğmeyle kısık, orta veya yüksek seçilir.
 - Aynı türler karakterin üstünde de görünür: kesik izi, delik, alev, elektrik kıvılcımı, zehir kabarcıkları ve buz dikenleri. Hareketi azaltma ayarı açıksa titreme yapılmaz.
 
+Çizim stili mürekkep ve suluboyadır: oyuncu temiz kâğıt gibi parlak, sürü mürekkep lekesi, rakip oyuncunun akan mürekkep hâlidir. Ölen düşmanlar zeminde iz bırakır. Her arenanın kendi rengi vardır. Resim dosyası yoktur, hepsi kodda çizilir (`sprite`, `paint`, `hero`, `shade`). Telefon yetişemezse çözünürlük kendiliğinden düşer.
+
+Oyuncu menüden yüzünü çekip ya da galeriden seçip 1:1 kırparak karaktere koyabilir. "Dünkü sen" aynı fotoğrafın mürekkep hâlidir. Fotoğraf yalnızca o cihazın tarayıcısında saklanır; sunucuya, repoya ve meydan okuma bağlantılarına gitmez.
+
 ## Silahlar ve karşılık döngüsü
 
-Her silah birini yener, birine yenilir: **Testere > Çivi > Dalga > Saçma > Testere**.
+Her silah ikisini yener, ikisine yenilir:
+
+| Silah | Yener |
+|---|---|
+| Testere | Çivi, Dalga |
+| Çivi | Dalga, Mayın |
+| Dalga | Saçma, Mayın |
+| Saçma | Testere, Çivi |
+| Mayın | Testere, Saçma |
 
 - Testere çivinin mermilerini keser, kaçan çivicinin peşinden bıçak fırlatır.
-- Çivi dalganın menzili dışından vurur. Her çivi iki düşmanı delip geçer, sürüde de yol açar.
-- Dalga halkaları rakibi geri iter, saçmacı yaklaşamaz. Halka, rakibin saçma tanelerini ve tükürücülerin mermisini yolda siler.
+- Çivi uzaktan vurur, iki düşmanı delip geçer ve rakibin mayınlarını patlatır.
+- Dalga halkaları rakibi geri iter; saçma tanelerini, tükürüğü ve mayınları siler.
 - Saçma taneleri testerenin bıçaklarından geçer, dipten vurunca daha sert.
+- Mayın düşmanın önüne atılır, üstüne koşanı yakalar.
 
 Karşılık silahıyla rakibe %30 fazla vurursun, ondan %20 az yersin. Zayıf silahla %20 az vurur, %20 fazla yersin. Rakibin silahının aynısı %20 daha az hasar demek. Menüde her silahın düğmesi o rakibe karşı güçlü mü zayıf mı yazar. Değerler `index.html` içinde `BEATS` ve `EDGE`.
+
+## İçerik
+
+- 5 silah, 18 yükseltme (bir run'da en fazla 6 farklısı), 7 düşman türü ve bölünenden çıkan yavrular.
+- 4 arena: Meydan, Sütunlar, Bataklık, Fırtına. Arena her run'dan sonra değişir ve menüde silah seçmeden önce görünür. Düello hep Meydan'da oynanır.
+- Hepsi `index.html` başındaki `WEP`, `UP`, `FOE` ve `ARENA` tablolarında.
 
 ## Hat nasıl çalışır
 
@@ -60,4 +79,4 @@ Oyundaki her metin Türkçe yazılır ve `L('...')` içine alınır. İngilizces
 
 ## Not
 
-Meydan okuma kodlarındaki silah ve yükseltme sırası (`WK`, `UK`) değişirse eski bağlantılar bozulur.
+Meydan okuma kodlarındaki silah ve yükseltme sırası (`WK`, `UK`) değişirse eski bağlantılar bozulur. Yenileri hep sona ekle.

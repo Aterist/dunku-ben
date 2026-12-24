@@ -92,16 +92,15 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(C.errors.length===0,'sesli oyunda sayfa hatası yok '+C.errors.join(';'));
  ok(A.errors.length===0&&B.errors.length===0,'oyun boyunca sayfa hatası yok '+A.errors.concat(B.errors).join(';'));
  console.log('Silah dengesi ve karşılık döngüsü');
- const K=open(null,'tr-TR');const k=K.__t,WS=['civi','sacma','testere','dalga'];
- ok(WS.every(w=>WS.filter(v=>k.BEATS[v]===w).length===1&&k.BEATS[w]!==w&&WS.includes(k.BEATS[w])),'her silah tam birini yener, tam birine yenilir');
- let c=k.BEATS.testere,loop=['testere'];while(c!=='testere'&&loop.length<5){loop.push(c);c=k.BEATS[c]}
- ok(loop.length===4,'dört silah tek bir döngü: '+loop.join(' > ')+' > testere');
+ const K=open(null,'tr-TR');const k=K.__t,WS=Object.keys(k.WEP);
+ ok(WS.length===5&&WS.every(w=>k.BEATS[w].length===2&&WS.filter(v=>k.BEATS[v].includes(w)).length===2),'her silah tam ikisini yener, tam ikisine yenilir');
+ ok(WS.every(a=>WS.every(b=>a===b?k.vs(a,b)===0:k.vs(a,b)===-k.vs(b,a)&&k.vs(a,b)!==0)),'her eşleşmenin tek bir güçlü tarafı var');
  // Rakip gelir, aynı darbeyi güçlü, nötr ve zayıf eşleşmede karşılaştırır
  function duel(w,rw){k.S.rival={w:rw,b:{},hp:2400,gen:0};k.start(w);const G=k.G;G.visDone=true;G.t=G.run;k.step(1/60);
   const b=G.boss,h0=b.hp;k.hit(b,100,'x');const dealt=h0-b.hp;G.p.inv=0;const p0=G.p.hp;k.hurt(10,'test',1);return{dealt,taken:p0-G.p.hp}}
- const up=duel('testere','civi'),mid=duel('sacma','civi'),wk=duel('civi','testere'),nt=duel('civi','sacma');
- ok(Math.abs(up.dealt/mid.dealt-1.3)<.01&&Math.abs(up.taken/mid.taken-.8)<.01,'karşılık silahı rakibe %30 fazla vurur, %20 az yer');
- ok(Math.abs(wk.dealt/nt.dealt-.8)<.01&&Math.abs(wk.taken/nt.taken-1.2)<.01,'zayıf silah rakibe %20 az vurur, %20 fazla yer');
+ const up=duel('testere','civi'),wk=duel('mayin','civi');
+ ok(Math.abs(up.dealt-130)<.01&&Math.abs(up.taken-6)<.01,'karşılık silahı rakibe %30 fazla vurur, %20 az yer');
+ ok(Math.abs(wk.dealt-80)<.01&&Math.abs(wk.taken-9)<.01,'zayıf silah rakibe %20 az vurur, %20 fazla yer');
  // Testere dibine yapışan düşmanı da keser
  k.start('testere');let Gk=k.G;Gk.spawn=1e9;Gk.magN=99;Gk.visDone=true;const e={x:Gk.p.x+22,y:Gk.p.y,k:'yuru',r:12,hp:1e6,max:1e6,sp:0,d:0,xp:0,cd:99,id:999,h:{}};Gk.E.push(e);
  for(let i=0;i<180;i++){e.x=Gk.p.x+22;e.y=Gk.p.y;k.step(1/60)}ok(e.hp<1e6-100,'testere dibindeki düşmanı keser');
@@ -121,5 +120,31 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  const mt=K.document.getElementById('menu').textContent,me=E.document.getElementById('menu').textContent;
  ok(/güçlü/.test(mt)&&/zayıf/.test(mt)&&/Kim kimi yener/.test(mt),'menü karşılığı Türkçe gösteriyor');
  ok(/Strong against this rival/.test(me)&&/Who beats whom/.test(me)&&!TRCH.test(me.replace(/Ali|Ben|Dünkü Ben|Türkçe/g,'')),'menü karşılığı İngilizce gösteriyor');
+ console.log('Yeni içerik');
+ const N=open(null,'tr-TR'),n=N.__t,quiet=()=>{const G=n.G;G.spawn=1e9;G.magN=99;G.visDone=true;return G};
+ const foe=(G,k,o,ex)=>{const e=Object.assign({x:G.p.x+o,y:G.p.y,k,r:n.FOE[k].r,hp:1e6,max:1e6,sp:0,d:n.FOE[k].d,xp:1,cd:99,id:900+G.E.length,h:{}},ex);G.E.push(e);return e};
+ const stay=(e,G,o,t)=>{for(let i=0;i<t;i++){e.x=G.p.x+o;e.y=G.p.y;n.step(1/60)}};
+ const all={};n.UK.forEach((u,i)=>{if(i>=12)all[u]=1+i%3});
+ const c1=n.enc({w:'mayin',b:all,gen:4,hp:3000}),d1=n.dec(c1);ok(d1&&d1.w==='mayin'&&JSON.stringify(d1.b)===JSON.stringify(all),'yeni silah ve yükseltmeler bağlantıya sığıyor');
+ ok(/^d-0[0-3]{12}-/.test(n.enc({w:'civi',b:{iz:2},gen:1,hp:3000})),'yeni yükseltme yoksa bağlantı eski biçimde');
+ n.start('mayin');let g=quiet(),q=foe(g,'yuru',120);stay(q,g,120,120);ok(q.hp<1e6&&g.dmg.silah>0,'mayın basan düşmanı patlatır');
+ n.start('civi');g=quiet();g.b.kalkan=1;n.step(1/60);n.hurt(20,'Yürüyen');const h1=g.p.hp;g.p.inv=0;n.hurt(20,'Yürüyen');ok(h1===100&&g.p.hp===80,'kalkan bir darbeyi tutar, ikincisi geçer');
+ n.start('dalga');g=quiet();g.b.diken=1;const nB=g.B.length;n.hurt(5,'Yürüyen');ok(g.B.length-nB===12,'diken hasar alınca saçılır');
+ n.start('testere');g=quiet();g.b.ikiz=2;q=foe(g,'dev',200);stay(q,g,200,200);ok(g.dmg.ikiz>0,'ikiz ateş eder');
+ n.start('civi');g=quiet();g.b.girdap=3;g.vk=99;q=foe(g,'yuru',90);const near1=foe(g,'yuru',200);n.hit(q,2e6,'x',false);for(let i=0;i<70;i++)n.step(1/60);ok(g.dmg.girdap>0,'girdap sürüyü çekip ezer');
+ n.start('civi');g=quiet();q=foe(g,'bolu',300);n.hit(q,2e6,'x',false);ok(g.E.filter(e=>e.k==='yavru').length===3,'bölünen üç yavruya ayrılır');
+ n.start('dalga');g=quiet();g.cd=1e9;q=foe(g,'fitil',40);for(let i=0;i<70;i++)n.step(1/60);ok(q.dead&&g.p.hp<100,'fitilli yanında patlar');
+ n.start('dalga');g=quiet();g.cd=1e9;q=foe(g,'sifa',220,{cd:0});const hr=foe(g,'yuru',240,{hp:10,max:100});n.step(1/60);ok(hr.hp>=29,'şifacı yanındakini iyileştirir');
+ // Her arena ve her rakip silahı, bütün yeni yükseltmelerle baştan sona oynanır
+ let bad='';for(const ar of Object.keys(n.ARENA))for(const w of WS){n.S.ar=ar;n.S.rival={w,b:{...all},gen:2,hp:2600};n.D=null;const t=play(N,WS[(WS.indexOf(w)+1)%5],true);
+  if(!t.over||!isFinite(t.p.x)||!isFinite(t.p.hp)||t.ar!==ar)bad+=ar+'/'+w+' ';try{n.draw()}catch(e){bad+=e.message}}
+ ok(!bad,'dört arena ve beş rakip silahı sonuna kadar oynanıyor '+bad);
+ n.S.ar='sutun';n.D={w:'civi',b:{},gen:1,hp:2400,name:'Ali'};n.start('civi');ok(n.G.ar==='meydan','düello hep Meydan\'da');n.D=null;
+ const EE=E.__t,left=[EE.WEP,EE.UP,EE.FOE,EE.ARENA].flatMap(o=>Object.values(o)).filter(v=>TRCH.test([v.n,v.d,v.r].join(' ')));ok(!left.length,'yeni içeriğin hepsi İngilizcede çevrili '+left.map(v=>v.n));
+ // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
+ N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI');n.S.rival={w:'civi',b:{},gen:1,hp:2400};
+ ok(!/GIZLI|data:/.test(n.enc(n.S.rival))&&!JSON.stringify(n.S).includes('GIZLI'),'yüz fotoğrafı bağlantıya ve kayda karışmaz');
+ N.document.getElementById('dropB').click();ok(N.localStorage.getItem('dunkuben_yuz')===null,'fotoğrafı kaldır düğmesi siler');
+ ok(N.errors.length===0,'yeni içerikte sayfa hatası yok '+N.errors.join(';'));
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
