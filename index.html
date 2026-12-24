@@ -297,7 +297,7 @@ const names=b=>Object.keys(b).map(k=>UP[k].n+' '+b[k]).join(', ')||L('yükseltme
 
 // ---------- Düello: build bir bağlantıya sığar ----------
 const URL0=/(^|\.)github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://aterist.github.io/dunku-ben/',WK=['civi','sacma','testere','dalga','mayin'],UK=['zehir','salgin','buz','kirilma','zincir','patlama','cok','sekme','cam','vampir','sabit','iz','kalkan','ikiz','kumar','hirs','diken','girdap']; // sıra değişirse eski bağlantılar bozulur
-const DKEY='dunkuben_duello';let D=null;
+const DKEY='dunkuben_duello';let D=null,held=''; // held: alındığı hâlde adreste kalan bağlantı
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hex=t=>[...new TextEncoder().encode((t||'').trim())].map(c=>c.toString(16).padStart(2,'0')).join('');
 // Eski bağlantılar da çalışır. Sona eklenenler: gönderenin kimliği, rövanşsa alıcının kimliği, yenme süresi ve gönderene göre skor
@@ -322,7 +322,7 @@ function adopt(d){
  D=d;return kept}
 // Adres çubuğunda gelen bağlantı kalırsa sayfayı paylaşan kişi, gönderenin bağlantısını kendisine geri yollar
 const bare=()=>{if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{location.hash=''}};
-const leave=()=>{D=null;try{sessionStorage.removeItem(DKEY)}catch{}bare()};
+const leave=()=>{D=null;held='';try{sessionStorage.removeItem(DKEY)}catch{}bare()};
 // İndirilen dosyada pano izni olmayabilir: önce pano, sonra eski yöntem, o da olmazsa metni düğmenin altında göster
 async function copy(t,btn,ok){
  btn.nextElementSibling?.classList.contains('out')&&btn.nextElementSibling.remove();
@@ -727,7 +727,7 @@ function finish(win){
  $('eSend').hidden=!win||(G.duel&&!G.rem);$('eSend').textContent=L(G.rem?'Rövanş gönder':'Arkadaşına meydan oku');faceUI();setTimeout(()=>{if(mode==='end'){$('end').hidden=false;$('end').scrollTop=0}},G.quit?250:1100);
 }
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
-$('again').onclick=()=>start(lastW);$('toMenu').onclick=()=>{menu();fromHash()}; // run sırasında açılan bağlantı adreste bekler
+$('again').onclick=()=>start(lastW);$('toMenu').onclick=()=>{menu();if(location.hash!==held)fromHash()}; // run sırasında açılan bağlantı adreste bekler
 
 // ---------- Menü ----------
 function menu(){
@@ -755,7 +755,7 @@ $('nick').oninput=()=>{S.name=$('nick').value;save();$('sendB').textContent=L('M
 $('rival').onclick=e=>{if(e.target.id==='leave'){leave();menu()}};
 $('foes').onclick=e=>{const b=e.target.closest('button'),f=b&&S.foes[b.dataset.f],d=f&&dec(f.last);if(d){adopt(d);menu()}};
 $('code').oninput=()=>{const v=$('code').value,d=dec(v);if(d){adopt(d);$('code').value='';$('codeMsg').textContent='';menu()}else $('codeMsg').textContent=v.trim()?L('Bu bir meydan okuma kodu değil.'):''};
-const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){if(adopt(d))bare();menu()}}; // saklanamadıysa adres kalır, düello yenilemede yine sürer
+const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){if(adopt(d))bare();else held=location.hash;menu()}}; // saklanamadıysa adres kalır, düello yenilemede yine sürer
 addEventListener('hashchange',fromHash);
 $('weps').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.w)};
 const labels=()=>{$('muteB').textContent=L(S.mute?'Sesi aç':'Sesi kapat');$('musB').textContent=L(S.mus===false?'Müziği aç':'Müziği kapat');$('fxB').textContent=L('Efekt sesi: {0}',L(['kısık','orta','yüksek'][S.fxv??1]))};

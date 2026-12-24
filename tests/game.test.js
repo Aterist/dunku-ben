@@ -84,6 +84,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   P.document.getElementById('leave').click();P.document.getElementById('selfB').click();ok(P.__t.D.own&&!KENDI.test(txt(P,'rival'))&&/Düello: kendi build'in/.test(txt(P,'rival')),'"Kendi build\'inle düello" uyarı göstermez');
   // Sekme kaydı kapalıysa eski davranış: adres kalır ki yenileyince düello sürsün, çıkınca temizlenir
   const Z=open(ARK,'tr-TR',false,{kapali:true});await wait(30);ok(Z.__t.D&&Z.location.hash==='#'+ARK&&yenile(Z,{kapali:true}).__t.D,'sekme kaydı kapalıysa düello adresten sürer');
+  const zc=Z.document.getElementById('code');zc.value=ARK2;zc.oninput();play(Z,'civi',false);Z.document.getElementById('toMenu').click();await wait(30);ok(Z.__t.D.name==='Can','sekme kaydı kapalıyken adreste kalan eski bağlantı, sonradan seçilen düellonun yerine geçmez');
   Z.document.getElementById('leave').click();ok(!Z.__t.D&&!Z.location.hash,'sekme kaydı kapalıyken de çıkmak adresi temizler');
   const hata=[P,Y,Z].flatMap(w=>w.errors);ok(!hata.length,'bağlantı akışında sayfa hatası yok '+hata.join(';'))}
  console.log('Kayıp ve normal oyun');
