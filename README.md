@@ -15,8 +15,8 @@ Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretili
 Her silah birini yener, birine yenilir: **Testere > Çivi > Dalga > Saçma > Testere**.
 
 - Testere çivinin mermilerini keser, kaçan çivicinin peşinden bıçak fırlatır.
-- Çivi dalganın menzili dışından vurur.
-- Dalga halkaları rakibi geri iter, saçmacı yaklaşamaz.
+- Çivi dalganın menzili dışından vurur. Her çivi iki düşmanı delip geçer, sürüde de yol açar.
+- Dalga halkaları rakibi geri iter, saçmacı yaklaşamaz. Halka, rakibin saçma tanelerini ve tükürücülerin mermisini yolda siler.
 - Saçma taneleri testerenin bıçaklarından geçer, dipten vurunca daha sert.
 
 Karşılık silahıyla rakibe %30 fazla vurursun, ondan %20 az yersin. Zayıf silahla %20 az vurur, %20 fazla yersin. Rakibin silahının aynısı %20 daha az hasar demek. Menüde her silahın düğmesi o rakibe karşı güçlü mü zayıf mı yazar. Değerler `index.html` içinde `BEATS` ve `EDGE`.

@@ -116,10 +116,10 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- İçerik: denge ayarı için önce buraya bak ----------
 const WEP={
- civi:{n:'Çivi',d:'Uzaktan tek hedefe hızlı atış.',r:'Uzaktan nişanlı salvolar atar.'},
+ civi:{n:'Çivi',d:'Uzaktan hızlı atış. Her çivi iki düşmanı delip geçer.',r:'Uzaktan nişanlı salvolar atar.'},
  sacma:{n:'Saçma',d:'Yakında çok sert, uzakta etkisiz.',r:'Yaklaşıp geniş saçma sıkar.'},
  testere:{n:'Testere',d:'Etrafında dönen bıçaklar. Mermileri de keser.',r:'Bıçaklarıyla üstüne koşar.'},
- dalga:{n:'Dalga',d:'Aralıklı şok halkası, sürüye karşı güçlü.',r:'Boşluğundan geçmen gereken halkalar yollar.'}};
+ dalga:{n:'Dalga',d:'Aralıklı şok halkası, sürüye karşı güçlü. Saçma tanelerini ve tükürüğü siler.',r:'Boşluğundan geçmen gereken halkalar yollar.'}};
 const UP={
  zehir:{n:'Zehir',d:'Vuruşların zehir biriktirir.',r:'vuruşu seni zehirler'},
  salgin:{n:'Salgın',need:'zehir',d:'Zehirli ölen, zehrini etrafına bulaştırır.',r:'altına zehir birikintisi bırakır'},
@@ -138,17 +138,17 @@ const FOE={
  dev:{r:23,hp:95,sp:42,d:17,x:5,n:'Dev'},tukur:{r:13,hp:26,sp:55,d:8,x:2,n:'Tükürücü'}};
 const FIRST={w:'civi',b:{cok:1,sekme:1},hp:2400,gen:0};
 // Karşılık döngüsü: her silah birini yener, birine yenilir. Testere çivinin mermilerini keser, çivi dalganın menzili dışından vurur,
-// dalga saçmacıyı iter, saçma üstüne koşan testereyi dibinden parçalar.
+// dalga saçmacıyı iter ve tanelerini siler, saçma üstüne koşan testereyi dibinden parçalar.
 const BEATS={testere:'civi',civi:'dalga',dalga:'sacma',sacma:'testere'},CYC=['testere','civi','dalga','sacma'];
 const EDGE={up:1.3,upTaken:.8,down:.8,downTaken:1.2}; // güçlüyken verdiğin ve aldığın hasar çarpanı, zayıfken tersi
 const vs=(w,rv)=>BEATS[w]===rv?1:BEATS[rv]===w?-1:0;
 
 // ---------- Dil: Türkçe metin anahtardır, İngilizcesi EN'de. {0} {1} yerine değer gelir ----------
 const TR={WEP:JSON.parse(JSON.stringify(WEP)),UP:JSON.parse(JSON.stringify(UP)),FOE:Object.fromEntries(Object.entries(FOE).map(([k,v])=>[k,v.n]))};
-const EN_WEP={civi:{n:'Nail',d:'Fast single-target shots from range.',r:'Fires aimed volleys from range.'},
+const EN_WEP={civi:{n:'Nail',d:'Fast shots from range. Each nail pierces two enemies.',r:'Fires aimed volleys from range.'},
  sacma:{n:'Scatter',d:'Brutal up close, useless far away.',r:'Closes in and fires a wide spread.'},
  testere:{n:'Saw',d:'Blades orbit you. They also cut bullets.',r:'Charges at you with its blades.'},
- dalga:{n:'Wave',d:'Periodic shock ring, strong against swarms.',r:'Sends rings you must pass through the gap of.'}};
+ dalga:{n:'Wave',d:'Periodic shock ring, strong against swarms. Wipes out scatter pellets and spit.',r:'Sends rings you must pass through the gap of.'}};
 const EN_UP={zehir:{n:'Poison',d:'Your hits stack poison.',r:'its hits poison you'},
  salgin:{n:'Plague',d:'Poisoned enemies spread their poison when they die.',r:'leaves poison pools under you'},
  buz:{n:'Frost',d:'Your hits slow, then freeze.',r:'its hits slow you'},
@@ -428,7 +428,7 @@ function weapon(dt){
  if(G.w==='dalga'){G.cd=1.35;for(let i=0;i<=m;i++)G.rings.push({r:-i*50,d:29*pw,s:new Set()});sfx('dalga',.3);return}
  const e=near(p,G.w==='civi'?430:265);if(!e){G.cd=.05;return}
  const a=Math.atan2(e.y-p.y,e.x-p.x);
- if(G.w==='civi'){G.cd=.34;for(let i=0;i<=m;i++)shoot(a+(i-m/2)*.13,15*pw,560,.9,5,lv('sekme'));sfx('civi',.1)}
+ if(G.w==='civi'){G.cd=.34;for(let i=0;i<=m;i++){shoot(a+(i-m/2)*.13,15*pw,560,.9,5,lv('sekme'));G.B[G.B.length-1].pr=2}sfx('civi',.1)}
  else{G.cd=.72;const n=7+m*3;for(let i=0;i<n;i++){shoot(a+(i/(n-1)-.5)*(.62+.1*m),12.5*pw,520+R()*90,.44,5,lv('sekme'));const q=G.B[G.B.length-1];q.pr=1;q.pb=1}sfx('sacma',.3)}
 }
 
@@ -488,7 +488,7 @@ function step(dt){
   for(const e of G.E)if(!e.dead&&e!==b.last&&dist(b,e)<b.r+e.r){hit(e,b.d*(b.pb&&b.life>.33?1.4:1),b.sh?'sekme':'silah');if(G.over)return;b.last=e;
    if(b.pb&&!e.boss){const s=Math.hypot(b.vx,b.vy)||1;e.x+=b.vx/s*7;e.y+=b.vy/s*7}
    const q=b.b>0&&near(b,260,e);if(q){b.b--;b.d*=.8;b.life=.5;b.sh=1;const a=Math.atan2(q.y-b.y,q.x-b.x),s=Math.hypot(b.vx,b.vy);b.vx=Math.cos(a)*s;b.vy=Math.sin(a)*s}else if(b.pr>0){b.pr--;b.d*=.7}else b.life=0;break}}
- for(const r of G.rings){r.r+=330*dt;if(r.r>0)for(const e of G.E)if(!e.dead&&!r.s.has(e)&&dist(p,e)<r.r+e.r){r.s.add(e);if(e.boss){const q=Math.atan2(e.y-p.y,e.x-p.x);e.x=clamp(e.x+Math.cos(q)*30,30,W-30);e.y=clamp(e.y+Math.sin(q)*30,30,W-30)}hit(e,r.d,'silah');if(G.over)return;if(R()<.16*lv('sekme'))shard(e)}}
+ for(const r of G.rings){r.r+=330*dt;if(r.r>0)for(const f of G.F)if((f.hv||!f.boss)&&f.life>0&&Math.abs(dist(p,f)-r.r)<16+f.r){f.life=0;burst(f.x,f.y,'#9fe8ff',2)}if(r.r>0)for(const e of G.E)if(!e.dead&&!r.s.has(e)&&dist(p,e)<r.r+e.r){r.s.add(e);if(e.boss){const q=Math.atan2(e.y-p.y,e.x-p.x);e.x=clamp(e.x+Math.cos(q)*30,30,W-30);e.y=clamp(e.y+Math.sin(q)*30,30,W-30)}hit(e,r.d,'silah');if(G.over)return;if(R()<.16*lv('sekme'))shard(e)}}
  G.rings=G.rings.filter(r=>r.r<142);
  for(const f of G.fire){f.t-=dt;f.c=(f.c||0)-dt;if(f.c<=0){f.c=.3;for(const e of G.E)if(!e.dead&&dist(f,e)<f.r+e.r){if(e.ft>G.t)continue;e.ft=G.t+.28;hit(e,6+5*lv('iz'),'iz',false);if(G.over)return}}}
  const bm=G.boom;G.boom=[];for(const x of bm){x.t-=dt;if(x.t>0){G.boom.push(x);continue}G.parts.push({x:x.x,y:x.y,ring:x.r,t:.22,vx:0,vy:0,c:'#ffa53d'});sfx('boom',.12);for(const e of G.E)if(!e.dead&&dist(x,e)<x.r+e.r){hit(e,x.d,'patlama',false);if(G.over)return}}

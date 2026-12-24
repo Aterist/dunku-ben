@@ -108,6 +108,14 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Saçma tanesi önündekini delip arkadakine de vurur
  k.start('sacma');Gk=k.G;Gk.spawn=1e9;Gk.magN=99;Gk.visDone=true;const a1={x:Gk.p.x+60,y:Gk.p.y,k:'dev',r:16,hp:1e6,max:1e6,sp:0,d:0,xp:0,cd:99,id:998,h:{}},a2={...a1,x:Gk.p.x+110,id:997,h:{}};Gk.E.push(a1,a2);
  for(let i=0;i<40;i++)k.step(1/60);ok(a1.hp<1e6&&a2.hp<1e6,'saçma öndekini delip arkadakine de vurur');
+ // Çivi iki düşmanı delip üçüncüye de ulaşır
+ k.start('civi');Gk=k.G;Gk.spawn=1e9;Gk.magN=99;Gk.visDone=true;const n1={x:Gk.p.x+80,y:Gk.p.y,k:'dev',r:16,hp:1e6,max:1e6,sp:0,d:0,xp:0,cd:99,id:996,h:{}},n2={...n1,x:Gk.p.x+130,id:995,h:{}},n3={...n1,x:Gk.p.x+180,id:994,h:{}};Gk.E.push(n1,n2,n3);
+ for(let i=0;i<70;i++)k.step(1/60);ok(n1.hp<1e6&&n2.hp<1e6&&n3.hp<1e6,'çivi iki düşmanı delip üçüncüye vurur');
+ // Dalga halkası rakibin saçma tanesini ve tükürücü mermisini siler, çivi mermisine dokunmaz
+ k.start('dalga');Gk=k.G;Gk.spawn=1e9;Gk.magN=99;Gk.visDone=true;Gk.cd=0;const mkF=(o,ex)=>Object.assign({x:Gk.p.x+o,y:Gk.p.y,vx:0,vy:0,d:0,life:5,boss:1,b:0,r:6},ex);
+ const pel=mkF(60,{hv:1}),spit=mkF(60,{boss:0,y:Gk.p.y+5}),nail=mkF(60,{y:Gk.p.y-5});Gk.F.push(pel,spit,nail);
+ for(let i=0;i<15;i++){for(const f of [pel,spit,nail])if(f.life>0){f.x=Gk.p.x+60;f.life=5}k.step(1/60)}
+ ok(pel.life<=0&&spit.life<=0&&nail.life>0,'dalga saçma tanesini ve tükürüğü siler, çivi mermisini silmez');
  // Menüde güçlü ve zayıf etiketleri, iki dilde
  const E=open(null,'en-US'); // ilk açılışta rakip Çivi
  const mt=K.document.getElementById('menu').textContent,me=E.document.getElementById('menu').textContent;
