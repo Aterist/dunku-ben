@@ -153,9 +153,21 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // Gölge kendi yerini bulur: duvar dibinde, köşede ve gölgeye yürürken bile yakından ateş etmez
   let yakin=0,atis=0;for(const w of WS)for(const [px,py,vx] of [[14,750,0],[14,14,0],[1486,1486,0],[750,750,1]]){const b=setup(w),seen=new Set();n.inp.x=vx;g.p.x=px;g.p.y=py;
    for(let i=0;i<60*14;i++){b.cd=1e9;g.spawn=1e9;g.p.y=py;if(!vx)g.p.x=px;b.x=vx?g.p.x-200:px<750?px+220:px-220;b.y=py;n.step(1/60);
-    for(const o of [...g.F,...g.fr])if(!seen.has(o)){seen.add(o);atis++;if(dist2(b.cl,g.p)<(w==='sacma'?60:n.FNEAR-8))yakin++}
+    for(const o of [...g.F,...g.fr])if(!seen.has(o)){seen.add(o);atis++;if(dist2(b.cl,g.p)<(w==='sacma'?95:n.FNEAR-25))yakin++}
     if(w==='mayin')for(const z of g.zone)if(!seen.has(z)){seen.add(z);atis++;if(dist2(z,g.p)<z.r+g.p.r-8)yakin++}}}
   n.inp.x=0;ok(atis>60&&!yakin,'rakibin gölgesi duvarda ve köşede de dibinden vurmaz ('+atis+' saldırı, '+yakin+' yakın)');
+  // Köşedeki oyuncu halkadan her zaman çıkabilir: 0,25 sn tepki, 178 piksel/sn, 24 yön ve bir yön değiştirme
+  const TAU=Math.PI*2,yon=[null,...Array.from({length:24},(_,i)=>i*TAU/24)],sin=v=>Math.max(14,Math.min(1486,v));
+  const vurur=(o,p0,y1,s1,y2)=>{let x=p0.x,y=p0.y,r=0;for(let i=0;r<o.max;i++){const T=i/60,d=T<.25?null:T<.25+s1?y1:y2;if(d!=null){x=sin(x+Math.cos(d)*178/60);y=sin(y+Math.sin(d)*178/60)}r+=195/60;
+    if(Math.abs(Math.hypot(x-o.x,y-o.y)-r)<14){const q=Math.atan2(y-o.y,x-o.x)-o.g;if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>o.gap)return true}}return false};
+  const kacar=(o,p0)=>yon.some(y1=>!vurur(o,p0,y1,9,y1))||yon.some(y1=>[.3,.6].some(s1=>yon.some(y2=>!vurur(o,p0,y1,s1,y2))));
+  let halka=0,kacissiz=0;for(const [px,py] of [[14,14],[1486,14],[1486,1486],[14,1486],[14,120],[750,14]]){const b=setup('dalga'),seen=new Set();for(let i=0;i<60*75;i++){b.cd=1e9;g.spawn=1e9;g.p.x=px;g.p.y=py;b.x=px<750?px+220:px-220;b.y=py<750?py+90:py-90;n.step(1/60);for(const o of g.fr)if(!seen.has(o)){seen.add(o);halka++;if(!kacar(o,g.p))kacissiz++}}}
+  ok(halka>150&&!kacissiz,'köşede ve duvarda gölgenin halkasından her zaman kaçılır ('+halka+' halka, '+kacissiz+' kaçışsız)');
+  // Bekleme kuralı gölgeyi susturmaz: rakip oyuncuya yapışıkken ve oyuncu gölgeye yürürken de saldırır
+  let sus=0;for(const w of WS)for(const hal of ['yapisik','ustune']){const b=setup(w),seen=new Set();let son=0;g.p.x=g.p.y=750;for(let i=0;i<60*25;i++){b.cd=1e9;g.spawn=1e9;const T=i/60;
+    if(hal==='yapisik'){n.inp.x=Math.cos(T);n.inp.y=Math.sin(T);b.x=g.p.x+30*Math.cos(T*5);b.y=g.p.y+30*Math.sin(T*5)}else{const c=b.cl||b,q=Math.atan2(c.y-g.p.y,c.x-g.p.x);n.inp.x=Math.cos(q);n.inp.y=Math.sin(q)}
+    n.step(1/60);for(const o of [...g.F,...g.fr,...g.zone])if(!seen.has(o)){seen.add(o);sus=Math.max(sus,T-son);son=T}}sus=Math.max(sus,25-son)}
+  n.inp.x=n.inp.y=0;ok(sus<7,'rakibin gölgesi uzun süre susmaz (en uzun '+sus.toFixed(1)+' sn)');
   // Yoklamada da gölge gelir, rakip gidince saldırısı temizlenir
   n.S.rival={w:'testere',b:{ikiz:3},hp:2400,gen:0};n.start('civi');g=n.G;g.spawn=1e9;g.magN=99;g.p.hp=g.p.max=1e9;g.cd=1e9;g.t=150;let vs1=false;for(let i=0;i<60*16;i++){g.spawn=1e9;g.cd=1e9;n.step(1/60);vs1=vs1||!!(g.vis&&g.F.some(f=>f.saw))}ok(vs1&&!g.vis&&!g.F.some(f=>f.saw),'yoklamada da rakibin gölgesi saldırır, sonra iz kalmaz');
   let foot=0;for(let i=0;i<60;i++){fire('mayin');const z=g.zone[0];if(dist2(z,g.p)<z.r+g.p.r-8||z.t<.8)foot++}ok(!foot,'gölgenin mayını oyuncunun ayağının altına düşmez, önceden görünür');
