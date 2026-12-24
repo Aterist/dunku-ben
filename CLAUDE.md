@@ -1,0 +1,66 @@
+# Dünkü Ben: çalışma kuralları
+
+Tarayıcıda oynanan, tek dosyalık (`index.html`) roguelite. Oyuncu 5 dakika hayatta kalır, sonunda kendi önceki kazanan build'iyle dövüşür. Oyunun çekirdeği **"ölünce farklı bir seçimle tekrar deneme isteği"**. Her değişiklik bunu korumalı: tek bir build baskın olmamalı, oyun da fazla kolaylaşmamalı.
+
+Türkçe ve kısa yaz.
+
+## Hat
+
+Her oyun değişikliği bu sırayla ilerler. Adım atlanmaz.
+
+1. **Fikir**: ne değişecek, oyuncu ne hissedecek, bir cümle.
+2. **Plan**: dokunulacak yerler, eklenecek test, beklenen denge etkisi. Kullanıcının onayını bekle.
+3. **Kod**: yeni dalda (`ozellik/...`, `denge/...`, `duzeltme/...`).
+4. **Test**: `npm test`. Yeni davranış için test ekle.
+5. **Denge simülasyonu**: `npm run sim`, sonra `npm run sim:esik`. Değişen `sim/rapor.md` ve `sim/rapor.json` commit'e girer.
+6. **İnceleme**: `/incele`. Kodu yazmamış ayrı bir ajan bakar.
+7. **PR**: ne değişti, testler, denge farkı. Birleştirmeyi kullanıcı yapar.
+8. **Yayın**: `main`'e birleşince GitHub Actions testleri çalıştırır, geçerse Pages'e yayınlar.
+
+Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorunlarını bulur, `/incele` bağımsız inceleme yaptırır.
+
+## Komutlar
+
+| Komut | Ne yapar | Süre |
+|---|---|---|
+| `npm test` | Oyun ve simülasyon testleri | ~40 sn |
+| `npm run sim` | Kısa simülasyon (406 run), `sim/rapor.md` ve `sim/rapor.json` yazar | ~8 dk (2 çekirdek) |
+| `npm run sim:uzun` | Uzun simülasyon (1880 run), `sim/uzun/` altına yazar | ~40 dk |
+| `npm run sim:esik` | `sim/rapor.json`'u `sim/esikler.json` ile denetler; yeni ihlalde hata verir | anında |
+| `npm run sim:esik -- sim/uzun/rapor.json` | Aynı denetim, uzun rapor için | anında |
+| `npm run sim:fark -- eski.json yeni.json` | İki raporu karşılaştırır | anında |
+
+Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x --ham 1 --dosya baska.html`. `--grup` yalnızca bir bölümü oynatır (`matris`, `yukseltme`, `nesil`, `arena`, `zincir`), `--ham 1` her run'ın kaydını `ham.json`'a yazar. Depodaki raporlar her zaman tohum 1 ile üretilir. Her raporun başında ölçtüğü oyunun özeti yazar; `sim/uzun/rapor.md` daha eski bir sürümü ölçüyor olabilir, denge kararından önce yenile.
+
+## Kurallar
+
+- **`main`'e doğrudan gönderme.** `main`'e giden her şey yayına çıkar. Dal ve PR kullan; birleştirmeyi kullanıcı yapar.
+- **Oyun tek `index.html` olarak kalır.** Derleme adımı, paket, ayrı JS veya CSS dosyası ekleme.
+- **`WK` ve `UK` sırasını değiştirme.** Eski meydan okuma bağlantıları bozulur. Yeni silah veya yükseltme sona eklenir.
+- **Her metin `L('...')` içinde Türkçe yazılır**, İngilizcesi `EN` sözlüğüne eklenir. Silah, yükseltme ve düşman adları `EN_WEP`, `EN_UP`, `EN_FOE` içindedir.
+- **Testi geçirmek için testi veya eşiği gevşetme.** Değişmesi gerekiyorsa nedenini söyle ve sor. `sim/esikler.json` içindeki `bilinen` listesine kullanıcı onayı olmadan kayıt ekleme.
+- **Testler geçmeden yayın olmaz.** `.github/workflows/pages.yml` içindeki `deploy` işi `test` işine bağlı kalır.
+- **Denge sayısı değiştiren iş ile başka iş aynı PR'da olmaz.** Özellik PR'ı sayıya dokunmak zorundaysa bunu planda söyle.
+- **Android APK kapsam dışı**, final sürümde yapılacak.
+
+## Simülasyonu okurken
+
+- Botlar insan değildir. Raporda **ölçülen** (botların sonuçları) ile **tahmin** (bunun insan oyuncu için anlamı) ayrı tutulur. "Eğlenceli mi" kararı kullanıcınındır; simülasyondan bu sonucu çıkarma.
+- Üç bot var: acemi (rastgele gezer, rastgele seçer), orta (sürüden kaçar, elindekini büyütür), iyi (mermi yolunu görür, rakibe göre mesafe tutar, kombo kurar). İyi botun yükseltme sırası (`sim/botlar.js` içinde `ONCELIK`) bir tahmindir.
+- Parantez içindeki aralık %95 güven aralığıdır. Kısa simülasyonda hücre başına 2 run vardır; tek hücreye bakıp karar verme, toplamlara ve uzun rapora bak.
+- Eşik sonuçları: **tamam**, **sınırda** (ölçüm eşiğin dışında ama run sayısı kesin demeye yetmiyor; uzun simülasyonla bak), **ihlal** (güven aralığı tümüyle eşiğin dışında), **bilinen ihlal** (kullanıcının bildiği, düzeltilmeyi bekleyen sorun), **ölçülemedi** (run az).
+- **Oyunda rastgele sayı tüketen her değişiklik bütün run'ları yeniden karar**, yalnızca görsel olsa bile (parçacık, leke, ses de `R` kullanıyor). Bu yüzden kısa simülasyon yalnızca büyük kaymaları yakalar; `sim:fark` çıktısında "gürültü olabilir" satırları tek başına denge değişikliği sayılmaz. Görsel bir değişiklikte ölçümlerin oynaması beklenir; kuşkuluysa uzun simülasyona bak.
+- Aynı tohum, aynı `index.html` ve aynı Node sürümü her zaman aynı raporu verir. Vermiyorsa bir yere tohumsuz rastgelelik girmiştir: oyunda rastgelelik yalnızca `R` (`Math.random`) üzerinden alınır, `Date.now()` ve `crypto` oynanışı etkilememeli.
+- Simülasyon oyuna yalnızca `window.__t`, `window.__bot` ve `Math.random` üzerinden dokunur. Oyunda bunlardan birini değiştirirsen `sim/cekirdek.js` ve testleri de güncelle.
+- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
+- Silah matrisi Meydan arenasında oynanır; arenaların etkisi raporun "Arenalar" bölümündedir.
+- Adım süresi 1/60 saniyedir ve değişmez; büyütmek oyunun dengesini değiştirir.
+
+## Dosyalar
+
+- `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `VIS` (yoklama), `MAG` (çekim noktası), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
+- `tests/game.test.js`: oyun testleri (düello, rövanş, çeviri, ses, karşılık döngüsü).
+- `tests/sim.test.js`: simülasyon testleri (aynı tohum aynı sonuç).
+- `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
+- `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
+- `.github/workflows/pages.yml`: test ve yayın. `.github/workflows/denge.yml`: PR'da kısa simülasyon ve fark yorumu; elle uzun simülasyon.

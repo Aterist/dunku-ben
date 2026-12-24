@@ -1,5 +1,5 @@
 # Her push'ta testleri çalıştırır; main dalında testler geçerse oyunu GitHub Pages'e yayınlar.
-# Pull request'lerde yalnızca test çalışır, yayın olmaz.
+# Pull request'lerde yalnızca test çalışır, yayın olmaz. PR'daki denge simülasyonu denge.yml'dedir.
 name: Test ve yayın
 
 on:

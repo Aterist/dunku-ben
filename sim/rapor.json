@@ -1,0 +1,1886 @@
+{
+ "surum": 2,
+ "mod": "kisa",
+ "tohum": 1,
+ "oyun": {
+  "WK": [
+   "civi",
+   "sacma",
+   "testere",
+   "dalga",
+   "mayin"
+  ],
+  "UK": [
+   "zehir",
+   "salgin",
+   "buz",
+   "kirilma",
+   "zincir",
+   "patlama",
+   "cok",
+   "sekme",
+   "cam",
+   "vampir",
+   "sabit",
+   "iz",
+   "kalkan",
+   "ikiz",
+   "kumar",
+   "hirs",
+   "diken",
+   "girdap"
+  ],
+  "ARENA": [
+   "meydan",
+   "sutun",
+   "camur",
+   "firtina"
+  ],
+  "FIRST": {
+   "w": "civi",
+   "b": {
+    "cok": 1,
+    "sekme": 1
+   },
+   "hp": 2400,
+   "gen": 0
+  },
+  "EDGE": {
+   "up": 1.3,
+   "upTaken": 0.8,
+   "down": 0.8,
+   "downTaken": 1.2
+  },
+  "BEATS": {
+   "civi": [
+    "dalga",
+    "mayin"
+   ],
+   "sacma": [
+    "testere",
+    "civi"
+   ],
+   "testere": [
+    "civi",
+    "dalga"
+   ],
+   "dalga": [
+    "sacma",
+    "mayin"
+   ],
+   "mayin": [
+    "testere",
+    "sacma"
+   ]
+  },
+  "need": {
+   "salgin": "zehir",
+   "kirilma": "buz"
+  },
+  "ad": {
+   "civi": "Çivi",
+   "sacma": "Saçma",
+   "testere": "Testere",
+   "dalga": "Dalga",
+   "mayin": "Mayın",
+   "zehir": "Zehir",
+   "salgin": "Salgın",
+   "buz": "Buz",
+   "kirilma": "Kırılma",
+   "zincir": "Zincir",
+   "patlama": "Patlama",
+   "cok": "Çoğalma",
+   "sekme": "Sekme",
+   "cam": "Son Nefes",
+   "vampir": "Vampir",
+   "sabit": "Siper",
+   "iz": "Ateş İzi",
+   "kalkan": "Kalkan",
+   "ikiz": "İkiz",
+   "kumar": "Kumar",
+   "hirs": "Hırs",
+   "diken": "Diken",
+   "girdap": "Girdap",
+   "meydan": "Meydan",
+   "sutun": "Sütunlar",
+   "camur": "Bataklık",
+   "firtina": "Fırtına"
+  },
+  "ozet": "83612bd28fa1"
+ },
+ "runSayisi": 406,
+ "kademe": {
+  "ilk": {
+   "rakip": "Çoğalma 1, Sekme 1, 2400 can, nesil 0",
+   "genel": {
+    "acemi": {
+     "n": 50,
+     "k": 7,
+     "u": 10,
+     "seviye": 10.8
+    },
+    "orta": {
+     "n": 50,
+     "k": 22,
+     "u": 25,
+     "seviye": 15.1
+    },
+    "iyi": {
+     "n": 50,
+     "k": 48,
+     "u": 50,
+     "seviye": 18.9
+    }
+   },
+   "matris": {
+    "acemi": {
+     "civi": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     },
+     "sacma": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     },
+     "testere": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "testere": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "dalga": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      }
+     },
+     "dalga": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      }
+     },
+     "mayin": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "testere": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "dalga": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     }
+    },
+    "orta": {
+     "civi": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     },
+     "sacma": {
+      "civi": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "sacma": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "dalga": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "mayin": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      }
+     },
+     "testere": {
+      "civi": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "sacma": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "testere": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "dalga": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      }
+     },
+     "dalga": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "sacma": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      }
+     },
+     "mayin": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "sacma": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     }
+    },
+    "iyi": {
+     "civi": {
+      "civi": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "sacma": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      }
+     },
+     "sacma": {
+      "civi": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "sacma": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      }
+     },
+     "testere": {
+      "civi": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "sacma": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      }
+     },
+     "dalga": {
+      "civi": {
+       "n": 2,
+       "k": 1,
+       "u": 2
+      },
+      "sacma": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      }
+     },
+     "mayin": {
+      "civi": {
+       "n": 2,
+       "k": 1,
+       "u": 2
+      },
+      "sacma": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      }
+     }
+    }
+   },
+   "iliski": {
+    "acemi": {
+     "guclu": {
+      "n": 20,
+      "k": 4,
+      "u": 5
+     },
+     "notr": {
+      "n": 0,
+      "k": 0,
+      "u": 0
+     },
+     "ayni": {
+      "n": 10,
+      "k": 1,
+      "u": 1
+     },
+     "zayif": {
+      "n": 20,
+      "k": 2,
+      "u": 4
+     }
+    },
+    "orta": {
+     "guclu": {
+      "n": 20,
+      "k": 9,
+      "u": 9
+     },
+     "notr": {
+      "n": 0,
+      "k": 0,
+      "u": 0
+     },
+     "ayni": {
+      "n": 10,
+      "k": 4,
+      "u": 4
+     },
+     "zayif": {
+      "n": 20,
+      "k": 9,
+      "u": 12
+     }
+    },
+    "iyi": {
+     "guclu": {
+      "n": 20,
+      "k": 20,
+      "u": 20
+     },
+     "notr": {
+      "n": 0,
+      "k": 0,
+      "u": 0
+     },
+     "ayni": {
+      "n": 10,
+      "k": 10,
+      "u": 10
+     },
+     "zayif": {
+      "n": 20,
+      "k": 18,
+      "u": 20
+     }
+    }
+   },
+   "dongu": {
+    "civi>dalga": {
+     "guclu": "civi",
+     "zayif": "dalga",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 3,
+      "u": 3
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 1,
+      "u": 4
+     }
+    },
+    "civi>mayin": {
+     "guclu": "civi",
+     "zayif": "mayin",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 2,
+      "u": 2
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 1,
+      "u": 3
+     }
+    },
+    "sacma>testere": {
+     "guclu": "sacma",
+     "zayif": "testere",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 2,
+      "u": 2
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 4,
+      "u": 4
+     }
+    },
+    "sacma>civi": {
+     "guclu": "sacma",
+     "zayif": "civi",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 3,
+      "u": 3
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 4,
+      "u": 4
+     }
+    },
+    "testere>civi": {
+     "guclu": "testere",
+     "zayif": "civi",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 4,
+      "u": 4
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 4,
+      "u": 4
+     }
+    },
+    "testere>dalga": {
+     "guclu": "testere",
+     "zayif": "dalga",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 5,
+      "u": 5
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 4,
+      "u": 4
+     }
+    },
+    "dalga>sacma": {
+     "guclu": "dalga",
+     "zayif": "sacma",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 4,
+      "u": 4
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 3,
+      "u": 3
+     }
+    },
+    "dalga>mayin": {
+     "guclu": "dalga",
+     "zayif": "mayin",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 3,
+      "u": 4
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 3,
+      "u": 3
+     }
+    },
+    "mayin>testere": {
+     "guclu": "mayin",
+     "zayif": "testere",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 3,
+      "u": 3
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 2,
+      "u": 4
+     }
+    },
+    "mayin>sacma": {
+     "guclu": "mayin",
+     "zayif": "sacma",
+     "gucluTaraf": {
+      "n": 6,
+      "k": 4,
+      "u": 4
+     },
+     "zayifTaraf": {
+      "n": 6,
+      "k": 3,
+      "u": 3
+     }
+    }
+   },
+   "silah": {
+    "civi": {
+     "n": 30,
+     "k": 15,
+     "u": 15
+    },
+    "sacma": {
+     "n": 30,
+     "k": 14,
+     "u": 14
+    },
+    "testere": {
+     "n": 30,
+     "k": 19,
+     "u": 21
+    },
+    "dalga": {
+     "n": 30,
+     "k": 16,
+     "u": 20
+    },
+    "mayin": {
+     "n": 30,
+     "k": 13,
+     "u": 15
+    }
+   },
+   "rakipSilah": {
+    "civi": {
+     "n": 30,
+     "k": 11,
+     "u": 16
+    },
+    "sacma": {
+     "n": 30,
+     "k": 19,
+     "u": 19
+    },
+    "testere": {
+     "n": 30,
+     "k": 17,
+     "u": 17
+    },
+    "dalga": {
+     "n": 30,
+     "k": 18,
+     "u": 18
+    },
+    "mayin": {
+     "n": 30,
+     "k": 12,
+     "u": 15
+    }
+   }
+  },
+  "gelismis": {
+   "rakip": "Çoğalma 3, Zehir 3, Salgın 3, Patlama 3, Zincir 3, Sekme 3, 5000 can, nesil 3",
+   "genel": {
+    "orta": {
+     "n": 50,
+     "k": 5,
+     "u": 13,
+     "seviye": 12.8
+    },
+    "iyi": {
+     "n": 50,
+     "k": 7,
+     "u": 35,
+     "seviye": 16.8
+    }
+   },
+   "matris": {
+    "orta": {
+     "civi": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "testere": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     },
+     "sacma": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "testere": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     },
+     "testere": {
+      "civi": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      }
+     },
+     "dalga": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 1,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      }
+     },
+     "mayin": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     }
+    },
+    "iyi": {
+     "civi": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "dalga": {
+       "n": 2,
+       "k": 1,
+       "u": 1
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      }
+     },
+     "sacma": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "sacma": {
+       "n": 2,
+       "k": 1,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 1,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      }
+     },
+     "testere": {
+      "civi": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 1
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     },
+     "dalga": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 2,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      }
+     },
+     "mayin": {
+      "civi": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      },
+      "sacma": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "testere": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "dalga": {
+       "n": 2,
+       "k": 0,
+       "u": 2
+      },
+      "mayin": {
+       "n": 2,
+       "k": 0,
+       "u": 0
+      }
+     }
+    }
+   },
+   "iliski": {
+    "orta": {
+     "guclu": {
+      "n": 20,
+      "k": 4,
+      "u": 8
+     },
+     "notr": {
+      "n": 0,
+      "k": 0,
+      "u": 0
+     },
+     "ayni": {
+      "n": 10,
+      "k": 0,
+      "u": 1
+     },
+     "zayif": {
+      "n": 20,
+      "k": 1,
+      "u": 4
+     }
+    },
+    "iyi": {
+     "guclu": {
+      "n": 20,
+      "k": 6,
+      "u": 16
+     },
+     "notr": {
+      "n": 0,
+      "k": 0,
+      "u": 0
+     },
+     "ayni": {
+      "n": 10,
+      "k": 1,
+      "u": 8
+     },
+     "zayif": {
+      "n": 20,
+      "k": 0,
+      "u": 11
+     }
+    }
+   },
+   "dongu": {
+    "civi>dalga": {
+     "guclu": "civi",
+     "zayif": "dalga",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 1,
+      "u": 2
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 0
+     }
+    },
+    "civi>mayin": {
+     "guclu": "civi",
+     "zayif": "mayin",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 2
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 0
+     }
+    },
+    "sacma>testere": {
+     "guclu": "sacma",
+     "zayif": "testere",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 3,
+      "u": 4
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 1
+     }
+    },
+    "sacma>civi": {
+     "guclu": "sacma",
+     "zayif": "civi",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 1
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 3
+     }
+    },
+    "testere>civi": {
+     "guclu": "testere",
+     "zayif": "civi",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 3,
+      "u": 3
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 1,
+      "u": 2
+     }
+    },
+    "testere>dalga": {
+     "guclu": "testere",
+     "zayif": "dalga",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 0
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 2
+     }
+    },
+    "dalga>sacma": {
+     "guclu": "dalga",
+     "zayif": "sacma",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 3,
+      "u": 4
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 2
+     }
+    },
+    "dalga>mayin": {
+     "guclu": "dalga",
+     "zayif": "mayin",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 3
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 2
+     }
+    },
+    "mayin>testere": {
+     "guclu": "mayin",
+     "zayif": "testere",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 3
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 2
+     }
+    },
+    "mayin>sacma": {
+     "guclu": "mayin",
+     "zayif": "sacma",
+     "gucluTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 2
+     },
+     "zayifTaraf": {
+      "n": 4,
+      "k": 0,
+      "u": 1
+     }
+    }
+   },
+   "silah": {
+    "civi": {
+     "n": 20,
+     "k": 2,
+     "u": 11
+    },
+    "sacma": {
+     "n": 20,
+     "k": 4,
+     "u": 10
+    },
+    "testere": {
+     "n": 20,
+     "k": 3,
+     "u": 8
+    },
+    "dalga": {
+     "n": 20,
+     "k": 3,
+     "u": 12
+    },
+    "mayin": {
+     "n": 20,
+     "k": 0,
+     "u": 7
+    }
+   },
+   "rakipSilah": {
+    "civi": {
+     "n": 20,
+     "k": 3,
+     "u": 6
+    },
+    "sacma": {
+     "n": 20,
+     "k": 4,
+     "u": 12
+    },
+    "testere": {
+     "n": 20,
+     "k": 4,
+     "u": 13
+    },
+    "dalga": {
+     "n": 20,
+     "k": 1,
+     "u": 9
+    },
+    "mayin": {
+     "n": 20,
+     "k": 0,
+     "u": 8
+    }
+   }
+  }
+ },
+ "olum": {
+  "acemi": {
+   "evre": {
+    "sürü": 38,
+    "yoklama": 2,
+    "rakip": 3,
+    "zaman aşımı": 0
+   },
+   "dakika": [
+    0,
+    21,
+    9,
+    8,
+    2,
+    3
+   ],
+   "neden": {
+    "Tükürücü": 17,
+    "Fitilli": 7,
+    "Dev": 6,
+    "Koşucu": 4,
+    "Yürüyen": 4,
+    "Rakibin mayını": 2,
+    "Rakibin mermisi": 2,
+    "Bölünen": 1
+   }
+  },
+  "orta": {
+   "evre": {
+    "sürü": 45,
+    "yoklama": 17,
+    "rakip": 11,
+    "zaman aşımı": 0
+   },
+   "dakika": [
+    0,
+    6,
+    39,
+    15,
+    2,
+    11
+   ],
+   "neden": {
+    "Tükürücü": 26,
+    "Rakibin mermisi": 9,
+    "Fitilli": 8,
+    "Rakibin zehri": 7,
+    "Dev": 6,
+    "Rakibin dalgası": 4,
+    "Yürüyen": 4,
+    "Koşucu": 3,
+    "Rakibin bıçağı": 3,
+    "Rakibin mayını": 3
+   }
+  },
+  "iyi": {
+   "evre": {
+    "sürü": 7,
+    "yoklama": 8,
+    "rakip": 30,
+    "zaman aşımı": 0
+   },
+   "dakika": [
+    0,
+    0,
+    10,
+    3,
+    2,
+    30
+   ],
+   "neden": {
+    "Rakibin zehri": 14,
+    "Rakibin mermisi": 12,
+    "Rakibin bıçağı": 5,
+    "Dev": 3,
+    "Rakibin dalgası": 3,
+    "Rakibin birikintisi": 2,
+    "Rakibin gövdesi": 2,
+    "Fitilli": 1,
+    "Koşucu": 1,
+    "Tükürücü": 1,
+    "Yürüyen": 1
+   }
+  }
+ },
+ "yukseltme": {
+  "taban": {
+   "n": 4,
+   "k": 3,
+   "u": 4
+  },
+  "oncelik": {
+   "zehir": {
+    "n": 4,
+    "k": 3,
+    "u": 3,
+    "duzey": 2.25,
+    "fark": 0
+   },
+   "salgin": {
+    "n": 4,
+    "k": 2,
+    "u": 3,
+    "duzey": 0.75,
+    "fark": -0.25
+   },
+   "buz": {
+    "n": 4,
+    "k": 3,
+    "u": 4,
+    "duzey": 0.75,
+    "fark": 0
+   },
+   "kirilma": {
+    "n": 4,
+    "k": 3,
+    "u": 4,
+    "duzey": 0.75,
+    "fark": 0
+   },
+   "zincir": {
+    "n": 4,
+    "k": 4,
+    "u": 4,
+    "duzey": 1.5,
+    "fark": 0.25
+   },
+   "patlama": {
+    "n": 4,
+    "k": 3,
+    "u": 4,
+    "duzey": 2.25,
+    "fark": 0
+   },
+   "cok": {
+    "n": 4,
+    "k": 2,
+    "u": 3,
+    "duzey": 2.25,
+    "fark": -0.25
+   },
+   "sekme": {
+    "n": 4,
+    "k": 3,
+    "u": 4,
+    "duzey": 2.25,
+    "fark": 0
+   },
+   "cam": {
+    "n": 4,
+    "k": 3,
+    "u": 4,
+    "duzey": 3,
+    "fark": 0
+   },
+   "vampir": {
+    "n": 4,
+    "k": 3,
+    "u": 4,
+    "duzey": 0.75,
+    "fark": 0
+   },
+   "sabit": {
+    "n": 4,
+    "k": 1,
+    "u": 1,
+    "duzey": 2.75,
+    "fark": -0.5
+   },
+   "iz": {
+    "n": 4,
+    "k": 2,
+    "u": 3,
+    "duzey": 2.75,
+    "fark": -0.25
+   },
+   "kalkan": {
+    "n": 4,
+    "k": 2,
+    "u": 2,
+    "duzey": 2,
+    "fark": -0.25
+   },
+   "ikiz": {
+    "n": 4,
+    "k": 1,
+    "u": 2,
+    "duzey": 2.25,
+    "fark": -0.5
+   },
+   "kumar": {
+    "n": 4,
+    "k": 2,
+    "u": 3,
+    "duzey": 1.5,
+    "fark": -0.25
+   },
+   "hirs": {
+    "n": 4,
+    "k": 2,
+    "u": 3,
+    "duzey": 2.25,
+    "fark": -0.25
+   },
+   "diken": {
+    "n": 4,
+    "k": 2,
+    "u": 2,
+    "duzey": 2.25,
+    "fark": -0.25
+   },
+   "girdap": {
+    "n": 4,
+    "k": 1,
+    "u": 2,
+    "duzey": 1.5,
+    "fark": -0.5
+   }
+  },
+  "matristeAlan": {
+   "zehir": {
+    "n": 128,
+    "k": 58,
+    "u": 90
+   },
+   "salgin": {
+    "n": 50,
+    "k": 30,
+    "u": 42
+   },
+   "buz": {
+    "n": 72,
+    "k": 22,
+    "u": 32
+   },
+   "kirilma": {
+    "n": 17,
+    "k": 2,
+    "u": 6
+   },
+   "zincir": {
+    "n": 142,
+    "k": 57,
+    "u": 87
+   },
+   "patlama": {
+    "n": 106,
+    "k": 55,
+    "u": 82
+   },
+   "cok": {
+    "n": 142,
+    "k": 66,
+    "u": 99
+   },
+   "sekme": {
+    "n": 73,
+    "k": 22,
+    "u": 42
+   },
+   "cam": {
+    "n": 49,
+    "k": 16,
+    "u": 21
+   },
+   "vampir": {
+    "n": 43,
+    "k": 16,
+    "u": 25
+   },
+   "sabit": {
+    "n": 44,
+    "k": 7,
+    "u": 8
+   },
+   "iz": {
+    "n": 40,
+    "k": 9,
+    "u": 13
+   },
+   "kalkan": {
+    "n": 93,
+    "k": 41,
+    "u": 61
+   },
+   "ikiz": {
+    "n": 119,
+    "k": 49,
+    "u": 73
+   },
+   "kumar": {
+    "n": 53,
+    "k": 19,
+    "u": 23
+   },
+   "hirs": {
+    "n": 61,
+    "k": 27,
+    "u": 32
+   },
+   "diken": {
+    "n": 46,
+    "k": 12,
+    "u": 18
+   },
+   "girdap": {
+    "n": 88,
+    "k": 26,
+    "u": 44
+   }
+  },
+  "matristeAlmayan": {
+   "zehir": {
+    "n": 122,
+    "k": 31,
+    "u": 43
+   },
+   "salgin": {
+    "n": 200,
+    "k": 59,
+    "u": 91
+   },
+   "buz": {
+    "n": 178,
+    "k": 67,
+    "u": 101
+   },
+   "kirilma": {
+    "n": 233,
+    "k": 87,
+    "u": 127
+   },
+   "zincir": {
+    "n": 108,
+    "k": 32,
+    "u": 46
+   },
+   "patlama": {
+    "n": 144,
+    "k": 34,
+    "u": 51
+   },
+   "cok": {
+    "n": 108,
+    "k": 23,
+    "u": 34
+   },
+   "sekme": {
+    "n": 177,
+    "k": 67,
+    "u": 91
+   },
+   "cam": {
+    "n": 201,
+    "k": 73,
+    "u": 112
+   },
+   "vampir": {
+    "n": 207,
+    "k": 73,
+    "u": 108
+   },
+   "sabit": {
+    "n": 206,
+    "k": 82,
+    "u": 125
+   },
+   "iz": {
+    "n": 210,
+    "k": 80,
+    "u": 120
+   },
+   "kalkan": {
+    "n": 157,
+    "k": 48,
+    "u": 72
+   },
+   "ikiz": {
+    "n": 131,
+    "k": 40,
+    "u": 60
+   },
+   "kumar": {
+    "n": 197,
+    "k": 70,
+    "u": 110
+   },
+   "hirs": {
+    "n": 189,
+    "k": 62,
+    "u": 101
+   },
+   "diken": {
+    "n": 204,
+    "k": 77,
+    "u": 115
+   },
+   "girdap": {
+    "n": 162,
+    "k": 63,
+    "u": 89
+   }
+  }
+ },
+ "arena": {
+  "meydan": {
+   "acemi": {
+    "n": 5,
+    "k": 1,
+    "u": 2
+   },
+   "orta": {
+    "n": 5,
+    "k": 3,
+    "u": 3
+   },
+   "iyi": {
+    "n": 5,
+    "k": 3,
+    "u": 4
+   }
+  },
+  "sutun": {
+   "acemi": {
+    "n": 5,
+    "k": 0,
+    "u": 0
+   },
+   "orta": {
+    "n": 5,
+    "k": 3,
+    "u": 4
+   },
+   "iyi": {
+    "n": 5,
+    "k": 4,
+    "u": 5
+   }
+  },
+  "camur": {
+   "acemi": {
+    "n": 5,
+    "k": 0,
+    "u": 0
+   },
+   "orta": {
+    "n": 5,
+    "k": 2,
+    "u": 3
+   },
+   "iyi": {
+    "n": 5,
+    "k": 4,
+    "u": 5
+   }
+  },
+  "firtina": {
+   "acemi": {
+    "n": 5,
+    "k": 0,
+    "u": 0
+   },
+   "orta": {
+    "n": 5,
+    "k": 1,
+    "u": 1
+   },
+   "iyi": {
+    "n": 5,
+    "k": 5,
+    "u": 5
+   }
+  }
+ },
+ "nesil": {
+  "0": {
+   "orta": {
+    "n": 2,
+    "k": 0,
+    "u": 0
+   },
+   "iyi": {
+    "n": 2,
+    "k": 2,
+    "u": 2
+   }
+  },
+  "1": {
+   "orta": {
+    "n": 2,
+    "k": 0,
+    "u": 0
+   },
+   "iyi": {
+    "n": 2,
+    "k": 1,
+    "u": 2
+   }
+  },
+  "3": {
+   "orta": {
+    "n": 2,
+    "k": 1,
+    "u": 1
+   },
+   "iyi": {
+    "n": 2,
+    "k": 2,
+    "u": 2
+   }
+  },
+  "5": {
+   "orta": {
+    "n": 2,
+    "k": 1,
+    "u": 1
+   },
+   "iyi": {
+    "n": 2,
+    "k": 2,
+    "u": 2
+   }
+  },
+  "8": {
+   "orta": {
+    "n": 2,
+    "k": 0,
+    "u": 0
+   },
+   "iyi": {
+    "n": 2,
+    "k": 2,
+    "u": 2
+   }
+  }
+ },
+ "zincir": {}
+}

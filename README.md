@@ -42,17 +42,33 @@ Karşılık silahıyla rakibe %30 fazla vurursun, ondan %20 az yersin. Zayıf si
 
 ## Hat nasıl çalışır
 
+Her değişiklik aynı yoldan geçer: fikir → plan → kod → test → denge simülasyonu → inceleme → PR → yayın. Ayrıntısı ve kurallar `CLAUDE.md` içinde.
+
 - `main` dalına her gönderimde GitHub Actions önce testleri çalıştırır (`npm test`).
 - Testler geçerse oyun GitHub Pages'e yayınlanır. Geçmezse eski sürüm yayında kalır.
-- Pull request'lerde yalnızca testler çalışır.
+- Pull request'lerde testler ve kısa bir denge simülasyonu çalışır. Simülasyon ana dalla farkı PR'a yorum olarak yazar ve denge eşiklerini (`sim/esikler.json`) denetler.
+- Uzun simülasyon elle başlatılır: Actions > Denge simülasyonu > Run workflow.
 
 Testler oyunu gerçek tarayıcı yerine jsdom'da açar: iki oyuncuyla meydan okuma, rövanş ve geri rövanş oynatır, skoru, eski bağlantıların okunmasını, kayıp ve normal run'ı, müziğin hızlandığını, her hasar türünün sesini ve izini, efektlerin yüksek olmadığını, İngilizce ekranlarda Türkçe metin kalmadığını kontrol eder.
+
+## Denge simülasyonu
+
+Üç bot (acemi, orta, iyi) oyunu ekransız ve hızlandırılmış oynar. Aynı tohum her zaman aynı sonucu verir.
+
+```
+npm run sim        # kısa, sim/rapor.md
+npm run sim:uzun   # uzun, sim/uzun/rapor.md
+npm run sim:esik   # eşik denetimi
+```
+
+Rapor silah eşleşmelerini, yükseltmeleri, ölüm anı ve nedenini, rakip nesli arttıkça zorluğu ölçer. Botlar insan değildir: rapor oyunun dengesini gösterir, eğlenceli olup olmadığını göstermez.
 
 ## Kendi bilgisayarında
 
 ```
 npm install
 npm test
+npm run sim
 ```
 
 Oyunu açmak için `index.html` dosyasını tarayıcıda açman yeter.
