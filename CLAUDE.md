@@ -28,6 +28,7 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 | `npm run sim:uzun` | Uzun simülasyon (1880 run), `sim/uzun/` altına yazar | ~40 dk |
 | `npm run sim:esik` | `sim/rapor.json`'u `sim/esikler.json` ile denetler; yeni ihlalde hata verir | anında |
 | `npm run sim:esik -- sim/uzun/rapor.json` | Aynı denetim, uzun rapor için | anında |
+| `node sim/secim.js 4` | "Bir daha sorma, en iyiyi seç" seçimini rastgele ve bot seçimleriyle karşılaştırır, ekrana yazar | ~30 dk (4 çekirdek) |
 | `npm run sim:kapi` | Rakibin atışlarında kaçış kalıyor mu, silah silah ölçer (`-- --dosya baska.html` ile eski sürüm) | ~10 sn |
 | `npm run sim:fark -- eski.json yeni.json` | İki raporu karşılaştırır | anında |
 
@@ -55,7 +56,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - Oynanışta `R` tüketen bir değişiklik (yeni düşman, yeni zar atışı) bütün run'ları yeniden karar. Bu durumda kısa simülasyon yalnızca büyük kaymaları yakalar; `sim:fark` çıktısında "gürültü olabilir" satırları tek başına denge değişikliği sayılmaz, kuşkuluysa uzun simülasyona bak.
 - Aynı tohum, aynı `index.html` ve aynı Node sürümü her zaman aynı raporu verir. Vermiyorsa oynanışa tohumsuz rastgelelik girmiştir: oynanışın zarı yalnızca `R` (`Math.random`) olmalı; `V`, `Date.now()` ve `crypto` oynanışı etkilememeli.
 - Simülasyon oyuna yalnızca `window.__t`, `window.__bot` ve `Math.random` üzerinden dokunur. Oyunda bunlardan birini değiştirirsen `sim/cekirdek.js` ve testleri de güncelle.
-- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Aynı şekilde `sunucu/worker.mjs` başındaki `SILAH`, `YUKSELTME`, `GEREK` ve can sayıları da oyunla aynı kalmalı. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
+- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Oyundaki otomatik seçimin sırasına da ekle (`index.html` içinde `AUTO`). Aynı şekilde `sunucu/worker.mjs` başındaki `SILAH`, `YUKSELTME`, `GEREK` ve can sayıları da oyunla aynı kalmalı. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
 - Silah matrisi Meydan arenasında oynanır; arenaların etkisi raporun "Arenalar" bölümündedir.
 - Adım süresi 1/60 saniyedir ve değişmez; büyütmek oyunun dengesini değiştirir.
 
@@ -65,7 +66,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `tests/game.test.js`: oyun testleri (düello, rövanş, çeviri, ses, karşılık döngüsü).
 - `tests/sim.test.js`: simülasyon testleri (aynı tohum aynı sonuç).
 - `tests/kapi.test.js`, `sim/kapi.js`: rakibin atışlarında kaçış boşluğu testi ve ölçümü.
-- `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
+- `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/secim.js`: otomatik seçim ölçümü. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
 - `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
 - `sunucu/`: düello sıralamasının Cloudflare sunucusu (`worker.mjs`), veritabanı (`sema.sql`), kurulum ve temizlik (`README.md`). Oyunla birlikte yayınlanmaz, ayrı yayınlanır.
 - `tests/sunucu.test.js`: sunucu testleri (sayma, hile ve ad süzgeci, gizlilik, oyunla uyum) ve oyunun sunucuyla birlikte denendiği testler (katılma, bağlantı, sonuç gönderme, panel).

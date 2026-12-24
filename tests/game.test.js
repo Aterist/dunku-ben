@@ -232,6 +232,36 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // İpuçları ilk run'da sırayla çıkar, bir kez görünür
  {const P=open(null,'tr-TR'),t=P.__t;t.start('civi');const seen=new Set();for(let i=0;i<60*75;i++){t.G.p.hp=60;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.tip)seen.add(t.G.tip)}
   t.start('civi');let again=0;for(let i=0;i<300;i++){if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.tip)again++}ok(seen.size===4&&!again,'ipuçları ilk run\'da çıkar, sonra tekrarlanmaz ('+seen.size+')')}
+ // Otomatik seçim: "Bir daha sorma, en iyiyi seç" her seviye ekranında durur, açıkken ekran çıkmaz, duraklatma ve ayarlardan kapanır
+ {const P=open(null,'tr-TR'),t=P.__t,D1=P.document,el=i=>D1.getElementById(i),kutu=i=>el(i).querySelector('[data-auto]'),bas=c=>c.click();
+  const seviye=()=>{const L0=t.G.L;t.G.xp=t.G.need;for(let i=0;i<5&&t.G.L===L0;i++){t.G.p.hp=t.G.p.max;t.step(1/60)}},say=()=>Object.values(t.G.b).reduce((a,b)=>a+b,0);
+  t.start('civi');ok(!t.S.auto&&D1.querySelectorAll('[data-auto]').length===3,'otomatik seçim kapalı başlar, seviye, duraklatma ve ayarlarda kutucuğu var');
+  let hep=true;for(let i=0;i<3;i++){seviye();hep=hep&&t.mode==='level'&&!el('level').hidden&&!kutu('level').checked;t.take(t.G.offer[0])}ok(hep,'kapalıyken her seviyede ekran ve boş kutucuk çıkar');
+  seviye();bas(kutu('level'));ok(t.mode==='level'&&!t.S.auto&&!kutu('level').checked,'ekran açılır açılmaz gelen dokunuş kutucuğu işaretlemez');
+  await wait(300);const n0=say(),en=t.best(t.G.offer);bas(kutu('level'));
+  ok(t.mode==='play'&&el('level').hidden&&say()===n0+1&&t.G.b[en]&&t.S.auto===true,'işaretleyince bu seviyenin en iyisi hemen alınır, oyun sürer');
+  t.draw();ok(new RegExp(t.UP[en].n+' '+t.G.b[en]+' alındı').test(txt(P,'chips')),'alınan güç ekranda yazar');
+  const n1=say(),r0=t.G.rer;let sor=false;for(let i=0;i<4;i++){seviye();sor=sor||t.mode!=='play'||!el('level').hidden}ok(!sor&&say()===n1+4&&t.G.rer===r0,'açıkken sormadan alır, yeniden çekme hakkını harcamaz');
+  for(let i=0;i<60*12;i++){t.G.p.hp=t.G.p.max;t.G.xp=0;t.step(1/60);t.G.oto=t.G.oto||/Kapatmak için oyunu duraklat/.test(t.G.tip||'')}t.draw();ok(t.G.oto&&!/alındı/.test(txt(P,'chips')),'nereden kapatılacağı bir kez söylenir, alınan gücün yazısı kaybolur');
+  seviye();const g1=t.G.gotL[0];seviye();ok(t.G.gotL.length===2&&txt(P,'chips').includes(g1+', '+t.G.gotL[1]+' alındı'),'art arda iki seviyede iki güç de yazar');
+  {const O=open(null,'tr-TR'),o=O.__t;o.start('civi');o.setAuto(true);o.G.xp=o.G.need;o.step(1/60);o.G.vis={dead:true,left:9,hp:1,max:1,x:0,y:0,r:1};let i=0,once=0,oto=0;const sira=[];
+   for(;i<60*20;i++){o.G.p.hp=o.G.p.max;o.G.xp=0;o.step(1/60);if(o.G.tip&&sira.at(-1)!==o.G.tip)sira.push(o.G.tip)}once=sira.findIndex(x=>/senin rakibin/.test(x));oto=sira.findIndex(x=>/Kapatmak için/.test(x));ok(once>=0&&oto>once,'rakip gelince kapatma ipucu silinmez, sonra çıkar')}
+  {const kapat=/Kapatmak için/;const ac=()=>{const o=open(null,'tr-TR').__t;o.start('civi');o.S.tips={yuru:1,damla:1,can:1,halka:1};o.setAuto(true);o.G.xp=o.G.need;const yuru=n=>{const l=[];for(let i=0;i<60*n;i++){o.G.p.hp=o.G.p.max;o.step(1/60);o.G.xp=0;if(o.G.tip&&l.at(-1)!==o.G.tip)l.push(o.G.tip)}return l};return{o,yuru}};
+   const a=ac();a.yuru(.5);const gorundu=kapat.test(a.o.G.tip);a.o.G.vis={dead:true,left:9,hp:1,max:1,x:0,y:0,r:1};const l=a.yuru(15);ok(gorundu&&/senin rakibin/.test(l[0]+l[1])&&kapat.test(l.at(-1))&&l.filter(x=>kapat.test(x)).length<=2,'ekrandaki kapatma ipucu yarıda kesilirse sonra bir kez daha çıkar');
+   const b=ac();b.yuru(.5);b.o.setAuto(false);b.o.step(1/60);ok(!kapat.test(b.o.G.tip)&&!b.yuru(10).some(x=>kapat.test(x)),'otomatik seçim kapatılınca kapatma ipucu kalkar')}
+  ok(JSON.parse(P.localStorage.getItem('dunkuben1')).auto===true,'tercih cihazda saklanır');
+  const Q=open(null,'en-US',false,{eski:P});ok(Q.__t.S.auto===true&&Q.document.querySelector('#menu [data-auto]').checked&&/Don't ask/.test(txt(Q,'level'))&&/Don't ask/.test(txt(Q,'pause')),'sayfa yenilenince hatırlanır, İngilizcesi var');
+  el('pauseB').click();ok(t.mode==='pause'&&kutu('pause').checked,'duraklatma ekranında işaretli görünür');bas(kutu('pause'));ok(!t.S.auto&&t.mode==='pause','duraklatma ekranından kapanır');
+  kutu('pause').dispatchEvent(new P.KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}));ok(t.mode==='play','odak kutucuktayken Escape çalışır');
+  seviye();ok(t.mode==='level'&&!el('level').hidden&&!kutu('level').checked,'kapatınca seçim ekranı geri gelir');t.take(t.G.offer[0]);
+  // Seçim kuralı
+  t.start('civi');t.G.rv={...t.G.rv,b:{}};ok(t.best(['sabit','cok','hirs'])==='cok'&&t.best(['can'])==='can','silaha uyan güç öne geçer, tek seçenek alınır');
+  t.G.b={buz:1};ok(t.best(['cam','buz'])==='buz','elindekini büyütür');t.G.b={};t.G.rv.b={zincir:3};ok(t.best(['zincir','zehir'])==='zehir','rakipte olan güç geriye düşer');
+  ok(t.UK.every(k=>t.AUTO.all.includes(k))&&t.AUTO.all.length===t.UK.length&&t.WK.every(w=>t.AUTO.wep[w]&&t.AUTO.wep[w].every(k=>t.UP[k])),'otomatik seçim her silahı ve yükseltmeyi tanıyor');
+  // Seçim zar atmaz: teklif aynı kalır
+  {const zar=P.Math.random;let k=0;P.Math.random=()=>{k++;return zar()};t.best(['zincir','zehir','cam']);P.Math.random=zar;ok(k===0,'otomatik seçim zar atmaz')}
+  // Bütün güçler dolunca da takılmaz
+  t.setAuto(true);t.start('dalga');let dur=false;for(let i=0;i<30;i++){seviye();dur=dur||t.mode!=='play'}ok(!dur&&Object.keys(t.G.b).length<=6&&P.errors.length===0,'bütün güçler dolunca da oyun durmaz '+P.errors.join(';'))}
  // Her silah, her arena ve her rakiple her adım çizilir: tek bir çizim hatası oyunu dondurur
  {const P=open(null,'tr-TR'),t=P.__t,W=Object.keys(t.WEP),A=Object.keys(t.ARENA);let err='';
   W.forEach((w,i)=>{for(const t0 of [0,149.5,299.5]){const all={};t.UK.forEach((u,j)=>{if((j+i)%3===0)all[u]=2});t.S.ar=A[(i+(t0|0))%A.length];t.S.rival={w:W[(i+2)%W.length],b:all,gen:2,hp:6000};t.start(w);const G=t.G;if(t0)t.UK.forEach((u,j)=>{if(j%5===i)G.b[u]=3});G.t=t0;
