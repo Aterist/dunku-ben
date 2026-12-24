@@ -1,0 +1,49 @@
+-- Düello sıralamasının veritabanı (Cloudflare D1). Kurulum ve temizlik komutları: sunucu/README.md
+-- Galibiyet sayısını tetikleyiciler tutar: elle silinen ya da reddedilen galibiyet sayıdan kendiliğinden düşer.
+
+-- durum: 0 açık, 1 gizli (listede görünmez). ad_durum: 0 uygun, 1 bakılacak, 2 reddedildi (1 ve 2 listede "Oyuncu" görünür). ad_red: 1 ise önceki bir adı reddedildi, yenilerine de bakılır
+CREATE TABLE IF NOT EXISTS oyuncu (
+  kimlik TEXT PRIMARY KEY,
+  ad TEXT NOT NULL,
+  ad_durum INTEGER NOT NULL DEFAULT 0,
+  ad_red INTEGER NOT NULL DEFAULT 0,
+  durum INTEGER NOT NULL DEFAULT 0,
+  galibiyet INTEGER NOT NULL DEFAULT 0,
+  son INTEGER NOT NULL DEFAULT 0,
+  gun TEXT NOT NULL DEFAULT '',
+  bugun INTEGER NOT NULL DEFAULT 0,
+  katildi INTEGER NOT NULL
+);
+
+-- Yenilen her kişi bir galibiyet, aynı kişi ikinci kez sayılmaz. durum: 1 sayıldı, 0 bakılacak, 2 reddedildi
+CREATE TABLE IF NOT EXISTS galibiyet (
+  kimlik TEXT NOT NULL,
+  rakip TEXT NOT NULL,
+  durum INTEGER NOT NULL,
+  neden TEXT NOT NULL DEFAULT '',
+  gun TEXT NOT NULL,
+  zaman INTEGER NOT NULL,
+  PRIMARY KEY (kimlik, rakip)
+) WITHOUT ROWID;
+
+-- Kalıcı yasak: eklenen kimliğin adı ve galibiyetleri silinir, aynı kimlik bir daha katılamaz
+CREATE TABLE IF NOT EXISTS yasak (kimlik TEXT PRIMARY KEY, neden TEXT NOT NULL DEFAULT '', zaman INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
+
+-- Günlük bağlantı sayacı: IP adresi değil, o günün tuzuyla karılmış özeti durur. İkisi de sonraki günün ilk isteğinde silinir
+CREATE TABLE IF NOT EXISTS tuz (gun TEXT PRIMARY KEY, tuz TEXT NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS ag (gun TEXT NOT NULL, ag TEXT NOT NULL, ne TEXT NOT NULL, sayi INTEGER NOT NULL, PRIMARY KEY (gun, ag, ne)) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS sira ON oyuncu (galibiyet DESC, son, kimlik) WHERE durum = 0 AND galibiyet > 0;
+
+CREATE TRIGGER IF NOT EXISTS galibiyet_ekle AFTER INSERT ON galibiyet WHEN NEW.durum = 1 BEGIN UPDATE oyuncu SET galibiyet = galibiyet + 1, son = NEW.zaman, bugun = CASE WHEN gun = NEW.gun THEN bugun + 1 ELSE 1 END, gun = NEW.gun WHERE kimlik = NEW.kimlik; END;
+
+CREATE TRIGGER IF NOT EXISTS galibiyet_degis AFTER UPDATE OF durum ON galibiyet WHEN (NEW.durum = 1) <> (OLD.durum = 1) BEGIN UPDATE oyuncu SET galibiyet = galibiyet + CASE WHEN NEW.durum = 1 THEN 1 ELSE -1 END, son = CASE WHEN NEW.durum = 1 THEN max(son, NEW.zaman) ELSE son END WHERE kimlik = NEW.kimlik; END;
+
+CREATE TRIGGER IF NOT EXISTS galibiyet_sil AFTER DELETE ON galibiyet WHEN OLD.durum = 1 BEGIN UPDATE oyuncu SET galibiyet = galibiyet - 1 WHERE kimlik = OLD.kimlik; END;
+
+CREATE TRIGGER IF NOT EXISTS yasak_ekle AFTER INSERT ON yasak BEGIN DELETE FROM oyuncu WHERE kimlik = NEW.kimlik; DELETE FROM galibiyet WHERE kimlik = NEW.kimlik; END;
+
+CREATE VIEW IF NOT EXISTS bakilacak AS
+  SELECT 'ad' AS ne, kimlik, ad, '' AS neden, 1 AS adet FROM oyuncu WHERE ad_durum = 1
+  UNION ALL
+  SELECT 'galibiyet', g.kimlik, o.ad, g.neden, count(*) FROM galibiyet g JOIN oyuncu o ON o.kimlik = g.kimlik WHERE g.durum = 0 GROUP BY g.kimlik, g.neden;

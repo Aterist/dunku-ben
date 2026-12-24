@@ -23,7 +23,7 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 
 | Komut | Ne yapar | Süre |
 |---|---|---|
-| `npm test` | Oyun ve simülasyon testleri | ~40 sn |
+| `npm test` | Oyun, simülasyon ve sunucu testleri | ~40 sn |
 | `npm run sim` | Kısa simülasyon (406 run), `sim/rapor.md` ve `sim/rapor.json` yazar | ~8 dk (2 çekirdek) |
 | `npm run sim:uzun` | Uzun simülasyon (1880 run), `sim/uzun/` altına yazar | ~40 dk |
 | `npm run sim:esik` | `sim/rapor.json`'u `sim/esikler.json` ile denetler; yeni ihlalde hata verir | anında |
@@ -36,7 +36,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 ## Kurallar
 
 - **`main`'e doğrudan gönderme.** `main`'e giden her şey yayına çıkar. Dal ve PR kullan; kontroller geçince sormadan birleştir.
-- **Oyun tek `index.html` olarak kalır.** Derleme adımı, paket, ayrı JS veya CSS dosyası ekleme.
+- **Oyun tek `index.html` olarak kalır.** Derleme adımı, paket, ayrı JS veya CSS dosyası ekleme. Sıralama sunucusu bunun dışındadır, `sunucu/` içinde durur; sunucu kapalıyken de oyun eksiksiz çalışmalı.
 - **`WK` ve `UK` sırasını değiştirme.** Eski meydan okuma bağlantıları bozulur. Yeni silah veya yükseltme sona eklenir.
 - **Her metin `L('...')` içinde Türkçe yazılır**, İngilizcesi `EN` sözlüğüne eklenir. Silah, yükseltme ve düşman adları `EN_WEP`, `EN_UP`, `EN_FOE` içindedir.
 - **Testi geçirmek için testi veya eşiği gevşetme.** Değişmesi gerekiyorsa nedenini söyle ve sor. `sim/esikler.json` içindeki `bilinen` listesine kullanıcı onayı olmadan kayıt ekleme.
@@ -55,7 +55,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - Oynanışta `R` tüketen bir değişiklik (yeni düşman, yeni zar atışı) bütün run'ları yeniden karar. Bu durumda kısa simülasyon yalnızca büyük kaymaları yakalar; `sim:fark` çıktısında "gürültü olabilir" satırları tek başına denge değişikliği sayılmaz, kuşkuluysa uzun simülasyona bak.
 - Aynı tohum, aynı `index.html` ve aynı Node sürümü her zaman aynı raporu verir. Vermiyorsa oynanışa tohumsuz rastgelelik girmiştir: oynanışın zarı yalnızca `R` (`Math.random`) olmalı; `V`, `Date.now()` ve `crypto` oynanışı etkilememeli.
 - Simülasyon oyuna yalnızca `window.__t`, `window.__bot` ve `Math.random` üzerinden dokunur. Oyunda bunlardan birini değiştirirsen `sim/cekirdek.js` ve testleri de güncelle.
-- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
+- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Aynı şekilde `sunucu/worker.mjs` başındaki `SILAH`, `YUKSELTME`, `GEREK` ve can sayıları da oyunla aynı kalmalı. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
 - Silah matrisi Meydan arenasında oynanır; arenaların etkisi raporun "Arenalar" bölümündedir.
 - Adım süresi 1/60 saniyedir ve değişmez; büyütmek oyunun dengesini değiştirir.
 
@@ -67,4 +67,6 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `tests/kapi.test.js`, `sim/kapi.js`: rakibin atışlarında kaçış boşluğu testi ve ölçümü.
 - `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
 - `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
+- `sunucu/`: düello sıralamasının Cloudflare sunucusu (`worker.mjs`), veritabanı (`sema.sql`), kurulum ve temizlik (`README.md`). Oyunla birlikte yayınlanmaz, ayrı yayınlanır.
+- `tests/sunucu.test.js`: sunucu testleri (sayma, hile ve ad süzgeci, gizlilik, oyunla uyum).
 - `.github/workflows/pages.yml`: test ve yayın. `.github/workflows/denge.yml`: PR'da kısa simülasyon ve fark yorumu; elle uzun simülasyon.
