@@ -12,7 +12,7 @@ Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretili
 
 Çizim stili mürekkep ve suluboyadır: oyuncu kapüşonlu, atkılı, kâğıt beyazı bir figür; sürü mürekkep lekesi; rakip aynı figürün akan mürekkep hâlidir. Kan da mürekkeptir: düşman neyle öldüyse ona göre kesilir, parçalanır, yanar, erir ya da kırılır (`gore`) ve sesi de ona göre çıkar. Kırmızı kan yalnızca oyuncunundur, çünkü oyunda kırmızı tehlike demektir. Ölen düşmanlar zeminde iz bırakır. Her arenanın kendi rengi vardır. Resim dosyası yoktur, hepsi kodda çizilir (`sprite`, `paint`, `hero`, `shade`). Telefon yetişemezse çözünürlük kendiliğinden düşer.
 
-Oyuncu menüden yüzünü çekip ya da galeriden seçip 1:1 kırparak karaktere koyabilir. "Dünkü sen" aynı fotoğrafın mürekkep hâlidir. Fotoğraf yalnızca o cihazın tarayıcısında saklanır; sunucuya, repoya ve meydan okuma bağlantılarına gitmez.
+Oyuncu menüden yüzünü çekip ya da galeriden seçip 1:1 kırparak karaktere koyabilir. "Dünkü sen" aynı fotoğrafın mürekkep hâlidir. Fotoğrafın aslı yalnızca o cihazın tarayıcısında saklanır; sunucuya, repoya ve bağlantılara gitmez. Oyuncu isterse (varsayılan kapalı) meydan okuma bağlantısının sonuna yüzünün 24x24 piksellik, 4 tonlu 8-bit hali eklenir (`pack`, `pixels`); arkadaşı onu rakibin yüzü olarak görür. Harf ve renk tablosu (`B64`, `PX`) değişirse eski yüzler bozulur.
 
 ## Silahlar ve karşılık döngüsü
 

@@ -149,6 +149,11 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
  N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI');n.S.rival={w:'civi',b:{},gen:1,hp:2400};
  ok(!/GIZLI|data:/.test(n.enc(n.S.rival))&&!JSON.stringify(n.S).includes('GIZLI'),'yüz fotoğrafı bağlantıya ve kayda karışmaz');
+ // 8-bit yüz: açık seçilirse bağlantının sonunda gider, karşıda çözülür, skoru şaşırtmaz
+ const arr=Array.from({length:576},(_,i)=>(i*7+(i>>3))%4),px=n.pack(arr);ok(px.length===192&&n.unpack(px).join()===arr.join(),'8-bit yüz kayıpsız paketleniyor');
+ n.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px};const plain=n.enc(n.S.rival);ok(!plain.includes(px),'yüz kapalıyken bağlantıya girmez');
+ n.S.sendFace=true;const withF=n.enc(n.S.rival,{to:'abcdef',t:12,me:1,them:0}),df=n.dec('Selam https://x.y/#'+withF+' hadi');
+ ok(df&&df.img&&df.raw===withF&&df.code===withF.slice(0,-195)&&df.sme===1&&withF.length<300,'yüzlü bağlantı çözülüyor ('+withF.length+' harf)');
  N.document.getElementById('dropB').click();ok(N.localStorage.getItem('dunkuben_yuz')===null,'fotoğrafı kaldır düğmesi siler');
  ok(N.errors.length===0,'yeni içerikte sayfa hatası yok '+N.errors.join(';'));
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
