@@ -16,7 +16,7 @@ function tekAtis(w, b, mesafe, tohum, yan) {
   G.F = []; G.zone = []; G.fr = []; G.spawn = 99; r.cd = w === 'sacma' ? 0.35 : 0; // saçma önce koniyi gösterir
   const a = Math.atan2(p.y - r.y, p.x - r.x), can = p.hp = p.max;
   let atti = false;
-  for (let i = 0; i < 1.2 / ADIM; i++) {
+  for (let i = 0; i < 1.6 / ADIM; i++) {
     const z = i * ADIM, yuru = yan && z >= TEPKI && z < TEPKI + 22 / 178;
     t.inp.x = yuru ? -Math.sin(a) * yan : 0; t.inp.y = yuru ? Math.cos(a) * yan : 0;
     G.spawn = 99; G.xp = 0; t.step(ADIM);
@@ -28,7 +28,7 @@ function tekAtis(w, b, mesafe, tohum, yan) {
 }
 
 console.log('Her atışta bir adımlık kapı');
-// Mesafeler silahın menzili içindedir (saçma tanesi yaklaşık 290 px gider)
+// Mesafeler silahın menzili içindedir (saçma tanesi Çoğalma'sız yaklaşık 300, Çoğalma 3'te yaklaşık 400 px gider)
 for (const w of ['civi', 'sacma', 'mayin']) {
   let n = 0, kapali = 0, durunca = 0;
   for (const cok of [0, 1, 2, 3]) for (const sekme of [0, 3]) for (const m of w === 'sacma' ? [130, 160, 200, 240] : [130, 180, 240, 290]) for (let s = 1; s <= 5; s++) {
@@ -38,6 +38,15 @@ for (const w of ['civi', 'sacma', 'mayin']) {
   }
   ok(!kapali, `${ad[w]}: ${n} atışın hepsinde bir yana tek adım kurtarıyor (kapalı ${kapali})`);
   ok(durunca >= n * 0.9, `${ad[w]}: duran oyuncu hâlâ vuruluyor (${durunca}/${n})`);
+}
+
+{ // Çoğalma'yla uzayan Saçma uzakta da kapı bırakır
+  let n = 0, kapali = 0;
+  for (const cok of [2, 3]) for (const sekme of [0, 3]) for (const m of [320, 400]) for (let s = 1; s <= 10; s++) {
+    n++; const b = { cok, sekme }, T = s * 97 + m + cok;
+    if (tekAtis('sacma', b, m, T, 1) && tekAtis('sacma', b, m, T, -1)) kapali++;
+  }
+  ok(!kapali, `${ad.sacma}: uzaktan (320 ve 400 px) atılınca da tek adım kurtarıyor (kapalı ${kapali}/${n})`);
 }
 
 console.log('Duvar dibinde ve köşede');
