@@ -12,6 +12,8 @@ Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretili
 
 Çizim stili mürekkep ve suluboyadır: oyuncu temiz kâğıt gibi parlak, sürü mürekkep lekesi, rakip oyuncunun akan mürekkep hâlidir. Ölen düşmanlar zeminde iz bırakır. Her arenanın kendi rengi vardır. Resim dosyası yoktur, hepsi kodda çizilir (`sprite`, `paint`, `hero`, `shade`). Telefon yetişemezse çözünürlük kendiliğinden düşer.
 
+Oyuncu menüden yüzünü çekip ya da galeriden seçip 1:1 kırparak karaktere koyabilir. "Dünkü sen" aynı fotoğrafın mürekkep hâlidir. Fotoğraf yalnızca o cihazın tarayıcısında saklanır; sunucuya, repoya ve meydan okuma bağlantılarına gitmez.
+
 ## Silahlar ve karşılık döngüsü
 
 Her silah ikisini yener, ikisine yenilir:

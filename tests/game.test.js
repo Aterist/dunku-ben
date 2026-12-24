@@ -141,6 +141,10 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(!bad,'dört arena ve beş rakip silahı sonuna kadar oynanıyor '+bad);
  n.S.ar='sutun';n.D={w:'civi',b:{},gen:1,hp:2400,name:'Ali'};n.start('civi');ok(n.G.ar==='meydan','düello hep Meydan\'da');n.D=null;
  const EE=E.__t,left=[EE.WEP,EE.UP,EE.FOE,EE.ARENA].flatMap(o=>Object.values(o)).filter(v=>TRCH.test([v.n,v.d,v.r].join(' ')));ok(!left.length,'yeni içeriğin hepsi İngilizcede çevrili '+left.map(v=>v.n));
+ // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
+ N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI');n.S.rival={w:'civi',b:{},gen:1,hp:2400};
+ ok(!/GIZLI|data:/.test(n.enc(n.S.rival))&&!JSON.stringify(n.S).includes('GIZLI'),'yüz fotoğrafı bağlantıya ve kayda karışmaz');
+ N.document.getElementById('dropB').click();ok(N.localStorage.getItem('dunkuben_yuz')===null,'fotoğrafı kaldır düğmesi siler');
  ok(N.errors.length===0,'yeni içerikte sayfa hatası yok '+N.errors.join(';'));
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
