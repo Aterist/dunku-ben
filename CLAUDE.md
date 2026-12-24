@@ -42,7 +42,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - **Testi geçirmek için testi veya eşiği gevşetme.** Değişmesi gerekiyorsa nedenini söyle ve sor. `sim/esikler.json` içindeki `bilinen` listesine kullanıcı onayı olmadan kayıt ekleme.
 - **Testler geçmeden yayın olmaz.** `.github/workflows/pages.yml` içindeki `deploy` işi `test` işine bağlı kalır.
 - **Denge sayısı değiştiren iş ile başka iş aynı PR'da olmaz.** Özellik PR'ı sayıya dokunmak zorundaysa bunu planda söyle.
-- **Rakibin uzak atışlarında bir açık kapı kalır** (110 px'ten uzakta; dibindeki atıştan tepki süresinde kaçılmaz). Yeni bir rakip atışı `kapi` ve `yelpaze` ile yazılır; `tests/kapi.test.js` en üst yükseltmelerde de denetler.
+- **Rakibin uzak atışlarında neredeyse her zaman bir açık kapı kalır** (110 px'ten uzakta; üst üste binen atışlarda %5 kadarı kapanabilir, dibindeki atıştan tepki süresinde kaçılmaz). Yeni bir rakip atışı `kapi` ve `yelpaze` ile yazılır; `tests/kapi.test.js` en üst yükseltmelerde de denetler.
 - **Android APK kapsam dışı**, final sürümde yapılacak.
 
 ## Simülasyonu okurken
