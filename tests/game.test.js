@@ -30,6 +30,7 @@ function play(w,weapon,winIt){const t=w.__t;t.start(weapon);let i=0;
   if(G.boss&&!G.boss.dead&&G.t-G.bossT>10){G.boss.hp=Math.min(G.boss.hp,5);G.p.x=G.boss.x+50;G.p.y=G.boss.y}// yakın silahlar da vurabilsin diye oyuncuyu rakibin yanına koy
   t.step(1/60)}
  return t.G}
+const dist2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const txt=(w,id)=>w.document.getElementById(id).textContent;
 const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.dispatchEvent(new w.Event('input'))};
 (async()=>{
@@ -162,7 +163,49 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  n.start('mayin');let g=quiet(),q=foe(g,'yuru',120);stay(q,g,120,120);ok(q.hp<1e6&&g.dmg.silah>0,'mayın basan düşmanı patlatır');
  n.start('civi');g=quiet();g.b.kalkan=1;n.step(1/60);n.hurt(20,'Yürüyen');const h1=g.p.hp;g.p.inv=0;n.hurt(20,'Yürüyen');ok(h1===100&&g.p.hp===80,'kalkan bir darbeyi tutar, ikincisi geçer');
  n.start('dalga');g=quiet();g.b.diken=1;const nB=g.B.length;n.hurt(5,'Yürüyen');ok(g.B.length-nB===12,'diken hasar alınca saçılır');
- n.start('testere');g=quiet();g.b.ikiz=2;q=foe(g,'dev',200);stay(q,g,200,200);ok(g.dmg.ikiz>0,'ikiz ateş eder');
+ // Oyuncunun gölgesi, seçilen silahı kullanır; hasarı "ikiz" sayılır
+ {const kind=G=>[G.B.some(b=>b.src==='ikiz'&&!b.pb)&&'civi',G.B.filter(b=>b.src==='ikiz'&&b.pb).length===5&&'sacma',(G.tb||[]).length===4&&'testere',G.rings.some(r=>r.src==='ikiz')&&'dalga',G.mines.some(m=>m.src==='ikiz')&&'mayin'].filter(Boolean).join();
+  let kinds='',dmg='',up='';for(const w of WS){const run=l=>{n.start(w);g=quiet();g.p.hp=g.p.max=1e9;g.b.ikiz=l;q=foe(g,'dev',80);q.d=0;const seen=new Set();for(let i=0;i<900;i++){q.x=g.p.x+(w==='testere'?45:80);q.y=g.p.y;n.step(1/60);const z=kind(g);if(z)seen.add(z)}return[[...seen].join(),g.dmg]};
+   const [z,d3]=run(3),d1=run(1)[1];if(z!==w)kinds+=w+':'+z+' ';if(!(d3.ikiz>0))dmg+=w+' ';if(!(d3.ikiz>d1.ikiz*1.3&&d3.ikiz<d3.silah))up+=w+':'+[d1.ikiz,d3.ikiz,d3.silah].map(Math.round)+' '}
+  ok(!kinds,'ikiz her silahta o silahı kullanır '+kinds);ok(!dmg,'ikizin hasarı kendi hanesine yazılır '+dmg);ok(!up,'ikiz seviyeyle güçlenir, ana silahı geçmez '+up);
+  // Gölgenin halkası gölgeden açılır: oyuncudan uzaktaki ama gölgenin dibindeki düşmana değer, ana halka değmez
+  n.start('dalga');g=quiet();g.b.ikiz=3;g.cd=1e9;q=foe(g,'dev',0);const gx=g.p.x-300,gy=g.p.y;let own=false;for(let i=0;i<200;i++){g.path.fill({x:gx,y:gy});g.path=Array.from({length:54},()=>({x:gx,y:gy}));q.x=gx+60;q.y=gy;n.step(1/60);own=own||g.dmg.silah>0}ok(g.dmg.ikiz>0&&!own,'gölgenin halkası gölgenin çevresini vurur');
+  // Gölgenin mayınları ana silahın mayın sınırını doldurmaz
+  n.start('mayin');g=quiet();foe(g,'dev',200);for(let i=0;i<20;i++)g.mines.push({x:20,y:20,vx:0,vy:0,f:0,t:9,d:1,src:'ikiz'});g.cd=0;n.step(1/60);ok(g.mines.some(m=>!m.src),'gölgenin mayınları ana silahın mayın hakkını yemez')}
+ // Rakibin gölgesi kendi silahını kullanır ve her saldırısında kaçacak yer bırakır
+ {const setup=w=>{n.S.rival={w,b:{ikiz:3},hp:2400,gen:0};n.start('civi');g=quiet();g.p.hp=g.p.max=1e9;g.cd=1e9;g.t=g.run;n.step(1/60);const b=g.boss;b.x=g.p.x+400;b.y=g.p.y;b.cd=1e9;return b};
+  const want={civi:()=>g.F.length===1&&!g.F[0].saw&&!g.F[0].hv,sacma:()=>g.F.length===4&&g.F.every(f=>f.hv),testere:()=>g.F.length===1&&g.F[0].saw,dalga:()=>g.fr.length===1&&g.F.length===0,mayin:()=>g.zone.length===1&&g.zone[0].k==='mayin'&&g.F.length===0};let bad='';
+  const fire=w=>{const b=setup(w);b.cl={x:g.p.x-240,y:g.p.y,cd:1};let warn=0,i=0;while(!g.F.length&&!g.fr.length&&!g.zone.length&&i++<200){b.cd=1e9;b.x=g.p.x+400;g.spawn=1e9;n.step(1/60);if(b.cl.aim!=null)warn+=1/60}return warn};
+  for(const w of WS){fire(w);if(!want[w]())bad+=w+' ';n.draw()}ok(!bad,'rakibin gölgesi rakibin silahını kullanır '+bad);
+  const wr=fire('sacma'),as=g.F.map(f=>Math.atan2(f.vy,f.vx)).sort((a,b)=>a-b),gapPx=Math.min(...as.slice(1).map((a,i)=>a-as[i]))*200;ok(wr>.5&&gapPx>2*(g.p.r+6-3),'gölgenin saçması önceden görünür, tanelerin arasından geçilir ('+gapPx.toFixed(0)+' piksel)');
+  fire('dalga');ok(g.fr[0].gap>=.85,'gölgenin halkasında boşluk ana halkadan belirgin geniş');
+  // Hasar ve sıklık: rakibin ana silahının tek vuruşundan zayıf, 3. seviyede bile 1,2 saniyeden seyrek
+  const FT=n.FTWIN,ana={civi:11,sacma:12,testere:14,dalga:14,mayin:15};ok(WS.every(w=>FT[w].d<ana[w]&&FT[w].cd-3*FT[w].cut>=1.2),'rakibin gölgesi ana silahından zayıf ve seyrek vurur');
+  // Gölge kendi yerini bulur: duvar dibinde, köşede ve gölgeye yürürken bile yakından ateş etmez
+  let yakin=0,atis=0;for(const w of WS)for(const [px,py,vx] of [[14,750,0],[14,14,0],[1486,1486,0],[750,750,1]]){const b=setup(w),seen=new Set();n.inp.x=vx;g.p.x=px;g.p.y=py;
+   for(let i=0;i<60*14;i++){b.cd=1e9;g.spawn=1e9;g.p.y=py;if(!vx)g.p.x=px;b.x=vx?g.p.x-200:px<750?px+220:px-220;b.y=py;n.step(1/60);
+    for(const o of [...g.F,...g.fr])if(!seen.has(o)){seen.add(o);atis++;if(dist2(b.cl,g.p)<(w==='sacma'?95:n.FNEAR-25))yakin++}
+    if(w==='mayin')for(const z of g.zone)if(!seen.has(z)){seen.add(z);atis++;if(dist2(z,g.p)<z.r+g.p.r-8)yakin++}}}
+  n.inp.x=0;ok(atis>60&&!yakin,'rakibin gölgesi duvarda ve köşede de dibinden vurmaz ('+atis+' saldırı, '+yakin+' yakın)');
+  // Köşedeki oyuncu halkadan her zaman çıkabilir: 0,25 sn tepki, 178 piksel/sn, 24 yön ve bir yön değiştirme
+  const TAU=Math.PI*2,yon=[null,...Array.from({length:24},(_,i)=>i*TAU/24)],sin=v=>Math.max(14,Math.min(1486,v));
+  const vurur=(o,p0,y1,s1,y2)=>{let x=p0.x,y=p0.y,r=0;for(let i=0;r<o.max;i++){const T=i/60,d=T<.25?null:T<.25+s1?y1:y2;if(d!=null){x=sin(x+Math.cos(d)*178/60);y=sin(y+Math.sin(d)*178/60)}r+=195/60;
+    if(Math.abs(Math.hypot(x-o.x,y-o.y)-r)<14){const q=Math.atan2(y-o.y,x-o.x)-o.g;if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>o.gap)return true}}return false};
+  const kacar=(o,p0)=>yon.some(y1=>!vurur(o,p0,y1,9,y1))||yon.some(y1=>[.3,.6].some(s1=>yon.some(y2=>!vurur(o,p0,y1,s1,y2))));
+  let halka=0,kacissiz=0;for(const [px,py] of [[14,14],[1486,14],[1486,1486],[14,1486],[14,120],[750,14]]){const b=setup('dalga'),seen=new Set();for(let i=0;i<60*75;i++){b.cd=1e9;g.spawn=1e9;g.p.x=px;g.p.y=py;b.x=px<750?px+220:px-220;b.y=py<750?py+90:py-90;n.step(1/60);for(const o of g.fr)if(!seen.has(o)){seen.add(o);halka++;if(!kacar(o,g.p))kacissiz++}}}
+  ok(halka>150&&!kacissiz,'köşede ve duvarda gölgenin halkasından her zaman kaçılır ('+halka+' halka, '+kacissiz+' kaçışsız)');
+  // Bekleme kuralı gölgeyi susturmaz: rakip oyuncuya yapışıkken ve oyuncu gölgeye yürürken de saldırır
+  let sus=0,dip=1e9;for(const w of WS)for(const hal of ['yapisik','ustune','rakibe']){const b=setup(w),seen=new Set();let son=0;g.p.x=g.p.y=750;for(let i=0;i<60*25;i++){b.cd=1e9;g.spawn=1e9;const T=i/60;
+    if(hal==='yapisik'){n.inp.x=Math.cos(T);n.inp.y=Math.sin(T);b.x=g.p.x+30*Math.cos(T*5);b.y=g.p.y+30*Math.sin(T*5)}else{const c=hal==='rakibe'?b:b.cl||b,q=Math.atan2(c.y-g.p.y,c.x-g.p.x);n.inp.x=Math.cos(q);n.inp.y=Math.sin(q)}
+    n.step(1/60);for(const o of [...g.F,...g.fr,...g.zone])if(!seen.has(o)){seen.add(o);sus=Math.max(sus,T-son);son=T;if(w!=='sacma'&&w!=='mayin')dip=Math.min(dip,dist2(b.cl,g.p))}}sus=Math.max(sus,25-son)}
+  n.inp.x=n.inp.y=0;ok(sus<7,'rakibin gölgesi uzun süre susmaz (en uzun '+sus.toFixed(1)+' sn)');
+  ok(dip>=n.FNEAR-25,'üstüne yürünen gölge yakından ateş etmez (en yakın '+Math.round(dip)+' piksel)');
+  // Yoklamada da gölge gelir, rakip gidince saldırısı temizlenir
+  n.S.rival={w:'testere',b:{ikiz:3},hp:2400,gen:0};n.start('civi');g=n.G;g.spawn=1e9;g.magN=99;g.p.hp=g.p.max=1e9;g.cd=1e9;g.t=150;let vs1=false;for(let i=0;i<60*16;i++){g.spawn=1e9;g.cd=1e9;n.step(1/60);vs1=vs1||!!(g.vis&&g.F.some(f=>f.saw))}ok(vs1&&!g.vis&&!g.F.some(f=>f.saw),'yoklamada da rakibin gölgesi saldırır, sonra iz kalmaz');
+  let foot=0;for(let i=0;i<60;i++){fire('mayin');const z=g.zone[0];if(dist2(z,g.p)<z.r+g.p.r-8||z.t<.8)foot++}ok(!foot,'gölgenin mayını oyuncunun ayağının altına düşmez, önceden görünür');
+  // Gölgenin mayını kendi kendine patlayınca mermi saçmaz, testeresi bıçak hasarı sayılır
+  g.zone[0].t=.01;g.zone[0].x=g.p.x+300;let spr=0;for(let i=0;i<200;i++){g.boss.cd=1e9;g.boss.cl.cd=1e9;g.spawn=1e9;n.step(1/60);spr=Math.max(spr,g.F.length)}ok(spr===0,'gölgenin mayını parça saçmaz');
+  fire('testere');g.p.hp=1;g.p.inv=0;Object.assign(g.F[0],{x:g.p.x,y:g.p.y});n.step(1/60);ok(g.over&&g.killer==='Rakibin bıçağı','gölgenin testeresi bıçak sayılır');n.S.rival={w:'civi',b:{},gen:0,hp:2400}}
  n.start('civi');g=quiet();g.b.girdap=3;g.vk=99;q=foe(g,'yuru',90);const near1=foe(g,'yuru',200);n.hit(q,2e6,'x',false);for(let i=0;i<70;i++)n.step(1/60);ok(g.dmg.girdap>0,'girdap sürüyü çekip ezer');
  n.start('civi');g=quiet();q=foe(g,'bolu',300);n.hit(q,2e6,'x',false);ok(g.E.filter(e=>e.k==='yavru').length===3,'bölünen üç yavruya ayrılır');
  n.start('dalga');g=quiet();g.cd=1e9;q=foe(g,'fitil',40);for(let i=0;i<70;i++)n.step(1/60);ok(q.dead&&g.p.hp<100,'fitilli yanında patlar');
@@ -176,6 +219,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Ölüm, neyle geldiyse ona göre dağılır; parça sayısı sınırlı kalır
  n.start('testere');g=quiet();const how=(w,src,ex)=>{g.w=w;n.gore({k:'yuru',x:g.p.x+40,y:g.p.y,r:12,id:1,...ex},src);return g.last};
  ok([['testere','silah','kes'],['sacma','silah','sac'],['civi','silah','del'],['mayin','silah','pat'],['dalga','silah','ez'],['civi','iz','yan'],['civi','zehir','eri']].every(([w,q,h])=>how(w,q)===h)&&how('civi','silah',{fz:1})==='cam','her silahın kendi parçalanması var');
+ ok(WS.every(w=>how(w,'ikiz')===how(w,'silah')),'ikizin öldürdüğü de silaha göre parçalanır');
  for(let i=0;i<200;i++)how('mayin','silah');ok(g.gibs.length<=64&&g.parts.length<=260,'kalabalıkta parça sayısı sınırlı');g.w='testere';for(let i=0;i<90;i++)n.step(1/60);n.draw();ok(g.gibs.length===0,'parçalar kısa sürede kaybolur');
  // Skor: A, B, tekrar A bağlantılarını yenmek 2 puandır, sayfa yenilense de
  {const mk=(b)=>'d-0'+b+'-1-1ul-416c69-abc123',win=(w,c)=>{const t=w.__t,d=t.dec(c);w.document.getElementById('code').value=c;w.document.getElementById('code').oninput();play(w,'testere',true);void d},P=open(null,'tr-TR'),c1=mk('110000000000'),c2=mk('220000000000');
