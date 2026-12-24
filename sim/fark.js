@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // İki raporu karşılaştırır (örneğin ana dal ile PR). Kullanım: npm run sim:fark -- eski/rapor.json yeni/rapor.json [--md dosya]
-// Yalnızca kayda değer değişiklikleri listeler: 10 puan ve üstü. Güven aralıkları ayrışıyorsa "belirgin" diye işaretler.
+// Yalnızca en az 12 run'a dayanan ve 10 puan ya da daha çok değişen ölçüleri listeler. Güven aralıkları ayrışıyorsa "belirgin" der.
+// Oyunda rastgele sayı tüketen her değişiklik (yalnızca görsel olsa bile) bütün run'ları yeniden karar; küçük farklar bu yüzden gürültüdür.
 const fs = require('fs');
 const { aralik } = require('./ozet');
 const { NESIL, KADEME, BOT } = require('./senaryolar');
@@ -21,29 +22,33 @@ function olculer(B) {
   for (const g of NESIL) for (const b of ['orta', 'iyi']) L.push([`Nesil ${g}: ${b} bot kazanma`, (R) => R.nesil[g][b]]);
   return L;
 }
+const EN_AZ_RUN = 12;
 const oku = (f, R) => { try { const s = f(R); return s && s.n ? s : null; } catch { return null; } };
 
 function karsilastir(A, B) {
   const c = [];
   if (A.mod !== B.mod || A.tohum !== B.tohum) c.push(`> Uyarı: raporlar farklı ayarla üretilmiş (${A.mod}/${A.tohum} ve ${B.mod}/${B.tohum}); karşılaştırma güvenilir değil.`, '');
   if (A.oyun.ozet === B.oyun.ozet) { c.push(`Oyun dosyası aynı (\`${A.oyun.ozet}\`): denge ölçümleri değişmedi.`, ''); if (JSON.stringify(A) === JSON.stringify(B)) return c.join('\n'); }
-  const sat = [];
-  const yeni = [];
+  const sat = [], yeni = [];
+  let az = 0;
   for (const [ad, f] of olculer(B)) {
     const a = oku(f, A), b = oku(f, B);
     if (b && !a) { yeni.push(ad); continue; }
     if (!a || !b) continue;
     const pa = a.k / a.n, pb = b.k / b.n, d = pb - pa;
     if (Math.abs(d) < 0.0999) continue;
+    if (Math.min(a.n, b.n) < EN_AZ_RUN) { az++; continue; }
     const [la, ua] = aralik(a.k, a.n), [lb, ub] = aralik(b.k, b.n), ayri = ub < la || lb > ua;
-    sat.push([Math.abs(d), `| ${ad} | %${Math.round(pa * 100)} | %${Math.round(pb * 100)} | ${d > 0 ? '+' : ''}${Math.round(d * 100)} | ${ayri ? 'belirgin' : 'gürültü olabilir'} | ${b.n} |`]);
+    sat.push([ayri ? 1 : 0, Math.abs(d), `| ${ad} | %${Math.round(pa * 100)} | %${Math.round(pb * 100)} | ${d > 0 ? '+' : ''}${Math.round(d * 100)} | ${ayri ? '**belirgin**' : 'gürültü olabilir'} | ${b.n} |`]);
   }
-  sat.sort((x, y) => y[0] - x[0] || (x[1] < y[1] ? -1 : 1));
-  c.push(`Ana dal \`${A.oyun.ozet}\` → bu değişiklik \`${B.oyun.ozet}\`, mod ${B.mod}, tohum ${B.tohum}, ${B.runSayisi} run. İki taraf aynı tohumlarla oynandı.`, '');
-  if (!sat.length) c.push('10 puan ve üstü değişen ölçü yok.');
-  else c.push(`10 puan ve üstü değişen ${sat.length} ölçü${sat.length > 20 ? ' (en büyük 20)' : ''}:`, '', '| Ölçü | Ana dal | Bu değişiklik | Fark (puan) | Güven | Run |', '|---|---|---|---|---|---|', ...sat.slice(0, 20).map((s) => s[1]));
+  sat.sort((x, y) => y[0] - x[0] || y[1] - x[1] || (x[2] < y[2] ? -1 : 1));
+  const belirgin = sat.filter((x) => x[0]).length;
+  c.push(`Ana dal \`${A.oyun.ozet}\` → bu değişiklik \`${B.oyun.ozet}\`, mod ${B.mod}, tohum ${B.tohum}, ${B.runSayisi} run.`, '');
+  c.push(belirgin ? `**${belirgin} ölçü belirgin biçimde değişti** (güven aralıkları ayrışıyor).` : '**Belirgin değişen ölçü yok** (hiçbir farkın güven aralığı ayrışmıyor).');
+  if (sat.length) c.push('', `En az ${EN_AZ_RUN} run'a dayanan ve 10 puan ya da daha çok değişen ${sat.length} ölçü${sat.length > 15 ? ' (ilk 15)' : ''}:`, '', '| Ölçü | Ana dal | Bu değişiklik | Fark (puan) | Güven | Run |', '|---|---|---|---|---|---|', ...sat.slice(0, 15).map((x) => x[2]));
+  if (az) c.push('', `${az} ölçü daha 10 puandan çok değişti ama ${EN_AZ_RUN} run'dan azına dayanıyor; listelenmedi.`);
   if (yeni.length) c.push('', `Ana dalda karşılığı olmayan ${yeni.length} yeni ölçü var (yeni içerik): ${yeni.slice(0, 8).join('; ')}${yeni.length > 8 ? '; ...' : ''}.`);
-  c.push('', 'Botlar insan değildir; bu tablo oyunun bot kurallarına göre nasıl değiştiğini gösterir, daha eğlenceli olup olmadığını göstermez.');
+  c.push('', 'Oyunda rastgele sayı tüketen her değişiklik, yalnızca görsel olsa bile, bütün run\'ları yeniden karar; "gürültü olabilir" satırları tek başına bir denge değişikliği göstermez. Emin olmak için uzun simülasyonu çalıştır. Botlar insan değildir; bu tablo oyunun daha eğlenceli olup olmadığını göstermez.');
   return c.join('\n');
 }
 

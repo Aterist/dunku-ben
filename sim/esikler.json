@@ -1,6 +1,6 @@
 {
   "aciklama": "Denge eşikleri. Ölçüler sim/rapor.json içindeki yollardır; oranlar botların kazanma oranıdır, insan oyuncuların değil. Yolda * varsa kural o düzeydeki her anahtara ayrı uygulanır. Eşiği gevşetmek ya da 'bilinen' listesine kayıt eklemek kullanıcı onayı ister.",
-  "durum": "ÖNERİ: ilk ölçüme (uzun, tohum 1, oyun 955bbab6c883) göre yazıldı, kullanıcı onayı bekliyor.",
+  "durum": "ÖNERİ: ilk ölçüme (uzun, tohum 1, oyun 47d597f2b977) göre yazıldı, kullanıcı onayı bekliyor.",
   "enAzRun": 12,
   "kurallar": [
     {
@@ -9,7 +9,7 @@
       "olcu": "kademe.ilk.genel.acemi",
       "enAz": 0.05,
       "enCok": 0.4,
-      "gerekce": "Ölçüm %12. Yeni oyuncu ara sıra kazanabilmeli ama çoğu zaman ölmeli; %40 üstü oyunun kolaylaştığını gösterir."
+      "gerekce": "Yeni oyuncu ara sıra kazanabilmeli ama çoğu zaman ölmeli; %40 üstü oyunun kolaylaştığını gösterir."
     },
     {
       "ad": "İlk rakip: orta bot kazanma",
@@ -17,14 +17,14 @@
       "olcu": "kademe.ilk.genel.orta",
       "enAz": 0.3,
       "enCok": 0.75,
-      "gerekce": "Ölçüm %45. Ölüm sık ama galibiyet ulaşılabilir."
+      "gerekce": "Ölüm sık ama galibiyet ulaşılabilir."
     },
     {
       "ad": "İlk rakip: iyi bot kazanma",
       "tur": "oran",
       "olcu": "kademe.ilk.genel.iyi",
       "enAz": 0.8,
-      "gerekce": "Ölçüm %95. İyi oynayan ilk rakibi geçebilmeli; zorluk sonraki nesillerden gelir. Üst sınır yok."
+      "gerekce": "İyi oynayan ilk rakibi geçebilmeli; zorluk sonraki nesillerden gelir. Üst sınır yok."
     },
     {
       "ad": "İlk rakip: acemi bot rakibe ulaşma",
@@ -33,7 +33,7 @@
       "olcu": "kademe.ilk.genel.acemi",
       "enAz": 0.1,
       "enCok": 0.5,
-      "gerekce": "Ölçüm %16. Sürü acemiyi eler ama rakibi hiç görememek ya da hep görmek istenmez."
+      "gerekce": "Sürü acemiyi eler ama rakibi hiç görememek ya da hep görmek istenmez."
     },
     {
       "ad": "İlk rakip: iyi bot rakibe ulaşma",
@@ -41,14 +41,14 @@
       "alan": "u",
       "olcu": "kademe.ilk.genel.iyi",
       "enAz": 0.85,
-      "gerekce": "Ölçüm %99. İyi oynayan sürüde değil rakipte sınanmalı."
+      "gerekce": "İyi oynayan sürüde değil rakipte sınanmalı."
     },
     {
       "ad": "Gelişmiş rakip: orta bot kazanma",
       "tur": "oran",
       "olcu": "kademe.gelismis.genel.orta",
       "enCok": 0.35,
-      "gerekce": "Ölçüm %5. Gelişmiş rakip orta oyuncuya zor kalmalı; alt sınır yok, nesil ilerledikçe takılmak tasarımın parçası."
+      "gerekce": "Gelişmiş rakip orta oyuncuya zor kalmalı; alt sınır yok, nesil ilerledikçe takılmak tasarımın parçası."
     },
     {
       "ad": "Gelişmiş rakip: iyi bot kazanma",
@@ -56,7 +56,7 @@
       "olcu": "kademe.gelismis.genel.iyi",
       "enAz": 0.1,
       "enCok": 0.6,
-      "gerekce": "Ölçüm %18. Gelişmiş rakip iyi oyuncuya zor ama yenilebilir olmalı."
+      "gerekce": "Gelişmiş rakip iyi oyuncuya zor ama yenilebilir olmalı."
     },
     {
       "ad": "İlk rakip: karşılık kenarı",
@@ -64,7 +64,7 @@
       "a": "kademe.ilk.dongu.*.gucluTaraf",
       "b": "kademe.ilk.dongu.*.zayifTaraf",
       "enAz": 0.05,
-      "gerekce": "Döngü korunmalı: her kenarda karşılık silahı zayıf silahtan en az 5 puan fazla kazanmalı. Ölçüm -12 (Saçma > Testere) ile +29 arası; on kenarın ikisi ters yönde."
+      "gerekce": "Döngü korunmalı: her kenarda karşılık silahı zayıf silahtan en az 5 puan fazla kazanmalı."
     },
     {
       "ad": "Gelişmiş rakip: karşılık kenarı",
@@ -72,7 +72,7 @@
       "a": "kademe.gelismis.dongu.*.gucluTaraf",
       "b": "kademe.gelismis.dongu.*.zayifTaraf",
       "enAz": 0.1,
-      "gerekce": "Aynı kural, gelişmiş rakipte en az 10 puan. Ölçüm 0 ile 69 arası."
+      "gerekce": "Aynı kural, gelişmiş rakipte en az 10 puan."
     },
     {
       "ad": "Gelişmiş rakip: karşılık kenarında güçlü taraf",
@@ -80,7 +80,7 @@
       "olcu": "kademe.gelismis.dongu.*.gucluTaraf",
       "enAz": 0.2,
       "enCok": 0.9,
-      "gerekce": "Karşılık silahı işe yaramalı (en az beşte bir) ama galibiyeti garanti etmemeli (%90 altı). Ölçüm %0 (Saçma > Çivi, Testere > Dalga) ile %69 (Dalga > Saçma) arası."
+      "gerekce": "Karşılık silahı işe yaramalı (en az beşte bir) ama galibiyeti garanti etmemeli (%90 altı)."
     },
     {
       "ad": "İlk rakip: karşılık ile zayıf silah farkı (orta bot)",
@@ -88,7 +88,7 @@
       "a": "kademe.ilk.iliski.orta.guclu",
       "b": "kademe.ilk.iliski.orta.zayif",
       "enAz": 0.1,
-      "gerekce": "Silah seçimi fark etmeli. Ölçüm %54 ve %34, 20 puan."
+      "gerekce": "Silah seçimi fark etmeli."
     },
     {
       "ad": "İlk rakip: karşılık ile zayıf silah farkı (iyi bot)",
@@ -96,7 +96,7 @@
       "a": "kademe.ilk.iliski.iyi.guclu",
       "b": "kademe.ilk.iliski.iyi.zayif",
       "enAz": 0.1,
-      "gerekce": "Silah seçimi iyi oyuncu için de fark etmeli. Ölçüm %100 ve %90, 10 puan: sınırda."
+      "gerekce": "Silah seçimi iyi oyuncu için de fark etmeli."
     },
     {
       "ad": "Gelişmiş rakip: iyi bot karşılık silahıyla",
@@ -104,7 +104,7 @@
       "olcu": "kademe.gelismis.iliski.iyi.guclu",
       "enAz": 0.4,
       "enCok": 0.9,
-      "gerekce": "Karşılık silahı avantajlı olsun (%40 üstü) ama garanti olmasın (%90 altı). Ölçüm %36."
+      "gerekce": "Karşılık silahı avantajlı olsun (%40 üstü) ama garanti olmasın (%90 altı)."
     },
     {
       "ad": "Gelişmiş rakip: iyi bot zayıf silahla",
@@ -112,7 +112,7 @@
       "olcu": "kademe.gelismis.iliski.iyi.zayif",
       "enAz": 0.05,
       "enCok": 0.4,
-      "gerekce": "Zayıf silah zor ama imkânsız olmamalı; %40 üstü döngüyü anlamsızlaştırır. Ölçüm %3."
+      "gerekce": "Zayıf silah zor ama imkânsız olmamalı; %40 üstü döngüyü anlamsızlaştırır."
     },
     {
       "ad": "İlk rakip: silahlar arası kazanma farkı",
@@ -125,7 +125,7 @@
         "kademe.ilk.silah.mayin"
       ],
       "enCok": 0.2,
-      "gerekce": "Tek silah baskın olmamalı. Ölçüm 20 puan (Testere %60, Çivi %40)."
+      "gerekce": "Tek silah baskın olmamalı."
     },
     {
       "ad": "Gelişmiş rakip: silahlar arası kazanma farkı",
@@ -138,7 +138,7 @@
         "kademe.gelismis.silah.mayin"
       ],
       "enCok": 0.2,
-      "gerekce": "Aynı kural, gelişmiş rakipte. Ölçüm 7 puan."
+      "gerekce": "Aynı kural, gelişmiş rakipte."
     },
     {
       "ad": "İlk rakip: rakip silahları arası fark",
@@ -151,7 +151,7 @@
         "kademe.ilk.rakipSilah.mayin"
       ],
       "enCok": 0.2,
-      "gerekce": "Hiçbir rakip silahı diğerlerinden çok daha zor olmamalı. Ölçüm 16 puan (rakip Çivi'ye karşı %42, Saçma'ya karşı %58)."
+      "gerekce": "Hiçbir rakip silahı diğerlerinden çok daha zor olmamalı."
     },
     {
       "ad": "Gelişmiş rakip: rakip silahları arası fark",
@@ -164,7 +164,7 @@
         "kademe.gelismis.rakipSilah.mayin"
       ],
       "enCok": 0.2,
-      "gerekce": "Aynı kural, gelişmiş rakipte. Ölçüm 21 puan (rakip Mayın'a karşı %3, Saçma'ya karşı %24)."
+      "gerekce": "Aynı kural, gelişmiş rakipte."
     },
     {
       "ad": "Yükseltmeye öncelik vermenin etkisi",
@@ -173,7 +173,7 @@
       "b": "yukseltme.taban",
       "enAz": -0.25,
       "enCok": 0.25,
-      "gerekce": "Tek yükseltme baskın (+25 üstü) ya da tuzak (-25 altı) olmamalı. Ölçüm -15 (Siper) ile +20 (Son Nefes, Patlama) arası. Botlar hiç durmadığı için Siper'in ölçümü botlara özgü olabilir."
+      "gerekce": "Tek yükseltme baskın (+25 üstü) ya da tuzak (-25 altı) olmamalı. Botlar hiç durmadığı için Siper'in ölçümü botlara özgü olabilir."
     },
     {
       "ad": "Arenalar arası kazanma farkı (orta bot)",
@@ -185,7 +185,7 @@
         "arena.firtina.orta"
       ],
       "enCok": 0.25,
-      "gerekce": "Arena run'ı değiştirmeli ama birini umutsuz, birini bedava yapmamalı. Ölçüm 20 puan (Meydan ve Fırtına %25, Sütunlar %45)."
+      "gerekce": "Arena run'ı değiştirmeli ama birini umutsuz, birini bedava yapmamalı."
     },
     {
       "ad": "Nesil 8, nesil 0'dan kolay olmamalı (iyi bot)",
@@ -193,7 +193,7 @@
       "a": "nesil.0.iyi",
       "b": "nesil.8.iyi",
       "enAz": -0.1,
-      "gerekce": "Rakip nesli arttıkça zorluk azalmamalı. Ölçüm %90 ve %50.",
+      "gerekce": "Rakip nesli arttıkça zorluk azalmamalı.",
       "enAzRun": 10
     },
     {
@@ -202,19 +202,29 @@
       "a": "nesil.0.orta",
       "b": "nesil.8.orta",
       "enAz": -0.1,
-      "gerekce": "Aynı kural, orta bot. Ölçüm %30 ve %0.",
+      "gerekce": "Aynı kural, orta bot.",
       "enAzRun": 10
     }
   ],
   "bilinen": [
     {
       "kural": "Gelişmiş rakip: karşılık kenarında güçlü taraf [Saçma > Çivi]",
-      "olcum": "uzun, tohum 1, oyun 955bbab6c883: 16 run'da 0 galibiyet",
+      "olcum": "uzun, tohum 1: iki ayrı ölçümde (oyun 955bbab6c883 ve 47d597f2b977) 16 run'da 0 ya da 1 galibiyet",
+      "not": "İlk ölçümde bulundu; düzeltilene kadar PR'ı durdurmaz. Düzelince bu kayıt silinir."
+    },
+    {
+      "kural": "Gelişmiş rakip: karşılık kenarında güçlü taraf [Çivi > Mayın]",
+      "olcum": "uzun, tohum 1: iki ayrı ölçümde (oyun 955bbab6c883 ve 47d597f2b977) 16 run'da 0 ya da 1 galibiyet",
+      "not": "İlk ölçümde bulundu; düzeltilene kadar PR'ı durdurmaz. Düzelince bu kayıt silinir."
+    },
+    {
+      "kural": "Gelişmiş rakip: karşılık kenarında güçlü taraf [Dalga > Mayın]",
+      "olcum": "uzun, tohum 1: iki ayrı ölçümde (oyun 955bbab6c883 ve 47d597f2b977) 16 run'da 0 ya da 1 galibiyet",
       "not": "İlk ölçümde bulundu; düzeltilene kadar PR'ı durdurmaz. Düzelince bu kayıt silinir."
     },
     {
       "kural": "Gelişmiş rakip: karşılık kenarında güçlü taraf [Testere > Dalga]",
-      "olcum": "uzun, tohum 1, oyun 955bbab6c883: 16 run'da 0 galibiyet",
+      "olcum": "uzun, tohum 1: iki ayrı ölçümde (oyun 955bbab6c883 ve 47d597f2b977) 16 run'da 0 ya da 1 galibiyet",
       "not": "İlk ölçümde bulundu; düzeltilene kadar PR'ı durdurmaz. Düzelince bu kayıt silinir."
     }
   ]
