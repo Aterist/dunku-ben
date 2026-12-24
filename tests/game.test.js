@@ -11,10 +11,13 @@ function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)|
  const node=()=>({connect:n=>n,disconnect(){},start(t){if(t!==undefined&&!(t>=0))throw new Error('bad start')},stop(){},frequency:P(),gain:P(),Q:P(),playbackRate:P(),threshold:P(),knee:P(),ratio:P(),attack:P(),release:P(),type:''});
  w.__now=0;w.__src=0;
  w.AudioContext=class{constructor(){this.sampleRate=8000;this.destination={}}get currentTime(){return w.__now}resume(){}createOscillator(){w.__src++;return node()}createGain(){return node()}createBiquadFilter(){return node()}createBufferSource(){w.__src++;return node()}createDynamicsCompressor(){return node()}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}}}
-function open(hash,lang,aud){
+// eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz
+function open(hash,lang,aud,{eski,kapali}={}){
  const errors=[];
- const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://example.test/game/'+(hash?'#'+hash:''),
-  beforeParse(w){w.TextEncoder=util.TextEncoder;w.TextDecoder=util.TextDecoder;
+ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:'https://example.test/game/'+(hash?'#'+hash:''),
+  beforeParse(w){if(eski)for(const k of kapali?['localStorage']:['localStorage','sessionStorage'])for(let i=0;i<eski[k].length;i++)w[k].setItem(eski[k].key(i),eski[k].getItem(eski[k].key(i)));
+   if(kapali)Object.defineProperty(w,'sessionStorage',{get(){throw new Error('kapalı')}});
+   w.TextEncoder=util.TextEncoder;w.TextDecoder=util.TextDecoder;
    if(!w.crypto||!w.crypto.getRandomValues)w.crypto={getRandomValues:a=>nodeCrypto.randomFillSync(a)};
    Object.defineProperty(w.navigator,'language',{value:lang||'en-US'});
    const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});
@@ -56,6 +59,34 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  B.location.hash=m2.split('#')[1];await wait(60);
  const f=B.__t.S.foes[A.__t.S.id];ok(f.me===1&&f.them===1,'B tarafında skor 1-1');
  B.location.hash='x';B.location.hash=m2.split('#')[1];await wait(60);ok(f.me===1&&f.them===1,'aynı bağlantıyı tekrar açmak skoru değiştirmez');
+ console.log('Düello bağlantısı karışmaz');
+ {const ARK='d-1200000000000-3-1ul-41796c61-abc123',ARK2='d-3010000000000-2-1ul-43616e-def456',KENDI=/Bu senin kendi bağlantın/,yenile=(w,o)=>open(null,'tr-TR',false,{eski:w,...o});
+  const P=open(ARK,'tr-TR');await wait(30);
+  ok(P.__t.D&&P.__t.D.name==='Ayla'&&P.location.href==='https://example.test/game/','bağlantı açılınca düello başlar, adreste gönderenin bağlantısı kalmaz');
+  ok(!KENDI.test(txt(P,'rival'))&&/Ayla sana meydan okuyor/.test(txt(P,'rival')),'arkadaşın bağlantısında kendi bağlantın uyarısı yok');
+  let Y=yenile(P);await wait(30);ok(Y.__t.D&&Y.__t.D.name==='Ayla'&&Y.__t.D.w==='sacma'&&/Ayla sana/.test(txt(Y,'rival')),'sayfa yenilenince düello sürer');
+  Y.document.getElementById('leave').click();ok(!Y.__t.D&&!/Ayla sana/.test(txt(Y,'rival')),'düellodan çıkınca normal oyuna döner');
+  Y=yenile(Y);await wait(30);ok(!Y.__t.D,'çıkılan düello yenileyince geri gelmez');
+  Y.location.hash=ARK;await wait(60);ok(Y.__t.D&&Y.__t.D.name==='Ayla'&&!Y.location.hash,'aynı bağlantı çıktıktan sonra yeniden açılır');
+  Y.location.hash=ARK;await wait(60);ok(Y.__t.D&&Y.__t.D.name==='Ayla'&&!Y.location.hash,'aynı bağlantı düello sürerken de açılır, adres yine temizlenir');
+  Y.location.hash=ARK2;await wait(60);ok(Y.__t.D.name==='Can'&&yenile(Y).__t.D.name==='Can','başka bağlantı öncekinin yerine geçer, yenileyince o sürer');
+  Y.document.getElementById('resetB').click();Y.document.getElementById('resetB').click();ok(!Y.__t.D&&!yenile(Y).__t.D,'rakibi sıfırlamak düelloyu da bitirir');
+  // Run sırasında açılan bağlantı run'ı bozmaz, kaybolmaz, menüye dönünce gelir
+  Y.__t.start('civi');Y.location.hash=ARK;await wait(60);ok(Y.__t.mode==='play'&&!Y.__t.D&&Y.location.hash==='#'+ARK,'run sırasında açılan bağlantı run\'ı kesmez');
+  ok(yenile(Y).__t.D.name==='Ayla','run sırasında açılan bağlantı yenileyince alınır');
+  play(Y,'civi',false);Y.document.getElementById('toMenu').click();await wait(30);ok(Y.__t.D&&Y.__t.D.name==='Ayla'&&!Y.location.hash,'run bitip menüye dönünce bekleyen bağlantı alınır');
+  // Kendi bağlantın: adresten ya da yapıştırarak, iki dilde
+  setName(P,'Deniz');P.__t.S.rival={w:'dalga',b:{buz:2},gen:2,hp:3000};const own=P.__t.enc(P.__t.S.rival);
+  P.location.hash=own;await wait(60);ok(P.__t.D.own&&KENDI.test(txt(P,'rival'))&&/Rövanş gönder/.test(txt(P,'rival'))&&!P.location.hash,'kendi bağlantın geri gelirse oyun bunu söyler');
+  Y=yenile(P);await wait(30);ok(KENDI.test(txt(Y,'rival')),'uyarı yenileyince de durur');
+  Y.document.getElementById('langB').click();ok(/This is your own link/.test(txt(Y,'rival'))&&!TRCH.test(txt(Y,'rival')),'uyarı İngilizcede çevrili');
+  P.document.getElementById('leave').click();const c=P.document.getElementById('code');c.value='Selam https://example.test/game/#'+own;c.oninput();ok(KENDI.test(txt(P,'rival')),'kendi bağlantını yapıştırınca da söyler');
+  P.document.getElementById('leave').click();P.document.getElementById('selfB').click();ok(P.__t.D.own&&!KENDI.test(txt(P,'rival'))&&/Düello: kendi build'in/.test(txt(P,'rival')),'"Kendi build\'inle düello" uyarı göstermez');
+  // Sekme kaydı kapalıysa eski davranış: adres kalır ki yenileyince düello sürsün, çıkınca temizlenir
+  const Z=open(ARK,'tr-TR',false,{kapali:true});await wait(30);ok(Z.__t.D&&Z.location.hash==='#'+ARK&&yenile(Z,{kapali:true}).__t.D,'sekme kaydı kapalıysa düello adresten sürer');
+  const zc=Z.document.getElementById('code');zc.value=ARK2;zc.oninput();play(Z,'civi',false);Z.document.getElementById('toMenu').click();await wait(30);ok(Z.__t.D.name==='Can','sekme kaydı kapalıyken adreste kalan eski bağlantı, sonradan seçilen düellonun yerine geçmez');
+  Z.document.getElementById('leave').click();ok(!Z.__t.D&&!Z.location.hash,'sekme kaydı kapalıyken de çıkmak adresi temizler');
+  const hata=[P,Y,Z].flatMap(w=>w.errors);ok(!hata.length,'bağlantı akışında sayfa hatası yok '+hata.join(';'))}
  console.log('Kayıp ve normal oyun');
  G=play(B,'civi',false);await wait(1300);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
  B.__t.D=null;G=play(B,'dalga',true);ok(G.run===300&&B.__t.S.rival.gen>=1,'normal run 5 dakika, kazanınca rakip olursun');
