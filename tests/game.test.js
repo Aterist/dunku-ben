@@ -21,7 +21,9 @@ function open(hash,lang,aud,{eski,kapali}={}){
    if(!w.crypto||!w.crypto.getRandomValues)w.crypto={getRandomValues:a=>nodeCrypto.randomFillSync(a)};
    Object.defineProperty(w.navigator,'language',{value:lang||'en-US'});
    const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});
-   w.HTMLCanvasElement.prototype.getContext=()=>noop;w.matchMedia=()=>({matches:false});
+   // Gerçek tarayıcı gibi: eksi yarıçap hata verir (Dalga'yı donduran hata buydu)
+   const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):noop[k],set:()=>true});
+   w.HTMLCanvasElement.prototype.getContext=()=>cizer;w.matchMedia=()=>({matches:false});
    if(aud)fakeAudio(w);w.addEventListener('error',e=>errors.push(e.message))},virtualConsole:new (require('jsdom').VirtualConsole)()});
  dom.window.errors=errors;return dom.window}
 function play(w,weapon,winIt){const t=w.__t;t.start(weapon);let i=0;
@@ -260,6 +262,11 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const zar=P.Math.random;let k=0;P.Math.random=()=>{k++;return zar()};t.best(['zincir','zehir','cam']);P.Math.random=zar;ok(k===0,'otomatik seçim zar atmaz')}
   // Bütün güçler dolunca da takılmaz
   t.setAuto(true);t.start('dalga');let dur=false;for(let i=0;i<30;i++){seviye();dur=dur||t.mode!=='play'}ok(!dur&&Object.keys(t.G.b).length<=6&&P.errors.length===0,'bütün güçler dolunca da oyun durmaz '+P.errors.join(';'))}
+ // Her silah, her arena ve her rakiple her adım çizilir: tek bir çizim hatası oyunu dondurur
+ {const P=open(null,'tr-TR'),t=P.__t,W=Object.keys(t.WEP),A=Object.keys(t.ARENA);let err='';
+  W.forEach((w,i)=>{for(const t0 of [0,149.5,299.5]){const all={};t.UK.forEach((u,j)=>{if((j+i)%3===0)all[u]=2});t.S.ar=A[(i+(t0|0))%A.length];t.S.rival={w:W[(i+2)%W.length],b:all,gen:2,hp:6000};t.start(w);const G=t.G;if(t0)t.UK.forEach((u,j)=>{if(j%5===i)G.b[u]=3});G.t=t0;
+   for(let k=0;k<240&&!G.over;k++){G.p.hp=60;t.inp.x=Math.cos(k/40)*.7;t.inp.y=Math.sin(k/40)*.7;if(t0&&k%60===0)for(const q of Object.keys(t.FOE))t.spawn(q,false,{x:G.p.x+90,y:G.p.y-90});if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);try{t.draw()}catch(e){if(!err.includes(w))err+=w+' '+e.message+'; '}}}});
+  ok(!err,'her silah her adımda hatasız çizilir '+err)}
  // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
  N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI');n.S.rival={w:'civi',b:{},gen:1,hp:2400};
  ok(!/GIZLI|data:/.test(n.enc(n.S.rival))&&!JSON.stringify(n.S).includes('GIZLI'),'yüz fotoğrafı bağlantıya ve kayda karışmaz');

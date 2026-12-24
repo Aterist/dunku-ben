@@ -791,7 +791,7 @@ const offer=()=>{const own=Object.keys(G.b);let a=Object.keys(UP).filter(k=>lv(k
 // Otomatik seçim: "bir daha sorma" açıkken teklifin en iyisi sorulmadan alınır. Zar atmaz, yeniden çekmez.
 // Sıra: silaha uyan güçler, sonra genel sıra. Elindekini büyütmek öne, rakibinde de olan geriye alınır (rakip son kazanan build'in: build'ler tekrar etmesin).
 const AUTO={wep:{civi:['cok','sekme'],sacma:['cok','patlama'],testere:['cok','zincir'],dalga:['cok','zehir'],mayin:['cok','patlama']},
- all:['zincir','zehir','salgin','patlama','cok','kalkan','buz','cam','ikiz','girdap','sekme','diken','hirs','kirilma','kumar','iz','vampir','sabit'],own:1.5,rival:2.5};
+ all:['cok','zincir','zehir','salgin','patlama','ikiz','kalkan','girdap','sekme','buz','kirilma','hirs','kumar','iz','cam','diken','vampir','sabit'],own:1.5,rival:2.5};
 function best(o){const q=[...new Set([...(AUTO.wep[G.w]||[]),...AUTO.all])],pt=k=>{const i=q.indexOf(k);return(i<0?q.length/2:i)+(G.rv.b[k]?AUTO.rival:0)-(lv(k)?AUTO.own:0)};return o.reduce((a,k)=>pt(k)<pt(a)?k:a)}
 function autoTake(){const k=best(G.offer);if(!G.got)G.gotL=[];if(k==='can')G.got=L('Nefes al');else{G.gotL=[...G.gotL,UP[k].n+' '+(lv(k)+1)].slice(-3);G.got=L('{0} alındı',G.gotL.join(', '))}G.gotT=G.t+2.5;tip('oto');take(k)}
 function setAuto(v){S.auto=v;save();autoUI();if(!v&&G){if(G.tq)G.tq=G.tq.filter(q=>q!=='oto');if(G.tk==='oto')G.tt=0}if(v&&mode==='level')autoTake()}
@@ -1089,7 +1089,7 @@ function draw(){
   if(e.k==='kos'){const a=Math.atan2(p.y-e.y,p.x-e.x),q=e.r/20*88;x.save();x.translate(e.x,e.y);x.rotate(a);x.drawImage(sprite('kos',sk,frame(e)),-q/2,-q/2,q,q);x.restore()}else stamp(e.k,sk,e,e.r*1.08);
   if(e.k==='fitil'){const on=e.fu>0;x.strokeStyle='#ffa53d';x.lineWidth=3;x.beginPath();x.moveTo(e.x,e.y-e.r);x.quadraticCurveTo(e.x-3,e.y-e.r-6,e.x+5,e.y-e.r-8);x.stroke();x.fillStyle=on&&(G.t*16|0)%2?'#fff':'#ffa53d';circ(e.x+5,e.y-e.r-9,on?6:3.5);x.fill()}
   fxDraw(e)}
- x.strokeStyle='#f6fbf4';for(const r of G.rings)if(r.r>0){const c=r.o||p,q=r.o?.6:1;x.globalAlpha=(1-r.r/160)*q;x.strokeStyle=INK;x.lineWidth=12*q;circ(c.x,c.y,r.r);x.stroke();x.strokeStyle='#f6fbf4';for(let i=0;i<3;i++){x.lineWidth=(8-i*2.4)*q;x.beginPath();x.arc(c.x,c.y,r.r-i*4,i*2.1+r.r*.02,i*2.1+r.r*.02+(i?3.4:TAU));x.stroke()}}x.globalAlpha=1;
+ x.strokeStyle='#f6fbf4';for(const r of G.rings)if(r.r>0){const c=r.o||p,q=r.o?.6:1;x.globalAlpha=(1-r.r/160)*q;x.strokeStyle=INK;x.lineWidth=12*q;circ(c.x,c.y,r.r);x.stroke();x.strokeStyle='#f6fbf4';for(let i=0;i<3;i++){x.lineWidth=(8-i*2.4)*q;x.beginPath();x.arc(c.x,c.y,Math.max(0,r.r-i*4),i*2.1+r.r*.02,i*2.1+r.r*.02+(i?3.4:TAU));x.stroke()}}x.globalAlpha=1;
  for(const b of G.B)dash(b,b.src==='diken'?'#d5f26b':'#f6fbf4',b.pb?4.5:5,b.pb?9:b.sh?10:19);
  if(G.w==='testere')for(const b of (G.blades||[]).concat(G.saws||[]))gear(b,'#f6fbf4',12);
  if(G.w==='testere'&&lv('ikiz')){x.globalAlpha=.7;for(const b of G.tb||[])gear(b,'#f6fbf4',-12);x.globalAlpha=1}
@@ -1119,7 +1119,8 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(mode==='play'&&dt>0){slow=clamp(slow+(dt>.026?1:-.5),0,90);if(slow>=90&&cap>1){cap-=.5;slow=0;size()}}
  if(mode==='play'){acc+=dt;while(acc>=1/60&&mode==='play'){step(1/60);acc-=1/60}}
  else if(mode==='end'&&G.gibs.length+G.parts.length){const q=dt*.55;gibTick(q);for(const e of G.parts)flow(e,q);G.parts=G.parts.filter(e=>e.t>0);G.shake-=dt} // son darbe ağır çekimde dağılır
- if(G&&mode!=='menu')draw();requestAnimationFrame(loop)}
+ if(G&&mode!=='menu')try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
+ requestAnimationFrame(loop)}
 menu();loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu()}}catch{}
 requestAnimationFrame(loop);bosalt();
 window.__t={set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},set S(v){S=v},get mode(){return mode},draw,best,AUTO,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,hit,hurt,sched,AUD,MU,heat};
