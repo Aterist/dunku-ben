@@ -1,0 +1,51 @@
+// Açık kapı testleri: rakibin uzak atışlarında, en üst yükseltmelerde bile, kaçılabilecek bir boşluk kalır ve duran oyuncu yine vurulur.
+// Çalıştırma: node tests/kapi.test.js (npm test'in parçası)
+const fs = require('fs'), path = require('path');
+const { pencere, ADIM } = require('../sim/cekirdek');
+const { olc, TEPKI } = require('../sim/kapi');
+let hata = 0; const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { hata++; console.log('  FAIL ' + m); } };
+const P = pencere(fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'index.html'), 'utf8')), t = P.t, ad = P.oyun.ad;
+
+// Tek atışı gerçek oyunda oynatır. yan: 0 durur, +1/-1 rakibe dik yönde bir adım (22 px) kayıp durur. Vurulduysa true döner.
+function tekAtis(w, b, mesafe, tohum, yan) {
+  P.rnd.kur(tohum);
+  t.D = null; t.S = { ...JSON.parse(P.kayit), rival: { w, b, hp: 5000, gen: 3 }, mute: true, mus: false, lang: 'tr', ar: 'meydan' };
+  t.start('civi');
+  const G = t.G, p = G.p; G.visDone = true; G.magN = 99; G.spawn = 99; G.t = G.run; t.inp.x = t.inp.y = 0; t.step(ADIM);
+  const r = G.boss, aci = tohum * 2.4; r.x = p.x + Math.cos(aci) * mesafe; r.y = p.y + Math.sin(aci) * mesafe; r.vx = 0;
+  G.F = []; G.zone = []; G.fr = []; G.spawn = 99; r.cd = w === 'sacma' ? 0.44 : 0;
+  const a = Math.atan2(p.y - r.y, p.x - r.x), tepki = w === 'sacma' ? 0.1 : TEPKI, can = p.hp = p.max;
+  let atti = false;
+  for (let i = 0; i < 1.2 / ADIM; i++) {
+    const z = i * ADIM, yuru = yan && z >= tepki && z < tepki + 22 / 178;
+    t.inp.x = yuru ? -Math.sin(a) * yan : 0; t.inp.y = yuru ? Math.cos(a) * yan : 0;
+    G.spawn = 99; G.xp = 0; t.step(ADIM);
+    if (G.F.length || G.zone.length) { atti = true; r.cd = 99; } // yalnızca bu atış ölçülür
+    if (p.hp < can) return true;
+  }
+  if (!atti) throw new Error('Atış olmadı: ' + w);
+  return false;
+}
+
+console.log('Her atışta bir adımlık kapı');
+// Mesafeler silahın menzili içindedir (saçma tanesi yaklaşık 290 px gider)
+for (const w of ['civi', 'sacma', 'mayin']) {
+  let n = 0, kapali = 0, durunca = 0;
+  for (const cok of [0, 1, 2, 3]) for (const sekme of [0, 3]) for (const m of w === 'sacma' ? [130, 160, 200, 240] : [130, 180, 240, 290]) for (let s = 1; s <= 5; s++) {
+    n++; const b = { cok, sekme }, T = s * 97 + m + cok;
+    if (tekAtis(w, b, m, T, 1) && tekAtis(w, b, m, T, -1)) kapali++;
+    if (tekAtis(w, b, m, T, 0)) durunca++;
+  }
+  ok(!kapali, `${ad[w]}: ${n} atışın hepsinde bir yana tek adım kurtarıyor (kapalı ${kapali})`);
+  ok(durunca >= n * 0.9, `${ad[w]}: duran oyuncu hâlâ vuruluyor (${durunca}/${n})`);
+}
+
+console.log('Dövüş içinde, üst üste atışlarla');
+for (const w of P.oyun.WK) {
+  const ilk = olc(P, 'ilk', w, 1, 40), ust = olc(P, 'enUst', w, 1, 40);
+  ok(ilk.kapali <= 0.05 && ust.kapali <= 0.08, `${ad[w]}: kaçışsız atış ilk rakipte %${Math.round(ilk.kapali * 100)}, en üst düzeyde %${Math.round(ust.kapali * 100)}`);
+  ok(ust.enKisa >= 0.55 && ust.ara < ilk.ara * 0.75, `${ad[w]}: atış aralığı en üstte ${ust.enKisa.toFixed(2)} sn, yükseltmeler yine hızlandırıyor (ilk rakip ${ilk.ara.toFixed(2)} sn)`);
+}
+ok(!P.hatalar.length, 'sayfa hatası yok ' + P.hatalar.join('; '));
+P.kapat();
+console.log(hata ? `\n${hata} kapı testi başarısız` : '\nKapı testleri geçti'); process.exit(hata ? 1 : 0);

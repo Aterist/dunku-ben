@@ -4,10 +4,11 @@
   "private": true,
   "description": "Dünkü Ben / Yesterday's Me: tarayıcıda oynanan roguelite",
   "scripts": {
-    "test": "node tests/game.test.js && node tests/sim.test.js",
+    "test": "node tests/game.test.js && node tests/sim.test.js && node tests/kapi.test.js",
     "sim": "node sim/calistir.js",
     "sim:uzun": "node sim/calistir.js --mod uzun --cikti sim/uzun",
     "sim:esik": "node sim/esik.js",
+    "sim:kapi": "node sim/kapi.js",
     "sim:fark": "node sim/fark.js"
   },
   "devDependencies": {
