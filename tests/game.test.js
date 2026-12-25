@@ -534,15 +534,18 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Rakip inince yerdeki damlalar oyuncuya akar
   {const yer=(damla,hp=100,o={})=>{t.S.mute=true;t.S.rival={w:'civi',b:{buz:2},gen:1,hp:2000};t.D=null;t.start('civi');const g=t.G;Object.assign(g,{visDone:true,magN:99,t:299.99},o);g.p.hp=hp;g.gems=damla.map(q=>({v:0,...q}));t.step(1/60);if(!g.boss)t.step(1/60);g.boss.cd=g.boss.sx=99;return g},
     adim=(g,sn)=>{let n=0;for(let i=0;i<sn*60;i++){if(t.mode==='level'){n++;t.take(g.offer[0])}g.boss.cd=g.boss.sx=99;g.p.inv=9;t.step(1/60)}return n},R2=(i,n)=>({x:20+1460*(i*37%n)/n,y:20+1460*(i*61%n)/n});
-   let g=yer(Array.from({length:300},(_,i)=>({...R2(i,300),v:1})));ok(g.gems.length>200&&g.gems.every(q=>q.m),'rakip inince yerdeki bütün damlalar oyuncuya akmaya başlar');adim(g,1.4);ok(!g.gems.length,'rakibin ilk atışından önce harita temizlenir ('+g.gems.length+' damla kaldı)');
+   let g=yer(Array.from({length:300},(_,i)=>({...R2(i,300),v:1})));ok(g.gems.length>200&&g.gems.every(q=>q.m),'rakip inince yerdeki bütün damlalar oyuncuya akmaya başlar');adim(g,1.4);ok(!g.gems.length,'harita 1,4 sn içinde temizlenir ('+g.gems.length+' damla kaldı)');
    g=yer([{x:20,y:20,v:1000}],100,{L:18,need:333});ok(t.mode==='play','damla yoldayken seviye ekranı açılmaz');let ilk=null,son=null,n=0;for(let i=0;i<120;i++){if(t.mode==='level'){n++;ilk??=i;son=i;t.take(g.offer[0])}g.boss.cd=g.boss.sx=99;g.p.inv=9;t.step(1/60)}ok(n===1&&g.L===19&&Math.round(g.xp)===267,'çekilen XP çekim noktasındaki kadar sayılır, '+n+' seviye açılır (kalan '+g.xp+')');
-   g=yer([{x:20,y:20,v:700},{x:1480,y:1480,v:700},{x:760,y:300,v:700}],100,{L:18,need:333});ilk=son=null;n=0;for(let i=0;i<150;i++){if(t.mode==='level'){n++;ilk??=i;son=i;t.take(g.offer[0])}g.boss.cd=g.boss.sx=99;g.p.inv=9;t.step(1/60)}ok(n>1&&son-ilk<=n&&ilk<84,'birden çok seviye gelirse ekranlar tek seferde, ilk atıştan önce açılır ('+n+' seviye, '+(ilk/60).toFixed(1)+' sn)');
+   g=yer([{x:20,y:20,v:700},{x:1480,y:1480,v:700},{x:760,y:300,v:700}],100,{L:18,need:333});ilk=son=null;n=0;for(let i=0;i<150;i++){if(t.mode==='level'){n++;ilk??=i;son=i;t.take(g.offer[0])}g.boss.cd=g.boss.sx=99;g.p.inv=9;t.step(1/60)}ok(n>1&&son-ilk<=n&&ilk<84,'birden çok seviye gelirse ekranlar final başında art arda açılır ('+n+' seviye, '+(ilk/60).toFixed(1)+' sn)');
    // Can damlaları: eksik canı doldurur; can doluysa yalnızca biri saklanır ve can eksilince bir kez kullanılır
    const can5=Array.from({length:5},(_,i)=>({x:300+i*200,y:200,h:1}));
    g=yer(can5);adim(g,1.5);ok(g.p.hp===100&&g.cep===1&&!g.gems.length,'can doluyken gelen can damlaları haritada kalmaz, biri saklanır');
    g.p.hp=90;adim(g,.1);ok(g.p.hp===90&&g.cep===1,'saklanan damla az eksikte harcanmaz');g.p.hp=60;adim(g,.1);const c1=g.p.hp;adim(g,.5);ok(yakin(c1,75)&&yakin(g.p.hp,75)&&!g.cep,'can eksilince 15 can verir, bir kez kullanılır ('+g.p.hp+')');
+   g=yer(can5.slice(0,3),40);adim(g,1.5);ok(yakin(g.p.hp,100)&&g.cep===1,'biri saklanınca öbürleri eksik canı doldurur ('+g.p.hp+')');
    g=yer(can5.slice(0,2),20);ok(yakin(g.p.hp,70),'final öncesi can dolumu aynı');adim(g,1.5);ok(yakin(g.p.hp,100)&&!g.cep,'can eksikken gelen damlalar doğrudan doldurur ('+g.p.hp+')');
    g=yer([]);g.gems.push({x:g.p.x>750?100:1400,y:750,v:3});adim(g,1);ok(g.gems.some(q=>!q.m),'final sırasında düşen damla yerinde kalır, yürüyüp toplanır');
+   g=yer([{x:760,y:750,v:4,m:1}]);ok(!g.gems.some(q=>q.hiz)&&g.xp===4,'yakındayken çekilmeye başlamış damla tam değerinde kalır ('+g.xp+')');
+   {t.D={w:'civi',b:{},gen:1,hp:2000,name:'A',id:'',to:'',code:''};t.start('civi');const d=t.G;d.t=119.99;d.magN=99;d.gems=[{x:20,y:20,v:1},{x:1480,y:20,v:1}];t.step(1/60);if(!d.boss)t.step(1/60);adim(d,1.4);ok(d.boss&&!d.gems.length,'düelloda da harita temizlenir');t.D=null}
    t.start('civi');ok(!t.G.cep,'saklanan damla yeni run\'a geçmez')}
   // Yarı can: evre bir kez başlar, eski atışlar silinir, hamleler ara ara yinelenir
   G=gir({b:{zincir:2}});let n=0;G.F=[{x:1,y:1,vx:0,vy:0,t:9,d:1,r:5,boss:1}];const h=t.IMZA.zincir.f;t.IMZA.zincir.f=(...a)=>{n++;h(...a)};
