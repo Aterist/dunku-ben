@@ -208,17 +208,30 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 .akg{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 8px;font-size:13px;color:var(--soft);max-width:240px}
 .akg i{height:7px;border-radius:4px;background:var(--bg);overflow:hidden}.akg i::before{content:'';display:block;height:100%;width:var(--y);border-radius:4px;background:var(--ink)}
 </style>
-<div id="level" class="ov" hidden><div class="in">
+<style>
+/* Pencere: güç seçimi ve duraklatma, duran oyunun üstünde ortada açılır. Sığmazsa ekran değil pencere kayar. */
+.pen{display:flex;padding:14px;background:#0a1c2090;overflow:hidden}
+.pen>.in{margin:auto;width:100%;max-width:480px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;gap:12px;padding:16px 14px;background:#1a5652;border:3px solid #0a1c20;border-radius:20px 15px 22px 14px/15px 21px 14px 22px;box-shadow:0 8px 0 #0a1c2080;animation:pen .16s ease-out}
+@keyframes pen{from{opacity:0;transform:scale(.95)}}
+.pen h2{font-size:clamp(20px,6vw,26px);text-wrap:balance}#pAna{text-align:center}#pAna .ist{text-align:start}#pAna .chk{text-align:start;justify-content:center}
+.pen .row>*{flex-basis:120px}.pen .emin{color:#ff8f7d}.pen .bas2{display:flex;align-items:center;gap:14px}
+@media (max-height:520px) and (min-width:560px){.pen{padding:8px}.pen>.in{max-width:900px;gap:8px;padding:10px 14px}#picks{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#picks button{padding:10px}}
+</style>
+<div id="level" class="ov pen" hidden><div class="in">
  <h2 id="lvT"></h2><div class="cards" id="picks"></div>
  <label class="chk"><input type="checkbox" data-auto><span data-t>Bir daha sorma, en iyiyi seç</span></label>
  <button id="reroll" class="go"></button><small id="own"></small>
  <div id="lvI" class="ist"></div>
 </div></div>
 
-<div id="pause" class="ov" hidden><div class="in"><h2 data-t>Duraklatıldı</h2><small id="pOwn"></small>
+<div id="pause" class="ov pen" hidden><div class="in" id="pAna"><h2 data-t>Duraklatıldı</h2><small id="pOwn"></small>
+ <button id="resume" class="go" data-t>Devam et</button>
+ <div class="row"><button id="pAyB" data-t>Ayarlar</button><button id="pMenu"></button><button id="quit"></button></div>
  <label class="chk"><input type="checkbox" data-auto><span data-t>Seviye atlayınca sorma, en iyi gücü seç</span></label>
- <button id="resume" class="go" data-t>Devam et</button><button id="quit" class="go" data-t>Run'ı bırak</button>
- <div id="pI" class="ist"></div><div data-yazi></div></div></div>
+ <div id="pI" class="ist"></div></div>
+<div class="in" id="pAyar" hidden><div class="bas2"><button id="pGeri" class="tus yuvar" aria-label="Geri" data-ta><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M29 9L14 24l15 15" stroke-width="7"/></svg></button><h2 data-t>Ses ve ayarlar</h2></div>
+ <div class="row"><button data-es="muteB"></button><button data-es="musB"></button><button data-es="fxB"></button></div>
+ <div data-yazi></div><div id="pO" class="ist"></div></div></div>
 
 <style>
 #end{display:flex;padding:20px 16px;background:radial-gradient(ellipse 95% 60% at 50% 36%,#20655ffa,#123f3dfc);--son:var(--red)}
@@ -350,7 +363,7 @@ const EN={
  'Sana gelen meydan okuma':'Challenge you received','Bağlantıyı veya kodu yapıştır':'Paste the link or code',
  'Yüzünü çek':'Take your photo','Galeriden seç':'Pick from gallery','Fotoğrafı kaldır':'Remove photo','Yüzünü kareye sığdır':'Fit your face in the square','Kırpma alanı, sürükleyerek taşı':'Crop area, drag to move',
  'Yakınlaştır':'Zoom','Sen':'You','Bu ben olayım':'Make this me','Vazgeç':'Cancel','Karakterin sen ol. Fotoğrafın aslı hep bu cihazda kalır.':'Become the character. The original photo always stays on this device.','8-bit yüzün bağlantıyla gidiyor':'Your 8-bit face goes with the link','8-bit yüzün gitmiyor, eklemek için dokun':'Your 8-bit face is not sent, tap to add it',
- 'Bu resim açılamadı, başka bir tane dene.':'This picture could not be opened, try another one.','Kaydedilemedi, bu oturumda kullanılacak.':'Could not be saved, it will be used for this session.','Duraklatıldı':'Paused','Devam et':'Resume',"Run'ı bırak":'Abandon run','Aynı silahla tekrar':'Again with the same weapon','Silah değiştir':'Change weapon',
+ 'Bu resim açılamadı, başka bir tane dene.':'This picture could not be opened, try another one.','Kaydedilemedi, bu oturumda kullanılacak.':'Could not be saved, it will be used for this session.','Duraklatıldı':'Paused','Ayarlar':'Settings','Ana menü':'Main menu','Emin misin? Run biter':'Sure? This ends the run','Devam et':'Resume',"Run'ı bırak":'Abandon run','Aynı silahla tekrar':'Again with the same weapon','Silah değiştir':'Change weapon',
  'yükseltme yok':'no upgrades','Kopyalanacak metin':'Text to copy','Alttaki metne uzun basıp kopyala':'Long-press the text below to copy',
  "Dünkü Ben: build'imi yenebilir misin? ":"Yesterday's Me: can you beat my build? ",'Kopyalandı, arkadaşına yapıştır':'Copied, paste it to your friend',
  "Dünkü Ben: {0}, build'ini yendim (süre {1}).":"Yesterday's Me: {0}, I beat your build (time {1}).",' Skor {0}-{1}.':' Score {0}-{1}.',' Rövanş? ':' Rematch? ',
@@ -1141,7 +1154,7 @@ function levelUp(){
   `<button data-k="${k}"><b>${UP[k].n} ${lv(k)+1}</b><small>${UP[k].d}</small>${neYapti(k)}<small>${L('Rakip olursan: {0}.',UP[k].r)}</small>${dup(k)?'<span class="tag">'+L('Rakibinde de var, ona karşı %8 az hasar')+'</span>':''}</button>`).join('');
  $('reroll').textContent=L('Yeniden çek ({0})',G.rer);$('reroll').hidden=!G.rer;
  $('own').textContent=G.L===2&&S.hist.length<2?L('Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.'):L('Sende: {0}. En fazla 6 farklı yükseltme.',names(G.b));
- $('lvI').innerHTML=istYaz();$('level').hidden=false;$('level').scrollTop=0;G.lvAt=performance.now();autoUI();
+ $('lvI').innerHTML=istYaz();$('level').hidden=false;$('level').firstElementChild.scrollTop=0;G.lvAt=performance.now();autoUI();
 }
 $('picks').onclick=e=>{const b=e.target.closest('button');if(b&&performance.now()-G.lvAt>250)take(b.dataset.k)};
 $('reroll').onclick=()=>{if(G.rer>0){G.rer--;levelUp()}};
@@ -1207,7 +1220,7 @@ const adimVar=()=>{if(!history.state?.ek)adim('silah')}; // run sırasında geri
 function git(k){const h=history.state;goster(k);if(k){if(k!==h?.ek)adim(k)}
  else if(atla);else if(h?.biz){atla=1;clearTimeout(atlaS);atlaS=setTimeout(()=>atla=0,3000);history.back()}else if(h?.ek)try{history.replaceState(null,'')}catch{}}
 addEventListener('popstate',e=>{if(atla){atla--;if(mode!=='menu')adimVar();else if(ek)adim(ek);return}if(location.hash)return; // bağlantıyı fromHash alır
- if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause')adimVar();else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
+ if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause'){if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();adimVar()}else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
 $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){git(b.dataset.ac);$('geriB').focus({preventScroll:true})}});
 $('geriB').onclick=()=>{const k=ek;git('');document.querySelector(`[data-ac="${k}"]`)?.focus({preventScroll:true})};
 const denemeYaz=({n,t,can})=>!n?'':`<div class="pick dene">${can&&can<100?L('{0} deneme, en iyi: rakibin {1} canı kaldı',n,'<b>'+yuz(can)+'</b>'):can?L('{0} deneme, en iyi: finale ulaştın',n):L('{0} deneme, en iyi: {1} dayandın (final {2})',n,'<b>'+fmt(t)+'</b>',fmt(RUN))}</div>`;
@@ -1269,7 +1282,7 @@ $('code').oninput=()=>{const v=$('code').value,d=dec(v);if(d){adopt(d);$('code')
 const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){if(adopt(d))bare();else held=location.hash;menu('silah')}else if(!d&&location.hash&&mode==='menu')bare()}; // saklanamadıysa adres kalır, düello yenilemede yine sürer
 addEventListener('hashchange',fromHash);
 $('weps').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.w)};
-const labels=()=>{yaziUI();$('muteB').textContent=L(S.mute?'Sesi aç':'Sesi kapat');$('musB').textContent=L(S.mus===false?'Müziği aç':'Müziği kapat');$('fxB').textContent=L('Efekt sesi: {0}',L(['kısık','orta','yüksek'][S.fxv??1]))};
+const labels=()=>{yaziUI();$('muteB').textContent=L(S.mute?'Sesi aç':'Sesi kapat');$('musB').textContent=L(S.mus===false?'Müziği aç':'Müziği kapat');$('fxB').textContent=L('Efekt sesi: {0}',L(['kısık','orta','yüksek'][S.fxv??1]));for(const e of document.querySelectorAll('[data-es]'))e.textContent=$(e.dataset.es).textContent}; // data-es: duraklatmadaki ses tuşu, menüdeki eşinin yaptığını yapar
 $('muteB').onclick=()=>{S.mute=!S.mute;save();vol();labels()};
 $('musB').onclick=()=>{S.mus=S.mus===false;save();vol();labels()};
 $('fxB').onclick=()=>{S.fxv=((S.fxv??1)+1)%3;save();audio();vol();labels();sfx('kes',0)};
@@ -1277,15 +1290,21 @@ $('langB').onclick=()=>{S.lang=LANG==='en'?'tr':'en';save();setLang(S.lang);menu
 $('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];S.dene=deneme0();save();menu();$('resetB').textContent=L('Rakip sıfırlandı')};
 $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'öldü')} ${fmt(x.t)} | ${WEP[x.w].n} | ${names(x.b)} | ${x.vs?L('düello: {0}',x.vs):L('rakip nesil {0}',x.gen)}${x.k?L(' | öldüren: {0}',L(x.k)):''}`).join('\n');
  copy(s,$('copyB'),L('Kopyalandı'))};
-const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=WEP[G.w].n+' · '+names(G.b);$('pI').innerHTML=istYaz();autoUI();$('pause').hidden=false}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
-$('pauseB').onclick=pause;$('resume').onclick=pause;$('quit').onclick=()=>{G.quit=true;G.killer='bırakıldı';$('pause').hidden=true;finish(false)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
+const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=WEP[G.w].n+' · '+names(G.b);$('pI').innerHTML=istYaz();$('pO').innerHTML=istYaz([0,0,0]);autoUI();pAyar(false);$('pause').hidden=false;$('pAna').scrollTop=0}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
+// Duraklatmanın ayarları run'ı bozmadan aynı pencerede açılır. Run'ı bitiren iki tuş ikinci dokunuş ister; hemen ardından gelen dokunuş sayılmaz
+const BITIR={pMenu:'Ana menü',quit:"Run'ı bırak"};let bitK='',bitS=0;const bitSor=k=>{bitK=k;bitS=performance.now();for(const i in BITIR){$(i).textContent=L(i===k?'Emin misin? Run biter':BITIR[i]);$(i).classList.toggle('emin',i===k)}};
+const pAyar=v=>{$('pAyar').hidden=!v;$('pAna').hidden=v;bitSor('')},birak=()=>{G.quit=true;G.killer='bırakıldı';$('pause').hidden=true;finish(false)};
+$('pAyB').onclick=()=>{labels();pAyar(true);$('pGeri').focus({preventScroll:true})};$('pGeri').onclick=()=>{pAyar(false);$('pAyB').focus({preventScroll:true})};
+for(const e of document.querySelectorAll('[data-es]'))e.onclick=()=>$(e.dataset.es).click();
+for(const k in BITIR)$(k).onclick=()=>{if(bitK!==k)bitSor(k);else if(performance.now()-bitS>350){birak();if(k==='pMenu')don('')}};
+$('pauseB').onclick=pause;$('resume').onclick=pause;
+document.addEventListener('visibilitychange',()=>{dur=0;if(document.hidden&&mode==='play')pause()});
 
 // ---------- Girdi ----------
 const keys={},KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
 const rd=()=>{inp.x=(keys.r?1:0)-(keys.l?1:0);inp.y=(keys.d?1:0)-(keys.u?1:0)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
- if(e.code==='Escape'){if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
+ if(e.code==='Escape'){if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
 addEventListener('keyup',e=>{if(KM[e.code]){keys[KM[e.code]]=0;rd()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;rd()});
 const cv=$('c');let x=cv.getContext('2d'),joy=null;
@@ -1294,7 +1313,7 @@ cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;joy.c
 for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(joy&&e.pointerId===joy.id){joy=null;inp.x=inp.y=0}});
 
 // ---------- Çizim ----------
-let vw,vh,dpr,cap=2,slow=0;const size=()=>{dpr=Math.min(cap,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr};size();addEventListener('resize',size);
+let vw,vh,dpr,cap=2,slow=0,dur=0;const size=()=>{dur=0;dpr=Math.min(cap,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr};size();addEventListener('resize',size);
 const circ=(a,b,r)=>{x.beginPath();x.arc(a,b,Math.max(0,r),0,TAU)};
 // ---------- Mürekkep stili: lekeler bir kez çizilip saklanır (3 titreşim karesi), sahnede sadece resim basılır ----------
 const INK='#0a1c20',SKIN={n:INK,fl:'#ffffff',fz:'#cdeeff',po:'#3d6b1a',burn:'#7d3012',shock:'#e9ffb0'},SPR={};
@@ -1582,9 +1601,10 @@ let last=0,acc=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  // telefon yetişemezse çözünürlüğü kademeli düşür
  if(mode==='play'&&dt>0){slow=clamp(slow+(dt>.026?1:-.5),0,90);if(slow>=90&&cap>1){cap-=.5;slow=0;size()}}
- if(mode==='play'){acc+=dt;while(acc>=1/60&&mode==='play'){step(1/60);acc-=1/60}}
+ if(mode==='play'){dur=0;acc+=dt;while(acc>=1/60&&mode==='play'){step(1/60);acc-=1/60}}
  else if(mode==='end'&&G.gibs.length+G.parts.length){const q=dt*.55;gibTick(q);for(const e of G.parts)flow(e,q);G.parts=G.parts.filter(e=>e.t>0);G.shake-=dt} // son darbe ağır çekimde dağılır
- if(G&&mode!=='menu')try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
+ dur=mode==='level'||mode==='pause'?dur+1:0; // pencerenin arkasında son kare durur: sarsıntı ve kıvılcım titremesin, pil harcanmasın
+ if(G&&mode!=='menu'&&dur<3)try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();

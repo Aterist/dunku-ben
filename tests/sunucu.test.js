@@ -260,7 +260,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const B = await ac(bag);ok(/Yenilirsen Gercek sıralamada bir galibiyet alır/.test(B.$('rival').textContent), 'düelloyu açan kişi sonucun gideceğini görür');
     await oyna(B, 'suru');ok(giden.length === once, 'final gelmeden ölmek gönderilmez');
     B.__t.start('civi');const G = B.__t.G;while (!G.boss) { G.p.hp = G.p.max;if (B.__t.mode === 'level') B.__t.take(G.offer[0]);else B.__t.step(1 / 60); }
-    B.$('quit').click();await dur();ok(giden.length === once, 'finalde run\'ı bırakmak gönderilmez');
+    B.$('quit').click();await new Promise((r) => setTimeout(r, 400));B.$('quit').click();await dur();ok(G.over && G.quit && giden.length === once, 'finalde run\'ı bırakmak gönderilmez');
     await oyna(B, true);ok(giden.length === once, 'finali kazanmak gönderilmez');
     await oyna(B, false);ok(say() === 1 && giden.length === once + 1, 'finalde yenilince bağlantıyı gönderene bir galibiyet yazılır');
     const g = JSON.parse(giden.at(-1).o.body);
