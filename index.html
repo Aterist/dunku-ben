@@ -694,7 +694,7 @@ function kill(e,src){
  gore(e,src);
  if(e.visit){burst(e.x,e.y,'#ff6552',18);G.wound=true;endVisit();G.p.hp=Math.min(G.p.max,G.p.hp+30);G.gems.push({x:e.x,y:e.y,v:Math.ceil(G.need*.8)});soyle('yara',.6);banner(L('Yaraladın! Finale eksik canla gelecek'));snd(500,.4,'triangle',.08,1000);return}
  if(e.boss){burst(e.x,e.y,'#ff6552',24);return finish(true)}
- G.gems.push({x:e.x,y:e.y,v:e.xp,h:R()<.012*(1+KOL.damla*G.kol)});G.st=Math.min(30,G.st+1);
+ G.gems.push({x:clamp(e.x,0,W),y:clamp(e.y,0,W),v:e.xp,h:R()<.012*(1+KOL.damla*G.kol)});G.st=Math.min(30,G.st+1);
  if(e.k==='bolu')for(let i=0;i<3;i++)spawn('yavru',false,{x:e.x+Math.cos(i*2.1)*14,y:e.y+Math.sin(i*2.1)*14});
  if(e.k==='fitil')G.boom.push({x:e.x,y:e.y,r:72,d:30/(1+.05*(G.L-1)),t:.07,src:'cevre',foe:e.fu>0?e.d:0});
  if(lv('girdap')&&++G.vk>=24-5*lv('girdap')){G.vk=0;G.vor.push({x:e.x,y:e.y,r:150,t:1.1});sfx('girdap',.4)}
@@ -924,6 +924,7 @@ function step(dt){
   if(d<20){g.got=1;if(g.h)p.hp=Math.min(p.max,p.hp+15);G.xp+=g.v*G.xm*(g.far?MAG.val:1);G.cmb=G.t-(G.cmbT||-9)<.35?Math.min(12,(G.cmb||0)+1):0;G.cmbT=G.t;if(!g.far)sfx('xp',.04,G.cmb)}}
  G.gems=G.gems.filter(g=>!g.got);
  for(const k of ['E'])G[k]=G[k].filter(e=>!e.dead);
+ for(const e of G.E)if(!e.boss){e.x=clamp(e.x,e.r,W-e.r);e.y=clamp(e.y,e.r,W-e.r)} // geri çekilen, savrulan ya da itilen yaratık da oyuncu gibi haritada kalır (rakip kendi sınırını bossAI içinde tutar)
  for(const k of ['B','F'])G[k]=G[k].filter(e=>e.life>0);
  for(const k of ['fire','bolts','parts']){if(k!=='fire')for(const e of G[k])flow(e,dt);G[k]=G[k].filter(e=>e.t>0)}
  if(G.xp>=G.need){G.xp-=G.need;G.L++;G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);levelUp()}
