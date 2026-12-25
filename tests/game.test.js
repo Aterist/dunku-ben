@@ -296,7 +296,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   for(const k of Object.keys(t.FOE))for(const [x,y] of yer)for(const iri of [false,true]){const G=kur(),ic=q=>q<200?q+110:q>W-200?q-110:q;G.p.x=ic(x);G.p.y=ic(y);t.spawn(k,iri,{x,y});for(let i=0;i<150;i++){adim(G);kovala++}}
   for(const k of Object.keys(t.FOE))for(const [x,y] of yer){const G=kur(),ic=q=>q<200?q+20:q>W-200?q-20:q;G.p.x=ic(x);G.p.y=ic(y);G.b.kalkan=1;G.sh=true;t.spawn(k,true,{x,y});const e=G.E[0],x0=e.x,y0=e.y;t.hurt(5,'Yürüyen');if(Math.hypot(e.x-x0,e.y-y0)>40)savrul++;adim(G);
    const g=kur();g.p.x=ic(x);g.p.y=ic(y);g.b.kalkan=1;g.sh=true;t.spawn(k,false,{x,y});g.E[0].hp=1;t.hurt(5,'Yürüyen');for(const m of g.gems){vurus++;if(dis(m,0)>0)damla++}}
-  ok(kovala>10000&&savrul===48&&!Object.keys(kotu).length,'hiçbir yaratık haritanın dışına çıkmaz '+JSON.stringify(kotu));ok(vurus>=48&&!damla,'kenarda ölenin damlası haritanın içine düşer ('+damla+'/'+vurus+' dışarıda)');
+  ok(kovala>10000&&savrul===Object.keys(t.FOE).length*yer.length&&!Object.keys(kotu).length,'hiçbir yaratık haritanın dışına çıkmaz '+JSON.stringify(kotu));ok(vurus>=savrul&&!damla,'kenarda ölenin damlası haritanın içine düşer ('+damla+'/'+vurus+' dışarıda)');
   // Köşeye sıkışan yaratık donmaz: duvar boyunca kaçar
   {const G=kur();G.p.x=150;G.p.y=700;t.spawn('tukur',false,{x:14,y:750});const e=G.E[0];for(let i=0;i<90;i++)adim(G);ok(e.y>765&&e.x===e.r,'duvara dayanan Tükürücü duvar boyunca kaymaya devam eder ('+Math.round(e.y-750)+' px)')}}
  // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
