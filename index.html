@@ -34,7 +34,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #bossbar div{height:12px;background:var(--deep);border-radius:6px;overflow:hidden;margin-top:3px}
 #bossbar i{display:block;height:100%;background:var(--red)}
 #alt{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
-#soz{max-width:min(100%,440px);background:#0a1c20b3;border-radius:10px;padding:6px 12px;font-size:17px;line-height:1.3;text-align:center;text-shadow:0 1px 3px #0a1c20}#soz b,#eQ b{color:#ff9b80;font-weight:600}
+/* Altyazı kutu değil, mürekkep sürtmesi: ortası koyu, uçları dağılır. Rengi konuşan verir: dünkü sen mercan, Yabancı solmuş, arkadaşın gölgesi kehribar. */
+#soz{max-width:min(100%,460px);background:linear-gradient(90deg,#0a1c2000,#0a1c20e0 14%,#0a1c20e0 86%,#0a1c2000);padding:7px 30px;font-size:17px;line-height:1.3;text-align:center;text-shadow:0 1px 3px #0a1c20}
+#soz,#eQ{--ad:#ff9b80;color:#ffe9e1}#soz b,#eQ b{color:var(--ad);font-weight:600}
+#soz[data-kim=yab],#eQ[data-kim=yab]{--ad:#a9c9c4;color:#e3eeea}#soz[data-kim=dost],#eQ[data-kim=dost]{--ad:#ffc46b;color:#fff0d6}
 #chips{width:100%;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:13px}
 #chips span{background:#0d312fcc;border-radius:6px;padding:3px 8px}
 #chips .got{flex-basis:100%;background:none;text-align:center;font-size:18px;font-weight:600;color:var(--gem);text-shadow:0 1px 3px #0a1c20,0 0 10px #0a1c20}
@@ -338,7 +341,7 @@ const EN={
  'İpuçlarını oyunda tekrar göster':'Show the in-game tips again',"Tamam, sıradaki run'da görünecek":'Done, they will show in your next run',"Geçmiş run'ların":'Your past runs','Ses ve ayarlar':'Sound and settings',
  'Parmağını basılı tut ve sürükle. Ateş otomatik.':'Press and drag to move. Firing is automatic.','WASD veya oklarla yürü. Ateş otomatik.':'Move with WASD or arrows. Firing is automatic.','Damlaları topla, seviye atla.':'Collect the drops to level up.','Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.':'Stand in the green ring for 2.5 seconds: all XP on the ground is yours.',
  'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.':'This is your rival. Wound it now and it starts the final hurt.',"Onu yen, sıradaki rakibin bu build'in olsun.":'Beat it and this build becomes your next rival.','Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.':'Every pick cuts both ways: if you win, your rival gets this power too.','Kim kimi yener: {0}':'Who beats whom: {0}','Bu rakibe karşı güçlü':'Strong against this rival','Bu rakibe karşı zayıf':'Weak against this rival',' Karşılığı: {0}.':' Its counter: {0}.','Düellodan çık, normal oyna':'Leave the duel, play normally',
- 'Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
+ '{0} (gölge)':'{0} (shadow)','Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
  'Bu senin kendi bağlantın':'This is your own link','Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.':'To send you their own build, your friend has to beat yours and tap "Send rematch" at the end. You can still play against yourself.',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
  'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
@@ -664,7 +667,7 @@ function start(w){
  lastW=w;audio();MU.next=0;MU.bpm=104;MU.step=0;
  G={w,b:{},duel:!!D,run:D?120:RUN,xm:D?2.6:1,rv:D||S.rival,t:0,L:1,xp:0,need:5,p:{x:W/2,y:W/2,r:13,hp:100,max:100,inv:0,po:0,slow:0,still:0,fx:1,fy:0},
   E:[],B:[],F:[],gems:[],fire:[],zone:[],rings:[],fr:[],parts:[],bolts:[],boom:[],cd:.4,ang:0,spawn:1,hits:0,rer:2,kills:0,
-  ar:D?'meydan':S.ar||'meydan',mines:[],vor:[],sky:[],path:[],st:0,shT:0,vk:0,gibs:[],dmg:{},boss:null,bossT:0,raw:0,shake:0,trail:0,ban:'',banT:0,over:false,id:0};
+  ar:D?'meydan':S.ar||'meydan',mines:[],vor:[],sky:[],path:[],st:0,shT:0,vk:0,gibs:[],dmg:{},boss:null,bossT:0,raw:0,yara:0,kol:0,shake:0,trail:0,ban:'',banT:0,over:false,id:0};
  for(const s of ['menu','end','level','pause'])$(s).hidden=true;
  $('hud').hidden=false;$('bossbar').hidden=true;mode='play';layout();banner(G.ar==='meydan'?L('Hayatta kal'):ARENA[G.ar].n);chips();
 }
@@ -725,11 +728,11 @@ function resist(){ // rakip, kendisinde olan yükseltmelere alışık
 
 function hit(e,d,src,proc=true){
  if(e.dead)return;
- d*=(1+.05*(G.L-1))*(1+lv('cam')*.55*(1-G.p.hp/G.p.max));
+ const des=1+KOL.hasar*G.kol;d*=des*(1+.05*(G.L-1))*(1+lv('cam')*.55*(1-G.p.hp/G.p.max));
  if(proc&&lv('kumar')){if(R()<.08+.06*lv('kumar')){d*=3;burst(e.x,e.y,'#ffe066',5)}else d*=.94}
  if(e.fz>0&&lv('kirilma')){d*=1.4+.6*lv('kirilma');if(proc){burst(e.x,e.y,'#cdeeff',3);mark(e,'kir')}}
  if(src!=='zehir')mark(e,src==='silah'||src==='ikiz'?{civi:'del',sacma:'del',testere:'kes',dalga:'dalga',mayin:'yan'}[G.w]:{sekme:'kes',zincir:'sok',iz:'yan',patlama:'yan',cevre:'yan',diken:'del',girdap:'dalga',kalkan:'dalga'}[src],(src==='silah'||src==='ikiz')&&G.w==='sacma'&&V()<.6);
- if(e.boss){if(!e.visit)G.raw+=d;const v=vs(G.w,G.rv.w);d*=(1-resist())*(v>0?EDGE.up:v<0?EDGE.down:1);if(src==='silah'||src==='ikiz')d*={civi:1.05,sacma:1,testere:1.35,dalga:1.35,mayin:1.2}[G.w];if(e.shield>0)d*=.3}
+ if(e.boss){if(!e.visit)G.raw+=d/des;const v=vs(G.w,G.rv.w);d*=(1-resist())*(v>0?EDGE.up:v<0?EDGE.down:1);if(src==='silah'||src==='ikiz')d*={civi:1.05,sacma:1,testere:1.35,dalga:1.35,mayin:1.2}[G.w];if(e.shield>0)d*=.3}
  d=Math.min(d,e.hp);e.hp-=d;if(e.boss&&rl('diken')){e.dk=(e.dk||0)+d;if(e.dk>e.max*.09){e.dk=0;const n=8+2*rl('diken');for(let i=0;i<n;i++)foeShot(e.x,e.y,i*TAU/n,200,9,1.7,1,0,5)}}e.fl=.08;G.dmg[src]=(G.dmg[src]||0)+d;
  if(proc){
   if(lv('zehir')){if(!(e.po>0))sfx('zehir',.3);e.po=Math.min(6*lv('zehir'),(e.po||0)+lv('zehir'));e.pt=3}
@@ -747,7 +750,7 @@ function kill(e,src){
  gore(e,src);
  if(e.visit){burst(e.x,e.y,'#ff6552',18);G.wound=true;endVisit();G.p.hp=Math.min(G.p.max,G.p.hp+30);G.gems.push({x:e.x,y:e.y,v:Math.ceil(G.need*.8)});soyle('yara',.6);banner(L('Yaraladın! Finale eksik canla gelecek'));snd(500,.4,'triangle',.08,1000);return}
  if(e.boss){burst(e.x,e.y,'#ff6552',24);return finish(true)}
- G.gems.push({x:clamp(e.x,0,W),y:clamp(e.y,0,W),v:e.xp,h:R()<.012});G.st=Math.min(30,G.st+1);
+ G.gems.push({x:clamp(e.x,0,W),y:clamp(e.y,0,W),v:e.xp,h:R()<.012*(1+KOL.damla*G.kol)});G.st=Math.min(30,G.st+1);
  if(e.k==='bolu')for(let i=0;i<3;i++)spawn('yavru',false,{x:e.x+Math.cos(i*2.1)*14,y:e.y+Math.sin(i*2.1)*14});
  if(e.k==='fitil')G.boom.push({x:e.x,y:e.y,r:72,d:30/(1+.05*(G.L-1)),t:.07,src:'cevre',foe:e.fu>0?e.d:0});
  if(lv('girdap')&&++G.vk>=24-5*lv('girdap')){G.vk=0;G.vor.push({x:e.x,y:e.y,r:150,t:1.1});sfx('girdap',.4)}
@@ -764,7 +767,7 @@ function hurt(d,who,boss){
  if(boss){const v=vs(G.w,G.rv.w);d*=(G.vis?VIS.dmg:1)*.75*(1+Math.min(.5,G.rv.gen*.05))*(v>0?EDGE.upTaken:v<0?EDGE.downTaken:1);if(p.slow>0&&rl('kirilma'))d*=1+.2*rl('kirilma');
   if(rl('zehir'))p.po=1.5+rl('zehir');if(rl('buz'))p.slow=.7+.4*rl('buz');
   if(rl('vampir')&&G.boss)G.boss.hp=Math.min(G.boss.max,G.boss.hp+G.boss.max*.012*rl('vampir'))}
- p.hp-=d;p.inv=.45;G.shake=.25;{const a=G.E.length?Math.atan2(p.y-(near(p,200)||p).y,p.x-(near(p,200)||p).x):V()*TAU;for(let i=0;i<11;i++){const q=a+(V()-.5)*1.5,v=60+V()*230;G.parts.push({x:p.x,y:p.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.3+V()*.25,c:BLOOD,drip:1})}stain(p.x,p.y,a,BLOOD,.3,4)}sfx('acı',.12);const k=KIND[who];if(k==='zehir')sfx('zehir',.3);else if(k)mark(p,k);
+ if(!boss)G.yara+=d/p.max;p.hp-=d;p.inv=.45;G.shake=.25;{const a=G.E.length?Math.atan2(p.y-(near(p,200)||p).y,p.x-(near(p,200)||p).x):V()*TAU;for(let i=0;i<11;i++){const q=a+(V()-.5)*1.5,v=60+V()*230;G.parts.push({x:p.x,y:p.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.3+V()*.25,c:BLOOD,drip:1})}stain(p.x,p.y,a,BLOOD,.3,4)}sfx('acı',.12);const k=KIND[who];if(k==='zehir')sfx('zehir',.3);else if(k)mark(p,k);
  if(p.hp<=0){G.killer=who;for(let i=0;i<26;i++){const q=V()*TAU,v=60+V()*280;G.parts.push({x:p.x,y:p.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.4+V()*.5,c:BLOOD,drip:1})}for(let i=0;i<6;i++)stain(p.x,p.y,i*TAU/6,BLOOD,.45,5);return finish(false)}
  if(lv('diken')){const n=8+4*lv('diken');for(let i=0;i<n;i++){const a=i*TAU/n;G.B.push({x:p.x,y:p.y,vx:Math.cos(a)*430,vy:Math.sin(a)*430,d:16+9*lv('diken'),life:.5,r:5,b:0,last:null,src:'diken',pr:1})}}
 }
@@ -894,8 +897,9 @@ const SOZ={
   yab:['Sürü kimseye acımaz. Kalk, bir daha dene.'],
   dost:['Daha tanışamadık bile. Bir daha gel.']},
  silah:['Bu silahla mı geldin? Cesurmuşsun.','Aynı silah, aynı eller. O zaman hızlı olan kazansın.','Bana karşı silah seçmişsin. Ben de öyle yapardım.']}; // zayıf, aynı, güçlü (vs + 1)
-let sozT='';const altyazi=()=>{const m=mode!=='end'&&G.soz?G.soz.m:'';if(m===sozT)return;sozT=m;const e=$('soz');e.hidden=!m;if(m){e.firstElementChild.textContent=who()+':';e.lastElementChild.textContent=m}};
+let sozT='';const altyazi=()=>{const m=mode!=='end'&&G.soz?G.soz.m:'';if(m===sozT)return;sozT=m;const e=$('soz');e.hidden=!m;if(m){e.dataset.kim=kim();e.firstElementChild.textContent=soyler()+':';e.lastElementChild.textContent=m}};
 const kim=()=>G.duel&&!G.rv.own?'dost':G.rv.gen?'ben':'yab';
+const soyler=()=>kim()==='dost'?L('{0} (gölge)',who()):who(); // konuşan arkadaşın kendisi değil, gölgesi
 function replik(k){if(!S.soz||typeof S.soz!=='object')S.soz={};const w=kim(),a=k+'.'+w,l=SOZ[k][w],n=S.soz[a]>=0?S.soz[a]|0:0;S.soz[a]=(n+1)%60;save();
  if(k==='final'&&w==='ben')return L(n%2?SOZ.silah[vs(G.w,G.rv.w)+1]:l[(n>>1)%l.length]); // bir genel söz, bir silah sözü
  return L(l[n%l.length],who())}
@@ -921,7 +925,7 @@ function tip(k){if(S.tips[k]||!TIPS[k])return;S.tips[k]=1;G.tq=G.tq||[];if(k==='
 function tipTick(dt){const p=G.p;if(G.t>.4)tip('yuru');if(!S.tips.damla&&G.t>4&&G.gems.length>1)tip('damla');if(p.hp<p.max-1&&G.t>1)tip('can');if(G.mag&&!G.boss)tip('halka');if(G.vis)tip('yokla');if(G.boss)tip('final');
  G.tt=(G.tt||0)-dt;if(G.tt<=0){const k=G.tq&&G.tq.shift(),t=k?TIPS[k]:'';if(k){G.tip=L(typeof t==='function'?t():t);G.tt=4.2;save()}else G.tip='';G.tk=k}}
 function step(dt){
- const p=G.p;G.t+=dt;p.inv-=dt;p.slow-=dt;G.shake-=dt;G.banT-=dt;tipTick(dt);sozTick(dt);
+ const p=G.p;G.t+=dt;p.inv-=dt;p.slow-=dt;G.shake-=dt;G.banT-=dt;tipTick(dt);destek(dt);sozTick(dt);
  // oyuncu
  const il=Math.hypot(inp.x,inp.y),mv=il>.15,sp=178*(p.slow>0?.62:1)*mud(p);
  if(mv){const s=Math.min(1,il)/il;p.x=clamp(p.x+inp.x*s*sp*dt,p.r,W-p.r);p.y=clamp(p.y+inp.y*s*sp*dt,p.r,W-p.r);p.fx=inp.x/il;p.fy=inp.y/il;p.still=0}else p.still+=dt;
@@ -994,6 +998,17 @@ function visit(dt){
 }
 function endVisit(){G.vis=null;G.zone=[];G.fr=[];G.F=G.F.filter(f=>!f.boss);$('bossbar').hidden=true}
 
+// ---------- Destek: zorlanan oyuncuya sezdirmeden yardım. Yalnızca ekler, kimseden bir şey almaz; G.kol 0 iken oyun desteksiz hâliyle birebir aynıdır ----------
+// Üç işaret: sürünün son saniyelerde aldığı can (yara), azalmış can, birbirini de silahı da desteklemeyen güçler. Biri yeter, birlikteyken destek büyür.
+// Rakibin verdiği hasar yara sayılmaz ama azalttığı can sayılır. Destek finale girerken donar: finalde zorlanmak desteği artırmaz.
+const KOL={omur:20,yara:[.3,.7],can:[.45,.15],uyumsuz:[.4,1],ek:.3,damla:2,hasar:.15,teklif:2}; // yaranın yarı ömrü (sn); desteğin başladığı ve tam olduğu yara (azami canın payı), kalan can ve uyumsuz güç payı; uyumsuzluğun en çok ekleyeceği destek; tam destekte can damlası olasılığına, hasara ve uyumlu teklif ağırlığına eklenen kat
+// Birbirini büyüten güçler. Silaha uyanlar AUTO.wep'te.
+const UYUM=['zehir salgin','zehir cok','zehir sekme','zehir hirs','zehir ikiz','buz kirilma','buz cok','buz ikiz','buz iz','kirilma kumar','zincir cok','zincir sekme','zincir hirs','zincir sabit','patlama girdap','patlama salgin','patlama hirs','patlama vampir','girdap salgin','girdap iz','girdap vampir','cam diken','cam kumar','kalkan hirs','kalkan sabit','diken kalkan','kumar cok','ikiz kumar'].map(q=>q.split(' '));
+const uyar=k=>(AUTO.wep[G.w]||[]).includes(k)||UYUM.some(([a,b])=>a===k&&lv(b)||b===k&&lv(a));
+function destek(dt){if(G.boss)return;G.yara*=Math.pow(.5,dt/KOL.omur);
+ const p=G.p,own=Object.keys(G.b),oran=(v,[a,b])=>clamp((v-a)/(b-a),0,1);
+ G.kol=Math.min(1,Math.max(oran(G.yara,KOL.yara),oran(p.hp/p.max,KOL.can))+(own.length<3?0:KOL.ek*oran(own.filter(k=>!uyar(k)).length/own.length,KOL.uyumsuz)))}
+
 // ---------- Çekim noktası: içinde dayanırsan yerdeki bütün XP sana akar ----------
 const MAG={at:[55,120,195,255],duel:[35,80],life:16,hold:2.5,r:62,val:.6}; // çıkış saniyeleri, kalma süresi, içinde durma süresi, yarıçap, XP değeri
 function magnet(dt){
@@ -1011,14 +1026,14 @@ function magnet(dt){
 // Kırmızı uyarı: rakibinde olan bir gücü ilk kez almak ona vurduğun hasarı düşürür (resist). Güç sende zaten varsa ceza da işlemiştir, büyütmek artırmaz.
 const dup=k=>G.rv.b[k]&&!lv(k);
 const offer=()=>{const own=Object.keys(G.b),a=Object.keys(UP).filter(k=>lv(k)<3&&(lv(k)||own.length<6)&&(!UP[k].need||lv(UP[k].need)));
- const pull=a=>{const w=a.map(k=>lv(k)||(UP[k].need)?1.8:1);let q=R()*w.reduce((x,y)=>x+y,0),i=0;while(i<a.length-1&&(q-=w[i])>0)i++;return a.splice(i,1)[0]}; // 18 yükseltme arasında build kurulabilsin diye sahip oldukların biraz daha sık çıkar
+ const pull=a=>{const w=a.map(k=>(lv(k)||UP[k].need?1.8:1)*(S.auto&&G.kol&&!dup(k)&&uyar(k)?1+KOL.teklif*G.kol:1));let q=R()*w.reduce((x,y)=>x+y,0),i=0;while(i<a.length-1&&(q-=w[i])>0)i++;return a.splice(i,1)[0]}; // 18 yükseltme arasında build kurulabilsin diye sahip oldukların biraz daha sık çıkar
  const o=[];while(o.length<3&&a.length)o.push(pull(a));
  const f=a.filter(k=>!dup(k));if(f.length&&o.every(dup))o[2]=pull(f);return o}; // üçü birden kırmızı çıkmaz: sonuncunun yerine kırmızısız biri çekilir
 // Otomatik seçim: "bir daha sorma" açıkken teklifin en iyisi sorulmadan alınır. Zar atmaz, yeniden çekmez.
-// Sıra: silaha uyan güçler, sonra genel sıra. Elindekini büyütmek öne, rakibinde de olan geriye alınır (rakip son kazanan build'in: build'ler tekrar etmesin).
+// Kırmızı uyarılı güç, kırmızısız seçenek varken hiç alınmaz (rakip son kazanan build'in: build'ler de tekrar etmez). Sıra: silaha uyan güçler, sonra genel sıra; elindekini büyütmek öne alınır.
 const AUTO={wep:{civi:['cok','sekme'],sacma:['cok','patlama'],testere:['cok','zincir'],dalga:['cok','zehir'],mayin:['cok','patlama']},
- all:['zincir','zehir','salgin','patlama','cok','kalkan','buz','cam','ikiz','girdap','sekme','diken','hirs','kirilma','kumar','iz','vampir','sabit'],own:1.5,rival:2.5};
-function best(o){const q=[...new Set([...(AUTO.wep[G.w]||[]),...AUTO.all])],pt=k=>{const i=q.indexOf(k);return(i<0?q.length/2:i)+(G.rv.b[k]?AUTO.rival:0)-(lv(k)?AUTO.own:0)};return o.reduce((a,k)=>pt(k)<pt(a)?k:a)}
+ all:['zincir','zehir','salgin','patlama','cok','kalkan','buz','cam','ikiz','girdap','sekme','diken','hirs','kirilma','kumar','iz','vampir','sabit'],own:1.5};
+function best(o){const q=[...new Set([...(AUTO.wep[G.w]||[]),...AUTO.all])],pt=k=>{const i=q.indexOf(k);return(i<0?q.length/2:i)-(lv(k)?AUTO.own:0)},t=o.filter(k=>!dup(k));return(t.length?t:o).reduce((a,k)=>pt(k)<pt(a)?k:a)}
 function autoTake(){const k=best(G.offer);if(!G.got)G.gotL=[];if(k==='can')G.got=L('Nefes al');else{G.gotL=[...G.gotL,UP[k].n+' '+(lv(k)+1)].slice(-3);G.got=L('{0} alındı',G.gotL.join(', '))}G.gotT=G.t+2.5;tip('oto');take(k)}
 function setAuto(v){S.auto=v;save();autoUI();if(!v&&G){if(G.tq)G.tq=G.tq.filter(q=>q!=='oto');if(G.tk==='oto')G.tt=0}if(v&&mode==='level')autoTake()}
 const autoUI=()=>{for(const e of document.querySelectorAll('[data-auto]'))e.checked=!!S.auto};
@@ -1051,7 +1066,7 @@ function finish(win){
  sfx(win?'zafer':'yenilgi',0);
  const tot=Object.values(G.dmg).reduce((a,b)=>a+b,0)||1,top=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,4);
  $('eT').textContent=L(win?(G.duel?(old.own?'Dünkü seni yendin.':'{0} yenildi.'):'Kazandın'):G.quit?'Run bırakıldı':G.boss?'Rakibin kazandı':'Sürü seni yedi',old.name);
- $('eQ').hidden=!!G.quit;if(!G.quit){$('eQ').firstElementChild.textContent=who()+':';$('eQ').lastElementChild.textContent=replik(win?'kazan':G.boss||G.vis?'kaybet':'suru')}
+ $('eQ').hidden=!!G.quit;if(!G.quit){$('eQ').dataset.kim=kim();$('eQ').firstElementChild.textContent=soyler()+':';$('eQ').lastElementChild.textContent=replik(win?'kazan':G.boss||G.vis?'kaybet':'suru')}
  const yuz=n=>LANG==='en'?n+'%':'%'+n,kut=win?[[L('Dövüş süresi'),L('{0} sn',Math.round(ft))]]:[[L('Süre'),fmt(G.t)]];kut.push([L('Seviye'),G.L]);
  if(win&&fo)kut.push([L('{0} ile skor',esc(old.name)),fo.me+' - '+fo.them]);if(!win&&!G.quit){kut.push([L('Seni öldüren'),L(G.killer)]);if(G.boss)kut.push([L('Rakibin kalan canı'),yuz(Math.ceil(G.boss.hp/G.boss.max*100))])}
  $('end').dataset.son=win?'kazan':G.quit?'birak':G.boss?'rakip':'suru';
@@ -1367,6 +1382,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},set S(v){S=v},get mode(){return mode},draw,best,AUTO,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},set S(v){S=v},get mode(){return mode},draw,best,offer,uyar,AUTO,KOL,UYUM,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
