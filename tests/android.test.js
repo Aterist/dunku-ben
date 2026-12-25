@@ -16,7 +16,7 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
  const APK='https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk';
  ok(dis.filter(h=>h!=='github.com').every(h=>[site,sira,yazi].includes(h)),'oyun uygulamanın tanımadığı bir adrese gitmiyor: '+dis.join(', '));
  ok((html.match(/github\.com/g)||[]).length===1&&html.includes(`<a id="apkB" class="tus yuvar" href="${APK}"`),"tek GitHub adresi menüdeki APK tuşunda ve son sürümü gösteriyor");
- ok(oku('.github','workflows','apk.yml').includes(APK.split('/').pop()),'tuşun indirdiği dosya yayınlananla aynı adda');
+ ok(oku('.github','workflows','apk.yml').includes('android/cikti/'+APK.split('/').pop()),'tuşun indirdiği dosya yayınlananla aynı adda');
  ok(/get ac\(\)\{return ac\}/.test(html),'uygulama arka planda sesi durdurabiliyor (__t.ac)');
  console.log('Yazı tipleri uygulamanın içinde');
  const ist=/fonts\.googleapis\.com\/css2\?([^"]*)"/.exec(html)[1].split('&').filter(p=>p.startsWith('family=')).map(p=>p.slice(7).split(':wght@'));
