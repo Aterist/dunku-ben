@@ -25,6 +25,10 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['34', '36'] # 36'da yalnızca sıralama denenir: telefonlardaki daha yeni tarayıcıya yakın
     env:
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
@@ -37,7 +41,7 @@ jobs:
         with:
           node-version: 22
       - name: Android SDK
-        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" > /dev/null
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
       - name: Geçici anahtarla derle
         env:
           DENEME: 1
@@ -54,7 +58,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           mkdir -p "$ANDROID_AVD_HOME"; df -h /
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n telefon -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n telefon -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6 --force
           nohup "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-front emulated -camera-back emulated > "$RUNNER_TEMP/emulator.txt" 2>&1 &
           PID=$!
           for i in $(seq 150); do
@@ -64,11 +68,13 @@ jobs:
           done
           tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1
       - name: Dene
+        env:
+          YALNIZ_SIRALAMA: ${{ matrix.api != '34' && '1' || '' }}
         run: PATH="$ANDROID_HOME/platform-tools:$PATH" node android/deneme.mjs android/cikti/Dunku-Ben-Deneme-hata.apk "$RUNNER_TEMP/ekran"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: apk-deneme
+          name: apk-deneme-${{ matrix.api }}
           path: |
             android/cikti/Dunku-Ben-Deneme.apk
             ${{ runner.temp }}/ekran

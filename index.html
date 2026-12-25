@@ -125,7 +125,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
   <div id="foes"></div>
  </div>
  <details class="fold" id="topD"><summary data-t>Düello sıralaması</summary>
-  <small data-t>Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Aynı kişi bir kez sayılır. Seninle aynı internetten yenilen, elle onaylanana kadar sayılmaz.</small>
+  <small data-t>Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Listedeyken dünkü halini yenersen o da sayılır. Her kişi, sen de, bir kez sayılır.</small>
   <div id="topL"></div><small id="topMe" role="status"></small>
   <div><small id="topOk" data-t>Takma adın ve düello galibiyetlerin herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.</small>
    <label for="topN" style="display:block;margin:12px 0 4px" data-t>Listede görünecek takma ad</label><input id="topN" maxlength="12" autocomplete="off" placeholder="Takma adın" data-tp>
@@ -286,12 +286,12 @@ const EN={
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
  'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
  'Bir daha sorma, en iyiyi seç':"Don't ask again, pick the best",'Seviye atlayınca sorma, en iyi gücü seç':"Don't ask on level up, pick the best power",'{0} alındı':'Got {0}','Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.':'Your powers are picked for you. Pause the game to turn this off.',
- 'Düello sıralaması':'Duel leaderboard',"Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Aynı kişi bir kez sayılır. Seninle aynı internetten yenilen, elle onaylanana kadar sayılmaz.":'When someone opens your link and loses the final to your build, you get a win. The same person counts once. Someone who loses on the same internet as you does not count until approved by hand.',
+ 'Düello sıralaması':'Duel leaderboard',"Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Listedeyken dünkü halini yenersen o da sayılır. Her kişi, sen de, bir kez sayılır.":'When someone opens your link and loses the final to your build, you get a win. Once you are on the list, beating yesterday you counts too. Each person counts once, you included.',
  "Takma adın ve düello galibiyetlerin herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.":"Your nickname and duel wins are visible to everyone and stored on Cloudflare. Don't use your real name. You can leave the list at any time.",
- 'Listede görünecek takma ad':'Nickname shown on the list','Takma adın':'Your nickname','Listeye katıl':'Join the list','Adı değiştir':'Change name','Listeden çık':'Leave the list','Emin misin? Galibiyetlerin silinir':'Sure? Your wins will be deleted',
+ 'Listede görünecek takma ad':'Nickname shown on the list','Takma adın':'Your nickname','Listeye katıl':'Join the list','Adı değiştir':'Change name','Listeden çık':'Leave the list','Yarım kalan katılmayı sil':'Delete the unfinished join','Emin misin? Galibiyetlerin silinir':'Sure? Your wins will be deleted',
  'Oyuncu':'Player','Liste yükleniyor':'Loading the list','Liste şu an açılamadı, sonra yeniden dene.':'The list could not be opened, try again later.','Liste henüz boş, ilk sırayı sen alabilirsin.':'The list is still empty, the top spot could be yours.',
  'Listedesin. Bundan sonra gönderdiğin bağlantılar sayılır.':'You are on the list. Links you send from now on will count.','Adına bakılana kadar listede "Oyuncu" yazacak.':'The list will say "Player" until your name is checked.','Galibiyetlerin inceleniyor, şimdilik listede görünmüyorsun.':'Your wins are under review, you are not shown on the list for now.',
- 'En az 2 harflik bir ad yaz.':'Type a name with at least 2 letters.','Bu ad listeye alınamaz, başka bir ad dene.':"This name can't be on the list, try another one.",'Listeye katılman engellendi.':'You are blocked from the list.','Bugün çok istek geldi, yarın yeniden dene.':'Too many requests today, try again tomorrow.','Bağlanamadı, internetini kontrol edip yeniden dene.':'Could not connect, check your internet and try again.','Listeden çıktın.':'You left the list.','Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.':"This browser doesn't keep saves, you can't join the list from here.",
+ 'En az 2 harflik bir ad yaz.':'Type a name with at least 2 letters.','Bu ad listeye alınamaz, başka bir ad dene.':"This name can't be on the list, try another one.",'Listeye katılman engellendi.':'You are blocked from the list.','Bugün çok istek geldi, yarın yeniden dene.':'Too many requests today, try again tomorrow.','Sunucuya ulaşılamadı. İnternetini kontrol et; reklam engelleyici, VPN ya da özel DNS açıksa kapatıp yeniden dene.':'The server could not be reached. Check your internet; if an ad blocker, VPN or private DNS is on, turn it off and try again.','Sunucu yanıt verdi ama isteği kabul etmedi. Oyunun yeni sürümü olabilir.':'The server answered but refused the request. There may be a newer version of the game.','Sunucuda sorun var, biraz sonra yeniden dene.':'The server has a problem, try again a little later.','Listeden çıktın.':'You left the list.','Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.':"This browser doesn't keep saves, you can't join the list from here.",
  'Yenilirsen {0} sıralamada bir galibiyet alır. Bunun için cihazına özel rastgele bir kod gönderilir, adın gönderilmez.':'If you lose, {0} gets a win on the leaderboard. For this a random code of your device is sent, not your name.',
  'Bu bir meydan okuma kodu değil.':"This isn't a challenge code.",'KAZANDI':'WON','öldü':'died','düello: {0}':'duel: {0}','rakip nesil {0}':'rival generation {0}',' | öldüren: {0}':' | killed by: {0}','Kopyalandı':'Copied','Seviye {0}':'Level {0}'};
 let LANG='tr';
@@ -352,8 +352,8 @@ async function copy(t,btn,ok){
  const a=document.createElement('textarea');a.className='out';a.readOnly=true;a.value=t;a.setAttribute('aria-label',L('Kopyalanacak metin'));
  if(!done){btn.after(a);a.focus();a.select();a.setSelectionRange(0,t.length);try{done=document.execCommand('copy')}catch{}if(done)a.remove()}
  btn.textContent=done?ok:L('Alttaki metne uzun basıp kopyala')}
-const send=btn=>{agBildir();copy(L('Dünkü Ben: build\'imi yenebilir misin? ')+URL0+'#'+enc(S.rival),btn,L('Kopyalandı, arkadaşına yapıştır'))};
-const sendRem=btn=>{const r=G.rem,o=G.rv,f=o.id&&S.foes[o.id];agBildir();
+const send=btn=>{copy(L('Dünkü Ben: build\'imi yenebilir misin? ')+URL0+'#'+enc(S.rival),btn,L('Kopyalandı, arkadaşına yapıştır'))};
+const sendRem=btn=>{const r=G.rem,o=G.rv,f=o.id&&S.foes[o.id];
  copy(L("Dünkü Ben: {0}, build'ini yendim (süre {1}).",o.name,fmt(r.t))+(f?L(' Skor {0}-{1}.',f.me,f.them):'')+L(' Rövanş? ')+URL0+'#'+enc(r,f?{to:o.id,t:r.t,me:f.me,them:f.them}:null),btn,L('Kopyalandı, arkadaşına yapıştır'))};
 
 // ---------- Düello sıralaması: sunucu/worker.mjs ile konuşur. Sunucu kapalıysa oyun bundan etkilenmez ----------
@@ -366,18 +366,20 @@ function sira(){try{const t=localStorage.getItem(TKEY);if(t)T=JSON.parse(t)||{}}
  if(!/^[0-9a-f]{32}$/.test(T.cihaz||''))delete T.cihaz;if(!Array.isArray(T.bekle))T.bekle=[];return T}
 const siraYaz=f=>{f(sira());try{localStorage.setItem(TKEY,JSON.stringify(T));return true}catch{return false}};
 const kodYap=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(c=>c.toString(16).padStart(2,'0')).join('');
-// Yanıtı ve durumunu döndürür; ağ yoksa ya da 8 saniyede yanıt gelmezse durum 0
+// Yanıtı ve durumunu döndürür; ağ yoksa ya da 8 saniyede yanıt gelmezse durum 0, okunamayan yanıtta 5xx
 async function sor(yol,g){const c=new AbortController(),z=setTimeout(()=>c.abort(),8000);
- try{const y=await fetch(SIRA+yol,{signal:c.signal,...(g&&{method:'POST',body:JSON.stringify(g),keepalive:true})});return{...await y.json(),durum:y.status}}catch{return{durum:0}}finally{clearTimeout(z)}}
-// Listedeysen sunucu bugünkü ağını bilir: gizli pencereden ya da ikinci cihazdan kendine yenilmek sayılmasın
-const agBildir=()=>{const l=sira().liste;if(l?.k)sor('/ben',{gizli:l.g})};
+ try{const y=await fetch(SIRA+yol,{signal:c.signal,...(g&&{method:'POST',body:JSON.stringify(g),keepalive:true})});const v=await y.json().catch(()=>0);return v?{...v,durum:y.status}:{durum:y.status<500?502:y.status}}catch{return{durum:0}}finally{clearTimeout(z)}}
+// Sunucuya ulaşamamak, sunucunun geri çevirmesi ve sunucunun bozulması ayrı şeylerdir, oyuncu hangisi olduğunu bilsin
+const sorHata=y=>!y.durum?'Sunucuya ulaşılamadı. İnternetini kontrol et; reklam engelleyici, VPN ya da özel DNS açıksa kapatıp yeniden dene.':y.durum<400||y.durum>=500?'Sunucuda sorun var, biraz sonra yeniden dene.':'Sunucu yanıt verdi ama isteği kabul etmedi. Oyunun yeni sürümü olabilir.';
 let yolda=false;
 async function bosalt(){if(yolda)return;yolda=true;
  try{while(sira().bekle.length){const q=T.bekle[0],y=await sor('/sonuc',q);if(!y.durum||y.durum===429||y.durum>=500)break;siraYaz(t=>{t.bekle=t.bekle.filter(e=>e.kimlik!==q.kimlik||e.kod!==q.kod)})}}finally{yolda=false}}
 // Arkadaşının build'ine finalde yenildin: listeye katıldıysa ona bir galibiyet yazılsın. Bağlanamazsa sonraki açılışta yeniden denenir.
 // Aynı kişiye yenilmek bir kez sayıldığı için kişi başına yalnızca son sonuç bekler
-function yenildim(d){if(!d.liste||d.own||d.liste===sira().liste?.k)return;
- siraYaz(t=>{t.cihaz=t.cihaz||kodYap();t.bekle=[...t.bekle.filter(e=>e.kimlik!==d.liste),{kimlik:d.liste,rakip:t.cihaz,kod:d.code.split('-').slice(0,4).join('-')}].slice(-20)});bosalt()}
+const sonucYaz=(kimlik,rakip,kod)=>{siraYaz(t=>{t.cihaz=t.cihaz||kodYap();t.bekle=[...t.bekle.filter(e=>e.kimlik!==kimlik),{kimlik,rakip:rakip||t.cihaz,kod}].slice(-20)});bosalt()};
+function yenildim(d){if(d.liste&&!d.own&&d.liste!==sira().liste?.k)sonucYaz(d.liste,'',d.code.split('-').slice(0,4).join('-'))}
+// Listedeyken dünkü halini yendin. Gizli kod, sonucu kişinin kendisinin gönderdiğini gösterir; sunucu bunu bir kez sayar
+function kendiniYendin(d){const l=sira().liste;if(l?.k&&d.gen>0)sonucYaz(l.k,l.g,enc(d).split('-').slice(0,4).join('-'))}
 
 // ---------- Ses: müzik ve efektlerin hepsi Web Audio ile burada üretilir, ses dosyası yok ----------
 let ac,out,mBus,mDuck,mLp,fBus,noise,lastS={},busy=[];
@@ -827,7 +829,7 @@ function finish(win){
  if(win&&G.duel&&!old.own){const dps=G.raw/Math.max(8,ft);G.rem={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),t:ft};
   if(fo){const won=fo.won||(fo.won=fo.beat?[fo.beat]:[]);if(!won.includes(old.code)){fo.me++;won.push(old.code);fo.won=won.slice(-60)}delete fo.beat}} // aynı meydan okuma araya başkası girse de bir kez sayılır
  if(!G.duel){const a=Object.keys(ARENA).filter(k=>k!==G.ar);S.ar=a[R()*a.length|0]}
- save();if(window.__bot)return;if(!win&&G.duel&&G.boss&&!G.quit)yenildim(old);
+ save();if(window.__bot)return;if(!win&&G.duel&&G.boss&&!G.quit)yenildim(old);if(win&&(!G.duel||old.own))kendiniYendin(old);
  snd(win?520:200,.5,'triangle',.09,win?1040:50);
  const tot=Object.values(G.dmg).reduce((a,b)=>a+b,0)||1,top=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,4);
  $('eT').textContent=L(win?(G.duel?(old.own?'Dünkü seni yendin.':'{0} yenildi.'):'Kazandın. Sıradaki rakibin bu halin.'):G.quit?'Run bırakıldı':G.boss?'Rakibin kazandı':'Sürü seni yedi',old.name);
@@ -859,12 +861,12 @@ function menu(){
 // ---------- Sıralama paneli: liste yalnızca panel açılınca istenir ----------
 let topV=null,topSay=0,topMsg='',topBusy=false,cikSor=false;
 function topYaz(){const k=sira().liste?.k,b=k&&topV?.ben,sat=o=>`<div class="tr${o.ben?' me':''}"><i>${esc(o.sira)}</i><span>${esc(o.ad||L('Oyuncu'))}</span><b>${esc(o.galibiyet)}</b></div>`;
- $('topL').innerHTML=!topV?'<small>'+L('Liste yükleniyor')+'</small>':!topV.ilk?'<small>'+L('Liste şu an açılamadı, sonra yeniden dene.')+'</small>':topV.ilk.length?topV.ilk.map(sat).join('')+(b&&b.sira&&!topV.ilk.some(o=>o.ben)?sat({...b,ben:true}):''):'<small>'+L('Liste henüz boş, ilk sırayı sen alabilirsin.')+'</small>';
+ $('topL').innerHTML=!topV?'<small>'+L('Liste yükleniyor')+'</small>':!topV.ilk?'<small>'+L(topV.durum?'Liste şu an açılamadı, sonra yeniden dene.':sorHata(topV))+'</small>':topV.ilk.length?topV.ilk.map(sat).join('')+(b&&b.sira&&!topV.ilk.some(o=>o.ben)?sat({...b,ben:true}):''):'<small>'+L('Liste henüz boş, ilk sırayı sen alabilirsin.')+'</small>';
  $('topMe').textContent=!k?'':L(b?.gizli?'Galibiyetlerin inceleniyor, şimdilik listede görünmüyorsun.':'Listedesin. Bundan sonra gönderdiğin bağlantılar sayılır.')+(b&&!b.ad?' '+L('Adına bakılana kadar listede "Oyuncu" yazacak.'):'');
- $('topOk').hidden=!!k;$('topJ').textContent=L(k?'Adı değiştir':'Listeye katıl');$('topX').hidden=!k&&!T.liste?.b;$('topX').textContent=L(cikSor?'Emin misin? Galibiyetlerin silinir':'Listeden çık');
+ $('topOk').hidden=!!k;$('topJ').textContent=L(k?'Adı değiştir':'Listeye katıl');$('topX').hidden=!k&&!T.liste?.b;$('topX').textContent=L(cikSor?'Emin misin? Galibiyetlerin silinir':k?'Listeden çık':'Yarım kalan katılmayı sil');
  $('topJ').disabled=$('topX').disabled=topBusy;$('topMsg').textContent=topMsg&&L(topMsg)}
 async function topAl(){const n=++topSay,k=sira().liste?.k,y=await sor('/liste'+(k?'?kimlik='+k:''));if(n!==topSay)return;
- topV=y.durum===200&&Array.isArray(y.ilk)?y:{};if(topV.ilk&&!topV.ben&&k)siraYaz(t=>{if(t.liste?.k===k)delete t.liste.k});topYaz()} // sunucu bu kaydı tanımıyorsa kişi artık listede değildir
+ topV=y.durum===200&&Array.isArray(y.ilk)?y:{durum:y.durum};if(topV.ilk&&!topV.ben&&k)siraYaz(t=>{if(t.liste?.k===k)delete t.liste.k});topYaz()} // sunucu bu kaydı tanımıyorsa kişi artık listede değildir
 async function topIs(is){if(topBusy)return;topBusy=true;cikSor=false;topMsg='';topYaz();try{topMsg=await is()}finally{topBusy=false;topYaz()}}
 $('topD').ontoggle=()=>{if(!$('topD').open)return;cikSor=false;if(!$('topN').value)$('topN').value=sira().liste?.ad||'';topAl()}; // düello adı gerçek ad olabilir, buraya kendiliğinden yazılmaz
 addEventListener('storage',e=>{if(e.key===TKEY&&$('topD').open)topAl()});
@@ -873,10 +875,10 @@ $('topJ').onclick=()=>topIs(async()=>{
  if(!siraYaz(t=>{t.liste=t.liste||{g:kodYap()}}))return'Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.'; // gizli kod kaybolursa sonra çıkılamaz
  const y=await sor('/katil',{gizli:T.liste.g,ad:$('topN').value}); // yanıt yolda kaybolursa aynı kodla yeniden denenir, ikinci kayıt oluşmaz
  if(y.durum!==200||!/^[0-9a-f]{16}$/.test(y.kimlik)){if(!y.durum||y.durum>=500)siraYaz(t=>{if(t.liste)t.liste.b=1}); // kayıt oluşmuş olabilir, çıkma düğmesi görünsün
-  return{ad_kisa:'En az 2 harflik bir ad yaz.',ad_uygunsuz:'Bu ad listeye alınamaz, başka bir ad dene.',yasakli:'Listeye katılman engellendi.',cok_istek:'Bugün çok istek geldi, yarın yeniden dene.'}[y.hata]||'Bağlanamadı, internetini kontrol edip yeniden dene.'}
+  return{ad_kisa:'En az 2 harflik bir ad yaz.',ad_uygunsuz:'Bu ad listeye alınamaz, başka bir ad dene.',yasakli:'Listeye katılman engellendi.',cok_istek:'Bugün çok istek geldi, yarın yeniden dene.'}[y.hata]||sorHata(y)}
  siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;delete t.liste.b}});$('topN').value=y.ad;$('sendB').textContent=L('Meydan okumayı kopyala');await topAl();return''});
 $('topX').onclick=()=>{if(!cikSor){cikSor=true;return topYaz()}
- topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return'Bağlanamadı, internetini kontrol edip yeniden dene.';siraYaz(t=>{if(t.liste?.g===g)delete t.liste});await topAl();return'Listeden çıktın.'})};
+ topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;t.bekle=t.bekle.filter(e=>e.rakip!==g)});await topAl();return'Listeden çıktın.'})};
 let sure=false;
 $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradaki run\'da görünecek')};
 $('selfB').onclick=()=>{D={...S.rival,own:true};menu()};
@@ -1128,7 +1130,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(G&&mode!=='menu')try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
  requestAnimationFrame(loop)}
 menu();loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu()}}catch{}
-requestAnimationFrame(loop);bosalt();agBildir();
+requestAnimationFrame(loop);bosalt();
 window.__t={set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},set S(v){S=v},get mode(){return mode},draw,best,AUTO,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,hit,hurt,sched,AUD,MU,heat};
 }
 </script></body></html>

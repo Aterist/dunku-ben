@@ -102,7 +102,6 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const d = (await iste('/katil', { gizli: gizli(4), ad: 'Yaris' })).kimlik;
     const yaris = await Promise.all(Array.from({ length: 60 }, (_, i) => iste('/sonuc', { kimlik: d, rakip: gizli(700 + i), kod: KOD })));
     ok(yaris.filter((x) => x.sayildi).length === 20 && sor('SELECT galibiyet FROM oyuncu WHERE kimlik = ?', d).galibiyet === 20, 'aynı anda gelen 60 istek de günlük sınırı aşamaz');
-    ok((await iste('/sonuc', { kimlik: d, rakip: gizli(4), kod: KOD })).neden === 'kendisi', 'kişi kendi gizli koduyla kendine galibiyet yazamaz');
 
     yaz('INSERT INTO yasak (kimlik) VALUES (?)', c);
     ok(!sor('SELECT 1 FROM oyuncu WHERE kimlik = ?', c) && !sor('SELECT 1 FROM galibiyet WHERE kimlik = ?', c), 'yasaklananın adı ve galibiyetleri silinir');
@@ -111,26 +110,20 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok((await iste('/katil', { gizli: gizli(2), ad: 'Hile' })).hata === 'yasakli' && !sor('SELECT 1 FROM oyuncu WHERE kimlik = ?', b), 'gizlenen ayrılıp temiz sayfa açamaz');
   }
 
-  console.log('Kendine yenilme');
+  console.log('Aynı ev ve kendi galibiyeti');
   {
-    const { iste, sor, yaz } = kur(), ev = { ip: '5.5.5.5' }, gsm = { ip: '6.6.6.6' };
-    const a = (await iste('/katil', { gizli: gizli(1), ad: 'Ali' }, ev)).kimlik, b = (await iste('/katil', { gizli: gizli(2), ad: 'Veli' })).kimlik;
-    const yenil = (k, r, y) => iste('/sonuc', { kimlik: k, rakip: gizli(r), kod: KOD }, y), n = (k) => sor('SELECT galibiyet AS n FROM oyuncu WHERE kimlik = ?', k).n;
-    const neden = (k) => sor("SELECT count(*) AS n FROM galibiyet WHERE durum = 0 AND neden = 'kendi ağı' AND kimlik = ?", k).n;
-    ok((await yenil(a, 100, ev)).neden === 'bakilacak' && n(a) === 0 && (await iste('/liste')).ilk.length === 0, 'kendi ağından gelen galibiyet sayılmaz, kişi listeye giremez');
-    ok((await yenil(a, 101)).sayildi && n(a) === 1, 'başka ağdan gelen sayılır');
-    ok((await yenil(b, 100, ev)).sayildi && n(b) === 1, 'aynı ağdaki galibiyet başka oyuncu için sayılır');
-    yaz("UPDATE galibiyet SET durum = 1 WHERE kimlik = ? AND durum = 0 AND neden = 'kendi ağı'", a);await iste('/ben', { gizli: gizli(1) }, ev);
-    ok(n(a) === 2, 'elle onaylanan sayılır, sonraki açılışta geri çekilmez');
-    await yenil(a, 102, gsm);await yenil(a, 103, gsm);await yenil(b, 104, gsm);const once = n(a);await iste('/ben', { gizli: gizli(1) }, gsm);
-    ok(once === 4 && n(a) === 2 && neden(a) === 2 && n(b) === 2, 'kişi o ağa sonradan bağlanırsa o ağdan gelenler geri çekilir, başkasınınkine dokunulmaz');
-    await Promise.all([yenil(a, 110, { ip: '7.7.7.7' }), iste('/ben', { gizli: gizli(1) }, { ip: '7.7.7.7' }), yenil(a, 111, { ip: '7.7.7.7' })]);
-    ok(n(a) === 2 && neden(a) === 4, 'galibiyet ve açılış aynı anda gelse de sayılmaz');
-    ok((await yenil(a, 112, { ip: '2a02:ff0:1:2::9' })).sayildi && (await iste('/ben', { gizli: gizli(1) }, { ip: '2a02:ff0:1:2:aa::1' })).tamam && n(a) === 2, 'aynı evin farklı cihazları tek ağ sayılır');
-    const satir = sor('SELECT count(*) AS n FROM ag').n;
-    ok((await iste('/ben', { gizli: 'kisa' })).kod === 400 && (await iste('/ben', { gizli: gizli(99) })).tamam && sor("SELECT count(*) AS n FROM ag WHERE ne LIKE 'ev %'").n === 5 && satir > 0, 'listede olmayan kişinin ağı işaretlenmez');
+    const { iste, sor, yaz } = kur(), ev = { ip: '5.5.5.5' };
+    const a = (await iste('/katil', { gizli: gizli(1), ad: 'Ali' }, ev)).kimlik, n = () => sor('SELECT galibiyet AS n FROM oyuncu WHERE kimlik = ?', a).n;
+    const yenil = (r, y = ev) => iste('/sonuc', { kimlik: a, rakip: gizli(r), kod: KOD }, y);
+    ok((await yenil(100)).sayildi && n() === 1 && (await iste('/liste')).ilk[0].ad === 'Ali', 'aynı evde oynayan kişiye karşı galibiyet onay beklemeden sayılır');
+    ok((await yenil(100)).neden === 'tekrar' && n() === 1, 'evdeki aynı kişi de bir kez sayılır');
+    ok((await yenil(1)).sayildi && n() === 2, 'dünkü halini yenmek sayılır');
+    ok((await yenil(1)).neden === 'tekrar' && (await yenil(1, { ip: '6.6.6.6' })).neden === 'tekrar' && n() === 2, 'dünkü halini yenmek toplamda bir kez sayılır, ağ değişse de');
+    await yenil(101);await yenil(102);ok(n() === 4 && (await yenil(103)).neden === 'bakilacak' && n() === 4, 'aynı evden günde 3 kişiden fazlası bakılacaklara düşer, dünkü halin bu 3\'ten yemez');
+    ok((await iste('/sonuc', { kimlik: a, rakip: gizli(1), kod: 'd-0110000000000-0-1uo' })).kod === 400, 'dünkü halin için de geçersiz build reddedilir');
+    ok(!sor("SELECT 1 FROM ag WHERE ne LIKE 'ev %' OR ne LIKE 'ile %'"), 'kişinin kendi ağı artık işaretlenmez');
     yaz("UPDATE ag SET gun = '2020-01-01'");yaz("UPDATE tuz SET gun = '2020-01-01'");await iste('/liste');
-    ok(!sor('SELECT 1 FROM ag'), 'ağ işaretleri ertesi gün silinir');
+    ok(!sor('SELECT 1 FROM ag'), 'ağ sayaçları ertesi gün silinir');
   }
 
   console.log('Ad süzgeci');
@@ -238,7 +231,10 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     A.$('topD').open = true;await dur();ok(A.$('topN').value === '', 'düello adı listeye kendiliğinden yazılmaz');
     await katil(A, 'orospu');ok(/listeye alınamaz/.test(A.$('topMsg').textContent) && !A.__t.T.liste.k, 'kötü ad oyunda da geri çevrilir');
     await katil(A, 'A');ok(/En az 2 harf/.test(A.$('topMsg').textContent), 'kısa ad için açıklama çıkar');
-    ag = false;await katil(A, 'Kaptan');ok(/Bağlanamadı/.test(A.$('topMsg').textContent) && !A.$('topX').hidden, 'ağ yokken katılma açıklama verir, belirsiz kayıttan çıkılabilir');ag = true;
+    ag = false;await katil(A, 'Kaptan');ok(/ulaşılamadı/.test(A.$('topMsg').textContent) && !A.$('topX').hidden && /Yarım kalan/.test(A.$('topX').textContent), 'ağ yokken katılma açıklama verir, belirsiz kayıt silinebilir, düğmesi listedeymişsin gibi yazmaz');ag = true;
+    cevap = () => new Response('{"hata":"yok"}', { status: 404 });await katil(A, 'Kaptan');ok(/kabul etmedi/.test(A.$('topMsg').textContent), 'sunucunun geri çevirmesi internet hatası gibi yazılmaz');
+    cevap = () => new Response('bozuk', { status: 200 });await katil(A, 'Kaptan');const bozuk = A.$('topMsg').textContent;cevap = () => new Response('{"hata":"sunucu"}', { status: 500 });await katil(A, 'Kaptan');
+    ok(/Sunucuda sorun/.test(A.$('topMsg').textContent) && /Sunucuda sorun/.test(bozuk), 'sunucu bozuksa bu yazılır');cevap = null;
     await katil(A, 'Kaptan');
     ok(A.__t.T.liste.k && /Listedesin/.test(A.$('topMe').textContent) && A.$('topOk').hidden && sor('SELECT count(*) AS n FROM oyuncu').n === 1, 'katılınca panel bunu söyler, tek kayıt oluşur');
     const bag = A.__t.enc(A.__t.S.rival), d = A.__t.dec(bag);
@@ -275,12 +271,14 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     A.location.hash = bag;await dur(60);await oyna(A, false);ok(A.__t.D.mine && !giden.slice(once).some((x) => /sonuc/.test(x.u)), 'kendi bağlantına yenilmek gönderilmez');A.$('leave')?.click();
     const A3 = await ac(bag, { eski: A });A3.__t.D = { ...A3.__t.D, own: false, mine: false };once = giden.length;await oyna(A3, false);ok(giden.length === once, 'oyuncu kimliği değişmiş olsa da kendi sıralamana galibiyet yazamazsın');
 
-    // Kişi evinde bağlantısını kopyalar, gizli pencerede (boş kayıt) açıp kendine yenilir
-    const A4 = await ac(null, { eski: A, evi: '10.9.9.9' });ok(giden.some((x) => /\/ben$/.test(x.u) && JSON.parse(x.o.body).gizli === A.__t.T.liste.g), 'listedeki kişi oyunu açınca sunucu ağını işaretler');
-    once = giden.length;A4.$('sendB').click();await dur(60);ok(giden.slice(once).filter((x) => /\/ben$/.test(x.u)).length === 1, 'bağlantı kopyalanınca ağ yeniden işaretlenir');
-    const P = await ac(bag, { evi: '10.9.9.9' });await oyna(P, false);await olana(() => !P.__t.T.bekle.length);
-    ok(say() === 1 && sor("SELECT count(*) AS n FROM galibiyet WHERE neden = 'kendi ağı' AND durum = 0").n === 1, 'gizli pencerede kendi bağlantına yenilmek sayılmaz');
-    ok(!giden.some((x) => /\/ben$/.test(x.u) && !JSON.parse(x.o.body).gizli), 'katılmayan için ağ işareti gönderilmez');
+    // Listedeyken dünkü halini yenmek bir kez sayılır
+    const kaptan = A.__t.T.liste.k, benden = () => giden.slice(once).filter((x) => /sonuc/.test(x.u)).map((x) => JSON.parse(x.o.body));
+    A.__t.D = null;once = giden.length;await oyna(A, false);ok(!benden().length, 'dünkü haline yenilmek gönderilmez');
+    await oyna(A, true);await olana(() => !A.__t.T.bekle.length);ok(say() === 2 && benden().length === 1 && benden()[0].kimlik === kaptan && benden()[0].kod === 'd-1201000000000-3-2bc', 'listedeyken dünkü halini yenince bir galibiyet yazılır');
+    await oyna(A, true);await olana(() => !A.__t.T.bekle.length);ok(say() === 2 && A.__t.S.rival.gen === 5, 'dünkü halini yeniden yenmek bir daha sayılmaz');
+    const N = await ac();once = giden.length;await oyna(N, true);ok(N.__t.S.rival.gen === 1 && giden.length === once, 'listede olmayanın kendi galibiyeti gönderilmez');
+    await katil(N, 'Yeni');N.__t.S.rival.gen = 0;once = giden.length;await oyna(N, true);ok(!benden().length, 'ilk rakip Yabancı\'yı yenmek sayılmaz');
+    A.__t.S.rival = { w: 'sacma', b: { zehir: 2, buz: 1 }, gen: 3, hp: 3000 };yaz('DELETE FROM galibiyet WHERE kimlik = ? AND rakip = (SELECT rakip FROM galibiyet WHERE kimlik = ? ORDER BY zaman DESC LIMIT 1)', kaptan, kaptan);yaz('DELETE FROM oyuncu WHERE ad = ?', 'Yeni');
 
     ag = false;const C = await ac(bag);await oyna(C, false);ok(C.__t.T.bekle.length === 1 && say() === 1 && C.hatalar.length === 0, 'ağ yokken sonuç cihazda bekler, oyun aksamaz');
     ag = true;cevap = () => new Response('{"hata":"cok_istek"}', { status: 429 });const C1 = await ac(null, { eski: C });ok(C1.__t.T.bekle.length === 1, 'sunucu doluysa sonuç beklemeye devam eder');
@@ -302,10 +300,11 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const I = await ac(null, { dil: 'en-US' });I.$('topD').open = true;await dur(60);
     ok(!/[ğüşıöçİĞÜŞÖÇ]/.test(I.$('topD').textContent) && /Player/.test(I.$('topL').textContent) && I.$('topN').placeholder === 'Your nickname', 'panel İngilizcede tamamen İngilizce');
     cevap = () => new Response('hata', { status: 500 });I.$('topD').open = false;await dur();I.$('topD').open = true;await dur(60);ok(/could not be opened/.test(I.$('topL').textContent), 'liste açılmazsa açıklama çıkar');cevap = null;
+    ag = false;I.$('topD').open = false;await dur();I.$('topD').open = true;await dur(60);ok(/could not be reached.*private DNS/.test(I.$('topL').textContent), 'sunucuya hiç ulaşılamıyorsa liste yerinde de nedeni yazar');ag = true;
     yazAd(A, 'Reis');A.$('topJ').click();await dur(60);ok(sor('SELECT ad FROM oyuncu WHERE kimlik = ?', A.__t.T.liste.k).ad === 'Reis' && A.__t.T.liste.ad === 'Reis', 'ad değişir');
     const k = A.__t.T.liste.k;A.$('topX').click();await dur();ok(sor('SELECT 1 FROM oyuncu WHERE kimlik = ?', k) && /Emin misin/.test(A.$('topX').textContent), 'çıkmadan önce bir kez sorar');
     A.$('langB').click();A.$('langB').click();await dur();ok(A.$('topX').textContent === 'Listeden çık', 'menü yenilenince çıkma sorusu baştan başlar');A.$('topX').click();
-    ag = false;A.$('topX').click();await dur(60);ok(A.__t.T.liste?.k === k && /Bağlanamadı/.test(A.$('topMsg').textContent), 'ağ yokken çıkma isteği kaybolmaz, kişi bilir');ag = true;
+    ag = false;A.$('topX').click();await dur(60);ok(A.__t.T.liste?.k === k && /ulaşılamadı/.test(A.$('topMsg').textContent), 'ağ yokken çıkma isteği kaybolmaz, kişi bilir');ag = true;
     yaz('DELETE FROM oyuncu WHERE kimlik = ?', k);A.$('topD').open = false;await dur();A.$('topD').open = true;await dur(60);
     ok(!A.__t.T.liste.k && A.$('topJ').textContent === 'Listeye katıl' && !/-k/.test(A.__t.enc(A.__t.S.rival)), 'sunucu kaydı silmişse panel katılmaya döner');
     await katil(A, 'Reis');ok(A.__t.T.liste.k === k, 'yeniden katılınca aynı kimlik gelir');
@@ -313,7 +312,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok(A.__t.T.liste.k === k && A.document.querySelectorAll('#topL .tr').length > 0, 'geç gelen eski liste yanıtı yenisini ezmez');
     A.$('topX').click();A.$('topX').click();await dur(60);
     ok(!sor('SELECT 1 FROM oyuncu WHERE kimlik = ?', k) && !A.__t.T.liste && !/-k/.test(A.__t.enc(A.__t.S.rival)) && /Listeden çıktın/.test(A.$('topMsg').textContent), 'çıkınca kayıt silinir, yeni bağlantılar sayılmaz');
-    ok([A, A2, A3, A4, P, B, C, C3, E, F, I, O, Y].every((w) => w.hatalar.length === 0), 'bütün pencerelerde sayfa hatası yok ' + [A, A2, A3, A4, P, B, C, C3, E, F, I, O, Y].flatMap((w) => w.hatalar).join('; '));
+    ok([A, A2, A3, N, B, C, C3, E, F, I, O, Y].every((w) => w.hatalar.length === 0), 'bütün pencerelerde sayfa hatası yok ' + [A, A2, A3, N, B, C, C3, E, F, I, O, Y].flatMap((w) => w.hatalar).join('; '));
   }
 
   if (fails) { console.log(fails + ' test başarısız');process.exit(1); }
