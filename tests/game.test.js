@@ -390,10 +390,13 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const eksik=[...beklenen.flat(),...Object.keys(t.SAHNE)].filter(k=>{if(!t.SAHNE[k]||!beklenen.flat().includes(k))return true;try{t.resim(d.createElement('canvas'),k);return false}catch(e){return k+': '+e.message}});
   ok(!eksik.length,'her kartın resmi hatasız çiziliyor '+eksik.join());ok(Object.keys(t.FOE).every(k=>t.ANS[k]),'her yaratığın açıklaması var');
   ok(A2.__zar===zar,'resimler oynanışın zarını atmaz');
-  const boş=[],turkce=[];$('ansX').click();await wait(30);ok($('ans').hidden&&!$('menu').inert&&!A2.history.state?.ans&&!$('ansL').children.length,'"Geri" düğmesi kapatır ve geçmişi toplar');
-  for(const dil of ['tr','en']){if(dil==='en')$('langB').click();$('ansB').click();for(let n=0;n<4;n++){sekme(n);for(const k of kartlar()){const y=k.querySelector('b').textContent,m=k.textContent;if(!y||m.length<y.length+15||/undefined|NaN|\{\d\}/.test(m))boş.push(y);if(dil==='en'&&TRCH.test(m))turkce.push(m)}if(dil==='en'&&TRCH.test($('ans').textContent))turkce.push(n+'. sekme')}$('ansX').click();await wait(30)}
+  const boş=[],turkce=[];const geriBas=async()=>{$('ansX').click();for(let i=0;i<100&&A2.history.state?.ans;i++)await wait(10);await wait(10)};await geriBas();ok($('ans').hidden&&!$('menu').inert&&!A2.history.state?.ans&&!$('ansL').children.length,'"Geri" düğmesi kapatır ve geçmişi toplar');
+  for(const dil of ['tr','en']){if(dil==='en')$('langB').click();$('ansB').click();for(let n=0;n<4;n++){sekme(n);for(const k of kartlar()){const y=k.querySelector('b').textContent,m=k.textContent;if(!y||m.length<y.length+15||/undefined|NaN|\{\d\}/.test(m))boş.push(y);if(dil==='en'&&TRCH.test(m))turkce.push(m)}if(dil==='en'&&TRCH.test($('ans').textContent))turkce.push(n+'. sekme')}await geriBas()}
   ok(!boş.length,'her kartta ad ve açıklama var '+boş.join());ok(!turkce.length,'İngilizcede Türkçe metin kalmıyor '+turkce.join(' | '));
-  sekme(1);ok(/Weak|Loses/.test($('ansL').textContent),'silah kartı kime yenildiğini yazar');$('ansB').click();A2.history.back();await wait(60);ok($('ans').hidden,'tarayıcının geri tuşu kapatır');
+  sekme(1);ok(/Weak|Loses/.test($('ansL').textContent),'silah kartı kime yenildiğini yazar');const pop=f=>new Promise(r=>{A2.addEventListener('popstate',()=>setTimeout(r),{once:true});f()});
+  $('ansX').click();await wait(0);$('ansB').click();for(let i=0;i<100&&!A2.history.state?.ans;i++)await wait(10);ok(!$('ans').hidden,'kapatıp hemen açınca açık kalır');
+  await pop(()=>A2.history.back());ok($('ans').hidden,'tarayıcının geri tuşu kapatır');
+  await pop(()=>A2.history.forward());ok($('ans').hidden,'ileri tuşu açmaz');$('ansB').click();await pop(()=>A2.history.back());ok($('ans').hidden,'ileri gidip açınca da geri tuşu kapatır');
   $('ansB').click();t.start('civi');for(let i=0;i<120;i++)t.step(1/60);t.draw();const g=t.G,yer=g.p.x;t.resim(d.createElement('canvas'),'dalga');ok(t.G===g&&g.p.x===yer,'resim çizmek süren oyunun durumuna dokunmaz');t.draw();
   $('pauseB').click();$('quit').click();await wait(400);$('toMenu').click();ok($('ans').hidden,'menüye dönünce kapalı');ok(!A2.errors.length,'ansiklopedide sayfa hatası yok '+A2.errors.join(';'))}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));

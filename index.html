@@ -296,8 +296,8 @@ const EN_ARENA={meydan:{n:'Open Field',d:'Empty ground, nowhere to hide.'},sutun
 const EN_FOE={yuru:'Walker',kos:'Runner',dev:'Giant',tukur:'Spitter',bolu:'Splitter',yavru:'Spawnling',fitil:'Fuse',sifa:'Healer'};
 const EN={
  'Ansiklopedi':'Encyclopedia','Geri':'Back','Yaratıklar':'Creatures','Silahlar':'Weapons','Güçler':'Powers','Arena':'Arena','Can':'Health','Hız':'Speed','Vuruş':'Hit','Güçlü: {0}':'Beats: {0}','Zayıf: {0}':'Loses to: {0}','Rakibinde varsa:':'If your rival has it:','Çıkması için önce {0} gerekir.':'Shows up only after you have {0}.','Yerde gördüklerin':'Things on the ground',
- 'Öldürdüğün her yaratık yere XP damlası bırakır.':'Every creature you kill leaves an XP drop.','Bir silahla başlarsın, ateş otomatiktir. Her silah iki silaha karşı güçlü, ikisine karşı zayıftır.':'You start with one weapon and it fires by itself. Each weapon is strong against two others and weak against two.','Seviye atladıkça birini seçersin. Aynı gücü üç kez alıp büyütebilirsin.':'You pick one each time you level up. You can take the same power up to three times to grow it.',"Arena her oyundan sonra değişir. Düello hep boş Meydan'da oynanır.":'The arena changes after every game. Duels are always on the empty Open Field.',
- 'Sürünün çoğu bunlardan oluşur. Dosdoğru üstüne gelir, kalabalıkken tehlikelidir.':'Most of the swarm. Walks straight at you, dangerous in a crowd.','Küçüktür ve sürünün en hızlısıdır. Canı azdır, çabuk ölür.':'Small, and the fastest of the swarm. Has little health and dies quickly.','Yavaştır ama çok dayanır ve sert vurur. Ölünce büyük bir damla bırakır.':'Slow, but very tough and hits hard. Leaves a big drop when it dies.',
+ 'Öldürdüğün her yaratık yere XP damlası bırakır.':'Every creature you kill leaves an XP drop.','Bir silahla başlarsın, ateş otomatiktir. Rakiple dövüşürken her silah iki silaha karşı güçlü, ikisine karşı zayıftır.':'You start with one weapon and it fires by itself. When you fight a rival, each weapon is strong against two others and weak against two.','Seviye atladıkça birini seçersin. Aynı gücü üç kez alıp büyütebilirsin.':'You pick one each time you level up. You can take the same power up to three times to grow it.',"Arena her oyundan sonra değişir. Düello hep boş Meydan'da oynanır.":'The arena changes after every game. Duels are always on the empty Open Field.',
+ 'Sürünün çoğu bunlardan oluşur. Dosdoğru üstüne gelir, kalabalıkken tehlikelidir.':'Most of the swarm. Walks straight at you, dangerous in a crowd.','Küçüktür ve sürünün en hızlısıdır. Canı azdır, çabuk ölür.':'Small, and the fastest of the swarm. Has little health and dies quickly.','Yavaştır ama çok dayanır ve sert vurur. Ölünce değerli bir damla bırakır.':'Slow, but very tough and hits hard. Leaves a valuable drop when it dies.',
  'Yanına gelmez, uzaktan tükürür. Kırmızı tükürükten yana kaçıl. Dalga tükürüğü siler, Testere keser.':'Keeps its distance and spits from afar. Step aside from the red spit. Wave wipes spit out, Saw cuts it.',"Ölünce üç Yavru'ya bölünür. Öldürürken etrafında yer bırak.":'Splits into three Spawnlings when it dies. Leave yourself some room when you kill it.',"Bölünen'in içinden çıkar. Minik ve hızlıdır, tek başına zayıftır.":'Comes out of a Splitter. Tiny and fast, weak on its own.',
  'Dibine gelince durur, fitili yanar ve patlar. Kırmızı halkadan çık: patlaması sürüyü de vurur.':'Stops next to you, its fuse burns and it blows up. Get out of the red ring: the blast hurts the swarm too.','Uzakta durur ve yakınındaki yaratıkları iyileştirir. Önce onu öldürmek iyi olur.':'Stays back and heals the creatures around it. A good one to kill first.',
  'Sonda dövüştüğün asıl rakip. İlki bir Yabancı. Onu yendikten sonra karşına kendi son kazanan hâlin gelir: aynı silah, aynı güçler. Yarı yolda da bir kez seni yoklar.':'The real rival you fight at the end. The first one is a Stranger. Once you beat it, you face your own last winning self: same weapon, same powers. It also visits you once, halfway through.',
@@ -1366,12 +1366,12 @@ function draw(){
 // ---------- Ansiklopedi ----------
 // Adlar, güç ve silah açıklamaları, arenalar ve sayılar yukarıdaki tablolardan okunur; resimler oyunun kendi çizimidir (sahne).
 // Yeni silah, güç, yaratık ya da arena kendiliğinden listeye girer; resmi için SAHNE'ye, yaratıksa metni için ANS'e de ekle (npm test denetler).
-const ANS={yuru:'Sürünün çoğu bunlardan oluşur. Dosdoğru üstüne gelir, kalabalıkken tehlikelidir.',kos:'Küçüktür ve sürünün en hızlısıdır. Canı azdır, çabuk ölür.',dev:'Yavaştır ama çok dayanır ve sert vurur. Ölünce büyük bir damla bırakır.',
+const ANS={yuru:'Sürünün çoğu bunlardan oluşur. Dosdoğru üstüne gelir, kalabalıkken tehlikelidir.',kos:'Küçüktür ve sürünün en hızlısıdır. Canı azdır, çabuk ölür.',dev:'Yavaştır ama çok dayanır ve sert vurur. Ölünce değerli bir damla bırakır.',
  tukur:'Yanına gelmez, uzaktan tükürür. Kırmızı tükürükten yana kaçıl. Dalga tükürüğü siler, Testere keser.',bolu:"Ölünce üç Yavru'ya bölünür. Öldürürken etrafında yer bırak.",yavru:"Bölünen'in içinden çıkar. Minik ve hızlıdır, tek başına zayıftır.",
  fitil:'Dibine gelince durur, fitili yanar ve patlar. Kırmızı halkadan çık: patlaması sürüyü de vurur.',sifa:'Uzakta durur ve yakınındaki yaratıkları iyileştirir. Önce onu öldürmek iyi olur.',
  rakip:'Sonda dövüştüğün asıl rakip. İlki bir Yabancı. Onu yendikten sonra karşına kendi son kazanan hâlin gelir: aynı silah, aynı güçler. Yarı yolda da bir kez seni yoklar.'};
 const YERDE={damla:['XP damlası','Ölen yaratıklardan düşer. Topladıkça seviye atlar, yeni bir güç seçersin.'],can:['Can damlası','Pembe damla canını biraz doldurur. Nadir düşer.'],halka:['Yeşil halka','Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.'],kirmizi:['Kırmızı işaret','Kırmızı olan her şey sana zarar verir.']};
-const BOLUM=[['Yaratıklar','Öldürdüğün her yaratık yere XP damlası bırakır.'],['Silahlar','Bir silahla başlarsın, ateş otomatiktir. Her silah iki silaha karşı güçlü, ikisine karşı zayıftır.'],['Güçler','Seviye atladıkça birini seçersin. Aynı gücü üç kez alıp büyütebilirsin.'],['Arena','Arena her oyundan sonra değişir. Düello hep boş Meydan\'da oynanır.']];
+const BOLUM=[['Yaratıklar','Öldürdüğün her yaratık yere XP damlası bırakır.'],['Silahlar','Bir silahla başlarsın, ateş otomatiktir. Rakiple dövüşürken her silah iki silaha karşı güçlü, ikisine karşı zayıftır.'],['Güçler','Seviye atladıkça birini seçersin. Aynı gücü üç kez alıp büyütebilirsin.'],['Arena','Arena her oyundan sonra değişir. Düello hep boş Meydan\'da oynanır.']];
 // Resimler: s(cx,cy) sahnenin ortası. y: yaratık, o: oyuncu, m: mermi, q: kopan parça. Alan adları G'deki gibidir.
 const SAHNE=(()=>{const C=W/2,at=(a,b,e)=>({x:C+a,y:C+b,...e}),y=(k,a,b,e)=>at(a,b,{k,r:FOE[k].r,id:a*3+b|0,...e}),o=(a,b,e)=>at(a,b,{r:13,hp:100,max:100,inv:0,still:1,fx:1,fy:0,...e}),
  m=(a,b,yon,e)=>at(a,b,{vx:Math.cos(yon),vy:Math.sin(yon),...e}),pk=(a,b,c,t=.2)=>at(a,b,{t,c}),sac=(a,b,c,n,uz)=>Array.from({length:n},(_,i)=>pk(a+Math.cos(i*2.4)*uz*(.5+hs(i,3)*.6),b+Math.sin(i*2.4)*uz*(.5+hs(i,3)*.6),c)),
@@ -1385,7 +1385,7 @@ const SAHNE=(()=>{const C=W/2,at=(a,b,e)=>({x:C+a,y:C+b,...e}),y=(k,a,b,e)=>at(a
  yavru:()=>({z:2.6,E:[y('yavru',-9,7),y('yavru',9,-2),y('yavru',-4,-13)]}),
  fitil:()=>({z:.72,E:[y('fitil',0,0,{fu:.12}),y('yuru',-42,22),y('yuru',36,-34)]}),
  sifa:()=>({z:.95,E:[y('sifa',0,0,{heal:.62}),y('yuru',-38,18),y('yuru',34,26),y('kos',26,-34)]}),
- rakip:()=>({z:1.2,vis:at(4,4,{r:22,hp:1,max:1}),p:o(60,24,{hp:0})}),
+ rakip:()=>({z:1,vis:at(4,4,{r:22,hp:1,max:1}),p:o(60,24,{hp:0})}),
  civi:()=>({z:.75,p:o(-46,16),B:[m(-10,5,-.3),m(48,-13,-.3)],E:[y('yuru',18,-4,{pin:.5,px:-4,py:2}),y('yuru',56,-34)]}),
  sacma:()=>({z:.85,w:'sacma',p:o(-38,8),B:[-.5,-.25,0,.25,.5].map(a=>m(-38+Math.cos(a)*44,8+Math.sin(a)*44,a,{pb:1})),E:[y('dev',38,2,{fl:.1}),y('yuru',28,-36)]}),
  testere:()=>({z:.72,w:'testere',p:o(0,4),blades:[0,1,2].map(i=>at(Math.cos(i*TAU/3-.5)*52,4+Math.sin(i*TAU/3-.5)*52,{r:17})),E:[y('yuru',62,-34,{cut:.25,ca:.7}),y('yuru',-64,40)]}),
@@ -1435,10 +1435,13 @@ function ansYaz(n){ansS=n;$('ansT').innerHTML=BOLUM.map((b,i)=>`<button data-i="
   ()=>Object.keys(ARENA).map(k=>kart(k,ARENA[k].n,sp(ARENA[k].d),true)).join('')+`<h3>${L('Yerde gördüklerin')}</h3>`+Object.entries(YERDE).map(([k,[a,d]])=>kart(k,L(a),sp(L(d)))).join('')][n]();
  const zemin={};for(const c of $('ansL').querySelectorAll('canvas'))try{resim(c,c.dataset.k,zemin)}catch(e){console.error(e)}} // tek resim çizilemezse ekran yine açılır
 // Açan tek işlev ansAc, kapatan ansKapa. Tarayıcının geri tuşu da kapatır (geçmişe bir adım eklenir); uygulamada geri.js "Geri" düğmesine basar.
-function ansAc(){ansYaz(ansS);$('ans').hidden=false;$('ans').scrollTop=0;$('menu').inert=true;try{history.pushState({ans:1},'')}catch{}$('ansX').focus()}
+let ansDon=false; // "Geri" düğmesinin istediği geçmiş adımı daha gelmedi
+const ansAdim=()=>{try{if(!ansDon&&!history.state?.ans)history.pushState({ans:1},'')}catch{}};
+function ansAc(){ansYaz(ansS);$('ans').hidden=false;$('ans').scrollTop=0;$('menu').inert=true;ansAdim();$('ansX').focus()}
 function ansKapa(){if($('ans').hidden)return false;$('ans').hidden=true;$('ansL').innerHTML='';$('menu').inert=false;return true}
-const ansGeri=()=>{if(!ansKapa())return;$('ansB').focus();try{if(history.state?.ans)history.back()}catch{}};
-$('ansB').onclick=ansAc;$('ansX').onclick=ansGeri;addEventListener('popstate',()=>{if(!history.state?.ans)ansKapa()});addEventListener('keydown',e=>{if(e.code==='Escape')ansGeri()});
+const ansGeri=()=>{if(!ansKapa())return;$('ansB').focus();try{if(!ansDon&&history.state?.ans){ansDon=true;history.back()}}catch{ansDon=false}};
+$('ansB').onclick=ansAc;$('ansX').onclick=ansGeri;try{if(history.state?.ans)history.replaceState(null,'')}catch{} // sayfa ansiklopedi açıkken yenilenmiş
+addEventListener('popstate',()=>{if(ansDon){ansDon=false;if(!$('ans').hidden)ansAdim()}else ansKapa()});addEventListener('keydown',e=>{if(e.code==='Escape')ansGeri()});
 $('ansT').onclick=e=>{const b=e.target.closest('button');if(b){ansYaz(+b.dataset.i);$('ans').scrollTop=0;$('ansT').children[ansS].focus()}};
 
 let last=0,acc=0;
