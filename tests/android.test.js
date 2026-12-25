@@ -31,6 +31,7 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
  const $=i=>w.document.getElementById(i),bas=()=>w.eval(geri);
  ok(bas()===0,'menüde: uygulama arka plana geçer');
  $('face').hidden=false;ok(bas()===1&&$('face').hidden,'yüz kırpma ekranı kapanır');
+ $('ansB').click();ok(!$('ans').hidden&&bas()===1&&$('ans').hidden,'ansiklopedi kapanır');
  w.__t.start('civi');ok(bas()===1&&w.__t.mode==='pause'&&!$('pause').hidden,'run sırasında: duraklatır');
  ok(bas()===0&&w.__t.mode==='pause','duraklatılmışken: run durur, uygulama arka plana geçer');
  $('quit').click();await wait(400);ok(w.__t.mode==='end'&&bas()===1&&w.__t.mode==='menu','bitiş ekranından menüye döner');
