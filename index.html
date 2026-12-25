@@ -95,19 +95,20 @@ textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:11
 .chk{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600;touch-action:manipulation}.chk input{width:26px;height:26px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--gem);cursor:pointer}
 input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" x="-10%" y="-10%" width="120%" height="125%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="15"/></filter>
+  <filter id="wash" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .02" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .04 0 0 0 0 .2 0 0 0 0 .2 .9 .6 0 0 -.45"/></filter></defs></svg>
 <div id="menu" class="ov"><div class="in">
  <div class="lang"><h1 data-t>Dünkü Ben</h1><button id="langB" aria-label="Dil / Language"></button></div>
  <svg class="duel" viewBox="0 0 640 260" role="img" aria-label="Kapüşonlu beyaz oyuncu ve yerden ayağa kalkan mürekkep gölgesi" data-ta>
-  <defs><filter id="ink" x="-10%" y="-10%" width="120%" height="125%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="15"/></filter>
-  <filter id="wash" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .02" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 .04 0 0 0 0 .2 0 0 0 0 .2 .9 .6 0 0 -.45"/></filter></defs>
   <rect width="640" height="260" fill="#3a8c83"/><rect width="640" height="260" filter="url(#wash)"/>
-  <g filter="url(#ink)" fill="#0a1c20"><path d="M70 208C170 192 290 216 390 204L556 208Q420 236 260 222Q140 228 70 208Z"/><path transform="translate(592 -32) scale(-1.3 1.18)" d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z"/><circle cx="592" cy="80" r="7"/><circle cx="342" cy="96" r="6"/><circle cx="326" cy="140" r="4"/><circle cx="606" cy="130" r="4"/><circle cx="572" cy="42" r="5"/></g>
+  <g filter="url(#ink)" fill="#0a1c20"><path d="M70 208C170 192 290 216 390 204L556 208Q420 236 260 222Q140 228 70 208Z"/><circle cx="592" cy="80" r="7"/><circle cx="342" cy="96" r="6"/><circle cx="326" cy="140" r="4"/><circle cx="606" cy="130" r="4"/><circle cx="572" cy="42" r="5"/></g>
+  <g id="cvG"><g filter="url(#ink)" fill="#0a1c20"><path transform="translate(592 -32) scale(-1.3 1.18)" d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z"/></g>
   <path filter="url(#ink)" transform="translate(592 -32) scale(-1.3 1.18)" d="M66 156Q44 146 18 160L26 168 14 180Q42 172 64 176ZM60 150Q104 176 150 150L151 168Q104 196 58 168Z" fill="#ff6552"/>
   <image id="cvRv" x="395" y="48" width="120" height="120" hidden/>
-  <g id="cvE2" fill="#ff6552"><path d="M412 100l28 15-3 10q-20-4-25-25zM480 100l-28 15 3 10q20-4 25-25z"/></g>
-  <path d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z" fill="#fffef8" stroke="#0a1c20" stroke-width="6" stroke-linejoin="round"/>
+  <g id="cvE2" fill="#ff6552"><path d="M412 100l28 15-3 10q-20-4-25-25zM480 100l-28 15 3 10q20-4 25-25z"/></g></g>
+  <g id="cvP"><path d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z" fill="#fffef8" stroke="#0a1c20" stroke-width="6" stroke-linejoin="round"/>
   <circle id="cvB1" cx="113" cy="124" r="32" fill="#0a1c20"/><image id="cvMe" x="54" y="65" width="100" height="100" hidden/>
-  <path d="M66 156Q44 146 18 160L26 168 14 180Q42 172 64 176ZM60 150Q104 176 150 150L151 168Q104 196 58 168Z" fill="#28b8c9" stroke="#0a1c20" stroke-width="5" stroke-linejoin="round"/><g id="cvE1" stroke="#9ff3ff" stroke-width="6" stroke-linecap="round"><path d="M98 118l14 7M138 118l-14 7"/></g>
+  <path d="M66 156Q44 146 18 160L26 168 14 180Q42 172 64 176ZM60 150Q104 176 150 150L151 168Q104 196 58 168Z" fill="#28b8c9" stroke="#0a1c20" stroke-width="5" stroke-linejoin="round"/><g id="cvE1" stroke="#9ff3ff" stroke-width="6" stroke-linecap="round"><path d="M98 118l14 7M138 118l-14 7"/></g></g>
  </svg>
  <p id="intro"></p>
  <div class="rival" id="rival"></div>
@@ -161,9 +162,35 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
  <label class="chk"><input type="checkbox" data-auto><span data-t>Seviye atlayınca sorma, en iyi gücü seç</span></label>
  <button id="resume" class="go" data-t>Devam et</button><button id="quit" class="go" data-t>Run'ı bırak</button></div></div>
 
-<div id="end" class="ov" hidden><div class="in"><h2 id="eT"></h2><p id="eQ" hidden><b></b> <span></span></p><p id="eS"></p><div id="eD"></div>
+<style>
+#end{display:flex;padding:20px 16px;background:radial-gradient(ellipse 95% 60% at 50% 36%,#20655ffa,#123f3dfc);--son:var(--red)}
+#end[data-son=kazan]{--son:var(--gem)}#end[data-son=birak]{--son:var(--soft)}
+#end .in{margin:auto;width:100%;max-width:440px;gap:14px;text-align:center;animation:belir .45s ease-out}
+@keyframes belir{from{opacity:0;transform:translateY(16px)}}
+#eArt{display:block;width:100%;height:clamp(96px,18vh,160px)}#eArt>g{display:none}
+#end[data-son=kazan] .kz,#end[data-son=rakip] .rk,#end[data-son=suru] .sr{display:inline}#end[data-son=birak] #eArt{display:none}
+@media (max-height:520px){#eArt{display:none}}
+#eT{font-size:clamp(27px,8vw,40px);text-wrap:balance;text-shadow:0 2px 0 #0a1c2099}
+#eT::after{content:'';display:block;width:min(46%,170px);height:7px;margin:10px auto 0;background:var(--son);border-radius:60% 40% 55% 45%/90% 60% 100% 70%;transform:rotate(-1deg)}
+#eQ{font-size:18px;line-height:1.35;text-wrap:balance}#eS{color:var(--soft);text-wrap:balance}
+#eK{display:grid;gap:8px}#eK div{background:var(--deep);border-radius:12px;padding:9px 6px;display:flex;flex-direction:column;justify-content:center}#eK small{font-size:13px;overflow-wrap:anywhere}#eK b{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+#eD{background:var(--deep);border-radius:14px;padding:12px 16px 14px}#eD>b{font-size:18px}
+.hsr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;margin-top:8px;font-size:15px;text-align:start}.hsr b{text-align:end}
+.hsr i{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.hsr i::before{content:'';display:block;height:100%;width:var(--y);border-radius:5px;background:var(--ink)}
+#eSend{background:var(--gem)}#end .row>*{flex:1 1 auto}
+</style>
+<div id="end" class="ov" hidden><div class="in">
+ <svg id="eArt" viewBox="0 0 400 176" aria-hidden="true">
+  <path filter="url(#ink)" fill="#0a1c20" d="M52 156C130 142 262 160 338 148L366 156Q284 174 190 169Q104 172 52 156Z"/>
+  <g class="kz"><use href="#cvG" transform="translate(-68 126) scale(.76 .19)"/><use href="#cvP" transform="translate(94 2) scale(.74)"/></g>
+  <g class="rk"><use href="#cvG" transform="translate(-134 -10) scale(.76)"/><use href="#cvP" transform="translate(150 80) rotate(84) scale(.5)"/></g>
+  <g class="sr"><use href="#cvP" transform="translate(290 50) rotate(84) scale(.64)"/>
+   <g filter="url(#ink)" fill="#0a1c20"><circle cx="78" cy="136" r="20"/><circle cx="122" cy="108" r="15"/><circle cx="322" cy="132" r="21"/><circle cx="286" cy="98" r="14"/><circle cx="204" cy="66" r="16"/></g>
+   <g fill="#ff6552"><circle cx="85" cy="134" r="5.5"/><circle cx="127" cy="108" r="4.2"/><circle cx="314" cy="131" r="5.8"/><circle cx="281" cy="98" r="4"/><circle cx="204" cy="71" r="4.6"/></g></g>
+ </svg>
+ <h2 id="eT"></h2><p id="eQ" hidden><b></b> <span></span></p><div id="eK"></div><p id="eS"></p><div id="eD"></div>
  <button id="eSend" class="go">Arkadaşına meydan oku</button><button id="eFace" hidden style="text-align:center"></button>
- <button id="again" class="go" data-t>Aynı silahla tekrar</button><button id="toMenu" class="go" data-t>Silah değiştir</button></div></div>
+ <div class="row"><button id="again" class="go" data-t>Aynı silahla tekrar</button><button id="toMenu" data-t>Silah değiştir</button></div></div></div>
 
 <script>
 {
@@ -271,12 +298,12 @@ const EN={
  'Yürüyen':'Walker','Koşucu':'Runner','Dev':'Giant','Tükürücü':'Spitter','Bölünen':'Splitter','Yavru':'Spawnling','Fitilli':'Fuse','Şifacı':'Healer','Yıldırım':'Lightning','Rakibin mayını':"Rival's mine",'Çevre':'Surroundings','Arena: {0}. {1}':'Arena: {0}. {1}',
  'Seviye {0}: birini seç':'Level {0}: pick one','Nefes al':'Catch your breath','30 can kazan.':'Gain 30 health.','Rakip olursan: {0}.':'As a rival: {0}.',
  'Rakibinde de var, ona karşı %8 az hasar':'Your rival has it too, 8% less damage to it','Yeniden çek ({0})':'Reroll ({0})','Sende: {0}. En fazla 6 farklı yükseltme.':'You have: {0}. Up to 6 different upgrades.',
- 'Dünkü seni yendin.':'You beat yesterday you.','{0} yenildi.':'{0} is beaten.','Kazandın. Sıradaki rakibin bu halin.':'You won. Your next rival is this version of you.',
+ 'Dünkü seni yendin.':'You beat yesterday you.','{0} yenildi.':'{0} is beaten.','Kazandın':'You won','Sıradaki rakibin bu halin. ':'Your next rival is this version of you. ',
  'Run bırakıldı':'Run abandoned','Rakibin kazandı':'Your rival won','Sürü seni yedi':'The swarm ate you',
- 'Rakibi {0} saniyede yendin. ':'You beat the rival in {0} seconds. ','Bir de başka silahla dene.':'Now try another weapon.',
- 'Skor: sen {0}, {1} {2}. ':'Score: you {0}, {1} {2}. ',"Bu build'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.":'Send them a rematch with this build and take turns beating each other.',
+ 'Dövüş süresi':'Fight time','{0} sn':'{0} s','Süre':'Time','Seviye':'Level','Bir de başka silahla dene.':'Now try another weapon.',
+ '{0} ile skor':'Score vs {0}',"Bu build'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.":'Send them a rematch with this build and take turns beating each other.',
  "Şimdi bu build'i yenecek başka bir şey kur.":'Now build something else that beats this build.','Rakibin seni bekliyor.':'Your rival is waiting.',
- 'Seni öldüren: {0}. Süre {1}.':'Killed by: {0}. Time {1}.',' Rakibin %{0} canı kalmıştı.':' Your rival had {0}% health left.',' Aynı rakip seni bekliyor.':' The same rival is waiting for you.',
+ 'Seni öldüren':'Killed by','Rakibin kalan canı':'Rival health left','Aynı rakip seni bekliyor.':'The same rival is waiting for you.',
  'Hasarın nereden geldi':'Where your damage came from','Rövanş gönder':'Send rematch','Arkadaşına meydan oku':'Challenge a friend',
  "2 dakika hayatta kal, sonra bu build'i yen. Seviyeler hızlı gelir.":'Survive 2 minutes, then beat this build. Levels come fast.',
  "5 dakika hayatta kal, sonra rakibini yen. Kazanırsan build'in bir sonraki rakibin olur.":'Survive 5 minutes, then beat your rival. If you win, your build becomes your next rival.',
@@ -697,7 +724,7 @@ function kill(e,src){
  gore(e,src);
  if(e.visit){burst(e.x,e.y,'#ff6552',18);G.wound=true;endVisit();G.p.hp=Math.min(G.p.max,G.p.hp+30);G.gems.push({x:e.x,y:e.y,v:Math.ceil(G.need*.8)});soyle('yara',.6);banner(L('Yaraladın! Finale eksik canla gelecek'));snd(500,.4,'triangle',.08,1000);return}
  if(e.boss){burst(e.x,e.y,'#ff6552',24);return finish(true)}
- G.gems.push({x:e.x,y:e.y,v:e.xp,h:R()<.012});G.st=Math.min(30,G.st+1);
+ G.gems.push({x:clamp(e.x,0,W),y:clamp(e.y,0,W),v:e.xp,h:R()<.012});G.st=Math.min(30,G.st+1);
  if(e.k==='bolu')for(let i=0;i<3;i++)spawn('yavru',false,{x:e.x+Math.cos(i*2.1)*14,y:e.y+Math.sin(i*2.1)*14});
  if(e.k==='fitil')G.boom.push({x:e.x,y:e.y,r:72,d:30/(1+.05*(G.L-1)),t:.07,src:'cevre',foe:e.fu>0?e.d:0});
  if(lv('girdap')&&++G.vk>=24-5*lv('girdap')){G.vk=0;G.vor.push({x:e.x,y:e.y,r:150,t:1.1});sfx('girdap',.4)}
@@ -928,6 +955,7 @@ function step(dt){
   if(d<20){g.got=1;if(g.h)p.hp=Math.min(p.max,p.hp+15);G.xp+=g.v*G.xm*(g.far?MAG.val:1);G.cmb=G.t-(G.cmbT||-9)<.35?Math.min(12,(G.cmb||0)+1):0;G.cmbT=G.t;if(!g.far)sfx('xp',.04,G.cmb)}}
  G.gems=G.gems.filter(g=>!g.got);
  for(const k of ['E'])G[k]=G[k].filter(e=>!e.dead);
+ for(const e of G.E)if(!e.boss){e.x=clamp(e.x,e.r,W-e.r);e.y=clamp(e.y,e.r,W-e.r)} // geri çekilen, savrulan ya da itilen yaratık da oyuncu gibi haritada kalır (rakip kendi sınırını bossAI içinde tutar)
  for(const k of ['B','F'])G[k]=G[k].filter(e=>e.life>0);
  for(const k of ['fire','bolts','parts']){if(k!=='fire')for(const e of G[k])flow(e,dt);G[k]=G[k].filter(e=>e.t>0)}
  if(G.xp>=G.need){G.xp-=G.need;G.L++;G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);levelUp()}
@@ -1000,11 +1028,15 @@ function finish(win){
  save();if(window.__bot)return;if(!win&&G.duel&&G.boss&&!G.quit)yenildim(old);if(win&&(!G.duel||old.own))kendiniYendin(old);
  sfx(win?'zafer':'yenilgi',0);
  const tot=Object.values(G.dmg).reduce((a,b)=>a+b,0)||1,top=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,4);
- $('eT').textContent=L(win?(G.duel?(old.own?'Dünkü seni yendin.':'{0} yenildi.'):'Kazandın. Sıradaki rakibin bu halin.'):G.quit?'Run bırakıldı':G.boss?'Rakibin kazandı':'Sürü seni yedi',old.name);
+ $('eT').textContent=L(win?(G.duel?(old.own?'Dünkü seni yendin.':'{0} yenildi.'):'Kazandın'):G.quit?'Run bırakıldı':G.boss?'Rakibin kazandı':'Sürü seni yedi',old.name);
  $('eQ').hidden=!!G.quit;if(!G.quit){$('eQ').dataset.kim=kim();$('eQ').firstElementChild.textContent=soyler()+':';$('eQ').lastElementChild.textContent=replik(win?'kazan':G.boss||G.vis?'kaybet':'suru')}
- $('eS').textContent=win?L('Rakibi {0} saniyede yendin. ',Math.round(ft))+(G.duel?(old.own?L('Bir de başka silahla dene.'):(fo?L('Skor: sen {0}, {1} {2}. ',fo.me,old.name,fo.them):'')+L('Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.')):L("Şimdi bu build'i yenecek başka bir şey kur.")):G.quit?L('Rakibin seni bekliyor.'):L('Seni öldüren: {0}. Süre {1}.',L(G.killer),fmt(G.t))+(G.boss?L(' Rakibin %{0} canı kalmıştı.',Math.ceil(G.boss.hp/G.boss.max*100)):'')+L(' Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',wn(beatenBy(old.w))):'');
- $('eD').innerHTML=`<p><b>${WEP[G.w].n}</b> · ${names(G.b)}</p><small style="margin-top:8px">${L('Hasarın nereden geldi')}</small>`+top.map(([k,v])=>`<div style="margin-top:8px">${k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L('Çevre')}: ${LANG==='en'?Math.round(v/tot*100)+'%':'%'+Math.round(v/tot*100)}<div style="height:10px;border-radius:5px;background:var(--ink);width:${Math.max(2,v/tot*100)}%"></div></div>`).join('');
- $('eSend').hidden=!win||(G.duel&&!G.rem);$('eSend').textContent=L(G.rem?'Rövanş gönder':'Arkadaşına meydan oku');faceUI();setTimeout(()=>{if(mode==='end'){$('end').hidden=false;$('end').scrollTop=0}},G.quit?250:1100);
+ const yuz=n=>LANG==='en'?n+'%':'%'+n,kut=win?[[L('Dövüş süresi'),L('{0} sn',Math.round(ft))]]:[[L('Süre'),fmt(G.t)]];kut.push([L('Seviye'),G.L]);
+ if(win&&fo)kut.push([L('{0} ile skor',esc(old.name)),fo.me+' - '+fo.them]);if(!win&&!G.quit){kut.push([L('Seni öldüren'),L(G.killer)]);if(G.boss)kut.push([L('Rakibin kalan canı'),yuz(Math.ceil(G.boss.hp/G.boss.max*100))])}
+ $('end').dataset.son=win?'kazan':G.quit?'birak':G.boss?'rakip':'suru';
+ $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+ $('eS').textContent=win?(G.duel?L(old.own?'Bir de başka silahla dene.':'Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.'):L('Sıradaki rakibin bu halin. ')+L("Şimdi bu build'i yenecek başka bir şey kur.")):G.quit?L('Rakibin seni bekliyor.'):L('Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',wn(beatenBy(old.w))):'');
+ $('eD').innerHTML=`<b>${WEP[G.w].n}</b><small>${names(G.b)}</small>`+(top.length?`<small style="margin-top:10px">${L('Hasarın nereden geldi')}</small><div class="hsr">`+top.map(([k,v])=>{const y=Math.round(v/tot*100);return`<span>${k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L('Çevre')}</span><i style="--y:${Math.max(3,y)}%"></i><b>${yuz(y)}</b>`}).join('')+'</div>':'');
+ $('eSend').hidden=!win||(G.duel&&!G.rem);$('eSend').textContent=L(G.rem?'Rövanş gönder':'Arkadaşına meydan oku');faceUI();setTimeout(()=>{if(mode==='end'){$('hud').hidden=true;$('end').hidden=false;$('end').scrollTop=0}},G.quit?250:1100);
 }
 const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 $('again').onclick=()=>start(lastW);$('toMenu').onclick=()=>{menu();if(location.hash!==held)fromHash()}; // run sırasında açılan bağlantı adreste bekler
