@@ -43,7 +43,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - **Testi geçirmek için testi veya eşiği gevşetme.** Değişmesi gerekiyorsa nedenini söyle ve sor. `sim/esikler.json` içindeki `bilinen` listesine kullanıcı onayı olmadan kayıt ekleme.
 - **Testler geçmeden yayın olmaz.** `.github/workflows/pages.yml` içindeki `deploy` işi `test` işine bağlı kalır.
 - **Denge sayısı değiştiren iş ile başka iş aynı PR'da olmaz.** Özellik PR'ı sayıya dokunmak zorundaysa bunu planda söyle.
-- **Rakibin uzak atışlarında neredeyse her zaman bir açık kapı kalır** (110 px'ten uzakta; üst üste binen atışlarda %5 kadarı kapanabilir, dibindeki atıştan tepki süresinde kaçılmaz). Yeni bir rakip atışı `kapi` ve `yelpaze` ile yazılır; `tests/kapi.test.js` en üst yükseltmelerde de denetler.
+- **Rakibin uzak atışlarında neredeyse her zaman bir açık kapı kalır** (110 px'ten uzakta; üst üste binen atışlarda %5 kadarı kapanabilir, dibindeki atıştan tepki süresinde kaçılmaz). Yeni bir rakip atışı `kapi` ve `yelpaze` ile yazılır, imza hamleleri de bu kurala uyar; `tests/kapi.test.js` en üst yükseltmelerde de denetler.
 - **Zorlanan oyuncuya destek (`KOL`, `destek`) sezdirilmez**: hiçbir ekranda, ipucunda ya da uyarıda yazmaz. Yalnızca ekler, iyi oynayandan bir şey almaz; `G.kol` 0 iken oyun desteksiz hâliyle birebir aynı kalmalı (aynı sayıda `R`).
 - **Android uygulaması `android/` içindedir ve oyunu değiştirmeden sarar.** `index.html`'e uygulamaya özel kod ekleme; oyun yeni bir internet adresi ya da yazı tipi kullanırsa `android/` da güncellenir (`tests/android.test.js` denetler). İmza anahtarı ve parolası depoya asla girmez. Uygulamanın paket adı ve imzası değişmez, değişirse telefondaki sürüm güncellenemez.
 
@@ -66,7 +66,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 ## Dosyalar
 
 - Menü ekranları `index.html` içinde `#menu` altındadır: ana ekranda `data-ac="ad"` tuşu, aynı adlı `data-ek="ad"` bölümünü açar, başlığı `EK` tablosundadır. Yeni ekran için üçü birden eklenir (`tests/game.test.js` denetler); geri tuşu ve telefonun geri düğmesi kendiliğinden çalışır.
-- `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `KAPI` (rakip atışlarının boşluğu ve hız tavanı), `VIS` (yoklama), `MAG` (çekim noktası), `KOL` (zorlanan oyuncuya destek), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
+- `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `KAPI` (rakip atışlarının boşluğu ve hız tavanı), `VIS` (yoklama), `MAG` (çekim noktası), `KOL` (zorlanan oyuncuya destek), `FIN` (finalin süresi ve ikinci evre), `IMZA` (rakibin yarı canda açtığı hamleler), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
 - Gölgenin sözleri `index.html` içinde `SOZ` tablosundadır (kim: `ben`, `yab`, `dost`; `{0}` arkadaşın adı). Yeni söz en çok 70 harf olur, İngilizcesi `EN` sözlüğüne eklenir; oyunu durdurmaz, `R` kullanmaz.
 - İstatistik paneli `index.html` içindedir: sayaçlar `G.ist` (`vur` verilen hasar, `koru` engellenen hasar, `can` dolan can), yazanlar `pay`, `sildi`, `doldur`, gösteren `istYaz`. Yeni bir hasar, koruma ya da can kaynağı ekleyince satırını da yaz; sayaç hiçbir sonucu değiştirmez ve `R` kullanmaz. Yazı stilleri `YAZI` içindedir.
 - `tests/game.test.js`: oyun testleri (düello, rövanş, çeviri, ses, karşılık döngüsü).
