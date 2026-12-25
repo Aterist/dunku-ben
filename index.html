@@ -33,6 +33,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #bossbar{margin-top:6px;text-align:center;font-weight:600}
 #bossbar div{height:12px;background:var(--deep);border-radius:6px;overflow:hidden;margin-top:3px}
 #bossbar i{display:block;height:100%;background:var(--red)}
+#bossbar.son div{position:relative}
+#bossbar.son div:after{content:'';position:absolute;inset:0 calc(50% - 1px);background:var(--ink)}
+#bossbar.yari i{background:repeating-linear-gradient(115deg,var(--red) 0 9px,#ffa53d 9px 14px)}
 #alt{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
 /* Altyazı kutu değil, mürekkep sürtmesi: ortası koyu, uçları dağılır. Rengi konuşan verir: dünkü sen mercan, Yabancı solmuş, arkadaşın gölgesi kehribar. */
 #soz{max-width:min(100%,460px);background:linear-gradient(90deg,#0a1c2000,#0a1c20e0 14%,#0a1c20e0 86%,#0a1c2000);padding:7px 30px;font-size:17px;line-height:1.3;text-align:center;text-shadow:0 1px 3px #0a1c20}
@@ -336,7 +339,7 @@ const EN={
  'Sürünün çoğu bunlardan oluşur. Dosdoğru üstüne gelir, kalabalıkken tehlikelidir.':'Most of the swarm. Walks straight at you, dangerous in a crowd.','Küçüktür ve sürünün en hızlısıdır. Canı azdır, çabuk ölür.':'Small, and the fastest of the swarm. Has little health and dies quickly.','Yavaştır ama çok dayanır ve sert vurur. Ölünce değerli bir damla bırakır.':'Slow, but very tough and hits hard. Leaves a valuable drop when it dies.',
  'Yanına gelmez, uzaktan tükürür. Kırmızı tükürükten yana kaçıl. Dalga tükürüğü siler, Testere keser.':'Keeps its distance and spits from afar. Step aside from the red spit. Wave wipes spit out, Saw cuts it.',"Ölünce üç Yavru'ya bölünür. Öldürürken etrafında yer bırak.":'Splits into three Spawnlings when it dies. Leave yourself some room when you kill it.',"Bölünen'in içinden çıkar. Minik ve hızlıdır, tek başına zayıftır.":'Comes out of a Splitter. Tiny and fast, weak on its own.',
  'Dibine gelince durur, fitili yanar ve patlar. Kırmızı halkadan çık: patlaması sürüyü de vurur.':'Stops next to you, its fuse burns and it blows up. Get out of the red ring: the blast hurts the swarm too.','Uzakta durur ve yakınındaki yaratıkları iyileştirir. Önce onu öldürmek iyi olur.':'Stays back and heals the creatures around it. A good one to kill first.',
- 'Sonda dövüştüğün asıl rakip. İlki bir Yabancı. Onu yendikten sonra karşına kendi son kazanan hâlin gelir: aynı silah, aynı güçler. Yarı yolda da bir kez seni yoklar.':'The real rival you fight at the end. The first one is a Stranger. Once you beat it, you face your own last winning self: same weapon, same powers. It also visits you once, halfway through.',
+ 'Sonda dövüştüğün asıl rakip. İlki bir Yabancı. Onu yendikten sonra karşına kendi son kazanan hâlin gelir: aynı silah, aynı güçler. Yarı yolda da bir kez seni yoklar. Finalde canı yarıya inince en iyi gücünden bir imza hamlesi çıkarır.':'The real rival you fight at the end. The first one is a Stranger. Once you beat it, you face your own last winning self: same weapon, same powers. It also visits you once, halfway through. In the final, at half health, it unleashes a signature move born from its best power.',
  'XP damlası':'XP drop','Ölen yaratıklardan düşer. Topladıkça seviye atlar, yeni bir güç seçersin.':'Falls from dead creatures. Collect them to level up and pick a new power.','Can damlası':'Health drop','Pembe damla canını biraz doldurur. Ara sıra düşer.':'The pink drop restores some health. It drops now and then.','Yeşil halka':'Green ring','Kırmızı işaret':'Red mark',
  'Dünkü Ben':"Yesterday's Me",'Oyun alanı':'Game area','Duraklat':'Pause','Kapüşonlu beyaz oyuncu ve yerden ayağa kalkan mürekkep gölgesi':'Hooded white player and its ink shadow rising from the ground',
  'Silahını seç ve başla':'Pick your weapon and start','Oyna':'Play','Sıralama':'Leaderboard','Yüzün':'Your face','Geçmiş':'History','Geri':'Back','Henüz biten run yok.':'No finished runs yet.','Rakip sıfırlandı':'Rival reset',
@@ -353,7 +356,7 @@ const EN={
  "Dünkü Ben: {0}, build'ini yendim (süre {1}).":"Yesterday's Me: {0}, I beat your build (time {1}).",' Skor {0}-{1}.':' Score {0}-{1}.',' Rövanş? ':' Rematch? ',
  'Hayatta kal':'Survive','Dünkü sen':'Yesterday you','Yabancı':'Stranger',
  'Yaraladın! Finale eksik canla gelecek':'You wounded it! It will start the final hurt',
- '{0} geldi':'{0} has arrived','Sürü geliyor':'Swarm incoming','{0} seni yokluyor · {1}':'{0} is testing you · {1}','{0} seni yokluyor':'{0} is testing you','Finalde görüşürüz':'See you in the final',
+ '{0} geldi':'{0} has arrived','İmza hamlesi: {0}':'Signature move: {0}','Yıldırım yolu':'Lightning road','Bomba yağmuru':'Bomb rain','Zehir gölü':'Poison pool','Kara delik':'Black hole','Ateş yolu':'Fire road','Seken çember':'Ricochet ring','Diken fırtınası':'Thorn storm','İki gölge':'Two shadows','Kalkan darbesi':'Shield slam','Çift halka':'Double ring','Sürü geliyor':'Swarm incoming','{0} seni yokluyor · {1}':'{0} is testing you · {1}','{0} seni yokluyor':'{0} is testing you','Finalde görüşürüz':'See you in the final',
  'Çekim noktası açıldı':'Magnet zone opened','Hepsi senin!':'All yours!','Çekim noktası kapandı':'Magnet zone closed',
  'Rakibin zehri':"Rival's poison",'Rakibin bıçağı':"Rival's blade",'Rakibin gövdesi':"Rival's body",'Rakibin mermisi':"Rival's bullet",'Rakibin dalgası':"Rival's wave",
  'Rakibin bombası':"Rival's bomb",'Rakibin yıldırımı':"Rival's lightning",'Rakibin ateş izi':"Rival's fire trail",'Rakibin birikintisi':"Rival's pool",'bırakıldı':'abandoned',
@@ -435,11 +438,11 @@ const DKEY='dunkuben_duello';let D=null,held=''; // held: alındığı hâlde ad
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hex=t=>[...new TextEncoder().encode((t||'').trim())].map(c=>c.toString(16).padStart(2,'0')).join('');
 // Eski bağlantılar da çalışır. Sona eklenenler: gönderenin kimliği, rövanşsa alıcının kimliği, yenme süresi, gönderene göre skor, 8-bit yüz ve sıralamaya katıldıysa sıralamadaki kimliği (-k)
-const enc=(v,r)=>'d-'+WK.indexOf(v.w)+UK.map(k=>v.b[k]||0).join('').replace(/^(.{12})0+$/,'$1')+'-'+Math.min(999,v.gen)+'-'+clamp(Math.round(v.hp),1500,20000).toString(36)+'-'+hex(S.name)+'-'+S.id+(r?'-'+r.to+'-'+clamp(Math.round(r.t),0,46655).toString(36)+'-'+Math.min(999,r.me)+'-'+Math.min(999,r.them):'')+(S.sendFace&&face&&face.px?'-f'+face.px+'z':'')+(sira().liste?.k?'-k'+T.liste.k:'');
-function dec(t){const m=/d-([0-4])([0-3]{12}(?:[0-3]{6})?)-(\d{1,3})-([0-9a-z]{2,5})-((?:[0-9a-f]{2}){0,48})(?:-([0-9a-f]{6})(?:-([0-9a-f]{6})-([0-9a-z]{1,3})-(\d{1,3})-(\d{1,3}))?)?(?:-f([0-9A-Za-z_~]{192})z)?(?:-k([0-9a-f]{16}))?(?![0-9a-z])/.exec(t);if(!m)return null;
+const enc=(v,r)=>'d-'+WK.indexOf(v.w)+UK.map(k=>v.b[k]||0).join('').replace(/^(.{12})0+$/,'$1')+'-'+Math.min(999,v.gen)+'-'+clamp(Math.round(v.hp),1500,20000).toString(36)+'-'+hex(S.name)+'-'+S.id+(r?'-'+r.to+'-'+clamp(Math.round(r.t),0,46655).toString(36)+'-'+Math.min(999,r.me)+'-'+Math.min(999,r.them):'')+(S.sendFace&&face&&face.px?'-f'+face.px+'z':'')+(sira().liste?.k?'-k'+T.liste.k:'')+(IMZA[v.imza]&&v.b[v.imza]?'-i'+UK.indexOf(v.imza).toString(36):''); // imza hamlesi en sonda gider, eski sürüm görmezden gelir
+function dec(t){const m=/d-([0-4])([0-3]{12}(?:[0-3]{6})?)-(\d{1,3})-([0-9a-z]{2,5})-((?:[0-9a-f]{2}){0,48})(?:-([0-9a-f]{6})(?:-([0-9a-f]{6})-([0-9a-z]{1,3})-(\d{1,3})-(\d{1,3}))?)?(?:-f([0-9A-Za-z_~]{192})z)?(?:-k([0-9a-f]{16}))?(?:-i([0-9a-z]))?(?![0-9a-z])/.exec(t);if(!m)return null;
  const b={};[...m[2]].forEach((c,i)=>{if(+c)b[UK[i]]=+c});if(Object.keys(b).length>6)return null;
  let name='';try{name=new TextDecoder().decode(new Uint8Array((m[5].match(/../g)||[]).map(h=>parseInt(h,16)))).slice(0,12)}catch{}
- return{w:WK[+m[1]],b,gen:+m[3],hp:clamp(parseInt(m[4],36),1500,20000),name:name||L('Arkadaşın'),id:m[6]||'',to:m[7]||'',beat:m[8]?parseInt(m[8],36):0,sme:+(m[9]||0),sthem:+(m[10]||0),code:m[0].replace(/(?:-f[0-9A-Za-z_~]{192}z)?(?:-k[0-9a-f]{16})?$/,''),raw:m[0],liste:m[12]||'',img:m[11]?pixels(m[11]):null}}
+ return{w:WK[+m[1]],b,gen:+m[3],hp:clamp(parseInt(m[4],36),1500,20000),name:name||L('Arkadaşın'),id:m[6]||'',to:m[7]||'',beat:m[8]?parseInt(m[8],36):0,sme:+(m[9]||0),sthem:+(m[10]||0),code:m[0].replace(/(?:-f[0-9A-Za-z_~]{192}z)?(?:-k[0-9a-f]{16})?(?:-i[0-9a-z])?$/,''),raw:m[0],liste:m[12]||'',imza:UK[parseInt(m[13],36)],img:m[11]?pixels(m[11]):null}}
 // 8-bit yüz: 24x24 piksel, 4 ton, 192 harf. Bağlantının sonunda gider, istenirse
 const PX=24,B64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_~',TON=['#0a1c20','#5c1f2b','#c2473d','#ff9b80'];
 const pack=a=>{let t='';for(let i=0;i<a.length;i+=3)t+=B64[a[i]*16+a[i+1]*4+a[i+2]];return t};
@@ -774,7 +777,7 @@ function doldur(k,v){const p=G.p,h=p.hp;p.hp=Math.min(p.max,p.hp+v);if(p.hp>h)sa
 function rakipD(d){const v=vs(G.w,G.rv.w);d*=(G.vis?VIS.dmg:1)*.75*(1+Math.min(.5,G.rv.gen*.05))*(v>0?EDGE.upTaken:v<0?EDGE.downTaken:1);if(G.p.slow>0&&rl('kirilma'))d*=1+.2*rl('kirilma');return d}
 // Silinen mermi, ancak yolu oyuncunun durduğu yere çıkıyorsa engellenmiş hasar sayılır. Aynı anda gelenlerden biri vururdu (.45 sn dokunulmazlık), o yüzden biri yazılır; kalkan açıkken yazılmaz
 function sildi(f,src){const p=G.p,h=f.vx*f.vx+f.vy*f.vy,t=h?((p.x-f.x)*f.vx+(p.y-f.y)*f.vy)/h:0,an=G.t+t;
- if(t<=0||t>f.life||G.sh||p.inv>t||G.ist.son.some(s=>Math.abs(s-an)<.45)||Math.hypot(f.x+f.vx*t-p.x,f.y+f.vy*t-p.y)>=f.r+p.r-3)return;G.ist.son=G.ist.son.filter(s=>s>G.t-.45);G.ist.son.push(an);say('koru',src,f.boss?rakipD(f.d):f.d)}
+ if(t<=0||t>f.life||G.sh||p.inv>t||G.ist.son.some(s=>Math.abs(s-an)<.45)||Math.hypot(f.x+f.vx*t-p.x,f.y+f.vy*t-p.y)>=f.r+p.r-3)return;G.ist.son=G.ist.son.filter(s=>s>G.t-.45);G.ist.son.push(an);say('koru',src,(f.boss?rakipD(f.d):f.d)*(G.boss&&G.yum||1))}
 
 function hit(e,d,src,proc=true){
  if(e.dead)return;const cam=1+lv('cam')*.55*(1-G.p.hp/G.p.max);let ku=1,kr=1;
@@ -783,7 +786,7 @@ function hit(e,d,src,proc=true){
  if(e.fz>0&&lv('kirilma')){kr=1.4+.6*lv('kirilma');d*=kr;if(proc){burst(e.x,e.y,'#cdeeff',3);mark(e,'kir')}}
  if(src!=='zehir')mark(e,src==='silah'||src==='ikiz'?{civi:'del',sacma:'del',testere:'kes',dalga:'dalga',mayin:'yan'}[G.w]:{sekme:'kes',zincir:'sok',iz:'yan',patlama:'yan',cevre:'yan',diken:'del',girdap:'dalga',kalkan:'dalga'}[src],(src==='silah'||src==='ikiz')&&G.w==='sacma'&&V()<.6);
  if(e.boss){if(!e.visit)G.raw+=d/des;const v=vs(G.w,G.rv.w);d*=(1-resist())*(v>0?EDGE.up:v<0?EDGE.down:1);if(src==='silah'||src==='ikiz')d*={civi:1.05,sacma:1,testere:1.35,dalga:1.35,mayin:1.2}[G.w];if(e.shield>0)d*=.3}
- d=Math.min(d,e.hp);e.hp-=d;if(e.boss&&rl('diken')){e.dk=(e.dk||0)+d;if(e.dk>e.max*.09){e.dk=0;const n=8+2*rl('diken');for(let i=0;i<n;i++)foeShot(e.x,e.y,i*TAU/n,200,9,1.7,1,0,5)}}e.fl=.08;G.dmg[src]=(G.dmg[src]||0)+d;pay(src,d,cam,ku,kr);
+ d=Math.min(d,e.hp);e.hp=Math.max(e.hp-d,e.alt||0);if(e===G.boss)e.al=(e.al||0)+d;if(e.boss&&rl('diken')){e.dk=(e.dk||0)+d;if(e.dk>e.max*.09){e.dk=0;const n=8+2*rl('diken');for(let i=0;i<n;i++)foeShot(e.x,e.y,i*TAU/n,200,9,1.7,1,0,5)}}e.fl=.08;G.dmg[src]=(G.dmg[src]||0)+d;pay(src,d,cam,ku,kr);
  if(proc){
   if(lv('zehir')){if(!(e.po>0))sfx('zehir',.3);e.po=Math.min(6*lv('zehir'),(e.po||0)+lv('zehir'));e.pt=3}
   if(lv('buz')&&!(e.fz>0)){e.ch=(e.ch||0)+lv('buz');e.ct=2;if(e.ch>=(e.boss?26:6)){e.ch=0;e.fz=e.boss?.8:1.6;sfx('buz',.1)}}
@@ -810,13 +813,13 @@ function kill(e,src){
 }
 function hurt(d,who,boss){
  const p=G.p;if(p.inv>0||G.over)return;
- if(G.sh){say('koru','kalkan',boss?rakipD(d):d);G.sh=false;G.shT=[0,17,13,9][lv('kalkan')];p.inv=.7;sfx('kalkan',.1);G.parts.push({x:p.x,y:p.y,ring:115,t:.25,vx:0,vy:0,c:'#9fe8ff'});
+ if(G.boss)d*=G.yum||1;if(G.sh){say('koru','kalkan',boss?rakipD(d):d);G.sh=false;G.shT=[0,17,13,9][lv('kalkan')];p.inv=.7;sfx('kalkan',.1);G.parts.push({x:p.x,y:p.y,ring:115,t:.25,vx:0,vy:0,c:'#9fe8ff'});
   for(const e of G.E)if(!e.dead&&dist(e,p)<115+e.r){if(!e.boss){const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*55;e.y+=Math.sin(a)*55}hit(e,14+8*lv('kalkan'),'kalkan',false);if(G.over)return}return}
  G.st=0;
  if(boss&&rl('hirs')){const b=G.boss||G.vis;if(b)b.hs=Math.min(5,(b.hs||0)+1)}
  if(boss){d=rakipD(d);if(vs(G.w,G.rv.w)>0)say('koru','ustun',d/EDGE.upTaken-d);
   if(rl('zehir'))p.po=1.5+rl('zehir');if(rl('buz'))p.slow=.7+.4*rl('buz');
-  if(rl('vampir')&&G.boss)G.boss.hp=Math.min(G.boss.max,G.boss.hp+G.boss.max*.012*rl('vampir'))}
+  if(rl('vampir')&&G.boss)G.boss.hp=Math.min(G.boss.max,G.boss.hp+G.boss.max*.012*rl('vampir')*(G.yum||1))}
  if(!boss)G.yara+=d/p.max;p.hp-=d;p.inv=.45;G.shake=.25;{const a=G.E.length?Math.atan2(p.y-(near(p,200)||p).y,p.x-(near(p,200)||p).x):V()*TAU;for(let i=0;i<11;i++){const q=a+(V()-.5)*1.5,v=60+V()*230;G.parts.push({x:p.x,y:p.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.3+V()*.25,c:BLOOD,drip:1})}stain(p.x,p.y,a,BLOOD,.3,4)}sfx('acı',.12);const k=KIND[who];if(k==='zehir')sfx('zehir',.3);else if(k)mark(p,k);
  if(p.hp<=0){G.killer=who;for(let i=0;i<26;i++){const q=V()*TAU,v=60+V()*280;G.parts.push({x:p.x,y:p.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.4+V()*.5,c:BLOOD,drip:1})}for(let i=0;i<6;i++)stain(p.x,p.y,i*TAU/6,BLOOD,.45,5);return finish(false)}
  if(lv('diken')){const n=8+4*lv('diken');for(let i=0;i<n;i++){const a=i*TAU/n;G.B.push({x:p.x,y:p.y,vx:Math.cos(a)*430,vy:Math.sin(a)*430,d:16+9*lv('diken'),life:.5,r:5,b:0,last:null,src:'diken',pr:1})}}
@@ -898,13 +901,13 @@ function bossAI(b,dt){
  let rate=(1+low*.3*rl('cam'))*(1+gen*.03);
  b.ph=(b.ph||0)+dt;const camp=rl('sabit')&&b.ph%7<2.4;if(camp)rate*=1.3+.25*rl('sabit');
  rate*=1+.07*rl('hirs')*(b.hs||0);const hiz=seri(rate);const want={civi:270,sacma:125,testere:30,dalga:150,mayin:200}[w];let sp=(w==='testere'?148:118)*(1+low*.12*rl('cam'))*mud(b);
- const don=b.fz>0?.5:1;rate*=don;if(b.fz>0)sp*=.3;else if(b.ct>0)sp*=.85;if(b.aim!=null)sp=0; // nişan alırken yerinde durur, gösterdiği koni ve kapısı kaymaz
+ const don=b.fz>0?.5:1;rate*=don;if(b.fz>0)sp*=.3;else if(b.ct>0)sp*=.85;const bek=hamle(b,dt);if(b.aim!=null||bek)sp=0; // nişan alırken yerinde durur, gösterdiği koni ve kapısı kaymaz
  if(!camp||w==='testere'){const s=d>want+20?1:d<want-40?-.8:0,o=Math.sin(b.ph*.6)>0?1:-1;
   b.x+=(Math.cos(a)*s+Math.cos(a+1.57)*o*.55)*sp*dt;b.y+=(Math.sin(a)*s+Math.sin(a+1.57)*o*.55)*sp*dt}
  b.x=clamp(b.x,30,W-30);b.y=clamp(b.y,30,W-30);push(b);
  if(rl('kalkan')){b.shield=(b.shield||0)-dt;b.sk=(b.sk??5)-dt;if(b.sk<=0){b.sk=9;b.shield=1.2+.4*rl('kalkan');sfx('kalkan',.1)}}
  if(rl('ikiz'))foeTwin(b,dt,a);
- b.cd-=dt*hiz*don;b.ang=(b.ang||0)+dt*2.3*rate;const bn=rl('sekme');
+ b.cd=bek?Math.min(b.cd,Math.max(b.cd-dt*hiz*don,.36*hiz)):b.cd-dt*hiz*don;b.ang=(b.ang||0)+dt*2.3*rate;const bn=rl('sekme');
  if(w==='civi'&&b.cd<=0){const k=kapi(b);b.cd=k?1.15:.1;if(k){yelpaze(b,k,4+m,.19,265,13,3);sfx('r_civi',.1)}}
  if(w==='sacma'){if(b.cd<.35*hiz&&b.aim==null){b.kp=kapi(b);if(b.kp)b.aim=b.kp.a;else b.cd=.35*hiz+.1}if(b.cd<=0&&b.aim!=null){b.cd=1.7;const n=9+m*3;yelpaze(b,b.kp,n,1/(n-1),300,14+m,.95+m*.1,60);b.aim=null;sfx('r_sacma',.2)}}
  b.bl=[];
@@ -913,7 +916,7 @@ function bossAI(b,dt){
   if(bn&&b.cd<=0){const k=kapi(b);b.cd=k?2.4:.1;if(k){yelpaze(b,k,3+bn,.3,230,9,2.2);sfx('r_testere',.2)}}}
  if(w==='dalga'&&b.cd<=0){b.cd=2.5;sfx('r_dalga',.3);let g=a+(R()-.5)*2.2;for(let i=0;i<=m;i++){G.fr.push({x:b.x,y:b.y,r:-i*75,g,hit:0});g+=(R()-.5)*2*KAPI.adim}const k=bn&&kapi(b);if(k)for(let i=0;i<2+bn;i++){const q=R()*TAU;if(!kapida(k,q))foeShot(b.x,b.y,q,220,9,2.6,1,i<bn?1:0)}}
  if(w==='mayin'&&b.cd<=0){const k=kapi(b);b.cd=k?1.65:.1;if(k){let y=G.zone.filter(z=>z.k==='mayin').length;for(let i=0;i<2+m;i++){const q=Math.atan2(p.fy,p.fx)+(i?(R()-.5)*2.6:0),l=i?45+R()*90:75;let x=p.x+Math.cos(q)*l,v=p.y+Math.sin(q)*l;if(Math.hypot(x-k.x,v-k.y)<27+p.r+KAPI.pay){x=2*p.x-x;v=2*p.y-v}x=clamp(x,15,W-15);v=clamp(v,15,W-15);if(Math.hypot(x-k.x,v-k.y)>=27+p.r+KAPI.pay&&y++<KAPI.mayin)G.zone.push({x,y:v,r:27,t:.7,life:2.8,k:'mayin'})}yelpaze(b,k,3+m,.2,245,11,2.6);sfx('r_mayin',.2);sfx('uyari',.2)}}
- b.sx=(b.sx??2.5)-dt*hiz*don;
+ b.sx=(b.sx??2.5)-(bek?0:dt*hiz*don);
  if(b.sx<=0){b.sx=3.4;
   if(rl('zincir'))for(let i=0;i<rl('zincir');i++)G.zone.push({x:p.x+(i?R()*200-100:0),y:p.y+(i?R()*200-100:0),r:46,t:.85,k:'yildirim'});
   if(rl('salgin'))G.zone.push({x:p.x,y:p.y,r:50+10*rl('salgin'),t:.8,k:'zehir'});
@@ -980,14 +983,14 @@ function step(dt){
  const il=Math.hypot(inp.x,inp.y),mv=il>.15,sp=178*(p.slow>0?.62:1)*mud(p);
  if(mv){const s=Math.min(1,il)/il;p.x=clamp(p.x+inp.x*s*sp*dt,p.r,W-p.r);p.y=clamp(p.y+inp.y*s*sp*dt,p.r,W-p.r);p.fx=inp.x/il;p.fy=inp.y/il;p.still=0}else p.still+=dt;
  push(p);
- if(p.po>0){p.po-=dt;p.hp-=3.2*dt;if(p.hp<=0){G.killer='Rakibin zehri';return finish(false)}}
+ if(p.po>0){p.po-=dt;p.hp-=3.2*dt*(G.yum||1);if(p.hp<=0){G.killer='Rakibin zehri';return finish(false)}}
  if(lv('iz')&&mv&&(G.trail-=dt)<=0){G.trail=.14;G.fire.push({x:p.x,y:p.y,r:17+3*lv('iz'),t:1.4+.5*lv('iz')})}
  visit(dt);magnet(dt);sky(dt);if(G.over)return;extras(dt);if(G.over)return;
  // sürü
  if(!G.boss&&G.t>=G.run){for(const e of G.E){e.dead=true;burst(e.x,e.y,INK,3)}G.F=[];
   const a=R()*TAU;G.boss={boss:1,k:'boss',x:clamp(p.x+Math.cos(a)*300,60,W-60),y:clamp(p.y+Math.sin(a)*300,60,W-60),r:22,hp:G.rv.hp*(G.wound?1-VIS.wound:1),max:G.rv.hp,cd:1.5,id:++G.id};
   G.E=[G.boss];G.bossT=G.t;doldur('final',p.max*.5);$('bossbar').hidden=false;$('bname').textContent=who()+' · '+WEP[G.rv.w].n;soyle('final',1);banner(L('{0} geldi',who()));snd(80,.7,'sawtooth',.09,240)}
- if(G.boss&&!G.yari&&G.boss.hp<G.boss.max*.5){G.yari=1;soyle('yari',.2)}
+ if(G.boss)evre(dt);
  G.spawn-=dt;
  if(G.spawn<=0&&G.E.length<(G.boss?14:210)){const m=G.t/60;
   if(G.boss){G.spawn=1.1;spawn('yuru')}
@@ -1047,6 +1050,41 @@ function visit(dt){
  G.vis.left-=dt;if(G.vis.left<=0){const v=G.vis;v.dead=true;burst(v.x,v.y,'#ff6552',30);endVisit();banner(L('Finalde görüşürüz'))}
 }
 function endVisit(){G.vis=null;G.zone=[];G.fr=[];G.F=G.F.filter(f=>!f.boss);$('bossbar').hidden=true}
+
+// ---------- Finalin evreleri: rakip oyuncunun finaldeki gücüne göre dayanır, yarı canda imza hamlesini açar ----------
+// Rakibin canı, o ana kadar vurduğun hasarla en az FIN.sure saniyede bitecek kadar olur; can çubuğundaki oran hiç değişmez. Zayıf vurana ek can gelmez.
+// Can ne kadar büyüdüyse finalde aldığın her hasar o kadar hafifler (G.yum): dövüş uzar ama toplam tehlike artmaz. İki kural düelloda da aynıdır, iki taraf eşit kalır.
+const FIN={sure:52,en:36,olcu:2,yum:1.3,imza:.5,etki:3,ilk:1.6,ara:6.5,hazir:.9}; // vurduğun hiç kesilmese dövüşün süreceği sn; ilk vuruştan sonra dövüşün en erken bitebileceği sn; hasar hızını ölçmek için en az geçen sn; hafiflemenin üssü; imza hamlesinden sonraki etki saniyesince hafiflemenin inemeyeceği taban ve o süre; yarı candan ilk imza hamlesine, iki hamle arasına ve hamleden önce rakibin durup beklediği süreye giren sn
+function evre(dt){const b=G.boss,r=G.rv.hp;
+ if(b.al){b.sn=(b.sn||0)+dt;const m=Math.max(r,b.al/Math.max(FIN.olcu,b.sn)*FIN.sure);b.hp*=m/b.max;b.max=m;G.yum=Math.max(b.et>0?FIN.imza:0,(r/m)**FIN.yum);
+  b.o0=b.o0||Math.min(1,(b.hp+b.al)/m);b.alt=Math.max(0,m*b.o0*.45*(1-b.sn/FIN.en));b.hp=Math.max(b.hp,b.alt)} // hasar sona yığılsa, tek sert vuruş gelse ya da rakip yaralı gelse de süre kısalmaz: can bu çizginin (alt) altına inmez, bkz. hit
+ b.et-=dt;
+ if(!G.yari&&b.hp<b.max*.5){G.yari=1;b.im=FIN.ilk;G.F=G.F.filter(f=>!f.boss);G.zone=[];G.fr=[];G.shake=.35;G.parts.push({x:b.x,y:b.y,ring:150,t:.45,vx:0,vy:0,c:'#ff6552'});burst(b.x,b.y,'#ff6552',18);snd(70,.8,'sawtooth',.09,280);soyle('yari',.2);banner(L('İmza hamlesi: {0}',L(IMZA[imza(G.rv)].n)))}}
+// İmza hamlesi: rakibin geçen run'da en çok hasar verdiği güç (S.rival.imza). Kaydı olmayan rakipte en yüksek düzeydeki güç, hiçbiri yoksa çift halka.
+// Kaçış kuralı: yer işaretleri en az 1 sn önceden görünür ve o sürede dışına çıkılır (yavaşlayan ya da çamurdaki oyuncuya aynı oranda uzar); mermilerde ve halkada açık bir yön kalır, halkanınki haritanın içine bakar.
+const isaret=(x,y,r,t,k,o)=>{const p=G.p;if(x>0&&x<W&&y>0&&y<W)G.zone.push({x,y,r,t:t/(p.slow>0?.62:1)/mud(p),k,...o})};
+const ic=(b,a)=>Math.sin(Math.atan2(W/2-b.y,W/2-b.x)-a)<0?-1:1; // a yönünün haritanın içine bakan yanı
+const cember=(b,n,sp,d,s)=>{const a=Math.atan2(G.p.y-b.y,G.p.x-b.x),k=kapi(b)||{a,g:a+ic(b,a)*.45,h:.3};for(let i=0;i<n;i++){const q=(k.a||0)+i*TAU/n;if(!kapida(k,q))foeShot(b.x,b.y,q,sp,d,3,1,i<s?1:0,7)}};
+const halka=(b,n,d,hed)=>{const p=G.p,a=Math.atan2(p.y-b.y,p.x-b.x),g=hed?Math.atan2(hed.y-b.y,hed.x-b.x):a+ic(b,a)*.9,l=dist(p,b);for(let i=0;i<n;i++)G.fr.push({x:b.x,y:b.y,r:-(i+(hed?1:0))*110,g:g+(R()-.5)*(hed?.2:.6),hit:0,gap:hed?1:.8,d,max:560});return{x:b.x+Math.cos(g)*l,y:b.y+Math.sin(g)*l}}; // hed: ikinci halkanın açığı birincinin açığına bakar, ikisinden birden kaçılır
+const IMZA={
+ zincir:{n:'Yıldırım yolu',f(b,p,a,m){for(let j=0;j<m;j++)for(let i=1;i<9;i++){const q=a+((j+1)>>1)*(j&1?-1:1)*.62;isaret(b.x+Math.cos(q)*i*72,b.y+Math.sin(q)*i*72,42,1+i*.07,'yildirim')}}},
+ patlama:{n:'Bomba yağmuru',f(b,p,a,m){for(let i=0;i<2+m;i++){const q=a+R()*TAU,l=i?70+R()*90:0;isaret(p.x+Math.cos(q)*l,p.y+Math.sin(q)*l,34,1+i*.35,'bomba')}}},
+ zehir:{n:'Zehir gölü',f(b,p,a,m){isaret(p.x,p.y,62,1,'zehir');for(let i=0;i<1+m;i++){const q=a+Math.PI+(i-m/2)*.8;isaret(p.x+Math.cos(q)*115,p.y+Math.sin(q)*115,46,1.15,'zehir')}}},
+ girdap:{n:'Kara delik',f(b,p,a,m){isaret(p.x,p.y,125+10*m,1,'girdap',{life:1.7});isaret(p.x,p.y,66,2.5,'yildirim')}},
+ iz:{n:'Ateş yolu',f(b,p,a,m){for(let j=0;j<2+m;j++)for(let i=1;i<12;i++){const q=a+((j+1)>>1)*(j&1?-1:1)*.55;isaret(b.x+Math.cos(q)*i*38,b.y+Math.sin(q)*i*38,20,1+i*.03,'ates',{life:1.6})}}},
+ sekme:{n:'Seken çember',f(b,p,a,m){cember(b,12+2*m,200,11,3+2*m)}},
+ diken:{n:'Diken fırtınası',f(b,p,a,m){cember(b,14+2*m,225,10,0);cember(b,10+2*m,150,10,0)}},
+ ikiz:{n:'İki gölge',f(b,p,a,m){const q=halka(b,1,12);halka(b.cl||b,1,12,q)}},
+ kalkan:{n:'Kalkan darbesi',f(b,p,a,m){b.shield=1.5;halka(b,1+(m>1),14)}},
+ cift:{n:'Çift halka',f(b){halka(b,2,12)}}};
+const imza=r=>r.b[r.imza]&&IMZA[r.imza]?r.imza:Object.keys(IMZA).filter(k=>r.b[k]).sort((a,c)=>r.b[c]-r.b[a])[0]||'cift';
+const enCok=()=>Object.keys(IMZA).filter(k=>G.b[k]&&G.dmg[k]>0).sort((a,c)=>G.dmg[c]-G.dmg[a])[0]; // bu run'da en çok hasar veren güç, kazananın gölgesine geçer
+// Hamleyi işletir. Rakip atışından hemen sonra durup hazırlanır. true: hazırlanıyor ya da hamleyi yeni yaptı, öbür saldırıları bekler
+function hamle(b,dt){if(b.im==null)return false;const o=b.im;
+ if(o>FIN.hazir&&o-dt<=FIN.hazir){if(b.aim!=null||b.cd<=.5&&b.cd>-1)return false;sfx('uyari',.2)}
+ b.im-=dt;if(b.im>FIN.hazir)return b.im>FIN.ara-.5;
+ if(b.im<=0){const p=G.p,k=imza(G.rv);b.im=FIN.ara;b.et=FIN.etki;sfx('r_dalga',.1);G.shake=.2;IMZA[k].f(b,p,Math.atan2(p.y-b.y,p.x-b.x),rl(k)||1)}
+ return true}
 
 // ---------- Destek: zorlanan oyuncuya sezdirmeden yardım. Yalnızca ekler, kimseden bir şey almaz; G.kol 0 iken oyun desteksiz hâliyle birebir aynıdır ----------
 // Üç işaret: sürünün son saniyelerde aldığı can (yara), azalmış can, birbirini de silahı da desteklemeyen güçler. Biri yeter, birlikteyken destek büyür.
@@ -1128,9 +1166,9 @@ for(const e of document.querySelectorAll('[data-yazi]'))e.onclick=q=>{const k=q.
 function finish(win){
  if(G.over)return;G.over=true;mode='end';const ft=G.t-G.bossT,old=G.rv;
  if(!G.quit||G.t>20)S.hist.unshift({w:G.w,b:G.b,win,t:Math.round(G.t),gen:old.gen,vs:G.duel?(old.own?'kendisi':old.name):'',k:G.killer||''});S.hist=S.hist.slice(0,30);
- if(win&&!G.duel){const dps=G.raw/Math.max(8,ft);S.rival={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35))}}
+ if(win&&!G.duel){const dps=G.raw/Math.max(8,ft);S.rival={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),imza:enCok()}}
  G.rem=null;const fo=G.duel&&!old.own&&old.id?S.foes[old.id]:null;
- if(win&&G.duel&&!old.own){const dps=G.raw/Math.max(8,ft);G.rem={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),t:ft};
+ if(win&&G.duel&&!old.own){const dps=G.raw/Math.max(8,ft);G.rem={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),t:ft,imza:enCok()};
   if(fo){const won=fo.won||(fo.won=fo.beat?[fo.beat]:[]);if(!won.includes(old.code)){fo.me++;won.push(old.code);fo.won=won.slice(-60)}delete fo.beat}} // aynı meydan okuma araya başkası girse de bir kez sayılır
  if(!G.duel){const a=Object.keys(ARENA).filter(k=>k!==G.ar);S.ar=a[R()*a.length|0]}
  save();if(window.__bot)return;if(!win&&G.duel&&G.boss&&!G.quit)yenildim(old);if(win&&(!G.duel||old.own))kendiniYendin(old);
@@ -1399,6 +1437,7 @@ function warn(){const two=(c,w,fn)=>{x.lineJoin=x.lineCap='round';x.beginPath();
   else if(q.k==='mayin'&&(q.t>0||q.live>0)){x.globalAlpha=q.t>0?.55:1;two('#ff6552',3,()=>{for(let i=0;i<8;i++){const a=i*TAU/8;x.moveTo(q.x+Math.cos(a)*q.r,q.y+Math.sin(a)*q.r);x.lineTo(q.x+Math.cos(a)*(q.r-9),q.y+Math.sin(a)*(q.r-9));x.moveTo(q.x+Math.cos(a+.1)*q.r,q.y+Math.sin(a+.1)*q.r);x.arc(q.x,q.y,q.r,a+.1,a+TAU/8-.1)}});x.globalAlpha=1}
   else if(q.k==='zehir')two('#ff6552',2.5,()=>{for(const [a,b,c] of [[-13,6,6],[9,-10,8],[14,13,4]]){x.moveTo(q.x+a+c,q.y+b);x.arc(q.x+a,q.y+b,c,0,TAU)}});
   else if(q.k==='ates')two('#ff6552',2.5,()=>{x.moveTo(q.x-7,q.y+7);x.lineTo(q.x,q.y-10);x.lineTo(q.x+7,q.y+7);x.closePath()})}
+ const b=G.boss;if(b&&!b.dead&&b.im<FIN.hazir)for(const k of [0,.5])shrink(b,b.r+14,b.im/FIN.hazir+k,'#ff6552'); // imza hamlesi geliyor: çember rakibin üstüne kapanınca çıkar
  for(const e of G.E)if(e.k==='fitil'&&e.fu>0&&!e.dead)shrink(e,72,e.fu/.75,'#ff6552')}
 // Sahneyi x'e çizer. Ansiklopedi resimleri de aynı işlevi kendi küçük tuvalinde kullanır: G.z yakınlık, G.kam bakılan nokta.
 function sahne(){
@@ -1408,7 +1447,7 @@ function sahne(){
  if(!gr)paint();x.drawImage(gr,0,0,W,W);
  const vis=o=>Math.abs(o.x-p.x)<vw/2/z+60&&Math.abs(o.y-p.y)<vh/2/z+60;
  for(const q of G.sky){x.fillStyle=x.strokeStyle='#ffe066';x.globalAlpha=q.t>0?.12+.3*(1-q.t/1.1):.7;circ(q.x,q.y,q.r);x.fill();x.globalAlpha=1;x.lineWidth=2;x.stroke()}
- for(const v of G.vor){x.strokeStyle='#9fe8ff';x.lineWidth=3;for(let i=0;i<3;i++){const q=((v.t*1.6+i/3)%1);x.globalAlpha=1-q*.8;x.beginPath();x.arc(v.x,v.y,v.r*q,G.t*7+i,G.t*7+i+4);x.stroke()}x.globalAlpha=1}
+ for(const v of G.vor){x.strokeStyle='#9fe8ff';x.lineWidth=3;for(let i=0;i<3;i++){const q=Math.max(0,(v.t*1.6+i/3)%1);x.globalAlpha=1-q*.8;x.beginPath();x.arc(v.x,v.y,v.r*q,G.t*7+i,G.t*7+i+4);x.stroke()}x.globalAlpha=1}
  for(const m of G.mines){x.strokeStyle=INK;x.lineWidth=2.2;x.fillStyle='#f6fbf4';x.beginPath();for(let i=0;i<16;i++){const a=i*TAU/16,q=i%2?7:11;x.lineTo(m.x+Math.cos(a)*q,m.y+Math.sin(a)*q)}x.closePath();x.fill();x.stroke();x.fillStyle=m.f>0?INK:'#ffa53d';circ(m.x,m.y,3.6);x.fill()}
  for(const f of G.fire){x.globalAlpha=Math.min(.55,f.t);x.fillStyle='#f6fbf4';circ(f.x,f.y,f.r);x.fill()}
  for(const q of G.zone){x.fillStyle=x.strokeStyle='#ff6552';x.lineWidth=2;if(q.k==='mayin'&&!(q.t>0)){circ(q.x,q.y,q.r);x.globalAlpha=.18;x.fill();x.globalAlpha=1;circ(q.x,q.y,9);x.fill();x.fillStyle='#fff';circ(q.x,q.y,3);x.fill();continue}if(q.k==='girdap'){x.globalAlpha=q.t>0?.35:.9;for(let i=0;i<3;i++){const k=1-((G.t*1.3+i/3)%1);x.beginPath();x.arc(q.x,q.y,q.r*k,-G.t*6+i,-G.t*6+i+4);x.stroke()}x.globalAlpha=1;continue}circ(q.x,q.y,q.r);x.globalAlpha=q.t>0?.2:.7;x.fill();x.globalAlpha=1;x.stroke()}
@@ -1448,7 +1487,7 @@ function draw(){
  sahne();const b=G.boss||G.vis;
  $('xp').firstElementChild.style.width=clamp(G.xp/G.need*100,0,100)+'%';$('lvl').textContent=L('Seviye {0}',G.L);
  $('clock').textContent=G.boss?fmt(G.t-G.bossT):fmt(Math.max(0,G.run-G.t));$('banner').textContent=G.banT>0&&!G.tip?G.ban:'';if($('tip').textContent!==(G.tip||''))$('tip').textContent=G.tip||'';istTik();altyazi();if(G.got&&G.t>G.gotT){G.got='';chips()}
- if(b)$('bossbar').querySelector('i').style.width=clamp(b.hp/b.max*100,0,100)+'%';
+ if(b)$('bossbar').querySelector('i').style.width=clamp(b.hp/b.max*100,0,100)+'%';$('bossbar').className=!G.boss?'':G.yari?'yari':'son';
 }
 // ---------- Ansiklopedi ----------
 // Adlar, güç ve silah açıklamaları, arenalar ve sayılar yukarıdaki tablolardan okunur; resimler oyunun kendi çizimidir (sahne).
@@ -1456,7 +1495,7 @@ function draw(){
 const ANS={yuru:'Sürünün çoğu bunlardan oluşur. Dosdoğru üstüne gelir, kalabalıkken tehlikelidir.',kos:'Küçüktür ve sürünün en hızlısıdır. Canı azdır, çabuk ölür.',dev:'Yavaştır ama çok dayanır ve sert vurur. Ölünce değerli bir damla bırakır.',
  tukur:'Yanına gelmez, uzaktan tükürür. Kırmızı tükürükten yana kaçıl. Dalga tükürüğü siler, Testere keser.',bolu:"Ölünce üç Yavru'ya bölünür. Öldürürken etrafında yer bırak.",yavru:"Bölünen'in içinden çıkar. Minik ve hızlıdır, tek başına zayıftır.",
  fitil:'Dibine gelince durur, fitili yanar ve patlar. Kırmızı halkadan çık: patlaması sürüyü de vurur.',sifa:'Uzakta durur ve yakınındaki yaratıkları iyileştirir. Önce onu öldürmek iyi olur.',
- rakip:'Sonda dövüştüğün asıl rakip. İlki bir Yabancı. Onu yendikten sonra karşına kendi son kazanan hâlin gelir: aynı silah, aynı güçler. Yarı yolda da bir kez seni yoklar.'};
+ rakip:'Sonda dövüştüğün asıl rakip. İlki bir Yabancı. Onu yendikten sonra karşına kendi son kazanan hâlin gelir: aynı silah, aynı güçler. Yarı yolda da bir kez seni yoklar. Finalde canı yarıya inince en iyi gücünden bir imza hamlesi çıkarır.'};
 const YERDE={damla:['XP damlası','Ölen yaratıklardan düşer. Topladıkça seviye atlar, yeni bir güç seçersin.'],can:['Can damlası','Pembe damla canını biraz doldurur. Ara sıra düşer.'],halka:['Yeşil halka','Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.'],kirmizi:['Kırmızı işaret','Kırmızı olan her şey sana zarar verir.']};
 const BOLUM=[['Yaratıklar','Öldürdüğün her yaratık yere XP damlası bırakır.'],['Silahlar','Bir silahla başlarsın, ateş otomatiktir. Rakiple dövüşürken her silah iki silaha karşı güçlü, ikisine karşı zayıftır.'],['Güçler','Seviye atladıkça birini seçersin. Aynı gücü üç kez alıp büyütebilirsin.'],['Arena','Arena her oyundan sonra değişir. Düello hep boş Meydan\'da oynanır.']];
 // Resimler: s(cx,cy) sahnenin ortası. y: yaratık, o: oyuncu, m: mermi, q: kopan parça. Alan adları G'deki gibidir.
@@ -1533,6 +1572,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},set S(v){S=v},get mode(){return mode},draw,best,offer,uyar,AUTO,KOL,UYUM,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},set S(v){S=v},get mode(){return mode},draw,best,offer,uyar,AUTO,KOL,FIN,IMZA,imza,UYUM,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>

@@ -399,7 +399,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   G.t=G.run;oyna(Q,2);ok(var_(alt(Q),t.SOZ.final.ben),'finale inince konuşur: '+alt(Q));
   G.boss.hp=G.boss.max*.45;oyna(Q,1);ok(var_(alt(Q),t.SOZ.yari.ben),'canı yarılanınca konuşur: '+alt(Q));
   G.boss.hp=G.boss.max*.4;oyna(Q,8);ok(alt(Q)==='','yarı can sözü bir kez söylenir');
-  t.hit(G.boss,1e7,'zehir');ok(G.over&&var_(txt(Q,'eQ'),t.SOZ.kazan.ben)&&!d.getElementById('eQ').hidden,'sonuç ekranında son sözü durur: '+txt(Q,'eQ').trim());
+  G.boss.alt=0/* en kısa süre dolmuş sayılır */;t.hit(G.boss,1e7,'zehir');ok(G.over&&var_(txt(Q,'eQ'),t.SOZ.kazan.ben)&&!d.getElementById('eQ').hidden,'sonuç ekranında son sözü durur: '+txt(Q,'eQ').trim());
   t.S.rival={w:'dalga',b:{},gen:3,hp:9000};t.start('civi');G=t.G;t.draw();ok(alt(Q)==='','yeni run altyazısız başlar');G.t=G.run;oyna(Q,2);ok(alt(Q).endsWith(t.SOZ.silah[2]),'ikinci finalde sıradaki söz gelir, silaha göre değişir: '+alt(Q));
   t.S.mute=true;const h0=t.AUD.fx.hece;t.start('civi');t.G.t=t.G.run;oyna(Q,3);ok(alt(Q)&&t.AUD.fx.hece===h0,'ses kapalıyken mırıltı yok, altyazı sürer');
   t.S.rival={...t.FIRST};t.S.tips={...TUM,final:0};t.start('civi');t.G.t=t.G.run;oyna(Q,2);ok(txt(Q,'tip')&&alt(Q)==='','ipucu okunurken söz bekler');
@@ -472,5 +472,39 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const I=open(null,'en-US'),i=I.__t;i.start('mayin');for(const k of ['vur','koru','can'])for(const q of ['silah','cevre','ustun','damla','nefes','yara','final','kalkan'])i.G.ist[k][q]=5;I.document.getElementById('istB').click();
   const iy=txt(I,'istB')+i.istYaz()+i.istYaz([6,3,3])+I.document.querySelector('#menu [data-yazi]').textContent;ok(!TRCH.test(iy)&&!/undefined/.test(iy)&&/Damage dealt/.test(iy)&&/High contrast/.test(iy),'panel İngilizcede çevrili');
   ok(Q.errors.length===0&&I.errors.length===0,'panelde sayfa hatası yok '+Q.errors.concat(I.errors).join(';'))}
+ console.log('Uzun final ve imza hamlesi');
+ {const P=open(null,'tr-TR'),t=P.__t,F=t.FIN,I=t.IMZA,yakin=(a,b)=>Math.abs(a-b)<.02;
+  const gir=(rv={},hp=2000)=>{t.S.mute=true;t.S.rival={w:'civi',b:{buz:2},gen:1,hp,...rv};t.D=null;t.start('civi');const G=t.G;G.visDone=true;G.magN=99;G.t=299.99;t.step(1/60);t.step(1/60);G.boss.cd=99;G.boss.sx=99;return G};
+  // dps hasarı aralıksız vurulur; oyuncu ölmez, silahı susar
+  const dov=(G,dps,sn,f)=>{for(let i=0;i<sn*60&&G.boss.hp>0;i++){const b=G.boss;G.p.hp=G.p.max;G.B=[];G.wcd=G.cd=99;b.cd=99;b.sx=99;b.hp-=dps/60;b.al=(b.al||0)+dps/60;t.step(1/60);f&&f(b)}return G.t-G.bossT};
+  let G=gir();const uz=dov(G,900,90);ok(uz>=35&&uz<=F.sure+2,'çok güçlü vurana karşı da final en az 35 sn sürer ('+uz.toFixed(0)+' sn)');
+  // Hasar sona yığılsa ya da rakip yoklamadan yaralı gelse de süre tutar
+  const gec=oran=>{G=gir();G.boss.hp*=oran;let i=0;for(;i<6000&&G.boss.hp>0;i++)dov(G,i<900?40:3000,1/60);return i/60},s1=gec(1),s2=gec(.7);ok(s1>=35&&s2>=35&&s1<60,'sonradan yüklenene ve yaralı rakibe karşı da en az 35 sn sürer ('+s1.toFixed(0)+' ve '+s2.toFixed(0)+' sn)');
+  {G=gir();let i=0;for(;i<6000&&!G.over&&!G.boss.dead&&G.boss.hp>0;i++){dov(G,40,1/60);if(i>1200&&i%60===0)t.hit(G.boss,1e6,'silah')}ok(i/60>=35&&i/60<45,'tek vuruşta her şeyi deviren hasar da finali 35 sn dolmadan bitiremez ('+(i/60).toFixed(0)+' sn)')}
+  G=gir({},5000);dov(G,60,20);ok(G.boss.max===5000&&!(G.yum<1),'zayıf vurana ek can gelmez');
+  G=gir();dov(G,900,3);const o=G.boss.hp/G.boss.max,m0=G.boss.max;G.boss.al+=2000;t.step(1/60);ok(G.boss.max>m0&&yakin(G.boss.hp/G.boss.max,o),'can büyürken can çubuğundaki oran değişmez');
+  ok(G.yum<1&&yakin(G.yum,(2000/G.boss.max)**F.yum),'can ne kadar büyürse alınan hasar o kadar hafifler');
+  const can=k=>{G.yum=k;G.p.hp=G.p.max;G.p.inv=0;G.over=false;t.hurt(20,'Rakibin mermisi');return G.p.max-G.p.hp};ok(yakin(can(.5)*2,can(1)),'hafifleme finaldeki vuruşlara işler');
+  {G.yum=.5;G.b.kalkan=1;G.sh=true;G.p.inv=0;const o=G.ist.koru.kalkan||0;t.hurt(20,'Rakibin mermisi');ok(yakin(G.ist.koru.kalkan-o,10),'istatistik panelinde kalkanın engellediği de hafiflemiş hasardır');G.b.kalkan=0;G.sh=false}
+  // Yarı can: evre bir kez başlar, eski atışlar silinir, hamleler ara ara yinelenir
+  G=gir({b:{zincir:2}});let n=0;G.F=[{x:1,y:1,vx:0,vy:0,t:9,d:1,r:5,boss:1}];const h=t.IMZA.zincir.f;t.IMZA.zincir.f=(...a)=>{n++;h(...a)};
+  dov(G,900,4);ok(!G.yari&&n===0&&G.boss.im==null,'yarı candan önce hamle yok');G.boss.hp=G.boss.max*.49;t.step(1/60);ok(G.yari&&!G.F.some(f=>f.boss)&&/İmza hamlesi: Yıldırım yolu/.test(G.ban),'yarı canda ikinci evre açılır, hamlenin adı yazar');
+  const pen=[];let ac=null;dov(G,0,F.ilk+F.ara+1,b=>{if(b.im<F.hazir){ac=ac||[b.x,b.y,0,0];ac[2]++;ac[3]=Math.max(ac[3],Math.hypot(b.x-ac[0],b.y-ac[1]))}else if(ac){pen.push(ac);ac=null}});ok(n===2,'hamle yinelenir ('+n+')');
+  ok(pen.length===2&&pen.every(q=>q[2]>=F.hazir*60-3&&q[3]<.01),'her hamleden önce rakip '+F.hazir+' sn yerinde durup hazırlanır ('+pen.map(q=>q[2]+' adım, '+q[3].toFixed(1)+' px').join('; ')+')');t.IMZA.zincir.f=h;t.draw();ok(P.document.getElementById('bossbar').className==='yari','can çubuğu ikinci evreyi gösterir');
+  // On hamlenin hepsi her düzeyde çalışır, çizilir ve bir tehlike bırakır
+  const bos=[];for(const k in I)for(const l of [1,3]){G=gir({b:k==='cift'?{}:{[k]:l}});G.boss.hp=G.boss.max*.4;let g=0;for(let i=0;i<60*9;i++){G.p.hp=G.p.max;G.boss.hp=Math.max(G.boss.hp,G.boss.max*.3);G.boss.cd=99;G.boss.sx=99;t.step(1/60);if(i%4===0)t.draw();g=Math.max(g,G.F.filter(f=>f.boss).length+G.zone.length+G.fr.length)}if(!g||t.imza(G.rv)!==k)bos.push(k+l)}
+  ok(!bos.length&&!P.errors.length,'on hamle de çalışır ve çizilir '+bos.join()+P.errors.join(';'));
+  ok(Object.keys(I).every(k=>k==='cift'||t.UK.includes(k)),'hamleler var olan güçlere bağlı');
+  // Hangi hamle: kayıtlı imza, yoksa en yüksek düzey, o da yoksa çift halka
+  ok(t.imza({b:{buz:3,iz:1,zehir:2}})==='zehir'&&t.imza({b:{iz:1,zehir:2},imza:'iz'})==='iz'&&t.imza({b:{zehir:2},imza:'iz'})==='zehir'&&t.imza({b:{buz:3}})==='cift','eski kayıtta en yüksek güç, hiç yoksa çift halka');
+  // Kazananın en çok hasar veren gücü gölgesine geçer, bağlantıda da gider
+  G=gir();G.b={iz:1,zehir:3};G.dmg.iz=900;G.dmg.zehir=50;G.dmg.silah=5000;G.boss.hp=1;G.boss.al=1;t.hit(G.boss,1e5,'silah',false);t.step(1/60);
+  ok(t.S.rival.imza==='iz','kazananın en çok hasar veren gücü gölgesinin imzası olur ('+t.S.rival.imza+')');
+  const kod=t.enc(t.S.rival),g=t.dec('bak '+kod+' hadi'),eski=t.dec(kod.replace(/-i.$/,''));ok(/-i[0-9a-h]$/.test(kod)&&g.imza==='iz'&&g.raw===kod,'imza bağlantıda gider');
+  ok(eski&&!eski.imza&&eski.code===g.code&&t.imza(eski)==='zehir','eski bağlantı da çalışır, aynı meydan okuma sayılır');
+  t.D=g;t.start('civi');ok(t.imza(t.G.rv)==='iz','düelloda karşı tarafın imza hamlesi çıkar');t.D=null;
+  ok(!P.errors.length,'finalde sayfa hatası yok '+P.errors.join(';'));
+  const Q=open(null,'en-US'),q=Q.__t;q.S.mute=true;const kalan=[];for(const k in q.IMZA){q.S.rival={w:'civi',b:{[k]:1},gen:1,hp:2000};q.start('civi');q.G.visDone=true;q.G.t=299.99;q.step(1/60);q.step(1/60);q.G.boss.hp=q.G.boss.max*.4;q.step(1/60);if(!/^Signature move: /.test(q.G.ban)||TRCH.test(q.G.ban)||q.G.ban.endsWith(q.IMZA[k].n))kalan.push(q.G.ban)}
+  ok(!kalan.length,'hamle adları İngilizce de var '+kalan.join())}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
