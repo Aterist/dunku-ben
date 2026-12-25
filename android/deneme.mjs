@@ -125,6 +125,8 @@ try {
   await js('(()=>{const G=__t.G;G.xp=G.need=1})()'); ok(await bekle(() => js('__t.mode==="level"'), 5), 'seviye ekranı açıldı'); await wait(500); cek('2g-seviye');
   await js('__t.G.need=1e9;document.querySelector("#picks button").click()'); await dokun('#istB');
   geri(); ok(await bekle(() => js('__t.mode==="pause"'), 5), 'geri düğmesi run\'ı duraklattı'); cek('3-duraklat');
+  await dokun('#pAyB'); ok(await js('!document.getElementById("pAyar").hidden'), 'duraklatmada ayarlar açıldı'); cek('3a-ayarlar');
+  geri(); ok(await bekle(() => js('__t.mode==="pause"&&!document.getElementById("pAna").hidden'), 5), 'ayarlardayken geri: duraklatmaya döndü');
   geri(); await wait(1500); ok(!onde().includes(PAKET), 'duraklatılmışken geri: uygulama arka plana geçti');
   ac(); await wait(1000); ok(await js('__t.mode') === 'pause', 'dönünce run aynı yerde duruyor');
   await dokun('#resume'); ok(await js('__t.mode') === 'play', 'devam etti');
@@ -133,7 +135,7 @@ try {
   ac(); ok(await bekle(() => js('__t.ac.state==="running"'), 5), 'dönünce ses geri geldi');
   await js('__t.mode==="level"&&document.querySelector("#picks button").click()'); if (await js('__t.mode') === 'play') { geri(); await wait(800); }
   await js('__t.G.t=Math.max(__t.G.t,25)'); // oyun 20 saniyeden kısa bırakılan run'ı geçmişe yazmaz
-  await dokun('#quit'); await bekle(() => js('!document.getElementById("end").hidden'), 5);
+  await dokun('#quit'); ok(await js('__t.mode') === 'pause', 'bırakma tuşu önce sordu'); await dokun('#quit'); await bekle(() => js('!document.getElementById("end").hidden'), 5);
   geri(); ok(await bekle(() => js('__t.mode==="menu"'), 5), 'bitiş ekranında geri: menüye döndü');
   geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden'), 5), 'silah ekranında geri: ana ekrana döndü'); await wait(600);
 
