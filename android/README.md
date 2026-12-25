@@ -4,6 +4,7 @@
 
 - **İnternetsiz:** Oyun ve yazı tipleri uygulamanın içinde. Sayfa `https://aterist.github.io/dunku-ben/` adresiyle açılır ama bu adrese giden istek internete çıkmaz, `Ana.java` uygulamanın içindeki dosyayı verir. Bu yüzden düello bağlantıları doğru adresi taşır ve sıralama sunucusunda ayar gerekmez.
 - **İnternet yalnızca sıralama için:** Oyunun gittiği tek dış adres sıralama sunucusudur. Bağlantı yokken biten düellonun sonucu bekler, sonra gönderilir.
+- **Yeni sürüm:** Uygulama kendini güncellemez. Menüdeki "Android uygulaması" tuşu son APK'nın adresini telefonun tarayıcısında açar; başka hiçbir bağlantı uygulamadan dışarı çıkmaz.
 - **Kayıtlar** uygulamanın kendi alanındadır; tarayıcıdaki kayıtla ortak değildir. Uygulama silinirse kayıtlar da silinir, üzerine güncelleme kurulursa kalır.
 - **Geri düğmesi:** Run sırasında duraklatır, bitiş ekranında menüye döner, menüde uygulamayı arka plana alır (`assets/geri.js`).
 - **Düello bağlantısı:** Android 12 ve sonrası bağlantıları kendiliğinden tarayıcıda açar. Uygulamada açılması için: Ayarlar > Uygulamalar > Dünkü Ben > Varsayılan olarak aç > Desteklenen bağlantıları ekle. Bağlantı menüdeki kutuya yapıştırılınca da çalışır.
@@ -17,4 +18,4 @@ Gereken iki gizli değer (Settings > Secrets and variables > Actions), TPIC Maa�
 
 ## Deneme
 
-Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.
+Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu, son sürümü indirme tuşu. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.

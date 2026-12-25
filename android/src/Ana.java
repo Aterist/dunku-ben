@@ -42,6 +42,8 @@ import org.json.JSONObject;
 public class Ana extends Activity {
  static final String SITE = "aterist.github.io", YOL = "/dunku-ben/", ADRES = "https://" + SITE + YOL;
  static final String SIRA = "dunku-ben-liste.pages.dev", YAZI = "fonts.googleapis.com";
+ /** Menüdeki "Android uygulaması" tuşunun adresi. Uygulamanın içinde de son sürümü telefonun tarayıcısı indirir. */
+ static final String APK = "https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk";
  static final int RESIM = 1;
 
  private FrameLayout kap;
@@ -102,6 +104,10 @@ public class Ana extends Activity {
   }
   @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
    Uri u = r.getUrl();
+   if (APK.equals(u.toString())) { // yalnızca bu adres dışarı açılır
+    try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); } catch (ActivityNotFoundException e) { /* tarayıcı yok */ }
+    return true;
+   }
    return !(SITE.equals(u.getHost()) && YOL.equals(u.getPath()));
   }
   @Override public void onPageFinished(WebView w, String adres) { hazir = true; }

@@ -64,11 +64,22 @@ async function siralama() {
   }
 }
 
+// Menüdeki indirme tuşu son APK'yı telefonun tarayıcısında açmalı, uygulama arkada bozulmadan kalmalı
+async function indirme() {
+  console.log('Son sürümü indirme tuşu');
+  await js('document.activeElement?.blur();document.getElementById("ekB").hidden||document.getElementById("geriB").click()'); await wait(600); cek('13-ana');
+  sh('logcat -c'); await dokun('#apkB');
+  ok(await bekle(() => !onde().includes(PAKET), 15), 'tuş uygulamanın dışında açıldı: ' + onde());
+  const g = sh('logcat -d -s ActivityTaskManager | grep "START u0" | grep -m1 "android.intent.action.VIEW" || true');
+  ok(/dat=https:\/\/github\.com/.test(g), 'indirme adresine gitti: ' + g.slice(0, 260)); await wait(8000); cek('14-indirme');
+  ac(); ok(await bekle(() => js('__t.mode==="menu"&&location.href===' + JSON.stringify(ADRES)), 10), 'dönünce oyun aynı yerde');
+}
+
 try {
   if (process.env.YALNIZ_SIRALAMA) { // daha yeni Android'de yalnızca sıralama denenir
     adb('install', '-r', APK); sh('settings put secure immersive_mode_confirmations confirmed'); ac(); await menude();
     console.log('     tarayıcı: ' + await js('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]'));
-    await siralama(); await bitir();
+    await siralama(); await indirme(); await bitir();
   }
   console.log('İnternetsiz ilk açılış');
   adb('install', '-r', APK);
@@ -149,6 +160,7 @@ try {
   await dokun('#faceOk'); await wait(500); ok(await js('!document.getElementById("dropB").hidden'), 'yüz karaktere kondu'); cek('11a-yuz-ekrani'); geri(); await wait(800); cek('11-yuzlu-menu');
 
   await siralama();
+  await indirme();
 } catch (e) { fails++; console.log('  FAIL beklenmedik: ' + e.message); try { cek('hata'); } catch { } }
 bitir();
 function bitir() {
