@@ -2,7 +2,7 @@
 // Kullanım: node android/deneme.mjs <hata ayıklanabilir apk> <ekran görüntüsü klasörü>   (adb'ye bağlı bir telefon ister)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const [, , APK, EKRAN] = process.argv, PAKET = 'io.github.aterist.dunkuben.deneme', ANA = PAKET + '/io.github.aterist.dunkuben.Ana', ADRES = 'https://aterist.github.io/dunku-ben/';
+const [, , APK, EKRAN] = process.argv, PAKET = process.env.PAKET_ADI || 'io.github.aterist.dunkuben.deneme', ANA = PAKET + '/io.github.aterist.dunkuben.Ana', ADRES = 'https://aterist.github.io/dunku-ben/';
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 }), sh = k => adb('shell', k).trim();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0; const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { fails++; console.log('  FAIL ' + m); } };

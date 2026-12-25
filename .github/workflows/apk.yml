@@ -6,8 +6,7 @@ name: APK
 
 on:
   push:
-    branches: [main]
-    paths: [index.html, 'android/**', .github/workflows/apk.yml]
+    branches: [gecici/teshis]
   pull_request:
     paths: ['android/**', .github/workflows/apk.yml]
   workflow_dispatch:
@@ -22,13 +21,13 @@ concurrency:
 jobs:
   deneme:
     name: Sanal telefonda dene
-    if: github.event_name == 'pull_request'
+    if: true
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        api: ['34', '36'] # 36'da yalnızca sıralama denenir: telefonlardaki daha yeni tarayıcıya yakın
+        api: ['36', 'yeni'] # 36'da yalnızca sıralama denenir: telefonlardaki daha yeni tarayıcıya yakın
     env:
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
@@ -41,7 +40,15 @@ jobs:
         with:
           node-version: 22
       - name: Android SDK
-        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+        run: |
+          S="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | $S "cmdline-tools;latest" "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" > /dev/null
+          ls "$ANDROID_HOME/cmdline-tools"
+          for k in "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager; do "$k" --list 2>/dev/null | grep -o 'system-images;android-3[6-9][^ ]*x86_64' | sort -Vu; echo --; done | tee /tmp/l.txt
+          I="system-images;android-36;google_apis;x86_64"
+          [ "${{ matrix.api }}" = yeni ] && I=$(grep -E ';google_apis(_ps16k|_playstore)?;x86_64' /tmp/l.txt | sort -Vu | tail -1)
+          echo "secilen $I"; echo "IMG=$I" >> "$GITHUB_ENV"
+          (yes || true) | $S "$I" > /dev/null
       - name: Geçici anahtarla derle
         env:
           DENEME: 1
@@ -58,7 +65,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           mkdir -p "$ANDROID_AVD_HOME"; df -h /
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n telefon -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6 --force
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n telefon -k "$IMG" -d pixel_6 --force
           nohup "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-front emulated -camera-back emulated > "$RUNNER_TEMP/emulator.txt" 2>&1 &
           PID=$!
           for i in $(seq 150); do
@@ -69,8 +76,15 @@ jobs:
           tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1
       - name: Dene
         env:
-          YALNIZ_SIRALAMA: ${{ matrix.api != '34' && '1' || '' }}
-        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node android/deneme.mjs android/cikti/Dunku-Ben-Deneme-hata.apk "$RUNNER_TEMP/ekran"
+          YALNIZ_SIRALAMA: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb shell getprop ro.build.type; adb shell getprop ro.build.version.release; adb shell dumpsys webviewupdate | head -20
+          node android/deneme.mjs android/cikti/Dunku-Ben-Deneme-hata.apk "$RUNNER_TEMP/ekran" || true
+          gh release download v1.0.101 -R "$GITHUB_REPOSITORY" -p Dunku-Ben.apk -D /tmp/y
+          echo YAYINLANAN PAKET
+          PAKET_ADI=io.github.aterist.dunkuben node android/deneme.mjs /tmp/y/Dunku-Ben.apk "$RUNNER_TEMP/ekran2"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
