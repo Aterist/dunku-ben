@@ -64,6 +64,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 ## Dosyalar
 
 - `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `KAPI` (rakip atışlarının boşluğu ve hız tavanı), `VIS` (yoklama), `MAG` (çekim noktası), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
+- Gölgenin sözleri `index.html` içinde `SOZ` tablosundadır (kim: `ben`, `yab`, `dost`; `{0}` arkadaşın adı). Yeni söz en çok 70 harf olur, İngilizcesi `EN` sözlüğüne eklenir; oyunu durdurmaz, `R` kullanmaz.
 - `tests/game.test.js`: oyun testleri (düello, rövanş, çeviri, ses, karşılık döngüsü).
 - `tests/sim.test.js`: simülasyon testleri (aynı tohum aynı sonuç).
 - `tests/kapi.test.js`, `sim/kapi.js`: rakibin atışlarında kaçış boşluğu testi ve ölçümü.
