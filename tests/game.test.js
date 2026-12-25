@@ -105,6 +105,15 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   M.__t.start('civi');M.history.back();await wait(60);ok(M.__t.mode==='pause','run sırasında tarayıcının geri düğmesi oyunu kapatmaz, duraklatır');
   d.getElementById('quit').click();d.getElementById('toMenu').click();ok(acik()==='silah','"Silah değiştir" silah ekranını açar');
   bas('ayar');d.getElementById('resetB').click();d.getElementById('resetB').click();ok(acik()==='ayar'&&txt(M,'resetB')==='Rakip sıfırlandı','rakip sıfırlanınca ayarlarda kalır ve söyler');
+  d.getElementById('geriB').click();await wait(60);bas('ayar');ok(txt(M,'resetB')==='Rakibi sıfırla','"Rakip sıfırlandı" yazısı ekrandan çıkınca gider');
+  M.__t.start('civi');let kal=true;for(let i=0;i<3;i++){M.history.back();await wait(60);kal&&=M.__t.mode==='pause';d.getElementById('resume').click();kal&&=M.__t.mode==='play'&&!!M.history.state?.ek}ok(kal,'run sırasında geri düğmesi her seferinde duraklatır');
+  d.getElementById('pauseB').click();d.getElementById('quit').click();d.getElementById('toMenu').click();bas('yuz');d.getElementById('face').hidden=false;M.history.back();await wait(60);
+  ok(d.getElementById('face').hidden&&acik()==='yuz','yüz kırpma açıkken geri düğmesi yalnızca onu kapatır');
+  // Oyunun geri tuşu, adımı oyun eklemediyse önceki siteye gitmemeli
+  {const Z=open('d-0110000','tr-TR'),z=Z.document;ok(!Z.location.hash,'bozuk bağlantı adresten silinir');let n=0;const ge=Z.history.back.bind(Z.history);Z.history.back=()=>{n++;ge()};
+   const boy=Z.history.length;z.querySelector('[data-ac="ayar"]').click();z.getElementById('geriB').click();await wait(60);ok(Z.history.length===boy+1&&n===1&&!z.querySelector('.ana').hidden,'bozuk bağlantıdan sonra alt ekran ve geri tuşu çalışır')}
+  {const Z=open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR',false,{eski:open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR',false,{eski:{location:{href:'https://example.test/game/#d-1200000000000-3-1ul-41796c61-abc123'},localStorage:{length:0},sessionStorage:{length:0}},kapali:true}),kapali:true}),z=Z.document;await wait(30);
+   let n=0;Z.history.back=()=>n++;ok(!!Z.location.hash&&!z.getElementById('ekB').hidden,'sekme kaydı kapalıyken bağlantı adreste kalır');z.getElementById('geriB').click();ok(n===0&&!z.querySelector('.ana').hidden,'bağlantı adresteyken geri tuşu oyundan çıkarmaz')}
   ok(M.errors.length===0,'ekranlarda sayfa hatası yok '+M.errors.join(';'))}
  console.log('Kayıp ve normal oyun');
  G=play(B,'civi',false);await wait(1300);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
