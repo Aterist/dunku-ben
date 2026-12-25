@@ -52,8 +52,6 @@ async function siralama() {
   console.log('İnternet varken sıralama');
   sh('svc wifi enable; svc data enable');
   ok(await bekle(() => js('fetch("https://dunku-ben-liste.pages.dev/liste",{signal:AbortSignal.timeout(8000)}).then(y=>y.status===200)'), 90), 'uygulama sıralama sunucusuna ulaştı');
-  for (const [ad, ek] of [['düz', ''], ['keepalive', ',keepalive:true']])
-    console.log(`     ${ad} POST: ` + await js(`fetch("https://dunku-ben-liste.pages.dev/ben",{method:"POST",body:JSON.stringify({gizli:"0".repeat(32)}),signal:AbortSignal.timeout(8000)${ek}}).then(async y=>y.status+" "+await y.text(),e=>"HATA "+e)`));
   const durum = () => js('document.getElementById("topMe").textContent+" | "+document.getElementById("topMsg").textContent');
   try {
     await js('(()=>{document.getElementById("topD").open=true;document.getElementById("topN").value="Deneme"})()'); await wait(1500);

@@ -1,9 +1,8 @@
 // Dünkü Ben düello sıralaması: Cloudflare Pages üzerinde çalışan küçük sunucu, veriyi D1'de (env.DB, sema.sql) tutar.
 // Oyundan ayrı yayınlanır; kurulum, yayın ve temizlik sunucu/README.md içinde. Dış paket kullanmaz.
 //   POST /katil  {gizli, ad}         listeye katıl ya da ad değiştir
-//   POST /ben    {gizli}             bugünkü ağını işaretle, o ağdan gelen galibiyet sayılmasın
 //   POST /ayril  {gizli}             adı ve galibiyetleri sil
-//   POST /sonuc  {kimlik, rakip, kod} kimlik'in build'i, bağlantıyı açan rakip'i finalde yendi
+//   POST /sonuc  {kimlik, rakip, kod} kimlik'in build'i, bağlantıyı açan rakip'i finalde yendi. rakip kimlik'in kendi gizli koduysa kişi dünkü halini yenmiştir
 //   GET  /liste?kimlik=              ilk 10 ve istenirse kendi sıran
 // Yanıtta "hata" varsa aynı istek yeniden denenmez; 429 ve 5xx sonra yeniden denenebilir.
 
@@ -96,15 +95,6 @@ const say = async (db, gun, ag, ne) =>
 
 class Hata extends Error { constructor(durum, kod) { super(kod); this.durum = durum; } }
 
-// Kişinin bugün bağlandığı ağı işaretler. Aynı ağdan gelen galibiyet gizli pencereyle ya da ikinci cihazla kendine yazılmış olabilir, elle bakılır
-const EV = 'ev ', ILE = 'ile ';
-async function evIsaretle(db, gun, ag, kimlik) {
-  await say(db, gun, ag, EV + kimlik);
-  // Galibiyet işaretten önce geldiyse geri çekilir. Elle onaylananın nedeni dolu kaldığı için ona dokunulmaz
-  await db.prepare(`UPDATE galibiyet SET durum = 0, neden = 'kendi ağı' WHERE kimlik = ?1 AND durum = 1 AND neden = ''
-    AND rakip IN (SELECT substr(ne, ${ILE.length + 18}) FROM ag WHERE gun = ?2 AND ag = ?3 AND substr(ne, 1, ${ILE.length + 17}) = '${ILE}' || ?1 || ' ')`).bind(kimlik, gun, ag).run();
-}
-
 // ---------- İşler ----------
 async function katil({ db, v, gun, ag, zaman }) {
   if (!gizliMi(v.gizli)) throw new Hata(400, 'istek');
@@ -121,16 +111,7 @@ async function katil({ db, v, gun, ag, zaman }) {
     if (!eski && (await say(db, gun, ag, 'katil')) > AG_KATIL) throw new Hata(429, 'cok_istek');
     await db.prepare('INSERT INTO oyuncu (kimlik, ad, ad_durum, ad_red, katildi) VALUES (?, ?, ?, ?, ?) ON CONFLICT (kimlik) DO UPDATE SET ad = excluded.ad, ad_durum = excluded.ad_durum, ad_red = excluded.ad_red').bind(kimlik, ad, bak, red, zaman).run();
   }
-  await evIsaretle(db, gun, ag, kimlik);
   return { kimlik, ad, bekliyor: bak > 0 };
-}
-
-// Oyun açılınca ve bağlantı paylaşılınca gelir
-async function ben({ db, v, gun, ag }) {
-  if (!gizliMi(v.gizli)) throw new Hata(400, 'istek');
-  const kimlik = await kimlikYap(v.gizli);
-  if (await db.prepare('SELECT 1 FROM oyuncu WHERE kimlik = ?').bind(kimlik).first()) await evIsaretle(db, gun, ag, kimlik);
-  return { tamam: true };
 }
 
 async function ayril({ db, v, zaman }) {
@@ -148,16 +129,15 @@ async function ayril({ db, v, zaman }) {
 async function sonuc({ db, v, gun, ag, zaman }) {
   if (!kimlikMi(v.kimlik) || !gizliMi(v.rakip) || typeof v.kod !== 'string') throw new Hata(400, 'istek');
   if (!buildUygun(v.kod)) throw new Hata(400, 'build');
-  if (await kimlikYap(v.rakip) === v.kimlik) return { sayildi: false, neden: 'kendisi' };
   if (!await db.prepare('SELECT 1 FROM oyuncu WHERE kimlik = ?').bind(v.kimlik).first()) return { sayildi: false, neden: 'kayitsiz' };
   const rakip = (await ozet('dunku-ben rakip ' + v.rakip)).slice(0, 32); // cihaz kodunun kendisi saklanmaz
   if (await db.prepare('SELECT 1 FROM galibiyet WHERE kimlik = ? AND rakip = ?').bind(v.kimlik, rakip).first()) return { sayildi: false, neden: 'tekrar' };
-  const agDolu = (await say(db, gun, ag, v.kimlik)) > AG_AYNI ? 1 : 0;
-  await say(db, gun, ag, ILE + v.kimlik + ' ' + rakip); // kişi bu ağa sonradan bağlanırsa galibiyet bulunabilsin, ertesi gün silinir
+  const kendi = await kimlikYap(v.rakip) === v.kimlik; // dünkü halini yenmek zaten bir kez sayılır, ev halkının günlük payından düşmez
+  const agDolu = !kendi && (await say(db, gun, ag, v.kimlik)) > AG_AYNI ? 1 : 0;
   // Karar ekleme ile aynı komutta verilir ki aynı anda gelen istekler günlük sınırı aşamasın. Oyuncu bu arada ayrıldıysa satır eklenmez
   const r = await db.prepare(`INSERT OR IGNORE INTO galibiyet (kimlik, rakip, durum, neden, gun, zaman)
-    SELECT kimlik, ?1, neden = '', neden, ?2, ?3 FROM (SELECT kimlik, CASE WHEN durum <> 0 THEN 'gizli oyuncu' WHEN EXISTS (SELECT 1 FROM ag WHERE gun = ?2 AND ag = ?6 AND ne = '${EV}' || ?5) THEN 'kendi ağı' WHEN ?4 THEN 'aynı ağ' WHEN gun = ?2 AND bugun >= ${GUN_SICRAMA} THEN 'ani artış' ELSE '' END AS neden FROM oyuncu WHERE kimlik = ?5)
-    RETURNING neden`).bind(rakip, gun, zaman, agDolu, v.kimlik, ag).first();
+    SELECT kimlik, ?1, neden = '', neden, ?2, ?3 FROM (SELECT kimlik, CASE WHEN durum <> 0 THEN 'gizli oyuncu' WHEN ?4 THEN 'aynı ağ' WHEN gun = ?2 AND bugun >= ${GUN_SICRAMA} THEN 'ani artış' ELSE '' END AS neden FROM oyuncu WHERE kimlik = ?5)
+    RETURNING neden`).bind(rakip, gun, zaman, agDolu, v.kimlik).first();
   if (!r) return { sayildi: false, neden: 'tekrar' };
   return r.neden ? { sayildi: false, neden: 'bakilacak' } : { sayildi: true };
 }
@@ -180,7 +160,7 @@ async function liste(db, kimlik) {
   return cikti;
 }
 
-const YAZ = { '/katil': katil, '/ben': ben, '/ayril': ayril, '/sonuc': sonuc };
+const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc };
 async function cevapla(istek, env) {
   const url = new URL(istek.url), db = env.DB, is = YAZ[url.pathname];
   if (url.pathname === '/liste' && istek.method === 'GET') {
