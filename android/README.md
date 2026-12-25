@@ -4,6 +4,7 @@
 
 - **İnternetsiz:** Oyun ve yazı tipleri uygulamanın içinde. Sayfa `https://aterist.github.io/dunku-ben/` adresiyle açılır ama bu adrese giden istek internete çıkmaz, `Ana.java` uygulamanın içindeki dosyayı verir. Bu yüzden düello bağlantıları doğru adresi taşır ve sıralama sunucusunda ayar gerekmez.
 - **İnternet yalnızca sıralama için:** Oyunun gittiği tek dış adres sıralama sunucusudur. Bağlantı yokken biten düellonun sonucu bekler, sonra gönderilir.
+- **APK tuşu:** Menünün sağ üstündeki indirme tuşu yalnız web'de görünür, uygulamada `assets/yazi/yazi.css` onu gizler.
 - **Kayıtlar** uygulamanın kendi alanındadır; tarayıcıdaki kayıtla ortak değildir. Uygulama silinirse kayıtlar da silinir, üzerine güncelleme kurulursa kalır.
 - **Geri düğmesi:** Run sırasında duraklatır, bitiş ekranında menüye döner, menüde uygulamayı arka plana alır (`assets/geri.js`).
 - **Düello bağlantısı:** Android 12 ve sonrası bağlantıları kendiliğinden tarayıcıda açar. Uygulamada açılması için: Ayarlar > Uygulamalar > Dünkü Ben > Varsayılan olarak aç > Desteklenen bağlantıları ekle. Bağlantı menüdeki kutuya yapıştırılınca da çalışır.

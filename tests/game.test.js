@@ -120,6 +120,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const Z=open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR',false,{eski:open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR',false,{eski:{location:{href:'https://example.test/game/#d-1200000000000-3-1ul-41796c61-abc123'},localStorage:{length:0},sessionStorage:{length:0}},kapali:true}),kapali:true}),z=Z.document;await wait(30);
    let n=0;Z.history.back=()=>n++;ok(!!Z.location.hash&&!z.getElementById('ekB').hidden,'sekme kaydı kapalıyken bağlantı adreste kalır');z.getElementById('geriB').click();ok(n===0&&!z.querySelector('.ana').hidden,'bağlantı adresteyken geri tuşu oyundan çıkarmaz')}
   ok(M.errors.length===0,'ekranlarda sayfa hatası yok '+M.errors.join(';'))}
+ {const Z=open(null,'tr-TR'),a=Z.document.querySelector('.ana .ust>:last-child');ok(a.id==='apkB'&&/indir/.test(a.getAttribute('aria-label')),'APK indirme tuşu ana ekranın sağ üst köşesinde');
+  Z.document.getElementById('langB').click();ok(/^Download/.test(a.getAttribute('aria-label')),'APK tuşunun adı İngilizceye çevrilir')}
  console.log('Kayıp ve normal oyun');
  G=play(B,'civi',false);await wait(1300);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
  {const e=B.document.getElementById('end');ok(!e.hidden&&B.document.getElementById('hud').hidden,'bitiş ekranı açılınca oyun göstergeleri kapanır');

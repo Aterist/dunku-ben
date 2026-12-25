@@ -81,6 +81,7 @@ try {
   ok(await js('document.fonts.ready.then(()=>[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family.replace(/"/g,"")).join())').then(y => /Rubik/.test(y) && /Unbounded/.test(y)), 'oyunun yazı tipleri internetsiz yüklendi');
   console.log('     tarayıcı: ' + await js('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]') + ', ekran ' + await js('innerWidth+"x"+innerHeight+" (telefon "+screen.width+"x"+screen.height+")"'));
   await wait(1000); cek('1-menu');
+  ok(await js('getComputedStyle(document.getElementById("apkB")).display') === 'none', 'APK indirme tuşu uygulamada gizli');
 
   console.log('Oynama ve geri düğmesi');
   for (const [i, k] of ['duello', 'sira', 'yuz', 'hikaye', 'ansiklopedi', 'gecmis', 'nasil', 'ayar'].entries()) {
