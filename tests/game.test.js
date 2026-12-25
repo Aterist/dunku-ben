@@ -289,6 +289,16 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   W.forEach((w,i)=>{for(const t0 of [0,149.5,299.5]){const all={};t.UK.forEach((u,j)=>{if((j+i)%3===0)all[u]=2});t.S.ar=A[(i+(t0|0))%A.length];t.S.rival={w:W[(i+2)%W.length],b:all,gen:2,hp:6000};t.start(w);const G=t.G;if(t0)t.UK.forEach((u,j)=>{if(j%5===i)G.b[u]=3});G.t=t0;
    for(let k=0;k<240&&!G.over;k++){G.p.hp=60;t.inp.x=Math.cos(k/40)*.7;t.inp.y=Math.sin(k/40)*.7;if(t0&&k%60===0)for(const q of Object.keys(t.FOE))t.spawn(q,false,{x:G.p.x+90,y:G.p.y-90});if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);try{t.draw()}catch(e){if(!err.includes(w))err+=w+' '+e.message+'; '}}}});
   ok(!err,'her silah her adımda hatasız çizilir '+err)}
+ // Harita sınırı yaratıklar için de geçerli: köşeye kovalanan, savrulan ya da itilen yaratık gövdesiyle içeride kalır, damlası da içeriye düşer
+ {const P=open(null,'tr-TR'),t=P.__t,W=1500,kotu={},yer=[[40,750],[W-40,750],[750,40],[750,W-40],[40,40],[W-40,W-40]];let kovala=0,savrul=0,damla=0,vurus=0;
+  const kur=()=>{t.S.ar='meydan';t.start('civi');const G=t.G;G.spawn=1e9;G.cd=1e9;G.min=99;G.t=20;return G},dis=(e,r)=>Math.max(r-e.x,e.x-W+r,r-e.y,e.y-W+r);
+  const adim=G=>{G.p.hp=G.p.max;G.xp=0;t.step(1/60);for(const e of G.E)if(!e.boss&&dis(e,e.r)>1e-6)kotu[e.k]=Math.max(kotu[e.k]||0,Math.round(dis(e,e.r)))};
+  for(const k of Object.keys(t.FOE))for(const [x,y] of yer)for(const iri of [false,true]){const G=kur(),ic=q=>q<200?q+110:q>W-200?q-110:q;G.p.x=ic(x);G.p.y=ic(y);t.spawn(k,iri,{x,y});for(let i=0;i<150;i++){adim(G);kovala++}}
+  for(const k of Object.keys(t.FOE))for(const [x,y] of yer){const G=kur(),ic=q=>q<200?q+20:q>W-200?q-20:q;G.p.x=ic(x);G.p.y=ic(y);G.b.kalkan=1;G.sh=true;t.spawn(k,true,{x,y});const e=G.E[0],x0=e.x,y0=e.y;t.hurt(5,'Yürüyen');if(Math.hypot(e.x-x0,e.y-y0)>40)savrul++;adim(G);
+   const g=kur();g.p.x=ic(x);g.p.y=ic(y);g.b.kalkan=1;g.sh=true;t.spawn(k,false,{x,y});g.E[0].hp=1;t.hurt(5,'Yürüyen');for(const m of g.gems){vurus++;if(dis(m,0)>0)damla++}}
+  ok(kovala>10000&&savrul===48&&!Object.keys(kotu).length,'hiçbir yaratık haritanın dışına çıkmaz '+JSON.stringify(kotu));ok(vurus>=48&&!damla,'kenarda ölenin damlası haritanın içine düşer ('+damla+'/'+vurus+' dışarıda)');
+  // Köşeye sıkışan yaratık donmaz: duvar boyunca kaçar
+  {const G=kur();G.p.x=150;G.p.y=700;t.spawn('tukur',false,{x:14,y:750});const e=G.E[0];for(let i=0;i<90;i++)adim(G);ok(e.y>765&&e.x===e.r,'duvara dayanan Tükürücü duvar boyunca kaymaya devam eder ('+Math.round(e.y-750)+' px)')}}
  // Yüz fotoğrafı sadece cihazda durur: meydan okuma koduna girmez, kaldırınca silinir
  N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI');n.S.rival={w:'civi',b:{},gen:1,hp:2400};
  ok(!/GIZLI|data:/.test(n.enc(n.S.rival))&&!JSON.stringify(n.S).includes('GIZLI'),'yüz fotoğrafı bağlantıya ve kayda karışmaz');
