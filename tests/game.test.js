@@ -436,7 +436,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const dusman=(G,ex)=>{const e={x:G.p.x+400,y:G.p.y,k:'yuru',r:12,hp:1e6,max:1e6,sp:0,d:0,xp:1,cd:99,id:1,h:{},...ex};G.E.push(e);return e};
   let G=basla('testere');t.draw();ok($('istL').hidden&&$('istB').getAttribute('aria-expanded')==='false'&&txt(Q,'istB')==='İstatistik','panel küçülmüş gelir');
   bas();ok(!$('istL').hidden&&$('ist').classList.contains('acik')&&/Verdiğin hasar0/.test(txt(Q,'istL')),'basınca büyür');bas();ok($('istL').hidden,'yeniden basınca küçülür');
-  $('istB').click();ok(!$('istL').hidden,'klavyeyle de açılır');t.start('civi');ok($('istL').hidden,'yeni run yine küçülmüş başlar');
+  $('istB').focus();bas();bas();ok(d.activeElement!==$('istB'),'parmakla ya da fareyle basınca odak düğmede kalmaz');$('istB').focus();$('istB').click();ok(!$('istL').hidden&&d.activeElement===$('istB'),'klavyeyle de açılır, odak yerinde kalır');t.start('civi');ok($('istL').hidden,'yeni run yine küçülmüş başlar');
   const pe=e=>Q.getComputedStyle(e).pointerEvents;$('istB').click();ok(pe($('istB'))==='auto'&&pe($('hud'))==='none'&&!/#istL?\{[^}]*pointer-events/.test(html)&&!$('istL').querySelector('button'),'liste dokunuşu almaz, yalnız düğmesi alır');
   // Hasar
   G=basla('civi',{zehir:1,kumar:2,kirilma:1,cam:2,buz:1});G.p.hp=40;let e=dusman(G,{fz:99});for(let i=0;i<200;i++)t.hit(e,10,i%3?'silah':'zincir');

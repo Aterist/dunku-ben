@@ -47,7 +47,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .ist.sari{--y:#ffe45c}.ist.kont{--y:#fff;--z:#000000d9;font-weight:600;text-shadow:none}
 #ist{width:fit-content;max-width:min(50%,184px);margin-top:2px}
 #hud #istB{background:none;color:inherit;font-size:13px;padding:0;text-shadow:inherit;display:block}
-#istB span{display:inline-block;background:var(--z);border-radius:8px;padding:4px 10px}#istB span::before{content:'+';display:inline-block;width:1em}#ist.acik #istB span::before{content:'\2212'}
+#istB span{display:inline-block;background:var(--z);border-radius:8px;padding:4px 10px}#istB span::before{content:'+';display:inline-block;width:1em}#ist.acik #istB span::before{content:'\2212'}#istB:focus-visible{outline:0}#istB:focus-visible span{outline:2px solid var(--gem)}
 #istL{width:min(50vw - 14px,180px);background:var(--z);border-radius:8px;padding:4px 8px;margin-top:-8px}.kont #istL,.kont #istB span{box-shadow:0 0 0 1px #fff}
 .ist p{display:flex;justify-content:space-between;gap:8px}.ist p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ist p b{font-variant-numeric:tabular-nums;flex:none}
 .ist .bas{font-weight:700}.ist .bas span{white-space:normal}.ist .bas:not(:first-child){margin-top:4px}.ist p:not(.bas){padding-left:8px}.ist p:not(.bas) b{font-weight:inherit}
@@ -1117,7 +1117,7 @@ function istTik(hemen){if(!G.istA||!hemen&&G.t-G.istT<.25)return;G.istT=G.t; // 
   const h=istYaz(n);if(h!==G.istH)L0.innerHTML=G.istH=h;if(bos<1||L0.getBoundingClientRect().bottom<=alt)return}}
 function istAc(v){G.istA=v;$('ist').classList.toggle('acik',v);$('istL').hidden=!v;$('istB').setAttribute('aria-expanded',v);istTik(true)}
 // Bir parmak yürürken ikinci parmakla da açılsın diye dokunuşa hemen bakar; ardından gelen click sayılmaz, tek başına gelen (klavye, ekran okuyucu) sayılır
-let istP=null,istZ=0;$('istB').addEventListener('pointerdown',e=>{if(!e.button){clearTimeout(istZ);istP={id:e.pointerId};istAc(!G.istA)}});$('istB').onclick=()=>{if(!istP)istAc(!G.istA);istP=null};
+let istP=null,istZ=0;$('istB').addEventListener('pointerdown',e=>{if(!e.button){clearTimeout(istZ);istP={id:e.pointerId};istAc(!G.istA)}});$('istB').onclick=()=>{if(istP)$('istB').blur();else istAc(!G.istA);istP=null}; // odak kalırsa klavyeyle oynarken çerçevesi ilk satırı örter
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(istP&&e.pointerId===istP.id)istZ=setTimeout(()=>istP=null,400)}); // parmak kayınca click gelmez
 const neYapti=k=>{const a=[['vur','{0} hasar'],['koru','{0} hasar engelledi'],['can','{0} can doldurdu']].filter(([t])=>G.ist[t][k]>=.5).map(([t,m])=>L(m,sayi(G.ist[t][k])));return a.length?`<small class="ne">${L('Şimdiye kadar: {0}.',a.join(', '))}</small>`:''};
 function yaziUI(){const y=YAZI[S.yazi]?S.yazi:'beyaz';for(const e of document.querySelectorAll('.ist'))for(const k in YAZI)e.classList.toggle(k,k===y);
