@@ -69,6 +69,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `KAPI` (rakip atışlarının boşluğu ve hız tavanı), `VIS` (yoklama), `MAG` (çekim noktası), `KOL` (zorlanan oyuncuya destek), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
 - Gölgenin sözleri `index.html` içinde `SOZ` tablosundadır (kim: `ben`, `yab`, `dost`; `{0}` arkadaşın adı). Yeni söz en çok 70 harf olur, İngilizcesi `EN` sözlüğüne eklenir; oyunu durdurmaz, `R` kullanmaz.
 - `S.dene`: şimdiki asıl rakibe karşı denemeler (sayı, en uzun süre, rakibin en az kalan canı). `finish()` yazar, kazanınca ve sıfırlayınca başa döner, düello saymaz; rakip kartında görünür.
+- İstatistik paneli `index.html` içindedir: sayaçlar `G.ist` (`vur` verilen hasar, `koru` engellenen hasar, `can` dolan can), yazanlar `pay`, `sildi`, `doldur`, gösteren `istYaz`. Yeni bir hasar, koruma ya da can kaynağı ekleyince satırını da yaz; sayaç hiçbir sonucu değiştirmez ve `R` kullanmaz. Yazı stilleri `YAZI` içindedir.
 - `tests/game.test.js`: oyun testleri (düello, rövanş, çeviri, ses, karşılık döngüsü).
 - `tests/sim.test.js`: simülasyon testleri (aynı tohum aynı sonuç).
 - `tests/kapi.test.js`, `sim/kapi.js`: rakibin atışlarında kaçış boşluğu testi ve ölçümü.
