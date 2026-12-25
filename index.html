@@ -113,7 +113,7 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:44px;border:0;border-radi
 textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:110px;border:0;border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--ink);color:var(--deep);text-align:start;user-select:text;-webkit-user-select:text}
 #how{margin:0;padding-left:18px;display:grid;gap:8px}#copyB,#tipB{text-align:center}
 .duo .who{padding:0;background:none}#menu .duo button{text-align:center}.rival details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
-.pick{font-size:17px}
+.pick{font-size:17px}.dene{margin:5px 0 7px}
 #weps button{background:#134542;display:grid;align-content:start;gap:2px}#weps button:last-child:nth-child(odd){grid-column:1/-1}#weps .tag:not(.up){color:#ff8f7d}
 .rival{border:3px solid #0a1c20;padding:11px 14px}#intro,#arena{color:var(--soft)}
 #tip{position:absolute;top:128px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%,420px);background:#0a1c20ee;color:var(--ink);border:2px solid var(--gem);border-radius:12px;padding:10px 14px;font-weight:600;text-align:center}
@@ -394,6 +394,7 @@ const EN={
  'Listedesin. Bundan sonra gönderdiğin bağlantılar sayılır.':'You are on the list. Links you send from now on will count.','Adına bakılana kadar listede "Oyuncu" yazacak.':'The list will say "Player" until your name is checked.','Galibiyetlerin inceleniyor, şimdilik listede görünmüyorsun.':'Your wins are under review, you are not shown on the list for now.',
  'En az 2 harflik bir ad yaz.':'Type a name with at least 2 letters.','Bu ad listeye alınamaz, başka bir ad dene.':"This name can't be on the list, try another one.",'Listeye katılman engellendi.':'You are blocked from the list.','Bugün çok istek geldi, yarın yeniden dene.':'Too many requests today, try again tomorrow.','Sunucuya ulaşılamadı. İnternetini kontrol et; reklam engelleyici, VPN ya da özel DNS açıksa kapatıp yeniden dene.':'The server could not be reached. Check your internet; if an ad blocker, VPN or private DNS is on, turn it off and try again.','Sunucu yanıt verdi ama isteği kabul etmedi. Oyunun yeni sürümü olabilir.':'The server answered but refused the request. There may be a newer version of the game.','Sunucuda sorun var, biraz sonra yeniden dene.':'The server has a problem, try again a little later.','Listeden çıktın.':'You left the list.','Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.':"This browser doesn't keep saves, you can't join the list from here.",
  'Yenilirsen {0} sıralamada bir galibiyet alır. Bunun için cihazına özel rastgele bir kod gönderilir, adın gönderilmez.':'If you lose, {0} gets a win on the leaderboard. For this a random code of your device is sent, not your name.',
+ '{0} deneme, en iyi: rakibin {1} canı kaldı':'Tries: {0}. Best: rival left at {1} health','{0} deneme, en iyi: finale ulaştın':'Tries: {0}. Best: you reached the final','{0} deneme, en iyi: {1} dayandın (final {2})':'Tries: {0}. Best: survived {1} (final at {2})',
  'Bu bir meydan okuma kodu değil.':"This isn't a challenge code.",'KAZANDI':'WON','öldü':'died','düello: {0}':'duel: {0}','rakip nesil {0}':'rival generation {0}',' | öldüren: {0}':' | killed by: {0}','Kopyalandı':'Copied','Seviye {0}':'Level {0}',
  'Hikâye':'Story','Buradan çıkmanın tek yolu, içeride bekleyen gölgeyi yenmek. Çıkan kişinin kendi gölgesi içeride kalır, silahını ve güçlerini taşır.':'The only way out of here is to beat the shadow waiting inside. Whoever leaves, their own shadow stays behind, carrying their weapon and powers.','İlk gölge bir Yabancı. O kadar uzun bekledi ki adını unuttu. Onu yenersen çıkarsın, yerine senin gölgen geçer.':'The first shadow is a Stranger. It waited so long that it forgot its name. Beat it and you leave, and your shadow takes its place.',
  'Ama ertesi gün yine buradasın. Karşında dünkü sen var: bütün hamlelerini biliyor ve bu kez o çıkmak istiyor.':'But the next day you are here again. Facing you is yesterday you: it knows all your moves, and this time it wants to leave.','Onu yenmenin yolu, dünkünden farklı biri olmak.':'The way to beat it is to be someone different from yesterday.','Beni tanıdın mı? Dün burada sen vardın.':'Recognize me? Yesterday, this was you.',
@@ -428,7 +429,12 @@ try{const s=JSON.parse(localStorage.getItem('dunkuben1'));if(s&&WEP[s.rival?.w])
 const save=()=>{try{localStorage.setItem('dunkuben1',JSON.stringify(S))}catch{}};
 // Her oyuncunun kısa kimliği: rövanş bağlantısı kime gittiğini ve skoru bununla bilir
 if(!/^[0-9a-f]{6}$/.test(S.id||''))S.id=[...crypto.getRandomValues(new Uint8Array(3))].map(c=>c.toString(16).padStart(2,'0')).join('');
-if(!ARENA[S.ar])S.ar='meydan';if(!S.tips||typeof S.tips!=='object')S.tips=S.hist?.length?{yuru:1,damla:1,can:1,halka:1,yokla:1,final:1}:{};if(!S.foes||typeof S.foes!=='object')S.foes={};save();
+if(!ARENA[S.ar])S.ar='meydan';if(!S.tips||typeof S.tips!=='object')S.tips=S.hist?.length?{yuru:1,damla:1,can:1,halka:1,yokla:1,final:1}:{};if(!S.foes||typeof S.foes!=='object')S.foes={};
+// Şimdiki asıl rakibe karşı kaybedilen denemeler. n: sayı, t: en uzun süre, can: rakibin en az kaldığı can yüzdesi (0: finale hiç gelinmedi, 100: gelindi, vurulmadı ya da bilinmiyor)
+const deneme0=()=>({gen:S.rival.gen,n:0,t:0,can:0});
+// Bu kayıttan önce oynayanlar sıfırdan başlamasın: aynı rakibe karşı son run'lar geçmişten sayılır
+if(S.dene?.gen!==S.rival.gen){S.dene=deneme0();for(const h of S.hist||[]){if(h.vs)continue;if(h.win||h.gen!==S.rival.gen)break;S.dene.n++;S.dene.t=Math.max(S.dene.t,Math.min(RUN-1,h.t||0));if(h.t>=RUN)S.dene.can=100}}
+save();
 setLang(S.lang||((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en'));
 const names=b=>Object.keys(b).map(k=>UP[k].n+' '+b[k]).join(', ')||L('yükseltme yok');
 
@@ -1167,6 +1173,7 @@ function finish(win){
  if(G.over)return;G.over=true;mode='end';const ft=G.t-G.bossT,old=G.rv;
  if(!G.quit||G.t>20)S.hist.unshift({w:G.w,b:G.b,win,t:Math.round(G.t),gen:old.gen,vs:G.duel?(old.own?'kendisi':old.name):'',k:G.killer||''});S.hist=S.hist.slice(0,30);
  if(win&&!G.duel){const dps=G.raw/Math.max(8,ft);S.rival={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),imza:enCok()}}
+ if(!G.duel){if(win)S.dene=deneme0();else if(!G.quit||G.t>20){const d=S.dene;d.n++;d.t=Math.max(d.t,Math.min(RUN-1,Math.round(G.t)));if(G.boss)d.can=Math.min(d.can||100,Math.max(1,Math.ceil(G.boss.hp/G.boss.max*100)))}}
  G.rem=null;const fo=G.duel&&!old.own&&old.id?S.foes[old.id]:null;
  if(win&&G.duel&&!old.own){const dps=G.raw/Math.max(8,ft);G.rem={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),t:ft,imza:enCok()};
   if(fo){const won=fo.won||(fo.won=fo.beat?[fo.beat]:[]);if(!won.includes(old.code)){fo.me++;won.push(old.code);fo.won=won.slice(-60)}delete fo.beat}} // aynı meydan okuma araya başkası girse de bir kez sayılır
@@ -1176,7 +1183,7 @@ function finish(win){
  const tot=Object.values(G.dmg).reduce((a,b)=>a+b,0)||1,top=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,4);
  $('eT').textContent=L(win?(G.duel?(old.own?'Dünkü seni yendin.':'{0} yenildi.'):'Kazandın'):G.quit?'Run bırakıldı':G.boss?'Rakibin kazandı':'Sürü seni yedi',old.name);
  $('eQ').hidden=!!G.quit;if(!G.quit){$('eQ').dataset.kim=kim();$('eQ').firstElementChild.textContent=soyler()+':';$('eQ').lastElementChild.textContent=replik(win?'kazan':G.boss||G.vis?'kaybet':'suru')}
- const yuz=n=>LANG==='en'?n+'%':'%'+n,kut=win?[[L('Dövüş süresi'),L('{0} sn',Math.round(ft))]]:[[L('Süre'),fmt(G.t)]];kut.push([L('Seviye'),G.L]);
+ const kut=win?[[L('Dövüş süresi'),L('{0} sn',Math.round(ft))]]:[[L('Süre'),fmt(G.t)]];kut.push([L('Seviye'),G.L]);
  if(win&&fo)kut.push([L('{0} ile skor',esc(old.name)),fo.me+' - '+fo.them]);if(!win&&!G.quit){kut.push([L('Seni öldüren'),L(G.killer)]);if(G.boss)kut.push([L('Rakibin kalan canı'),yuz(Math.ceil(G.boss.hp/G.boss.max*100))])}
  $('end').dataset.son=win?'kazan':G.quit?'birak':G.boss?'rakip':'suru';
  $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
@@ -1184,7 +1191,7 @@ function finish(win){
  $('eD').innerHTML=`<b>${WEP[G.w].n}</b><small>${names(G.b)}</small>`+(top.length?`<small style="margin-top:10px">${L('Hasarın nereden geldi')}</small><div class="hsr">`+top.map(([k,v])=>{const y=Math.round(v/tot*100);return`<span>${k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L('Çevre')}</span><i style="--y:${Math.max(3,y)}%"></i><b>${yuz(y)}</b>`}).join('')+'</div>':'');
  $('eSend').hidden=!win||(G.duel&&!G.rem);$('eSend').textContent=L(G.rem?'Rövanş gönder':'Arkadaşına meydan oku');faceUI();setTimeout(()=>{if(mode==='end'){$('hud').hidden=true;$('end').hidden=false;$('end').scrollTop=0}},G.quit?250:1100);
 }
-const fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
+const yuz=n=>LANG==='en'?n+'%':'%'+n,fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 $('again').onclick=()=>start(lastW);const don=k=>{menu(k);if(location.hash!==held)fromHash()};$('toMenu').onclick=()=>don('silah'); // run sırasında açılan bağlantı adreste bekler
 
 // ---------- Menü ----------
@@ -1203,6 +1210,7 @@ addEventListener('popstate',e=>{if(atla){atla--;if(mode!=='menu')adimVar();else 
  if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause')adimVar();else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
 $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){git(b.dataset.ac);$('geriB').focus({preventScroll:true})}});
 $('geriB').onclick=()=>{const k=ek;git('');document.querySelector(`[data-ac="${k}"]`)?.focus({preventScroll:true})};
+const denemeYaz=({n,t,can})=>!n?'':`<div class="pick dene">${can&&can<100?L('{0} deneme, en iyi: rakibin {1} canı kaldı',n,'<b>'+yuz(can)+'</b>'):can?L('{0} deneme, en iyi: finale ulaştın',n):L('{0} deneme, en iyi: {1} dayandın (final {2})',n,'<b>'+fmt(t)+'</b>',fmt(RUN))}</div>`;
 function menu(k=ek){
  document.querySelectorAll('.out').forEach(e=>e.remove());
  mode='menu';for(const s of ['end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
@@ -1210,7 +1218,7 @@ function menu(k=ek){
  setLang(LANG);faceUI();$('intro').textContent=L(D?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':'5 dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
  $('mine').hidden=!S.rival.gen;$('noMine').hidden=!!S.rival.gen;$('sendB').textContent=L('Meydan okumayı kopyala');$('nick').value=S.name||'';
  const kimle=D?(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.mine?L('Bu senin kendi bağlantın'):D.own?L("Düello: kendi build'in"):L('Düello: {0} sana meydan okuyor',esc(D.name)))):(r.gen?L('Rakibin: Dünkü sen, {0}. nesil',r.gen):L('Rakibin: Yabancı'));$('oynaR').innerHTML=kimle;
- $('rival').innerHTML=`<b>${kimle}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}${D&&D.mine?`<small>${L('Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.')}</small>`:''}${D&&!D.own&&D.liste&&D.liste!==sira().liste?.k?`<small>${L('Yenilirsen {0} sıralamada bir galibiyet alır. Bunun için cihazına özel rastgele bir kod gönderilir, adın gönderilmez.',esc(D.name))}</small>`:''}<div class="pick">${L('Silahı {0}. Ona güçlü olanlar: {1}.','<b>'+WEP[r.w].n+'</b>','<b>'+wn(beatenBy(r.w))+'</b>')}</div>
+ $('rival').innerHTML=`<b>${kimle}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}${D&&D.mine?`<small>${L('Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.')}</small>`:''}${D&&!D.own&&D.liste&&D.liste!==sira().liste?.k?`<small>${L('Yenilirsen {0} sıralamada bir galibiyet alır. Bunun için cihazına özel rastgele bir kod gönderilir, adın gönderilmez.',esc(D.name))}</small>`:''}${D?'':denemeYaz(S.dene)}<div class="pick">${L('Silahı {0}. Ona güçlü olanlar: {1}.','<b>'+WEP[r.w].n+'</b>','<b>'+wn(beatenBy(r.w))+'</b>')}</div>
   <details><summary>${L("Rakibin build'i ve silah tablosu")}</summary><ul><li><b>${WEP[r.w].n}:</b> ${WEP[r.w].r}</li>${Object.keys(r.b).map(k=>`<li><b>${UP[k].n} ${r.b[k]}:</b> ${UP[k].r}.</li>`).join('')}</ul><small>${L('Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.',wn(BEATS[r.w]))}</small><small>${L('Kim kimi yener: {0}',CYC.map(k=>WEP[k].n+' > '+wn(BEATS[k])).join(' · '))}</small></details>${D?'<button id="leave" style="margin-top:10px;width:100%;color:var(--ink)">'+L('Düellodan çık, normal oyna')+'</button>':''}`;
  const ak=D?'meydan':S.ar;$('arena').textContent=L('Arena: {0}. {1}',ARENA[ak].n,ARENA[ak].d);
  const fl=Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6);
@@ -1258,7 +1266,7 @@ $('muteB').onclick=()=>{S.mute=!S.mute;save();vol();labels()};
 $('musB').onclick=()=>{S.mus=S.mus===false;save();vol();labels()};
 $('fxB').onclick=()=>{S.fxv=((S.fxv??1)+1)%3;save();audio();vol();labels();sfx('kes',0)};
 $('langB').onclick=()=>{S.lang=LANG==='en'?'tr':'en';save();setLang(S.lang);menu()};
-$('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];save();menu();$('resetB').textContent=L('Rakip sıfırlandı')};
+$('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];S.dene=deneme0();save();menu();$('resetB').textContent=L('Rakip sıfırlandı')};
 $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'öldü')} ${fmt(x.t)} | ${WEP[x.w].n} | ${names(x.b)} | ${x.vs?L('düello: {0}',x.vs):L('rakip nesil {0}',x.gen)}${x.k?L(' | öldüren: {0}',L(x.k)):''}`).join('\n');
  copy(s,$('copyB'),L('Kopyalandı'))};
 const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=WEP[G.w].n+' · '+names(G.b);$('pI').innerHTML=istYaz();autoUI();$('pause').hidden=false}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
