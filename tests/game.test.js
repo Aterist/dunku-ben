@@ -120,7 +120,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(A1.fx.yan>0&&r.seen.burn,'ateş izi yanma sesi ve alev');
  ok(A1.fx.zehir>0&&A1.fx.buz>0&&A1.fx.boom>0,'zehir, buz ve patlama sesleri');
  ok(['o_kes','o_yan','o_eri'].some(k=>A1.fx[k]>0)&&A1.fx.o_kes>0,'ölüm sesleri silaha göre çalıyor');
- ok(A1.peak<=.4,'hiçbir efekt yüksek değil (en yüksek '+A1.peak+')');
+ ok(A1.peak<=.2,'hiçbir efekt yüksek değil (en yüksek '+A1.peak+')');
  r=run('civi',{},60);ok(C.__t.AUD.fx.civi>0&&C.__t.AUD.fx.del>0&&r.seen.pin,'çivi atış ve delme sesi, delik izi');
  // Her silahın kendi atış sesi var; rakip de kendi silahının sesini çıkarır
  for(const w of Object.keys(C.__t.WEP)){const t=C.__t,f={...t.AUD.fx};run(w,{},25);ok(t.AUD.fx[w]>(f[w]||0),w+': kendi atış sesi çalıyor ('+((t.AUD.fx[w]||0)-(f[w]||0))+')')}
@@ -134,6 +134,17 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(C.__t.AUD.err===0,'hiçbir ses ya da nota hata vermedi ('+C.__t.AUD.err+')');
  const n0=C.__t.AUD.notes;C.__t.S.mus=false;run('dalga',{},20);ok(C.__t.AUD.notes===n0&&C.__t.AUD.fx.dalga>0,'müzik kapalıyken nota yok, efektler sürüyor');
  C.__t.S.mus=true;
+ // Menü ve zafer müziği: menüde ilk dokunuşla başlar, run'a geçince run müziği girer, kazanınca zafer çalar, kaybedince ve kapalıyken susar
+ {const M=open(null,'tr-TR',true),t=M.__t,cal=(sn,k)=>{const n=t.AUD.notes;for(let i=0;i<sn*40;i++){M.__now+=.025;t.sched()}return t.AUD.notes-n};
+  ok(!t.ac&&cal(2)===0,'dokunmadan ses yok');M.document.body.dispatchEvent(new M.Event('pointerup',{bubbles:true}));
+  ok(t.ac&&cal(45)>200&&t.MU.tema==='menu'&&Math.round(t.AUD.bpm)===96,'menü müziği ilk dokunuşta başlıyor');
+  t.S.mus=false;ok(cal(3)===0,'müzik kapalıyken menü sessiz');t.S.mus=true;t.S.mute=true;ok(cal(3)===0,'ses kapalıyken menü sessiz');t.S.mute=false;ok(cal(3)>0,'açınca menü müziği geri geliyor');
+  t.start('civi');ok(cal(3)>0&&t.MU.tema==='run'&&t.AUD.bpm<106,'run başlayınca run müziği giriyor');
+  const bitir=kazan=>{t.G.t=t.G.run-.01;for(let i=0;i<4000&&!t.G.over;i++){if(t.mode==='level'){t.take(t.G.offer[0]);continue}if(kazan){t.G.p.hp=t.G.p.max;if(t.G.boss&&!t.G.boss.dead)t.hit(t.G.boss,1e9,'silah')}else{t.G.p.inv=0;t.hurt(9999,'Yürüyen')}t.step(1/60);M.__now+=1/60}};
+  bitir(true);ok(t.G.win===true&&cal(34)>200&&t.MU.tema==='zafer'&&Math.round(t.AUD.bpm)===124,'kazanınca zafer müziği çalıyor');
+  t.start('civi');cal(1);bitir(false);ok(t.G.win===false&&t.mode==='end'&&cal(3)===0,'kaybedince müzik susuyor');
+  M.document.getElementById('toMenu').click();ok(cal(3)>0&&t.MU.tema==='menu','menüye dönünce menü müziği');
+  ok(t.AUD.err===0&&M.errors.length===0,'menü ve zafer müziği hata vermedi '+t.AUD.err+M.errors.join(';'))}
  ok(C.errors.length===0,'sesli oyunda sayfa hatası yok '+C.errors.join(';'));
  ok(A.errors.length===0&&B.errors.length===0,'oyun boyunca sayfa hatası yok '+A.errors.concat(B.errors).join(';'));
  console.log('Silah dengesi ve karşılık döngüsü');
