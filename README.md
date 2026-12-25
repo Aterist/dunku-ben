@@ -71,7 +71,7 @@ Rapor silah eşleşmelerini, yükseltmeleri, ölüm anı ve nedenini, rakip nesl
 
 ## Android uygulaması
 
-Oyun, içindeki her şeyle birlikte bir APK olarak da kurulur ve internetsiz oynanır. Son sürüm: [Dunku-Ben.apk](https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk). Nasıl derlendiği ve imzalandığı `android/README.md` içinde.
+Oyun, içindeki her şeyle birlikte bir APK olarak da kurulur ve internetsiz oynanır. Son sürüm: [Dunku-Ben.apk](https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk) (oyunun web menüsünde sağ üstteki APK tuşu da bunu indirir). Nasıl derlendiği ve imzalandığı `android/README.md` içinde.
 
 ## Kendi bilgisayarında
 

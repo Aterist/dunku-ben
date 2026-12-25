@@ -76,6 +76,47 @@ for (const w of ['civi', 'sacma', 'mayin']) {
   ok(kapali <= n * 0.05, `${ad[w]}: duvar dibinde de kaçış var (kapalı ${kapali}/${n})`);
 }
 
+console.log('İmza hamleleri');
+// Hamle gerçek oyunda oynatılır (girdabın çekişi, geç düşen yıldırım ve bomba dahil): oyuncu TEPKI kadar durur, sonra bir yöne belli bir süre yürür.
+// Hiçbir şeye değmeden atlatan bir hareket varsa hamle açıktır. Rakibin öbür saldırıları burada susar; hepsi bir aradayken hamlenin çıktığı anı ikinci döngü ölçer.
+function hamleAc(k, lv, yer, tohum, yavas) {
+  const oyna = (aci, sure) => {
+    const G = kur('civi', k === 'cift' ? {} : { [k]: lv }, yer[0], yer[1], tohum), p = G.p, b = G.boss; let q = tohum * 2.4, m = 130 + (tohum * 37) % 130;
+    while (Math.min(yer[0] + Math.cos(q) * m, yer[1] + Math.sin(q) * m) < 30 || Math.max(yer[0] + Math.cos(q) * m, yer[1] + Math.sin(q) * m) > 1470) q += 0.3;
+    b.x = yer[0] + Math.cos(q) * m; b.y = yer[1] + Math.sin(q) * m; b.hp = b.max * 0.4;
+    let z = -1, o = 9; t.inp.x = t.inp.y = 0;
+    for (let i = 0; i < 12 / ADIM && z < 5; i++) {
+      G.spawn = 99; G.xp = 0; G.over = false; b.cd = 99; b.sx = 99; b.hp = Math.max(b.hp, b.max * 0.3); if (b.cl) b.cl.cd = 99; if (yavas) p.slow = 9;
+      if (z < 0) { p.hp = p.max; p.inv = 0; p.x = yer[0]; p.y = yer[1]; G.B = []; } else { z += ADIM; b.im = 9; const y = z >= TEPKI && z < TEPKI + sure; t.inp.x = y ? Math.cos(aci) : 0; t.inp.y = y ? Math.sin(aci) : 0; }
+      t.step(ADIM);
+      if (z < 0) { if (b.im > o + 1) z = 0; o = b.im == null ? 9 : b.im; } else if (p.hp < p.max - 0.5) return false;
+    }
+    if (z < 0) throw new Error('Hamle çıkmadı: ' + k);
+    return true;
+  };
+  for (const sure of [0.8, 0.15, 1.6, 9, 0.4]) for (let i = 0; i < 16; i++) if (oyna((i * 7 % 16) * Math.PI / 8, sure)) return true;
+  return oyna(0, 0);
+}
+for (const k of Object.keys(t.IMZA)) {
+  let n = 0, kapali = 0;
+  for (const yer of [[750, 750], [750, 20], [20, 20], [1480, 1480], [1480, 600]]) for (const lv of [1, 3]) for (const yavas of [0, 1]) for (let s = 1; s <= 2; s++) { n++; if (!hamleAc(k, lv, yer, s * 13 + lv, yavas)) kapali++; }
+  ok(!kapali, `${t.IMZA[k].n}: ortada, duvarda ve köşede, yavaşlamışken de kaçış var (kapalı ${kapali}/${n})`);
+}
+// Beş silahın hepsiyle, havadaki mermi ve testereler varken
+for (const k of Object.keys(t.IMZA)) {
+  let n = 0, kapali = 0, dar = 0;
+  for (const w of P.oyun.WK) for (const lv of [1, 3]) for (let s = 1; s <= 8; s++) {
+    const G = kur(w, k === 'cift' ? {} : { [k]: lv }, 750, 750, s * 31), m = 120 + s * 22, q = s * 2.4;
+    G.boss.x = 750 + Math.cos(q) * m; G.boss.y = 750 + Math.sin(q) * m; G.boss.hp = G.boss.max * 0.4; let o = 9;
+    for (let i = 0; i < 8 / ADIM; i++) { // rakip öbür saldırılarını da yapar; kaçış, hamle çıktığı anda ölçülür
+      G.spawn = 99; G.xp = 0; G.p.hp = G.p.max; G.over = false; t.step(ADIM); const im = G.boss.im;
+      if (im > o + 1) { if (Math.hypot(G.p.x - G.boss.x, G.p.y - G.boss.y) >= 110) { n++; const c = kurtaran(G); if (!c) kapali++; if (c < 3) dar++; } break; }
+      o = im == null ? 9 : im;
+    }
+  }
+  ok(n >= 40 && kapali <= n * 0.05 && dar <= n * 0.1, `${t.IMZA[k].n}: rakibin öbür saldırılarıyla birlikte de kaçış var (kapalı ${kapali}/${n}, dar ${dar})`);
+}
+
 console.log('Dövüş içinde, üst üste atışlarla');
 for (const w of P.oyun.WK) {
   const ilk = olc(P, 'ilk', w, 1, 40), ust = olc(P, 'enUst', w, 1, 40);
