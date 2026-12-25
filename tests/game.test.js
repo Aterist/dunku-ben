@@ -266,7 +266,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   seviye();ok(t.mode==='level'&&!el('level').hidden&&!kutu('level').checked,'kapatınca seçim ekranı geri gelir');t.take(t.G.offer[0]);
   // Seçim kuralı
   t.start('civi');t.G.rv={...t.G.rv,b:{}};ok(t.best(['sabit','cok','hirs'])==='cok'&&t.best(['can'])==='can','silaha uyan güç öne geçer, tek seçenek alınır');
-  t.G.b={buz:1};ok(t.best(['cam','buz'])==='buz','elindekini büyütür');t.G.b={};t.G.rv.b={zincir:3};ok(t.best(['zincir','zehir'])==='zehir','rakipte olan güç geriye düşer');
+  t.G.b={buz:1};ok(t.best(['cam','buz'])==='buz','elindekini büyütür');t.G.b={};t.G.rv.b={zincir:3};ok(t.best(['zincir','zehir'])==='zehir','rakipte olan yeni güç alınmaz');
   ok(t.UK.every(k=>t.AUTO.all.includes(k))&&t.AUTO.all.length===t.UK.length&&t.WK.every(w=>t.AUTO.wep[w]&&t.AUTO.wep[w].every(k=>t.UP[k])),'otomatik seçim her silahı ve yükseltmeyi tanıyor');
   // Seçim zar atmaz: teklif aynı kalır
   {const zar=P.Math.random;let k=0;P.Math.random=()=>{k++;return zar()};t.best(['zincir','zehir','cam']);P.Math.random=zar;ok(k===0,'otomatik seçim zar atmaz')}
@@ -314,7 +314,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   t.start('civi');t.G.rv={...t.G.rv,b:{cok:3,zincir:3}};t.G.b={cok:1};ok(t.best(['cok','zincir','sabit'])==='cok'&&t.best(['zincir'])==='zincir','rakipte de olan güç elindeyse büyütülür; tek seçenek kırmızıysa alınır');
   ok(P.errors.length===0,'destek hatasız '+P.errors.join(';'))}
  // Destek oyuncuya söylenmez: ne Türkçe ne İngilizce hiçbir metinde geçmez
- {const m=[...html.replace(/^\s*\/\/.*$/gm,'').replace(/;\s*\/\/.*$/gm,';').matchAll(/L\((['"])(.*?)\1/g)].map(x=>x[2]);ok(m.length>50&&!m.some(x=>/destek|kolaylık|zorlan|yardım/i.test(x)),'destek hiçbir ekranda yazmaz')}
+ {const m=[...html.replace(/^\s*\/\/.*$/gm,'').replace(/[;}]\s*\/\/.*$/gm,';').matchAll(/(['"])((?:\\.|(?!\1).)*)\1/g)].map(x=>x[2]);ok(m.length>300&&m.some(x=>/Parmağını basılı/.test(x))&&!m.some(x=>/destek|kolaylık|zorlan|yardım|assist|struggl|easier|\bhelp/i.test(x)),'destek hiçbir metinde geçmez: ekran, ipucu, güç açıklaması, İngilizcesi')}
  // Her silah, her arena ve her rakiple her adım çizilir: tek bir çizim hatası oyunu dondurur
  {const P=open(null,'tr-TR'),t=P.__t,W=Object.keys(t.WEP),A=Object.keys(t.ARENA);let err='';
   W.forEach((w,i)=>{for(const t0 of [0,149.5,299.5]){const all={};t.UK.forEach((u,j)=>{if((j+i)%3===0)all[u]=2});t.S.ar=A[(i+(t0|0))%A.length];t.S.rival={w:W[(i+2)%W.length],b:all,gen:2,hp:6000};t.start(w);const G=t.G;if(t0)t.UK.forEach((u,j)=>{if(j%5===i)G.b[u]=3});G.t=t0;

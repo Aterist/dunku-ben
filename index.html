@@ -942,7 +942,7 @@ function endVisit(){G.vis=null;G.zone=[];G.fr=[];G.F=G.F.filter(f=>!f.boss);$('b
 
 // ---------- Destek: zorlanan oyuncuya sezdirmeden yardım. Yalnızca ekler, kimseden bir şey almaz; G.kol 0 iken oyun desteksiz hâliyle birebir aynıdır ----------
 // Üç işaret: sürünün son saniyelerde aldığı can (yara), azalmış can, birbirini de silahı da desteklemeyen güçler. Biri yeter, birlikteyken destek büyür.
-// Rakibin verdiği hasar yara sayılmaz ve destek finale girerken donar: final yalnızca sürüde zorlanmış oyuncuya yumuşar.
+// Rakibin verdiği hasar yara sayılmaz ama azalttığı can sayılır. Destek finale girerken donar: finalde zorlanmak desteği artırmaz.
 const KOL={omur:20,yara:[.3,.7],can:[.45,.15],uyumsuz:[.4,1],ek:.3,damla:2,hasar:.15,teklif:2}; // yaranın yarı ömrü (sn); desteğin başladığı ve tam olduğu yara (azami canın payı), kalan can ve uyumsuz güç payı; uyumsuzluğun en çok ekleyeceği destek; tam destekte can damlası olasılığına, hasara ve uyumlu teklif ağırlığına eklenen kat
 // Birbirini büyüten güçler. Silaha uyanlar AUTO.wep'te.
 const UYUM=['zehir salgin','zehir cok','zehir sekme','zehir hirs','zehir ikiz','buz kirilma','buz cok','buz ikiz','buz iz','kirilma kumar','zincir cok','zincir sekme','zincir hirs','zincir sabit','patlama girdap','patlama salgin','patlama hirs','patlama vampir','girdap salgin','girdap iz','girdap vampir','cam diken','cam kumar','kalkan hirs','kalkan sabit','diken kalkan','kumar cok','ikiz kumar'].map(q=>q.split(' '));
