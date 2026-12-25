@@ -44,6 +44,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - **Testler geçmeden yayın olmaz.** `.github/workflows/pages.yml` içindeki `deploy` işi `test` işine bağlı kalır.
 - **Denge sayısı değiştiren iş ile başka iş aynı PR'da olmaz.** Özellik PR'ı sayıya dokunmak zorundaysa bunu planda söyle.
 - **Rakibin uzak atışlarında neredeyse her zaman bir açık kapı kalır** (110 px'ten uzakta; üst üste binen atışlarda %5 kadarı kapanabilir, dibindeki atıştan tepki süresinde kaçılmaz). Yeni bir rakip atışı `kapi` ve `yelpaze` ile yazılır; `tests/kapi.test.js` en üst yükseltmelerde de denetler.
+- **Zorlanan oyuncuya destek (`KOL`, `destek`) sezdirilmez**: hiçbir ekranda, ipucunda ya da uyarıda yazmaz. Yalnızca ekler, iyi oynayandan bir şey almaz; `G.kol` 0 iken oyun desteksiz hâliyle birebir aynı kalmalı (aynı sayıda `R`).
 - **Android uygulaması `android/` içindedir ve oyunu değiştirmeden sarar.** `index.html`'e uygulamaya özel kod ekleme; oyun yeni bir internet adresi ya da yazı tipi kullanırsa `android/` da güncellenir (`tests/android.test.js` denetler). İmza anahtarı ve parolası depoya asla girmez. Uygulamanın paket adı ve imzası değişmez, değişirse telefondaki sürüm güncellenemez.
 
 ## Simülasyonu okurken
@@ -56,14 +57,14 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - Oynanışta `R` tüketen bir değişiklik (yeni düşman, yeni zar atışı) bütün run'ları yeniden karar. Bu durumda kısa simülasyon yalnızca büyük kaymaları yakalar; `sim:fark` çıktısında "gürültü olabilir" satırları tek başına denge değişikliği sayılmaz, kuşkuluysa uzun simülasyona bak.
 - Aynı tohum, aynı `index.html` ve aynı Node sürümü her zaman aynı raporu verir. Vermiyorsa oynanışa tohumsuz rastgelelik girmiştir: oynanışın zarı yalnızca `R` (`Math.random`) olmalı; `V`, `Date.now()` ve `crypto` oynanışı etkilememeli.
 - Simülasyon oyuna yalnızca `window.__t`, `window.__bot` ve `Math.random` üzerinden dokunur. Oyunda bunlardan birini değiştirirsen `sim/cekirdek.js` ve testleri de güncelle.
-- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Oyundaki otomatik seçimin sırasına da ekle (`index.html` içinde `AUTO`). Aynı şekilde `sunucu/worker.mjs` başındaki `SILAH`, `YUKSELTME`, `GEREK` ve can sayıları da oyunla aynı kalmalı. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
+- Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Oyundaki otomatik seçimin sırasına da ekle (`index.html` içinde `AUTO`) ve birlikte işe yaradığı güçlerle `UYUM` listesine de yaz. Aynı şekilde `sunucu/worker.mjs` başındaki `SILAH`, `YUKSELTME`, `GEREK` ve can sayıları da oyunla aynı kalmalı. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
 - **Yeni silahın sesi de olur**: `index.html` içinde `TARIF`'e örnek, `SFX`'e silahın anahtarıyla aynı adda atış sesi ve `r_` ile başlayan rakip sesi eklenir; `npm test` üçünü de denetler. Ses 300 Hz üstünde de duyulmalı (telefon hoparlörü altını vermez) ve müzikle birlikte toplam ses yükselmemeli.
 - Silah matrisi Meydan arenasında oynanır; arenaların etkisi raporun "Arenalar" bölümündedir.
 - Adım süresi 1/60 saniyedir ve değişmez; büyütmek oyunun dengesini değiştirir.
 
 ## Dosyalar
 
-- `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `KAPI` (rakip atışlarının boşluğu ve hız tavanı), `VIS` (yoklama), `MAG` (çekim noktası), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
+- `index.html`: oyunun tamamı. Denge sayıları en üstte: `WEP`, `UP`, `FOE`, `FIRST`, `BEATS`, `EDGE`; ayrıca `KAPI` (rakip atışlarının boşluğu ve hız tavanı), `VIS` (yoklama), `MAG` (çekim noktası), `KOL` (zorlanan oyuncuya destek), `spawn`, `hit`, `hurt`, `resist`, `bossAI`, `finish` içindeki çarpanlar.
 - Gölgenin sözleri `index.html` içinde `SOZ` tablosundadır (kim: `ben`, `yab`, `dost`; `{0}` arkadaşın adı). Yeni söz en çok 70 harf olur, İngilizcesi `EN` sözlüğüne eklenir; oyunu durdurmaz, `R` kullanmaz.
 - `tests/game.test.js`: oyun testleri (düello, rövanş, çeviri, ses, karşılık döngüsü).
 - `tests/sim.test.js`: simülasyon testleri (aynı tohum aynı sonuç).
