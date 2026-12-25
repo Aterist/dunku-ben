@@ -271,7 +271,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   seviye();ok(t.mode==='level'&&!el('level').hidden&&!kutu('level').checked,'kapatınca seçim ekranı geri gelir');t.take(t.G.offer[0]);
   // Seçim kuralı
   t.start('civi');t.G.rv={...t.G.rv,b:{}};ok(t.best(['sabit','cok','hirs'])==='cok'&&t.best(['can'])==='can','silaha uyan güç öne geçer, tek seçenek alınır');
-  t.G.b={buz:1};ok(t.best(['cam','buz'])==='buz','elindekini büyütür');t.G.b={};t.G.rv.b={zincir:3};ok(t.best(['zincir','zehir'])==='zehir','rakipte olan güç geriye düşer');
+  t.G.b={buz:1};ok(t.best(['cam','buz'])==='buz','elindekini büyütür');t.G.b={};t.G.rv.b={zincir:3};ok(t.best(['zincir','zehir'])==='zehir','rakipte olan yeni güç alınmaz');
   ok(t.UK.every(k=>t.AUTO.all.includes(k))&&t.AUTO.all.length===t.UK.length&&t.WK.every(w=>t.AUTO.wep[w]&&t.AUTO.wep[w].every(k=>t.UP[k])),'otomatik seçim her silahı ve yükseltmeyi tanıyor');
   // Seçim zar atmaz: teklif aynı kalır
   {const zar=P.Math.random;let k=0;P.Math.random=()=>{k++;return zar()};t.best(['zincir','zehir','cam']);P.Math.random=zar;ok(k===0,'otomatik seçim zar atmaz')}
@@ -289,6 +289,37 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // Uyarının dediği doğru mu: rakibe giden hasar gücü ilk alışta düşer, büyütünce düşmez
   t.start('dalga');t.G.rv={...t.G.rv,w:'civi',b:{diken:1}};const vur=()=>{const e={x:0,y:0,r:10,hp:1e6,max:1e6,boss:true};t.hit(e,100,'silah',false);return 1e6-e.hp};
   t.G.b={};const h0=vur();t.G.b={diken:1};const h1=vur();t.G.b={diken:3};const h3=vur();ok(h1<h0&&h3===h1,'rakipte olan güç hasarı bir kez düşürür, büyütmek yeniden düşürmez ('+[h0,h1,h3].map(x=>x.toFixed(1))+')')}
+ // Destek: zorlanan oyuncuya sezdirmeden yardım eder, iyi gidenin oyununa dokunmaz
+ {const P=open(null,'tr-TR'),t=P.__t,K=t.KOL,yakin=(a,b)=>Math.abs(a-b)<.02;
+  // Güçleri, canı ve yarayı verip bir adım oynatır, desteğin gücünü döndürür
+  const kur=({b={},hp=100,yara=0,w='civi'}={})=>{t.start(w);t.G.rv={...t.G.rv,b:{}};t.G.b={...b};t.G.p.hp=hp;t.G.yara=yara;t.step(1/60);return t.G.kol};
+  ok(kur()===0&&kur({hp:60,yara:.2})===0&&kur({b:{cok:3,sekme:2,zehir:1,salgin:1}})===0,'sağlıklı oyuncuya destek yok');
+  ok(kur({yara:.9})===1&&kur({yara:.5})>.3&&kur({yara:.5})<.7,'can hızlı gidince destek gelir, hız arttıkça büyür');
+  ok(kur({hp:10})===1&&kur({hp:30})>.3&&kur({hp:30})<.7,'can azalınca da destek gelir');
+  const kotu={iz:1,vampir:1,kirilma:1,diken:1},iki=kur({b:kotu,yara:.5});
+  ok(yakin(kur({b:kotu}),K.ek)&&yakin(iki,kur({yara:.5})+K.ek)&&kur({b:{iz:1,vampir:1}})===0,'uyumsuz güçler tek başına az, zorlanmayla birlikte çok destek getirir; ilk iki güçte sayılmaz');
+  ok(kur({b:kotu,hp:1,yara:9})===1,'destek üst sınırı aşmaz');
+  kur({yara:.9});for(let i=0;i<60*K.omur*2;i++){t.G.p.hp=100;t.G.p.inv=1;t.G.E=[];t.G.xp=0;t.step(1/60)}ok(t.G.kol===0,'işler düzelince destek kendiliğinden biter');
+  // Sürünün verdiği hasar sayılır, rakibinki sayılmaz
+  kur();const y0=t.G.yara;t.G.p.inv=0;t.hurt(20,'yuru');const y1=t.G.yara;t.G.p.inv=0;t.hurt(20,'rakip',true);ok(yakin(y1-y0,.2)&&t.G.yara===y1&&t.G.p.hp<80,'sürünün aldığı can sayılır, rakibin aldığı sayılmaz');
+  // Final: destek girişteki hâlinde donar
+  for(const [yara,bek] of [[0,0],[.9,1]]){kur({yara});t.G.t=299.99;t.step(1/60);t.step(1/60);const f=!!t.G.boss;t.G.p.hp=5;t.G.yara=yara?0:5;t.step(1/60);ok(f&&t.G.kol===bek,'finalde destek değişmez: '+(yara?'sürüde zorlanana kalır':'iyi gelene sonradan eklenmez'))}
+  // Etkisi: daha çok hasar ve can damlası; sonraki rakibin canını belirleyen ölçü desteksiz kalır
+  const vur=k=>{kur();t.G.kol=k;const e={x:0,y:0,r:10,hp:1e6,max:1e6,boss:true};t.hit(e,100,'silah',false);return [1e6-e.hp,t.G.raw]},v0=vur(0),v1=vur(1);
+  ok(yakin(v1[0]/v0[0],1+K.hasar)&&yakin(v1[1],v0[1]),'destek hasarı artırır, sonraki rakibin canını artırmaz');
+  const damla=k=>{kur();let n=0;for(let i=0;i<6000;i++){t.G.kol=k;t.G.E=[];t.spawn('yuru',false,{x:50,y:50});t.G.gems=[];t.hit(t.G.E.at(-1),1e6,'zehir',false);n+=t.G.gems.filter(g=>g.h).length;t.G.parts=[];t.G.gibs=[]}return n/6000},d0=damla(0),d1=damla(1);
+  ok(d0>.006&&d0<.019&&d1>d0*1.8,'destekte daha çok can damlası düşer ('+[d0,d1].map(x=>(x*100).toFixed(1))+')');
+  // Uyumlu güçler: yalnızca otomatik seçim açıkken ve destek varken daha sık gelir
+  ok(t.UK.every(k=>t.UYUM.some(q=>q.includes(k)))&&t.UYUM.every(q=>q.length===2&&q.every(k=>t.UP[k])),'uyum listesi her yükseltmeyi tanıyor');
+  const pay=(oto,kol)=>{kur({b:{zehir:1}});t.S.auto=oto;t.G.kol=kol;let n=0;for(let i=0;i<1500;i++)n+=t.offer().filter(t.uyar).length;t.S.auto=false;return n/4500},p=[pay(true,1),pay(true,0),pay(false,1)];
+  ok(p[0]>p[1]*1.25&&p[0]>p[2]*1.25&&Math.abs(p[1]-p[2])<.05,'destek ve otomatik seçim birlikteyken uyumlu güçler sık gelir ('+p.map(x=>x.toFixed(2))+')');
+  // Otomatik seçim kırmızıyı sevmez: kırmızısız seçenek varken hiç almaz, sahip olunan güç kırmızı sayılmaz
+  let kir=0,var_=0;for(let i=0;i<600;i++){t.start(t.WK[i%t.WK.length]);const s=t.UK.map((k,j)=>[(i*7+j*13)%17,k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);t.G.rv={...t.G.rv,b:Object.fromEntries(s.slice(0,6).map(k=>[k,3]))};t.G.b=Object.fromEntries(s.slice(4,4+i%5).map(k=>[k,1]));t.G.kol=i%2;t.S.auto=true;const o=t.offer(),k=t.best(o),red=q=>t.G.rv.b[q]&&!t.G.b[q];if(o.some(red))var_++;if(red(k))kir++}t.S.auto=false;
+  ok(var_>100&&kir===0,'otomatik seçim kırmızı uyarılı gücü hiç almaz ('+var_+' teklifte kırmızı vardı)');
+  t.start('civi');t.G.rv={...t.G.rv,b:{cok:3,zincir:3}};t.G.b={cok:1};ok(t.best(['cok','zincir','sabit'])==='cok'&&t.best(['zincir'])==='zincir','rakipte de olan güç elindeyse büyütülür; tek seçenek kırmızıysa alınır');
+  ok(P.errors.length===0,'destek hatasız '+P.errors.join(';'))}
+ // Destek oyuncuya söylenmez: ne Türkçe ne İngilizce hiçbir metinde geçmez
+ {const m=[...html.replace(/^\s*\/\/.*$/gm,'').replace(/[;}]\s*\/\/.*$/gm,';').matchAll(/(['"])((?:\\.|(?!\1).)*)\1/g)].map(x=>x[2]);ok(m.length>300&&m.some(x=>/Parmağını basılı/.test(x))&&!m.some(x=>/destek|kolaylık|zorlan|yardım|assist|struggl|easier|\bhelp/i.test(x)),'destek hiçbir metinde geçmez: ekran, ipucu, güç açıklaması, İngilizcesi')}
  // Her silah, her arena ve her rakiple her adım çizilir: tek bir çizim hatası oyunu dondurur
  {const P=open(null,'tr-TR'),t=P.__t,W=Object.keys(t.WEP),A=Object.keys(t.ARENA);let err='';
   W.forEach((w,i)=>{for(const t0 of [0,149.5,299.5]){const all={};t.UK.forEach((u,j)=>{if((j+i)%3===0)all[u]=2});t.S.ar=A[(i+(t0|0))%A.length];t.S.rival={w:W[(i+2)%W.length],b:all,gen:2,hp:6000};t.start(w);const G=t.G;if(t0)t.UK.forEach((u,j)=>{if(j%5===i)G.b[u]=3});G.t=t0;
