@@ -97,7 +97,7 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:44px;border:0;border-radi
 textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:110px;border:0;border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--ink);color:var(--deep);text-align:start;user-select:text;-webkit-user-select:text}
 #how{margin:0;padding-left:18px;display:grid;gap:8px}#copyB,#tipB{text-align:center}
 .duo .who{padding:0;background:none}#menu .duo button{text-align:center}.rival details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
-.pick{font-size:17px}
+.pick{font-size:17px}.dene{margin:5px 0 7px}
 #weps button{background:#134542;display:grid;align-content:start;gap:2px}#weps button:last-child:nth-child(odd){grid-column:1/-1}#weps .tag:not(.up){color:#ff8f7d}
 .rival{border:3px solid #0a1c20;padding:11px 14px}#intro,#arena{color:var(--soft)}
 #tip{position:absolute;top:128px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%,420px);background:#0a1c20ee;color:var(--ink);border:2px solid var(--gem);border-radius:12px;padding:10px 14px;font-weight:600;text-align:center}
@@ -410,9 +410,9 @@ const save=()=>{try{localStorage.setItem('dunkuben1',JSON.stringify(S))}catch{}}
 if(!/^[0-9a-f]{6}$/.test(S.id||''))S.id=[...crypto.getRandomValues(new Uint8Array(3))].map(c=>c.toString(16).padStart(2,'0')).join('');
 if(!ARENA[S.ar])S.ar='meydan';if(!S.tips||typeof S.tips!=='object')S.tips=S.hist?.length?{yuru:1,damla:1,can:1,halka:1,yokla:1,final:1}:{};if(!S.foes||typeof S.foes!=='object')S.foes={};
 // Şimdiki asıl rakibe karşı kaybedilen denemeler. n: sayı, t: en uzun süre, can: rakibin en az kaldığı can yüzdesi (0: finale hiç gelinmedi, 100: gelindi, vurulmadı ya da bilinmiyor)
-const deneme0=()=>({n:0,t:0,can:0});
+const deneme0=()=>({gen:S.rival.gen,n:0,t:0,can:0});
 // Bu kayıttan önce oynayanlar sıfırdan başlamasın: aynı rakibe karşı son run'lar geçmişten sayılır
-if(!S.dene||!(S.dene.n>=0)){S.dene=deneme0();for(const h of S.hist||[]){if(h.vs)continue;if(h.win||h.gen!==S.rival.gen)break;S.dene.n++;S.dene.t=Math.max(S.dene.t,h.t||0);if(h.t>=RUN)S.dene.can=100}}
+if(S.dene?.gen!==S.rival.gen){S.dene=deneme0();for(const h of S.hist||[]){if(h.vs)continue;if(h.win||h.gen!==S.rival.gen)break;S.dene.n++;S.dene.t=Math.max(S.dene.t,Math.min(RUN-1,h.t||0));if(h.t>=RUN)S.dene.can=100}}
 save();
 setLang(S.lang||((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en'));
 const names=b=>Object.keys(b).map(k=>UP[k].n+' '+b[k]).join(', ')||L('yükseltme yok');
@@ -1084,7 +1084,7 @@ function finish(win){
  if(G.over)return;G.over=true;mode='end';const ft=G.t-G.bossT,old=G.rv;
  if(!G.quit||G.t>20)S.hist.unshift({w:G.w,b:G.b,win,t:Math.round(G.t),gen:old.gen,vs:G.duel?(old.own?'kendisi':old.name):'',k:G.killer||''});S.hist=S.hist.slice(0,30);
  if(win&&!G.duel){const dps=G.raw/Math.max(8,ft);S.rival={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35))}}
- if(!G.duel){if(win)S.dene=deneme0();else if(!G.quit||G.t>20){const d=S.dene;d.n++;d.t=Math.max(d.t,Math.floor(G.t));if(G.boss)d.can=Math.min(d.can||100,Math.max(1,Math.ceil(G.boss.hp/G.boss.max*100)))}}
+ if(!G.duel){if(win)S.dene=deneme0();else if(!G.quit||G.t>20){const d=S.dene;d.n++;d.t=Math.max(d.t,Math.min(RUN-1,Math.round(G.t)));if(G.boss)d.can=Math.min(d.can||100,Math.max(1,Math.ceil(G.boss.hp/G.boss.max*100)))}}
  G.rem=null;const fo=G.duel&&!old.own&&old.id?S.foes[old.id]:null;
  if(win&&G.duel&&!old.own){const dps=G.raw/Math.max(8,ft);G.rem={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),t:ft};
   if(fo){const won=fo.won||(fo.won=fo.beat?[fo.beat]:[]);if(!won.includes(old.code)){fo.me++;won.push(old.code);fo.won=won.slice(-60)}delete fo.beat}} // aynı meydan okuma araya başkası girse de bir kez sayılır

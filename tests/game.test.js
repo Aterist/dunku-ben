@@ -132,8 +132,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   t.S.tips={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1};
   ok(kart(N)==='','hiç denenmemiş rakipte satır yok');
   bitir(5,undefined,true);ok(kart(N)==='','20 saniyeden önce bırakılan run deneme sayılmaz');
-  bitir(222.9);ok(kart(N)==='1 deneme, en iyi: 3:42 dayandın (final 5:00)','finale gelmeyen denemede süre yazar: '+kart(N));
-  bitir(100);ok(/^2 deneme.*3:42/.test(kart(N)),'daha kısa run en iyi süreyi bozmaz');
+  bitir(222.9);ok(kart(N)==='1 deneme, en iyi: 3:43 dayandın (final 5:00)','finale gelmeyen denemede süre yazar: '+kart(N));
+  bitir(100);ok(/^2 deneme.*3:43/.test(kart(N)),'daha kısa run en iyi süreyi bozmaz');
   bitir(0,1);ok(kart(N)==='3 deneme, en iyi: finale ulaştın','finale gelip vuramayan bunu görür: '+kart(N));
   bitir(0,.115);ok(kart(N)==="4 deneme, en iyi: rakibin %12 canı kaldı",'finalde rakibin kalan canı yazar: '+kart(N));
   bitir(0,.6);bitir(60);ok(/^6 deneme.*%12/.test(kart(N)),'kötü deneme en iyi sonucu bozmaz');
@@ -147,6 +147,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(eski([])==='','geçmişi boş eski kayıt')
   ok(eski([{t:90},{t:80,vs:'Ayla'},{t:200},{t:310,win:true,gen:1},{t:250,gen:1}])==='2 deneme, en iyi: 3:20 dayandın (final 5:00)','eski kayıtta önceki rakibin run\'ları ve düellolar sayılmaz');
   ok(eski([{t:315},{t:200}])==='2 deneme, en iyi: finale ulaştın','eski kayıtta finale ulaşan run');
+  {const s=JSON.parse(N.localStorage.getItem('dunkuben1'));s.dene={gen:1,n:9,t:50,can:4};N.localStorage.setItem('dunkuben1',JSON.stringify(s));ok(/^2 deneme.*finale/.test(kart(ac(N))),'önceki rakibin sayacı yeni rakibe geçmez')}
   bitir(100);play(N,'dalga',true);await wait(30);N.document.getElementById('toMenu').click();ok(t.S.rival.gen===1&&kart(N)==='','kazanınca yeni rakip sıfırdan başlar');
   bitir(100);ok(/^1 deneme/.test(kart(N)),'yeni rakipte yeniden sayar');const r=N.document.getElementById('resetB');r.click();r.click();ok(kart(N)==='','rakibi sıfırlamak denemeleri de siler');
   ok(!N.errors.length,'sayfa hatası yok '+N.errors.join(';'))}
