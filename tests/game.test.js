@@ -124,6 +124,32 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   play(B,'dalga',true);ok(e.dataset.son==='kazan'&&txt(B,'eT')==='You won'&&/Fight time\d+ s/.test(txt(B,'eK'))&&!TRCH.test(e.textContent.replace(/Ali|Ben/g,'')),'kazanma ekranı: '+txt(B,'eK')+' '+txt(B,'eS'));
   for(const u of e.querySelectorAll('use'))ok(B.document.querySelector(u.getAttribute('href')),'bitiş resmindeki figür bulundu '+u.getAttribute('href'))}
  B.__t.D=null;G=play(B,'dalga',true);ok(G.run===300&&B.__t.S.rival.gen>=2,'normal run 5 dakika, kazanınca rakip olursun');
+ console.log('Rakip kartında denemeler');
+ {const N=open(null,'tr-TR'),t=N.__t,kart=w=>(w.document.querySelector('#rival .dene')||{textContent:''}).textContent,ac=(w,l)=>open(null,l||'tr-TR',false,{eski:w});
+  // Run'ı istenen yerde bitirir. can: rakibin kalan can oranı (verilmezse finale gelmeden ölür)
+  const bitir=(sn,can,birak)=>{t.start('sacma');const G=t.G;G.visDone=true;if(can!==undefined){G.t=G.run;for(let i=0;i<30&&!G.boss;i++){G.p.hp=G.p.max;t.step(1/60)}G.boss.hp=G.boss.max*can}else G.t=sn;
+   if(birak)N.document.getElementById('quit').click();else{G.p.inv=0;G.p.po=1;G.p.hp=.001;for(let i=0;i<5&&!G.over;i++)t.step(1/60)}ok(G.over,'run bitti');N.document.getElementById('toMenu').click()};
+  t.S.tips={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1};
+  ok(kart(N)==='','hiç denenmemiş rakipte satır yok');
+  bitir(5,undefined,true);ok(kart(N)==='','20 saniyeden önce bırakılan run deneme sayılmaz');
+  bitir(222.9);ok(kart(N)==='1 deneme, en iyi: 3:42 dayandın (final 5:00)','finale gelmeyen denemede süre yazar: '+kart(N));
+  bitir(100);ok(/^2 deneme.*3:42/.test(kart(N)),'daha kısa run en iyi süreyi bozmaz');
+  bitir(0,1);ok(kart(N)==='3 deneme, en iyi: finale ulaştın','finale gelip vuramayan bunu görür: '+kart(N));
+  bitir(0,.115);ok(kart(N)==="4 deneme, en iyi: rakibin %12 canı kaldı",'finalde rakibin kalan canı yazar: '+kart(N));
+  bitir(0,.6);bitir(60);ok(/^6 deneme.*%12/.test(kart(N)),'kötü deneme en iyi sonucu bozmaz');
+  bitir(0,.0001,true);ok(/^7 deneme.*%1 /.test(kart(N)),'finalde bırakmak da deneme sayılır, can %0 yazmaz: '+kart(N));
+  let Y=ac(N);ok(kart(Y)===kart(N),'yenileyince durur');Y=ac(N);Y.document.getElementById('langB').click();ok(kart(Y)==='Tries: 7. Best: rival left at 1% health','İngilizcesi: '+kart(Y));
+  // Düello kartı başka bir rakibi gösterir, sayaç da değişmez
+  t.D=t.dec('d-1200000000000-3-1ul-41796c61-abc123');play(N,'civi',false);N.document.getElementById('toMenu').click();ok(t.D&&kart(N)==='','düello kartında deneme satırı yok');
+  N.document.getElementById('leave').click();ok(/^7 deneme/.test(kart(N)),'düello denemelere karışmaz');
+  // Eski kayıt: sayaç yoksa aynı rakibe karşı son run'lardan sayılır
+  const eski=h=>{const s=JSON.parse(N.localStorage.getItem('dunkuben1'));delete s.dene;s.rival={w:'dalga',b:{},gen:2,hp:2400};s.hist=h.map(x=>({w:'civi',b:{},win:false,vs:'',k:'',gen:2,...x}));N.localStorage.setItem('dunkuben1',JSON.stringify(s));return kart(ac(N))};
+  ok(eski([])==='','geçmişi boş eski kayıt')
+  ok(eski([{t:90},{t:80,vs:'Ayla'},{t:200},{t:310,win:true,gen:1},{t:250,gen:1}])==='2 deneme, en iyi: 3:20 dayandın (final 5:00)','eski kayıtta önceki rakibin run\'ları ve düellolar sayılmaz');
+  ok(eski([{t:315},{t:200}])==='2 deneme, en iyi: finale ulaştın','eski kayıtta finale ulaşan run');
+  bitir(100);play(N,'dalga',true);await wait(30);N.document.getElementById('toMenu').click();ok(t.S.rival.gen===1&&kart(N)==='','kazanınca yeni rakip sıfırdan başlar');
+  bitir(100);ok(/^1 deneme/.test(kart(N)),'yeni rakipte yeniden sayar');const r=N.document.getElementById('resetB');r.click();r.click();ok(kart(N)==='','rakibi sıfırlamak denemeleri de siler');
+  ok(!N.errors.length,'sayfa hatası yok '+N.errors.join(';'))}
  console.log('Çeviri kontrolü');
  for(const [w,lang] of [[B,'en']]){
   w.document.getElementById('toMenu').click();await wait(30);
