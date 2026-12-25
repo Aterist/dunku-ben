@@ -1101,7 +1101,7 @@ $('again').onclick=()=>start(lastW);const don=k=>{menu(k);if(location.hash!==hel
 // ---------- Menü ----------
 // Ana ekrandaki her tuş (data-ac) aynı adlı ekranı (data-ek) açar; '' ana ekrandır. Yeni ekran: tuş, data-ek'li bölüm ve buraya başlık.
 const EK={silah:'Silahını seç ve başla',duello:'Düello',sira:'Düello sıralaması',yuz:'Yüzünü karaktere koy',nasil:'Nasıl oynanır',hikaye:'Hikâye',ansiklopedi:'Ansiklopedi',gecmis:"Geçmiş run'ların",ayar:'Ses ve ayarlar'};
-let ek='',atla=0; // atla: kendi istediğimiz geri adımın haberi, ekran çoktan değişti
+let ek='',atla=0,atlaS=0; // atla: kendi istediğimiz geri adımın haberi, ekran çoktan değişti
 function goster(k){const yeni=k!==ek;ek=k;for(const e of document.querySelectorAll('.ek'))e.hidden=e.dataset.ek!==k;
  $('ekB').hidden=!k;$('menu').dataset.ekran=k;$('ekT').textContent=k&&L(EK[k]);$('menu').scrollTop=0;if(yeni){sure=false;$('resetB').textContent=L('Rakibi sıfırla')}if(k==='sira'){if(yeni)topAc();else topAl()}if(k==='ansiklopedi')ansYaz(ansS);else $('ansL').innerHTML=''}
 // Alt ekran tarayıcı geçmişine tek adım yazılır ki telefonun geri düğmesi ana ekrana dönsün. Geçmiş kapalıysa (indirilen dosya) ekranlar yine çalışır
@@ -1109,9 +1109,9 @@ function goster(k){const yeni=k!==ek;ek=k;for(const e of document.querySelectorA
 function adim(k){try{const h=history.state;if(h?.ek||location.hash)history.replaceState({ek:k,biz:h?.biz},'');else history.pushState({ek:k,biz:1},'')}catch{}}
 const adimVar=()=>{if(!history.state?.ek)adim('silah')}; // run sırasında geri düğmesi sayfadan çıkarmasın
 function git(k){const h=history.state;goster(k);if(k){if(k!==h?.ek)adim(k)}
- else if(h?.biz){atla++;setTimeout(()=>atla=0,400);history.back()}else if(h?.ek)try{history.replaceState(null,'')}catch{}}
+ else if(atla);else if(h?.biz){atla=1;clearTimeout(atlaS);atlaS=setTimeout(()=>atla=0,400);history.back()}else if(h?.ek)try{history.replaceState(null,'')}catch{}}
 addEventListener('popstate',e=>{if(atla){atla--;if(mode!=='menu')adimVar();else if(ek)adim(ek);return}if(location.hash)return; // bağlantıyı fromHash alır
- if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level')adimVar();else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
+ if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause')adimVar();else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
 $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){git(b.dataset.ac);$('geriB').focus({preventScroll:true})}});
 $('geriB').onclick=()=>{const k=ek;git('');document.querySelector(`[data-ac="${k}"]`)?.focus({preventScroll:true})};
 function menu(k=ek){
