@@ -330,7 +330,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   t.start('civi');t.G.t=150;oyna(Q,.1);t.G.p.inv=0;t.hurt(1e4,'Rakibin mermisi');ok(var_(txt(Q,'eQ'),t.SOZ.kaybet.yab),'yoklamada rakip öldürürse sürü sözü söylemez: '+txt(Q,'eQ').trim());
   d.getElementById('toMenu').click();const lore=d.getElementById('loreD');ok(lore&&!lore.open&&/gölge/.test(lore.textContent),'hikâye menüde kapalı bir başlıkta');
   const F=open('d-1200000000000-3-1ul-41796c61-abc123','en-US',true);await wait(30);const f=F.__t;f.S.tips={...TUM};f.start('civi');f.G.t=f.G.run;oyna(F,2);
-  ok(alt(F).startsWith('Ayla:')&&/Ayla sent me/.test(alt(F))&&!TRCH.test(alt(F)),'arkadaşın gölgesi onun adıyla ve İngilizce konuşur: '+alt(F));
+  ok(alt(F).startsWith('Ayla (shadow):')&&/Ayla sent me/.test(alt(F))&&!TRCH.test(alt(F)),'arkadaşın gölgesi onun adıyla ve İngilizce konuşur: '+alt(F));
   f.G.p.inv=0;f.hurt(1e4,'Rakibin mermisi',1);ok(f.G.over&&/Ayla/.test(txt(F,'eQ'))&&!TRCH.test(txt(F,'eQ')),'yenilince son söz arkadaşının gölgesinden: '+txt(F,'eQ').trim());
   F.document.getElementById('toMenu').click();ok(!TRCH.test(txt(F,'loreD')),'hikâye İngilizcede çevrili');
   ok(Q.errors.length===0&&F.errors.length===0&&!t.AUD.err&&!f.AUD.err,'hikâyede sayfa hatası yok '+Q.errors.concat(F.errors).join(';'))}
