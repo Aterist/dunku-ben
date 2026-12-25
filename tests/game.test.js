@@ -135,11 +135,12 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  const n0=C.__t.AUD.notes;C.__t.S.mus=false;run('dalga',{},20);ok(C.__t.AUD.notes===n0&&C.__t.AUD.fx.dalga>0,'müzik kapalıyken nota yok, efektler sürüyor');
  C.__t.S.mus=true;
  // Menü ve zafer müziği: menüde ilk dokunuşla başlar, run'a geçince run müziği girer, kazanınca zafer çalar, kaybedince ve kapalıyken susar
- {const M=open(null,'tr-TR',true),t=M.__t,cal=(sn,k)=>{const n=t.AUD.notes;for(let i=0;i<sn*40;i++){M.__now+=.025;t.sched()}return t.AUD.notes-n};
+ {const M=open(null,'tr-TR',true),t=M.__t,ses=[],Osc=M.AudioContext.prototype.createOscillator;M.AudioContext.prototype.createOscillator=function(){const o=Osc.call(this),b=o.start,d=o.stop;o.start=x=>{b(x);o.bas=x;ses.push(o)};o.stop=x=>{d(x);o.son=x};return o};
+  const eski=(z,sn)=>ses.filter(o=>o.bas<z&&o.son>z+sn).length,cal=(sn,k)=>{const n=t.AUD.notes;for(let i=0;i<sn*40;i++){M.__now+=.025;t.sched()}return t.AUD.notes-n};
   ok(!t.ac&&cal(2)===0,'dokunmadan ses yok');M.document.body.dispatchEvent(new M.Event('pointerup',{bubbles:true}));
   ok(t.ac&&cal(45)>200&&t.MU.tema==='menu'&&Math.round(t.AUD.bpm)===96,'menü müziği ilk dokunuşta başlıyor');
   t.S.mus=false;ok(cal(3)===0,'müzik kapalıyken menü sessiz');t.S.mus=true;t.S.mute=true;ok(cal(3)===0,'ses kapalıyken menü sessiz');t.S.mute=false;ok(cal(3)>0,'açınca menü müziği geri geliyor');
-  t.start('civi');ok(cal(3)>0&&t.MU.tema==='run'&&t.AUD.bpm<106,'run başlayınca run müziği giriyor');
+  let z=M.__now;ok(eski(z,.3)>0,'menüde akor sürüyor');t.start('civi');ok(cal(3)>0&&eski(z,.3)===0,'run başlarken menünün akoru kesiliyor');ok(t.MU.tema==='run'&&t.AUD.bpm<106,'run başlayınca run müziği giriyor');
   const bitir=kazan=>{t.G.t=t.G.run-.01;for(let i=0;i<4000&&!t.G.over;i++){if(t.mode==='level'){t.take(t.G.offer[0]);continue}if(kazan){t.G.p.hp=t.G.p.max;if(t.G.boss&&!t.G.boss.dead)t.hit(t.G.boss,1e9,'silah')}else{t.G.p.inv=0;t.hurt(9999,'Yürüyen')}t.step(1/60);M.__now+=1/60}};
   bitir(true);ok(t.G.win===true&&cal(34)>200&&t.MU.tema==='zafer'&&Math.round(t.AUD.bpm)===124,'kazanınca zafer müziği çalıyor');
   t.start('civi');cal(1);bitir(false);ok(t.G.win===false&&t.mode==='end'&&cal(3)===0,'kaybedince müzik susuyor');

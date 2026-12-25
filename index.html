@@ -531,7 +531,8 @@ const heat=()=>!G||G.over?0:G.boss?1:clamp(G.t/G.run*.8+Math.min(1,G.E.length/15
 const mf=s=>55*2**(s/12);
 const vur=(t,k,v,hiz=1)=>cal(mGate,t,k,v,hiz);
 // Tutulan nota: açılır, durur, kapanır (akor ve ezgi için)
-function tut(bus,t,f,len,type,v,a,b,det=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*2**(det/1200),t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,len-b));g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g).connect(bus);o.start(t);o.stop(t+len+.02);return g}
+let UZUN=[]; // süren uzun notalar: müzik değişince kesilir ki yeni müziğin altında eski akor çınlamasın
+function tut(bus,t,f,len,type,v,a,b,det=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*2**(det/1200),t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,len-b));g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g).connect(bus);o.start(t);o.stop(t+len+.02);UZUN=UZUN.filter(n=>n.son>ac.currentTime);UZUN.push({o,son:t+len});return g}
 const kokYaz=(t,k)=>{MU.k0=MU.kok;MU.kok=k;MU.kt=t};
 function note(t,i){
  const h=heat(),boss=!!G.boss,bar=i>>4,s=i%16,iki=(bar>>1)%4,bol=(bar>>3)%4,son=bar%8===7,kok=(boss?BOSSP:PROG)[iki],root=kok+(boss?-1:0),len=60/MU.bpm/4,four=h>.15||boss;AUD.notes++;if(s===0)kokYaz(t,root);
@@ -581,7 +582,7 @@ function zaferNota(t,i){
  if(s%8===4)vur(t,'m_clap',hafif?.12:.28);if(s%4===2)vur(t,hafif?'m_hat':'m_acik',.1);
  if(sek===7&&s>=12)vur(t,'m_tom',.22,[1.5,1.3,1.1,.9][s-12]);
  const b=BASZ[s];if(b>=0&&(!hafif||s%4===0))basCal(t,root+(root<-4?12:0)+b,len*1.7,.4,hafif?700:1700);
- if(!hafif||s%2===0)arpCal(t,i,root+24+ak[ARP[1][(hafif?i>>1:i)%8]],len*1.9,.07*(s%4?.8:1),i%4===2);
+ if(!hafif||s%2===0)arpCal(t,hafif?i>>1:i,root+24+ak[ARP[1][(hafif?i>>1:i)%8]],len*1.9,.07*(s%4?.8:1),i%4===2);
  if(!hafif){const e=EZGIZ[sek>>1].find(e=>e[0]===i%32);if(e)ezgiCal(t,24+e[1],len*e[2]*.95,.075,'sawtooth')}}
 // Hangi müzik: menüde menü, dövüşte run, kazanınca zafer. Duraklatınca, kaybedince, sekme arkadayken ya da müzik kapalıyken sessiz.
 const tema=()=>S.mus===false||S.mute||document.hidden?'':mode==='play'||mode==='level'?'run':mode==='menu'?'menu':mode==='end'&&G&&G.win?'zafer':'';
@@ -589,7 +590,7 @@ function sched(){
  if(!ac)return;const k=tema(),t=ac.currentTime;
  if(MU.tema!==k){const g=mGate.gain,yeni=k&&k!==MU.son,ara=!yeni?.06:k==='zafer'?Math.max(.06,(lastS.zafer??-9)+.515-t):.2; // zafer müziği bitiş sesinin son notasında girer
   g.cancelScheduledValues(t);g.setTargetAtTime(0,t,yeni?.03:.08);if(k)g.setTargetAtTime(1,t+ara-.03,.01); // uzun notalar asılı kalmasın, müzikler üst üste binmesin
-  MU.tema=k;if(k){MU.next=t+ara;if(yeni){MU.son=k;MU.step=0;MU.bpm={run:104,menu:96,zafer:124}[k]}}}
+  MU.tema=k;if(k){MU.next=t+ara;if(yeni){for(const n of UZUN)if(n.son>t)n.o.stop(t+Math.min(.15,ara-.03));UZUN=[];MU.son=k;MU.step=0;MU.bpm={run:104,menu:96,zafer:124}[k]}}}
  if(!k){MU.next=0;return}
  if(!MU.next||MU.next<t-.25){MU.next=t+.06}
  const run=k==='run',want=run?G.boss?150+Math.min(8,G.rv.gen||0):104+heat()*40:MU.bpm; // dakikada vuruş: 104'ten 144'e, rakip gelince 150 üstü
@@ -629,7 +630,7 @@ let G=null,mode='menu',inp={x:0,y:0},lastW='civi';
 const lv=k=>G.b[k]||0,rl=k=>G.rv.b[k]||0;
 function start(w){
  document.querySelectorAll('.out').forEach(e=>e.remove());
- lastW=w;audio();MU.son='';MU.tema='';
+ lastW=w;audio();MU.son='';MU.tema='';MU.kok=MU.k0=0;
  G={w,b:{},duel:!!D,run:D?120:RUN,xm:D?2.6:1,rv:D||S.rival,t:0,L:1,xp:0,need:5,p:{x:W/2,y:W/2,r:13,hp:100,max:100,inv:0,po:0,slow:0,still:0,fx:1,fy:0},
   E:[],B:[],F:[],gems:[],fire:[],zone:[],rings:[],fr:[],parts:[],bolts:[],boom:[],cd:.4,ang:0,spawn:1,hits:0,rer:2,kills:0,
   ar:D?'meydan':S.ar||'meydan',mines:[],vor:[],sky:[],path:[],st:0,shT:0,vk:0,gibs:[],dmg:{},boss:null,bossT:0,raw:0,shake:0,trail:0,ban:'',banT:0,over:false,id:0};
