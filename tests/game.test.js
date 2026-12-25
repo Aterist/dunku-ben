@@ -97,7 +97,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   B.__t.D=null;B.__t.start('civi');B.document.getElementById('pauseB').click();B.document.getElementById('quit').click();ok(e.dataset.son==='birak'&&!/Killed/.test(txt(B,'eK')),'bırakılan run ölüm nedeni göstermez');
   play(B,'dalga',true);ok(e.dataset.son==='kazan'&&txt(B,'eT')==='You won'&&/Fight time\d+ s/.test(txt(B,'eK'))&&!TRCH.test(e.textContent.replace(/Ali|Ben/g,'')),'kazanma ekranı: '+txt(B,'eK')+' '+txt(B,'eS'));
   for(const u of e.querySelectorAll('use'))ok(B.document.querySelector(u.getAttribute('href')),'bitiş resmindeki figür bulundu '+u.getAttribute('href'))}
- B.__t.D=null;G=play(B,'dalga',true);ok(G.run===300&&B.__t.S.rival.gen>=1,'normal run 5 dakika, kazanınca rakip olursun');
+ B.__t.D=null;G=play(B,'dalga',true);ok(G.run===300&&B.__t.S.rival.gen>=2,'normal run 5 dakika, kazanınca rakip olursun');
  console.log('Çeviri kontrolü');
  for(const [w,lang] of [[B,'en']]){
   w.document.getElementById('toMenu').click();await wait(30);
