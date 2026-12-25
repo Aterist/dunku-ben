@@ -34,7 +34,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #bossbar div{height:12px;background:var(--deep);border-radius:6px;overflow:hidden;margin-top:3px}
 #bossbar i{display:block;height:100%;background:var(--red)}
 #alt{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
-#soz{max-width:min(100%,440px);background:#0a1c20b3;border-radius:10px;padding:6px 12px;font-size:17px;line-height:1.3;text-align:center;text-shadow:0 1px 3px #0a1c20}#soz b,#eQ b{color:#ff9b80;font-weight:600}
+/* Altyazı kutu değil, mürekkep sürtmesi: ortası koyu, uçları dağılır. Rengi konuşan verir: dünkü sen mercan, Yabancı solmuş, arkadaşın gölgesi kehribar. */
+#soz{max-width:min(100%,460px);background:linear-gradient(90deg,#0a1c2000,#0a1c20e0 14%,#0a1c20e0 86%,#0a1c2000);padding:7px 30px;font-size:17px;line-height:1.3;text-align:center;text-shadow:0 1px 3px #0a1c20}
+#soz,#eQ{--ad:#ff9b80;color:#ffe9e1}#soz b,#eQ b{color:var(--ad);font-weight:600}
+#soz[data-kim=yab],#eQ[data-kim=yab]{--ad:#a9c9c4;color:#e3eeea}#soz[data-kim=dost],#eQ[data-kim=dost]{--ad:#ffc46b;color:#fff0d6}
 #chips{width:100%;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:13px}
 #chips span{background:#0d312fcc;border-radius:6px;padding:3px 8px}
 #chips .got{flex-basis:100%;background:none;text-align:center;font-size:18px;font-weight:600;color:var(--gem);text-shadow:0 1px 3px #0a1c20,0 0 10px #0a1c20}
@@ -312,7 +315,7 @@ const EN={
  'İpuçlarını oyunda tekrar göster':'Show the in-game tips again',"Tamam, sıradaki run'da görünecek":'Done, they will show in your next run',"Geçmiş run'ların":'Your past runs','Ses ve ayarlar':'Sound and settings',
  'Parmağını basılı tut ve sürükle. Ateş otomatik.':'Press and drag to move. Firing is automatic.','WASD veya oklarla yürü. Ateş otomatik.':'Move with WASD or arrows. Firing is automatic.','Damlaları topla, seviye atla.':'Collect the drops to level up.','Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.':'Stand in the green ring for 2.5 seconds: all XP on the ground is yours.',
  'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.':'This is your rival. Wound it now and it starts the final hurt.',"Onu yen, sıradaki rakibin bu build'in olsun.":'Beat it and this build becomes your next rival.','Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.':'Every pick cuts both ways: if you win, your rival gets this power too.','Kim kimi yener: {0}':'Who beats whom: {0}','Bu rakibe karşı güçlü':'Strong against this rival','Bu rakibe karşı zayıf':'Weak against this rival',' Karşılığı: {0}.':' Its counter: {0}.','Düellodan çık, normal oyna':'Leave the duel, play normally',
- 'Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
+ '{0} (gölge)':'{0} (shadow)','Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
  'Bu senin kendi bağlantın':'This is your own link','Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.':'To send you their own build, your friend has to beat yours and tap "Send rematch" at the end. You can still play against yourself.',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
  'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
@@ -868,8 +871,9 @@ const SOZ={
   yab:['Sürü kimseye acımaz. Kalk, bir daha dene.'],
   dost:['Daha tanışamadık bile. Bir daha gel.']},
  silah:['Bu silahla mı geldin? Cesurmuşsun.','Aynı silah, aynı eller. O zaman hızlı olan kazansın.','Bana karşı silah seçmişsin. Ben de öyle yapardım.']}; // zayıf, aynı, güçlü (vs + 1)
-let sozT='';const altyazi=()=>{const m=mode!=='end'&&G.soz?G.soz.m:'';if(m===sozT)return;sozT=m;const e=$('soz');e.hidden=!m;if(m){e.firstElementChild.textContent=who()+':';e.lastElementChild.textContent=m}};
+let sozT='';const altyazi=()=>{const m=mode!=='end'&&G.soz?G.soz.m:'';if(m===sozT)return;sozT=m;const e=$('soz');e.hidden=!m;if(m){e.dataset.kim=kim();e.firstElementChild.textContent=soyler()+':';e.lastElementChild.textContent=m}};
 const kim=()=>G.duel&&!G.rv.own?'dost':G.rv.gen?'ben':'yab';
+const soyler=()=>kim()==='dost'?L('{0} (gölge)',who()):who(); // konuşan arkadaşın kendisi değil, gölgesi
 function replik(k){if(!S.soz||typeof S.soz!=='object')S.soz={};const w=kim(),a=k+'.'+w,l=SOZ[k][w],n=S.soz[a]>=0?S.soz[a]|0:0;S.soz[a]=(n+1)%60;save();
  if(k==='final'&&w==='ben')return L(n%2?SOZ.silah[vs(G.w,G.rv.w)+1]:l[(n>>1)%l.length]); // bir genel söz, bir silah sözü
  return L(l[n%l.length],who())}
@@ -1025,7 +1029,7 @@ function finish(win){
  sfx(win?'zafer':'yenilgi',0);
  const tot=Object.values(G.dmg).reduce((a,b)=>a+b,0)||1,top=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,4);
  $('eT').textContent=L(win?(G.duel?(old.own?'Dünkü seni yendin.':'{0} yenildi.'):'Kazandın'):G.quit?'Run bırakıldı':G.boss?'Rakibin kazandı':'Sürü seni yedi',old.name);
- $('eQ').hidden=!!G.quit;if(!G.quit){$('eQ').firstElementChild.textContent=who()+':';$('eQ').lastElementChild.textContent=replik(win?'kazan':G.boss||G.vis?'kaybet':'suru')}
+ $('eQ').hidden=!!G.quit;if(!G.quit){$('eQ').dataset.kim=kim();$('eQ').firstElementChild.textContent=soyler()+':';$('eQ').lastElementChild.textContent=replik(win?'kazan':G.boss||G.vis?'kaybet':'suru')}
  const yuz=n=>LANG==='en'?n+'%':'%'+n,kut=win?[[L('Dövüş süresi'),L('{0} sn',Math.round(ft))]]:[[L('Süre'),fmt(G.t)]];kut.push([L('Seviye'),G.L]);
  if(win&&fo)kut.push([L('{0} ile skor',esc(old.name)),fo.me+' - '+fo.them]);if(!win&&!G.quit){kut.push([L('Seni öldüren'),L(G.killer)]);if(G.boss)kut.push([L('Rakibin kalan canı'),yuz(Math.ceil(G.boss.hp/G.boss.max*100))])}
  $('end').dataset.son=win?'kazan':G.quit?'birak':G.boss?'rakip':'suru';
