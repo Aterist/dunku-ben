@@ -1008,7 +1008,7 @@ function step(dt){
  // sürü
  if(!G.boss&&G.t>=G.run){for(const e of G.E){e.dead=true;burst(e.x,e.y,INK,3)}G.F=[];
   const a=R()*TAU;G.boss={boss:1,k:'boss',x:clamp(p.x+Math.cos(a)*300,60,W-60),y:clamp(p.y+Math.sin(a)*300,60,W-60),r:22,hp:G.rv.hp*(G.wound?1-VIS.wound:1),max:G.rv.hp,cd:1.5,id:++G.id};
-  G.E=[G.boss];G.bossT=G.t;doldur('final',p.max*.5);$('bossbar').hidden=false;$('bname').textContent=who()+' · '+WEP[G.rv.w].n;soyle('final',1);banner(L('{0} geldi',who()));snd(80,.7,'sawtooth',.09,240)}
+  G.E=[G.boss];G.bossT=G.t;doldur('final',p.max*.5);topla();$('bossbar').hidden=false;$('bname').textContent=who()+' · '+WEP[G.rv.w].n;soyle('final',1);banner(L('{0} geldi',who()));snd(80,.7,'sawtooth',.09,240)}
  if(G.boss)evre(dt);
  G.spawn-=dt;
  if(G.spawn<=0&&G.E.length<(G.boss?14:210)){const m=G.t/60;
@@ -1049,14 +1049,15 @@ function step(dt){
   else{z.live-=dt;if(dist(z,p)<z.r+p.r-6){if(z.k==='yildirim'||z.k==='bomba')hurt(15,z.k==='bomba'?'Rakibin bombası':'Rakibin yıldırımı',1);else hurt(z.k==='ates'?8:7,z.k==='ates'?'Rakibin ateş izi':'Rakibin birikintisi',1);if(G.over)return}}}
  G.zone=G.zone.filter(z=>z.t>0||z.live>0);
  // xp
- for(const g of G.gems){const d=dist(g,p);if(d<95||g.m){g.m=1;const a=Math.atan2(p.y-g.y,p.x-g.x);const v=g.far?Math.min(850,d/dt):430;g.x+=Math.cos(a)*v*dt;g.y+=Math.sin(a)*v*dt}
-  if(d<20){g.got=1;if(g.h)doldur('damla',15);G.xp+=g.v*G.xm*(g.far?MAG.val:1);G.cmb=G.t-(G.cmbT||-9)<.35?Math.min(12,(G.cmb||0)+1):0;G.cmbT=G.t;if(!g.far)sfx('xp',.04,G.cmb)}}
+ if(G.cep&&p.hp<=p.max-15){G.cep=0;doldur('damla',15)}
+ for(const g of G.gems){const d=dist(g,p);if(d<95||g.m){g.m=1;const a=Math.atan2(p.y-g.y,p.x-g.x);const v=g.far?Math.min(g.hiz||850,d/dt):430;g.x+=Math.cos(a)*v*dt;g.y+=Math.sin(a)*v*dt}
+  if(d<20){g.got=1;if(g.h){if(g.hiz&&p.hp>p.max-15)G.cep=1;else doldur('damla',15)}G.xp+=g.v*G.xm*(g.far?MAG.val:1);G.cmb=G.t-(G.cmbT||-9)<.35?Math.min(12,(G.cmb||0)+1):0;G.cmbT=G.t;if(!g.far)sfx('xp',.04,G.cmb)}}
  G.gems=G.gems.filter(g=>!g.got);
  for(const k of ['E'])G[k]=G[k].filter(e=>!e.dead);
  for(const e of G.E)if(!e.boss){e.x=clamp(e.x,e.r,W-e.r);e.y=clamp(e.y,e.r,W-e.r)} // geri çekilen, savrulan ya da itilen yaratık da oyuncu gibi haritada kalır (rakip kendi sınırını bossAI içinde tutar)
  for(const k of ['B','F'])G[k]=G[k].filter(e=>e.life>0);
  for(const k of ['fire','bolts','parts']){if(k!=='fire')for(const e of G[k])flow(e,dt);G[k]=G[k].filter(e=>e.t>0)}
- if(G.xp>=G.need){G.xp-=G.need;G.L++;G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);levelUp()}
+ if(G.xp>=G.need&&!G.gems.some(g=>g.hiz)){G.xp-=G.need;G.L++;G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);levelUp()}
 }
 
 // ---------- Yoklama: rakip yarı yolda kendini gösterir ----------
@@ -1073,7 +1074,11 @@ function endVisit(){G.vis=null;G.zone=[];G.fr=[];G.F=G.F.filter(f=>!f.boss);$('b
 // ---------- Finalin evreleri: rakip oyuncunun finaldeki gücüne göre dayanır, yarı canda imza hamlesini açar ----------
 // Rakibin canı, o ana kadar vurduğun hasarla en az FIN.sure saniyede bitecek kadar olur; can çubuğundaki oran hiç değişmez. Zayıf vurana ek can gelmez.
 // Can ne kadar büyüdüyse finalde aldığın her hasar o kadar hafifler (G.yum): dövüş uzar ama toplam tehlike artmaz. İki kural düelloda da aynıdır, iki taraf eşit kalır.
-const FIN={sure:52,en:36,olcu:2,yum:1.3,imza:.5,etki:3,ilk:1.6,ara:6.5,hazir:.9}; // vurduğun hiç kesilmese dövüşün süreceği sn; ilk vuruştan sonra dövüşün en erken bitebileceği sn; hasar hızını ölçmek için en az geçen sn; hafiflemenin üssü; imza hamlesinden sonraki etki saniyesince hafiflemenin inemeyeceği taban ve o süre; yarı candan ilk imza hamlesine, iki hamle arasına ve hamleden önce rakibin durup beklediği süreye giren sn
+const FIN={sure:52,en:36,olcu:2,yum:1.3,imza:.5,etki:3,ilk:1.6,ara:6.5,hazir:.9,cek:.9}; // vurduğun hiç kesilmese dövüşün süreceği sn; ilk vuruştan sonra dövüşün en erken bitebileceği sn; hasar hızını ölçmek için en az geçen sn; hafiflemenin üssü; imza hamlesinden sonraki etki saniyesince hafiflemenin inemeyeceği taban ve o süre; yarı candan ilk imza hamlesine, iki hamle arasına ve hamleden önce rakibin durup beklediği süreye giren sn; rakip inince yerdeki damlaların oyuncuya ulaşma süresi
+// Rakip inince yerde ne varsa oyuncuya akar, final temiz haritada başlar. XP'nin değeri çekim noktasındaki gibidir (MAG.val). Seviye ekranı son damla gelince açılır, rakibin ilk atışından önce.
+// Can doluyken gelen can damlalarından biri saklanır (G.cep), can eksilince kendiliğinden kullanılır: hepsi boşa gitse final zorlaşır, ikisi saklansa kolaylaşır (botlarla ölçüldü).
+function topla(){const p=G.p;let n=0;for(const g of G.gems)if(!g.m||g.far){n++;g.m=g.far=1;g.hiz=Math.max(850,dist(g,p)/FIN.cek)}
+ if(n){sfx('cek',0);G.parts.push({x:p.x,y:p.y,ring:MAG.r*1.6,t:.4,vx:0,vy:0,c:'#d5f26b'})}}
 function evre(dt){const b=G.boss,r=G.rv.hp;
  if(b.al){b.sn=(b.sn||0)+dt;const m=Math.max(r,b.al/Math.max(FIN.olcu,b.sn)*FIN.sure);b.hp*=m/b.max;b.max=m;G.yum=Math.max(b.et>0?FIN.imza:0,(r/m)**FIN.yum);
   b.o0=b.o0||Math.min(1,(b.hp+b.al)/m);b.alt=Math.max(0,m*b.o0*.45*(1-b.sn/FIN.en));b.hp=Math.max(b.hp,b.alt)} // hasar sona yığılsa, tek sert vuruş gelse ya da rakip yaralı gelse de süre kısalmaz: can bu çizginin (alt) altına inmez, bkz. hit
