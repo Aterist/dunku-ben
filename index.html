@@ -390,7 +390,7 @@ const EN={
  'Düello sıralaması':'Duel leaderboard',"Bağlantını açan biri finalde build'ine yenilirse bir galibiyet alırsın. Listedeyken dünkü halini yenersen o da sayılır. Her kişi, sen de, bir kez sayılır.":'When someone opens your link and loses the final to your build, you get a win. Once you are on the list, beating yesterday you counts too. Each person counts once, you included.',
  "Takma adın ve düello galibiyetlerin herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.":"Your nickname and duel wins are visible to everyone and stored on Cloudflare. Don't use your real name. You can leave the list at any time.",
  'Listede görünecek takma ad':'Nickname shown on the list','Takma adın':'Your nickname','Listeye katıl':'Join the list','Adı değiştir':'Change name','Listeden çık':'Leave the list','Yarım kalan katılmayı sil':'Delete the unfinished join','Emin misin? Galibiyetlerin silinir':'Sure? Your wins will be deleted',
- 'Oyuncu':'Player','Liste yükleniyor':'Loading the list','Liste şu an açılamadı, sonra yeniden dene.':'The list could not be opened, try again later.','Liste henüz boş, ilk sırayı sen alabilirsin.':'The list is still empty, the top spot could be yours.',
+ 'Oyuncu':'Player','Liste yükleniyor':'Loading the list','Yeniden dene':'Try again','Yeniden deneniyor…':'Trying again…','Yukarıdaki, en son açılan liste.':'Above is the last list that opened.','Liste şu an açılamadı, sonra yeniden dene.':'The list could not be opened, try again later.','Liste henüz boş, ilk sırayı sen alabilirsin.':'The list is still empty, the top spot could be yours.',
  'Listedesin. Bundan sonra gönderdiğin bağlantılar sayılır.':'You are on the list. Links you send from now on will count.','Adına bakılana kadar listede "Oyuncu" yazacak.':'The list will say "Player" until your name is checked.','Galibiyetlerin inceleniyor, şimdilik listede görünmüyorsun.':'Your wins are under review, you are not shown on the list for now.',
  'En az 2 harflik bir ad yaz.':'Type a name with at least 2 letters.','Bu ad listeye alınamaz, başka bir ad dene.':"This name can't be on the list, try another one.",'Listeye katılman engellendi.':'You are blocked from the list.','Bugün çok istek geldi, yarın yeniden dene.':'Too many requests today, try again tomorrow.','Sunucuya ulaşılamadı. İnternetini kontrol et; reklam engelleyici, VPN ya da özel DNS açıksa kapatıp yeniden dene.':'The server could not be reached. Check your internet; if an ad blocker, VPN or private DNS is on, turn it off and try again.','Sunucu yanıt verdi ama isteği kabul etmedi. Oyunun yeni sürümü olabilir.':'The server answered but refused the request. There may be a newer version of the game.','Sunucuda sorun var, biraz sonra yeniden dene.':'The server has a problem, try again a little later.','Listeden çıktın.':'You left the list.','Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.':"This browser doesn't keep saves, you can't join the list from here.",
  'Yenilirsen {0} sıralamada bir galibiyet alır. Bunun için cihazına özel rastgele bir kod gönderilir, adın gönderilmez.':'If you lose, {0} gets a win on the leaderboard. For this a random code of your device is sent, not your name.',
@@ -1230,26 +1230,34 @@ function menu(k=ek){
  $('copyB').hidden=!h.length;$('copyB').textContent=L('Sonuçları kopyala');labels();autoUI();$('resetB').textContent=L('Rakibi sıfırla');sure=false;topMsg='';cikSor=false;topYaz();git(k);
 }
 // ---------- Sıralama paneli: liste yalnızca panel açılınca istenir ----------
-let topV=null,topSay=0,topMsg='',topBusy=false,cikSor=false;
-function topYaz(){const k=sira().liste?.k,b=k&&topV?.ben,sat=o=>`<div class="tr${o.ben?' me':''}"><i>${esc(o.sira)}</i><span>${esc(o.ad||L('Oyuncu'))}</span><b>${esc(o.galibiyet)}</b></div>`;
- $('topL').innerHTML=!topV?'<small>'+L('Liste yükleniyor')+'</small>':!topV.ilk?'<small>'+L(topV.durum?'Liste şu an açılamadı, sonra yeniden dene.':sorHata(topV))+'</small>':topV.ilk.length?topV.ilk.map(sat).join('')+(b&&b.sira&&!topV.ilk.some(o=>o.ben)?sat({...b,ben:true}):''):'<small>'+L('Liste henüz boş, ilk sırayı sen alabilirsin.')+'</small>';
+// Liste açılmazsa iki kez daha kendiliğinden denenir (TEKRAR: aradaki bekleme, ms). Son açılan liste bu cihazda saklanır (SKEY), bağlantı yokken o gösterilir.
+// TKEY'den ayrı durur: oraya yazmak açık kalmış öbür sekmede listeyi yeniden istetirdi.
+const TEKRAR=[1200,3000],SKEY='dunkuben_liste';
+let topV=null,topSay=0,topMsg='',topBusy=false,cikSor=false,topSon=null;
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&Array.isArray(s.ilk)&&s.ilk.length<=10&&s.ilk.every(o=>o&&typeof o==='object'))topSon=s}catch{}
+function topYaz(){const k=sira().liste?.k,v=!topV?.ilk&&topSon?{...topSon,ilk:topSon.k===k?topSon.ilk:topSon.ilk.map(o=>({...o,ben:false})),eski:1,ben:topSon.k===k?topSon.ben:null}:topV,b=k&&v?.ben,tek=!topV?'':topV.deniyor?'<small>'+L('Yeniden deneniyor…')+'</small>':'<button id="topR" style="width:100%;margin-top:8px;text-align:center">'+L('Yeniden dene')+'</button>',neden=!topV?L('Liste yükleniyor'):!topV.ilk?L(topV.durum?'Liste şu an açılamadı, sonra yeniden dene.':sorHata(topV)):'',sat=o=>`<div class="tr${o.ben?' me':''}"><i>${esc(o.sira)}</i><span>${esc(o.ad||L('Oyuncu'))}</span><b>${esc(o.galibiyet)}</b></div>`;
+ $('topL').innerHTML=!v?'<small>'+L('Liste yükleniyor')+'</small>':!v.ilk?'<small>'+neden+'</small>'+tek:(v.ilk.length?v.ilk.map(sat).join('')+(b&&b.sira&&!v.ilk.some(o=>o.ben)?sat({...b,ben:true}):''):'<small>'+L('Liste henüz boş, ilk sırayı sen alabilirsin.')+'</small>')+(v.eski?'<small>'+neden+' '+L('Yukarıdaki, en son açılan liste.')+'</small>'+tek:'');
  $('topMe').textContent=!k?'':L(b?.gizli?'Galibiyetlerin inceleniyor, şimdilik listede görünmüyorsun.':'Listedesin. Bundan sonra gönderdiğin bağlantılar sayılır.')+(b&&!b.ad?' '+L('Adına bakılana kadar listede "Oyuncu" yazacak.'):'');
  $('topOk').hidden=!!k;$('topJ').textContent=L(k?'Adı değiştir':'Listeye katıl');$('topX').hidden=!k&&!T.liste?.b;$('topX').textContent=L(cikSor?'Emin misin? Galibiyetlerin silinir':k?'Listeden çık':'Yarım kalan katılmayı sil');
  $('topJ').disabled=$('topX').disabled=topBusy;$('topMsg').textContent=topMsg&&L(topMsg)}
-async function topAl(){const n=++topSay,k=sira().liste?.k,y=await sor('/liste'+(k?'?kimlik='+k:''));if(n!==topSay)return;
- topV=y.durum===200&&Array.isArray(y.ilk)?y:{durum:y.durum};if(topV.ilk&&!topV.ben&&k)siraYaz(t=>{if(t.liste?.k===k)delete t.liste.k});topYaz()} // sunucu bu kaydı tanımıyorsa kişi artık listede değildir
+async function topAl(){const n=++topSay,k=sira().liste?.k;let y;
+ for(let i=0;;i++){y=await sor('/liste'+(k?'?kimlik='+k:''));if(n!==topSay)return;
+  if(y.durum===200&&Array.isArray(y.ilk)||y.durum>=400&&y.durum<500||i>=TEKRAR.length)break; // sunucunun geri çevirdiği istek yinelenmez
+  topV={durum:y.durum,deniyor:1};topYaz();await new Promise(r=>setTimeout(r,TEKRAR[i]));if(n!==topSay)return;if(mode!=='menu'||ek!=='sira'){topV={durum:y.durum};return}}
+ topV=y.durum===200&&Array.isArray(y.ilk)?y:{durum:y.durum};if(topV.ilk){topSon={ilk:y.ilk.slice(0,10),ben:y.ben||null,k:k||''};try{localStorage.setItem(SKEY,JSON.stringify(topSon))}catch{}}
+ if(topV.ilk&&!topV.ben&&k)siraYaz(t=>{if(t.liste?.k===k)delete t.liste.k});topYaz()} // sunucu bu kaydı tanımıyorsa kişi artık listede değildir
 async function topIs(is){if(topBusy)return;topBusy=true;cikSor=false;topMsg='';topYaz();try{topMsg=await is()}finally{topBusy=false;topYaz()}}
 function topAc(){cikSor=false;if(!$('topN').value)$('topN').value=sira().liste?.ad||'';topAl()} // düello adı gerçek ad olabilir, buraya kendiliğinden yazılmaz
 addEventListener('storage',e=>{if(e.key===TKEY&&mode==='menu'&&ek==='sira')topAl()});
-$('topN').oninput=()=>{topMsg='';topYaz()};
+$('topN').oninput=()=>{topMsg='';topYaz()};$('topL').onclick=e=>{if(e.target.id==='topR'){topV=null;topYaz();topAl()}};
 $('topJ').onclick=()=>topIs(async()=>{
  if(!siraYaz(t=>{t.liste=t.liste||{g:kodYap()}}))return'Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.'; // gizli kod kaybolursa sonra çıkılamaz
  const y=await sor('/katil',{gizli:T.liste.g,ad:$('topN').value}); // yanıt yolda kaybolursa aynı kodla yeniden denenir, ikinci kayıt oluşmaz
  if(y.durum!==200||!/^[0-9a-f]{16}$/.test(y.kimlik)){if(!y.durum||y.durum>=500)siraYaz(t=>{if(t.liste)t.liste.b=1}); // kayıt oluşmuş olabilir, çıkma düğmesi görünsün
   return{ad_kisa:'En az 2 harflik bir ad yaz.',ad_uygunsuz:'Bu ad listeye alınamaz, başka bir ad dene.',yasakli:'Listeye katılman engellendi.',cok_istek:'Bugün çok istek geldi, yarın yeniden dene.'}[y.hata]||sorHata(y)}
- siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;delete t.liste.b}});$('topN').value=y.ad;$('sendB').textContent=L('Meydan okumayı kopyala');await topAl();return''});
+ siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;delete t.liste.b}});$('topN').value=y.ad;$('sendB').textContent=L('Meydan okumayı kopyala');topAl();return''});
 $('topX').onclick=()=>{if(!cikSor){cikSor=true;return topYaz()}
- topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;t.bekle=t.bekle.filter(e=>e.rakip!==g)});await topAl();return'Listeden çıktın.'})};
+ topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;t.bekle=t.bekle.filter(e=>e.rakip!==g)});topSon=null;try{localStorage.removeItem(SKEY)}catch{}topAl();return'Listeden çıktın.'})};
 let sure=false;
 $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradaki run\'da görünecek')};
 $('selfB').onclick=()=>{D={...S.rival,own:true};menu('silah')};
@@ -1580,6 +1588,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},set S(v){S=v},get mode(){return mode},draw,best,offer,uyar,AUTO,KOL,FIN,IMZA,imza,UYUM,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,uyar,AUTO,KOL,FIN,IMZA,imza,UYUM,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>

@@ -21,6 +21,7 @@ Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Cloudflare Pages
 - Listeden çıkanın adı ve galibiyetleri silinir. Başkasına yenildiği düellolarda cihaz kodunun özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
 - Cloudflare veritabanının son 7 gününü (ücretli planda 30) geri yüklenebilir tutar (D1 Time Travel, kapatılamaz). Silinen bilgi bu yedekten aynı süre sonunda çıkar.
 - Bağlantı kimliği taşıdığı için bağlantıyı bilen, sahibinin listedeki adını ve sayısını görebilir.
+- Son açılan liste (ilk 10 takma ad ve sayıları) oyuncunun cihazında da durur; sunucuya ulaşılamazsa o gösterilir. Tarayıcı verisi silinince gider.
 - Oyuncunun gizli kodu yalnızca kendi cihazındadır, tarayıcı verisi silinirse kaydı elle silmek gerekir.
 
 ## Kurulum

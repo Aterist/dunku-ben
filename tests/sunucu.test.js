@@ -206,7 +206,8 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
           return sunucu.fetch(new Request(u, { ...is, headers: { origin: OYUN, 'cf-connecting-ip': adres } }), { DB });
         };
       } }).window;
-      await dur();return Object.assign(w, { hatalar, $: (i) => w.document.getElementById(i) });
+      await dur();w.__t.TEKRAR.fill(5); // yeniden denemeler testte beklemesin
+      return Object.assign(w, { hatalar, $: (i) => w.document.getElementById(i) });
     };
     // Finale kadar oynatır; kazan: true yener, false finalde yenilir, 'suru' finalden önce ölür
     const oyna = async (w, kazan) => {
@@ -301,10 +302,27 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok(!/[ğüşıöçİĞÜŞÖÇ]/.test(I.$('topD').textContent) && /Player/.test(I.$('topL').textContent) && I.$('topN').placeholder === 'Your nickname', 'panel İngilizcede tamamen İngilizce');
     cevap = () => new Response('hata', { status: 500 });I.$('geriB').click();await dur();I.document.querySelector('[data-ac=sira]').click();await dur(60);ok(/could not be opened/.test(I.$('topL').textContent), 'liste açılmazsa açıklama çıkar');cevap = null;
     ag = false;I.$('geriB').click();await dur();I.document.querySelector('[data-ac=sira]').click();await dur(60);ok(/could not be reached.*private DNS/.test(I.$('topL').textContent), 'sunucuya hiç ulaşılamıyorsa liste yerinde de nedeni yazar');ag = true;
+    // Yeniden deneme ve son açılan liste
+    ok(I.document.querySelectorAll('#topL .tr').length === 10 && /last list that opened/.test(I.$('topL').textContent) && I.$('topR'), 'bağlantı yokken son açılan liste, nedeni ve yeniden dene düğmesi görünür');
+    let n1 = giden.length;I.$('topR').click();await dur(80);ok(giden.length - n1 === 1 && !/last list that opened/.test(I.$('topL').textContent) && !I.$('topR'), 'ağ gelince düğme listeyi yeniler, uyarı kalkar');
+    ag = false;n1 = giden.length;I.$('geriB').click();await dur();I.document.querySelector('[data-ac=sira]').click();await dur(80);ok(giden.length - n1 === 3, 'ulaşılamayınca iki kez daha kendiliğinden denenir');ag = true;
+    let kac = 0;cevap = (u) => ++kac < 2 ? Promise.reject(new TypeError('koptu')) : sunucu.fetch(new Request(u, { headers: { origin: OYUN, 'cf-connecting-ip': '10.9.9.9' } }), { DB });
+    I.$('topR').click();await dur(80);ok(kac === 2 && I.document.querySelectorAll('#topL .tr').length === 10 && !I.$('topR'), 'ilk deneme koparsa ikincisi listeyi kendiliğinden getirir');
+    kac = 0;cevap = () => { kac++;return new Response('{"hata":"cok_istek"}', { status: 429 }); };I.$('geriB').click();await dur();I.document.querySelector('[data-ac=sira]').click();await dur(80);ok(kac === 1 && /could not be opened/.test(I.$('topL').textContent), 'sunucunun geri çevirdiği istek yinelenmez');cevap = null;
+    const Kap = await ac(null, { eski: I });ag = false;Kap.document.querySelector('[data-ac=sira]').click();await dur(80);ok(Kap.document.querySelectorAll('#topL .tr').length === 10 && Kap.$('topR'), 'son açılan liste oyun kapanıp açılınca da durur');ag = true;
+    const Bos = await ac();ag = false;Bos.document.querySelector('[data-ac=sira]').click();await dur(80);ok(!Bos.document.querySelector('#topL .tr') && /ulaşılamadı/.test(Bos.$('topL').textContent) && Bos.$('topR'), 'hiç liste açılmamışsa neden ve düğme görünür');ag = true;
+    Bos.$('topR').click();await dur(80);ok(Bos.document.querySelectorAll('#topL .tr').length === 10, 'düğme ilk listeyi de getirir');
+    const Kir = await ac(null, { eski: I });Kir.localStorage.setItem('dunkuben_liste', '{"ilk":[null]}');const Kir2 = await ac(null, { eski: Kir });ag = false;Kir2.document.querySelector('[data-ac=sira]').click();await dur(80);Kir2.$('langB').click();await dur();
+    ok(Kir2.hatalar.length === 0 && Kir2.$('topR') && !Kir2.document.querySelector('#topL .tr'), 'bozuk saklanan liste paneli ve menüyü kırmaz');ag = true;
     yazAd(A, 'Reis');A.$('topJ').click();await dur(60);ok(sor('SELECT ad FROM oyuncu WHERE kimlik = ?', A.__t.T.liste.k).ad === 'Reis' && A.__t.T.liste.ad === 'Reis', 'ad değişir');
     const k = A.__t.T.liste.k;A.$('topX').click();await dur();ok(sor('SELECT 1 FROM oyuncu WHERE kimlik = ?', k) && /Emin misin/.test(A.$('topX').textContent), 'çıkmadan önce bir kez sorar');
     A.$('langB').click();A.$('langB').click();await dur();ok(A.$('topX').textContent === 'Listeden çık', 'menü yenilenince çıkma sorusu baştan başlar');A.$('topX').click();
     ag = false;A.$('topX').click();await dur(60);ok(A.__t.T.liste?.k === k && /ulaşılamadı/.test(A.$('topMsg').textContent), 'ağ yokken çıkma isteği kaybolmaz, kişi bilir');ag = true;
+    { const C = await ac();await katil(C, 'Giden');
+      yaz('UPDATE oyuncu SET galibiyet = 99 WHERE ad = ?', 'Giden');C.$('geriB').click();await dur();C.document.querySelector('[data-ac=sira]').click();await dur(80);ok(/Giden/.test(C.localStorage.getItem('dunkuben_liste')) && C.document.querySelector('#topL .tr.me'), 'listedeki kişi saklanan listede de durur');
+      C.$('topX').click();await dur();cevap = (u) => /ayril/.test(u) ? sunucu.fetch(new Request(u, { method: 'POST', body: giden[giden.length - 1].o.body, headers: { origin: OYUN, 'cf-connecting-ip': '10.8.8.8' } }), { DB }) : Promise.reject(new TypeError('koptu'));
+      C.$('topX').click();await dur(80);cevap = null;
+      ok(/Listeden çıktın/.test(C.$('topMsg').textContent) && !C.document.querySelector('#topL .tr') && !C.localStorage.getItem('dunkuben_liste'), 'çıkınca liste açılamasa da adın ve işaretin cihazda kalmaz, sonuç beklemeden yazılır'); }
     yaz('DELETE FROM oyuncu WHERE kimlik = ?', k);A.$('geriB').click();await dur();A.document.querySelector('[data-ac=sira]').click();await dur(60);
     ok(!A.__t.T.liste.k && A.$('topJ').textContent === 'Listeye katıl' && !/-k/.test(A.__t.enc(A.__t.S.rival)), 'sunucu kaydı silmişse panel katılmaya döner');
     await katil(A, 'Reis');ok(A.__t.T.liste.k === k, 'yeniden katılınca aynı kimlik gelir');
