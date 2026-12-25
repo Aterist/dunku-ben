@@ -90,6 +90,22 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const zc=Z.document.getElementById('code');zc.value=ARK2;zc.oninput();play(Z,'civi',false);Z.document.getElementById('toMenu').click();await wait(30);ok(Z.__t.D.name==='Can','sekme kaydı kapalıyken adreste kalan eski bağlantı, sonradan seçilen düellonun yerine geçmez');
   Z.document.getElementById('leave').click();ok(!Z.__t.D&&!Z.location.hash,'sekme kaydı kapalıyken de çıkmak adresi temizler');
   const hata=[P,Y,Z].flatMap(w=>w.errors);ok(!hata.length,'bağlantı akışında sayfa hatası yok '+hata.join(';'))}
+ console.log('Ana ekran ve alt ekranlar');
+ {const M=open(null,'tr-TR'),d=M.document,acik=()=>[...d.querySelectorAll('.ek')].filter(e=>!e.hidden).map(e=>e.dataset.ek).join(),bas=k=>d.querySelector(`[data-ac="${k}"]`).click();
+  ok(acik()===''&&!d.querySelector('.ana').hidden&&d.getElementById('ekB').hidden,'oyun ana ekranla açılır');
+  const tus=[...d.querySelectorAll('[data-ac]')].map(b=>b.dataset.ac),bol=[...d.querySelectorAll('.ek')].map(e=>e.dataset.ek).filter(Boolean);
+  ok(new Set(tus).size===tus.length&&[...tus].sort().join()===[...bol].sort().join(),'her tuşun ekranı, her ekranın tuşu var: '+tus.join(', '));
+  let iyi=true;for(const k of tus){bas(k);if(acik()!==k||!txt(M,'ekT')||d.getElementById('ekB').hidden)iyi=false;d.getElementById('geriB').click();if(acik()!==''||d.getElementById('ekB').hidden!==true)iyi=false}
+  ok(iyi,'tuşlar kendi ekranını açar, geri tuşu ana ekrana döner');await wait(500);
+  bas('hikaye');M.history.back();await wait(60);ok(acik()==='','telefonun geri düğmesi alt ekrandan ana ekrana döner');
+  bas('ayar');d.getElementById('geriB').click();bas('duello');await wait(60);ok(acik()==='duello','geri tuşundan hemen sonra açılan ekran kapanmaz');
+  const Y=open(null,'tr-TR',false,{eski:M});ok(Y.document.querySelector('.ana').hidden===false,'yeni açılışta ana ekran gelir');
+  M.location.hash='d-1200000000000-3-1ul-41796c61-abc123';await wait(60);ok(acik()==='silah'&&/Ayla sana/.test(txt(M,'oynaR')),'düello bağlantısı silah ekranını açar, Oyna tuşunda da yazar');
+  d.getElementById('leave').click();ok(acik()==='silah'&&/Yabancı/.test(txt(M,'oynaR')),'düellodan çıkınca silah ekranında kalınır');
+  M.__t.start('civi');M.history.back();await wait(60);ok(M.__t.mode==='pause','run sırasında tarayıcının geri düğmesi oyunu kapatmaz, duraklatır');
+  d.getElementById('quit').click();d.getElementById('toMenu').click();ok(acik()==='silah','"Silah değiştir" silah ekranını açar');
+  bas('ayar');d.getElementById('resetB').click();d.getElementById('resetB').click();ok(acik()==='ayar'&&txt(M,'resetB')==='Rakip sıfırlandı','rakip sıfırlanınca ayarlarda kalır ve söyler');
+  ok(M.errors.length===0,'ekranlarda sayfa hatası yok '+M.errors.join(';'))}
  console.log('Kayıp ve normal oyun');
  G=play(B,'civi',false);await wait(1300);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
  {const e=B.document.getElementById('end');ok(!e.hidden&&B.document.getElementById('hud').hidden,'bitiş ekranı açılınca oyun göstergeleri kapanır');
@@ -343,7 +359,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   oyna(Q,4);ok(alt(Q).startsWith('Yabancı:')&&var_(alt(Q),t.SOZ.final.yab),'ilk rakip Yabancı olarak konuşur: '+alt(Q));
   t.start('civi');t.G.p.inv=0;t.hurt(1e4,'Yürüyen');ok(var_(txt(Q,'eQ'),t.SOZ.suru.yab),'rakibe varmadan ölünce de sözü var: '+txt(Q,'eQ').trim());
   t.start('civi');t.G.t=150;oyna(Q,.1);t.G.p.inv=0;t.hurt(1e4,'Rakibin mermisi');ok(var_(txt(Q,'eQ'),t.SOZ.kaybet.yab),'yoklamada rakip öldürürse sürü sözü söylemez: '+txt(Q,'eQ').trim());
-  d.getElementById('toMenu').click();const lore=d.getElementById('loreD');ok(lore&&!lore.open&&/gölge/.test(lore.textContent),'hikâye menüde kapalı bir başlıkta');
+  d.getElementById('toMenu').click();const lore=d.getElementById('loreD');ok(lore&&lore.closest('.ek').hidden&&/gölge/.test(lore.textContent),'hikâye menüde kendi ekranında, kendiliğinden açılmaz');
   const F=open('d-1200000000000-3-1ul-41796c61-abc123','en-US',true);await wait(30);const f=F.__t;f.S.tips={...TUM};f.start('civi');f.G.t=f.G.run;oyna(F,2);
   ok(alt(F).startsWith('Ayla:')&&/Ayla sent me/.test(alt(F))&&!TRCH.test(alt(F)),'arkadaşın gölgesi onun adıyla ve İngilizce konuşur: '+alt(F));
   f.G.p.inv=0;f.hurt(1e4,'Rakibin mermisi',1);ok(f.G.over&&/Ayla/.test(txt(F,'eQ'))&&!TRCH.test(txt(F,'eQ')),'yenilince son söz arkadaşının gölgesinden: '+txt(F,'eQ').trim());

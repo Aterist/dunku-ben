@@ -29,7 +29,7 @@ const js = async (k, dokunusla = false) => {
   return y.result.result.value;
 };
 async function dokun(sec) { // gerçek parmak dokunuşu
-  const [x, y] = await js(`(()=>{const e=document.querySelector(${JSON.stringify(sec)});e.closest('details')&&(e.closest('details').open=true);e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`);
+  const [x, y] = await js(`(()=>{const e=document.querySelector(${JSON.stringify(sec)});const b=e.closest('.ek[hidden]');if(b){document.getElementById('ekB').hidden||document.getElementById('geriB').click();b.dataset.ek&&document.querySelector('[data-ac="'+b.dataset.ek+'"]').click()}e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`);
   const kenar = await js('Math.round(screen.height*devicePixelRatio-innerHeight*devicePixelRatio)'); // üstte kamera deliği varsa sayfa aşağıdan başlar
   await wait(300); sh(`input tap ${Math.round(x)} ${Math.round(y + kenar)}`); await wait(500);
 }
@@ -54,7 +54,7 @@ async function siralama() {
   ok(await bekle(() => js('fetch("https://dunku-ben-liste.pages.dev/liste",{signal:AbortSignal.timeout(8000)}).then(y=>y.status===200)'), 90), 'uygulama sıralama sunucusuna ulaştı');
   const durum = () => js('document.getElementById("topMe").textContent+" | "+document.getElementById("topMsg").textContent');
   try {
-    await js('(()=>{document.getElementById("topD").open=true;document.getElementById("topN").value="Deneme"})()'); await wait(1500);
+    await js('document.getElementById("ekB").hidden||document.getElementById("geriB").click()'); await wait(600); await dokun('[data-ac=sira]'); await js('document.getElementById("topN").value="Deneme"'); await wait(1500);
     await dokun('#topJ');
     ok(await bekle(() => js('/^[0-9a-f]{16}$/.test(JSON.parse(localStorage.dunkuben_sira).liste?.k||"")&&!document.getElementById("topX").hidden'), 20), 'uygulamadan listeye katılındı (' + await durum() + ')'); cek('12-siralama');
   } finally {
@@ -83,7 +83,11 @@ try {
   await wait(1000); cek('1-menu');
 
   console.log('Oynama ve geri düğmesi');
-  await dokun('#weps button');
+  for (const [i, k] of ['duello', 'sira', 'yuz', 'hikaye', 'gecmis', 'nasil', 'ayar'].entries()) {
+    await dokun(`[data-ac=${k}]`); const acti = await js(`!document.querySelector('.ek[data-ek=${k}]').hidden&&document.querySelector('.ana').hidden`); if (i % 2 === 0) cek('1' + 'abcdefg'[i] + '-' + k);
+    geri(); ok(acti && await bekle(() => js('!document.querySelector(".ana").hidden'), 5) && onde().includes(PAKET), `${k} tuşu ekranını açtı, geri düğmesi ana ekrana döndü`); await wait(500);
+  }
+  await dokun('#oynaB'); cek('1h-silah'); await dokun('#weps button');
   ok(await js('__t.mode') === 'play', 'silaha dokununca run başladı');
   ok(await bekle(() => js('__t.ac&&__t.ac.state==="running"&&__t.ac.currentTime>0')), 'ses çalışıyor');
   const p0 = await js('__t.G.p.x'); sh('input swipe 500 1500 900 1500 1500');
@@ -102,6 +106,7 @@ try {
   await js('__t.G.t=Math.max(__t.G.t,25)'); // oyun 20 saniyeden kısa bırakılan run'ı geçmişe yazmaz
   await dokun('#quit'); await bekle(() => js('!document.getElementById("end").hidden'), 5);
   geri(); ok(await bekle(() => js('__t.mode==="menu"'), 5), 'bitiş ekranında geri: menüye döndü');
+  geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden'), 5), 'silah ekranında geri: ana ekrana döndü'); await wait(600);
 
   console.log('Kayıt');
   await dokun('#langB'); const dil = await js('document.documentElement.lang'), kimlik = await js('__t.S.id'), gecmis = await js('__t.S.hist.length');
@@ -141,7 +146,7 @@ try {
   await dokun('#snapB'); ok(await bekle(() => /camera/i.test(onde()), 10), 'kamera açıldı'); await wait(4000); cek('9-kamera');
   for (let i = 0; i < 4 && !(await uiBas(/resource-id="[^"]*(shutter_button|done_button)"/, 3) && await bekle(() => onde().includes(PAKET), 6)); i++) await uiBas(/text="(NEXT|Next|While using the app|WHILE USING THE APP|OK)"|resource-id="[^"]*(confirm_button|permission_allow_foreground_only_button|done_button)"/, 3);
   ok(await bekle(() => js('!document.getElementById("face").hidden'), 15) || await durumYaz(), 'çekilen fotoğraf kırpma ekranına geldi'); cek('10-cekilen');
-  await dokun('#faceOk'); await wait(500); ok(await js('!document.getElementById("dropB").hidden'), 'yüz karaktere kondu'); await js('document.getElementById("menu").scrollTop=0'); await wait(500); cek('11-yuzlu-menu');
+  await dokun('#faceOk'); await wait(500); ok(await js('!document.getElementById("dropB").hidden'), 'yüz karaktere kondu'); cek('11a-yuz-ekrani'); geri(); await wait(800); cek('11-yuzlu-menu');
 
   await siralama();
 } catch (e) { fails++; console.log('  FAIL beklenmedik: ' + e.message); try { cek('hata'); } catch { } }
