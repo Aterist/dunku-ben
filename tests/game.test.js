@@ -211,6 +211,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   bitir(true);ok(t.G.win===true&&cal(34)>200&&t.MU.tema==='zafer'&&Math.round(t.AUD.bpm)===124,'kazanınca zafer müziği çalıyor');
   t.start('civi');cal(1);bitir(false);ok(t.G.win===false&&t.mode==='end'&&cal(3)===0,'kaybedince müzik susuyor');
   M.document.getElementById('toMenu').click();ok(cal(3)>0&&t.MU.tema==='menu','menüye dönünce menü müziği');
+  {const el=k=>M.document.getElementById(k),y=t.AUD.fx.yenilgi;t.start('civi');cal(1);el('pauseB').click();ok(cal(1)===0,'duraklatınca müzik susuyor');el('pMenu').click();await wait(400);el('pMenu').click();ok(y>0&&t.AUD.fx.yenilgi===y&&cal(3)>0&&t.MU.tema==='menu','duraklatmadan ana menüye dönünce menü müziği girer, yenilgi sesi üstüne binmez')}
   ok(t.AUD.err===0&&M.errors.length===0,'menü ve zafer müziği hata vermedi '+t.AUD.err+M.errors.join(';'))}
  ok(C.errors.length===0,'sesli oyunda sayfa hatası yok '+C.errors.join(';'));
  ok(A.errors.length===0&&B.errors.length===0,'oyun boyunca sayfa hatası yok '+A.errors.concat(B.errors).join(';'));
