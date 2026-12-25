@@ -906,7 +906,7 @@ function bossAI(b,dt){
  const p=G.p,rv=G.rv,w=rv.w,a=Math.atan2(p.y-b.y,p.x-b.x),d=dist(p,b),m=rv.b.cok||0,low=1-b.hp/b.max,gen=Math.min(8,rv.gen);
  let rate=(1+low*.3*rl('cam'))*(1+gen*.03);
  b.ph=(b.ph||0)+dt;const camp=rl('sabit')&&b.ph%7<2.4;if(camp)rate*=1.3+.25*rl('sabit');
- rate*=1+.07*rl('hirs')*(b.hs||0);const hiz=seri(rate);const want={civi:270,sacma:125,testere:30,dalga:150,mayin:200}[w];let sp=(w==='testere'?148:118)*(1+low*.12*rl('cam'))*mud(b);
+ rate*=1+.07*rl('hirs')*(b.hs||0);const hiz=seri(rate);const want={civi:270,sacma:125,testere:30,dalga:150,mayin:130}[w];let sp=118*(1+low*.12*rl('cam'))*mud(b);
  const don=b.fz>0?.5:1;rate*=don;if(b.fz>0)sp*=.3;else if(b.ct>0)sp*=.85;const bek=hamle(b,dt);if(b.aim!=null||bek)sp=0; // nişan alırken yerinde durur, gösterdiği koni ve kapısı kaymaz
  if(!camp||w==='testere'){const s=d>want+20?1:d<want-40?-.8:0,o=Math.sin(b.ph*.6)>0?1:-1;
   b.x+=(Math.cos(a)*s+Math.cos(a+1.57)*o*.55)*sp*dt;b.y+=(Math.sin(a)*s+Math.sin(a+1.57)*o*.55)*sp*dt}
