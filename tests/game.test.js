@@ -92,6 +92,11 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const hata=[P,Y,Z].flatMap(w=>w.errors);ok(!hata.length,'bağlantı akışında sayfa hatası yok '+hata.join(';'))}
  console.log('Kayıp ve normal oyun');
  G=play(B,'civi',false);await wait(1300);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
+ {const e=B.document.getElementById('end');ok(!e.hidden&&B.document.getElementById('hud').hidden,'bitiş ekranı açılınca oyun göstergeleri kapanır');
+  ok(e.dataset.son===(G.boss?'rakip':'suru')&&/Killed by/.test(txt(B,'eK'))&&/Time\d:\d\d/.test(txt(B,'eK'))&&!TRCH.test(e.textContent.replace(/Ali|Ben/g,'')),'kayıp ekranı doğru resmi ve bilgileri İngilizce gösterir: '+txt(B,'eK'));
+  B.__t.D=null;B.__t.start('civi');B.document.getElementById('pauseB').click();B.document.getElementById('quit').click();ok(e.dataset.son==='birak'&&!/Killed/.test(txt(B,'eK')),'bırakılan run ölüm nedeni göstermez');
+  play(B,'dalga',true);ok(e.dataset.son==='kazan'&&txt(B,'eT')==='You won'&&/Fight time\d+ s/.test(txt(B,'eK'))&&!TRCH.test(e.textContent.replace(/Ali|Ben/g,'')),'kazanma ekranı: '+txt(B,'eK')+' '+txt(B,'eS'));
+  for(const u of e.querySelectorAll('use'))ok(B.document.querySelector(u.getAttribute('href')),'bitiş resmindeki figür bulundu '+u.getAttribute('href'))}
  B.__t.D=null;G=play(B,'dalga',true);ok(G.run===300&&B.__t.S.rival.gen>=1,'normal run 5 dakika, kazanınca rakip olursun');
  console.log('Çeviri kontrolü');
  for(const [w,lang] of [[B,'en']]){
