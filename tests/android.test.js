@@ -3,6 +3,8 @@ const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const path=
 const oku=(...p)=>fs.readFileSync(path.join(__dirname,'..',...p),'utf8');
 let fails=0;const ok=(c,m)=>{if(c)console.log('  ok  '+m);else{fails++;console.log('  FAIL '+m)}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Run'ı bitiren tuşlar iki dokunuş ister ve hemen ardından geleni saymaz; bekleme yerine saat ileri alınır
+const birakIki=w=>{const q=w.document.getElementById('quit'),p=w.performance,n=p.now;q.click();p.now=()=>n.call(p)+400;q.click();p.now=n};
 const html=oku('index.html'),ana=oku('android','src','Ana.java'),man=oku('android','AndroidManifest.xml'),css=oku('android','assets','yazi','yazi.css'),geri=oku('android','assets','geri.js');
 const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
 (async()=>{
@@ -38,6 +40,7 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
  $('face').hidden=false;ok(bas()===1&&$('face').hidden,'yüz kırpma ekranı kapanır');
  w.document.querySelector('[data-ac="ansiklopedi"]').click();ok($('ansL').children.length>0&&bas()===1&&!$('ansL').children.length,'ansiklopedi kapanır');
  w.__t.start('civi');ok(bas()===1&&w.__t.mode==='pause'&&!$('pause').hidden,'run sırasında: duraklatır');
+ $('pAyB').click();ok(bas()===1&&w.__t.mode==='pause'&&$('pAyar').hidden&&!$('pAna').hidden,'duraklatmanın ayarlarında: duraklatmaya döner');
  ok(bas()===0&&w.__t.mode==='pause','duraklatılmışken: run durur, uygulama arka plana geçer');
- $('quit').click();await wait(400);ok(w.__t.mode==='end'&&bas()===1&&w.__t.mode==='menu','bitiş ekranından menüye döner');ok(!$('weps').closest('.ek').hidden&&bas()===1&&bas()===0,'silah ekranından ana ekrana, oradan arka plana');
+ birakIki(w);await wait(400);ok(w.__t.mode==='end'&&bas()===1&&w.__t.mode==='menu','bitiş ekranından menüye döner');ok(!$('weps').closest('.ek').hidden&&bas()===1&&bas()===0,'silah ekranından ana ekrana, oradan arka plana');
  console.log(fails?`\n${fails} HATA`:'\nAndroid testleri geçti');process.exit(fails?1:0)})();
