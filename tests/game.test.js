@@ -91,6 +91,35 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const zc=Z.document.getElementById('code');zc.value=ARK2;zc.oninput();play(Z,'civi',false);Z.document.getElementById('toMenu').click();await wait(30);ok(Z.__t.D.name==='Can','sekme kaydı kapalıyken adreste kalan eski bağlantı, sonradan seçilen düellonun yerine geçmez');
   Z.document.getElementById('leave').click();ok(!Z.__t.D&&!Z.location.hash,'sekme kaydı kapalıyken de çıkmak adresi temizler');
   const hata=[P,Y,Z].flatMap(w=>w.errors);ok(!hata.length,'bağlantı akışında sayfa hatası yok '+hata.join(';'))}
+ console.log('Ana ekran ve alt ekranlar');
+ {const M=open(null,'tr-TR'),d=M.document,acik=()=>[...d.querySelectorAll('.ek')].filter(e=>!e.hidden).map(e=>e.dataset.ek).join(),bas=k=>d.querySelector(`[data-ac="${k}"]`).click();
+  ok(acik()===''&&!d.querySelector('.ana').hidden&&d.getElementById('ekB').hidden,'oyun ana ekranla açılır');
+  const tus=[...d.querySelectorAll('[data-ac]')].map(b=>b.dataset.ac),bol=[...d.querySelectorAll('.ek')].map(e=>e.dataset.ek).filter(Boolean);
+  ok(new Set(tus).size===tus.length&&[...tus].sort().join()===[...bol].sort().join(),'her tuşun ekranı, her ekranın tuşu var: '+tus.join(', '));
+  let iyi=true;for(const k of tus){bas(k);if(acik()!==k||!txt(M,'ekT')||d.getElementById('ekB').hidden)iyi=false;d.getElementById('geriB').click();if(acik()!==''||d.getElementById('ekB').hidden!==true)iyi=false}
+  ok(iyi,'tuşlar kendi ekranını açar, geri tuşu ana ekrana döner');await wait(500);
+  bas('hikaye');M.history.back();await wait(60);ok(acik()==='','telefonun geri düğmesi alt ekrandan ana ekrana döner');
+  bas('ayar');d.getElementById('geriB').click();bas('duello');await wait(60);ok(acik()==='duello','geri tuşundan hemen sonra açılan ekran kapanmaz');
+  const Y=open(null,'tr-TR',false,{eski:M});ok(Y.document.querySelector('.ana').hidden===false,'yeni açılışta ana ekran gelir');
+  M.location.hash='d-1200000000000-3-1ul-41796c61-abc123';await wait(60);ok(acik()==='silah'&&/Ayla sana/.test(txt(M,'oynaR')),'düello bağlantısı silah ekranını açar, Oyna tuşunda da yazar');
+  d.getElementById('leave').click();ok(acik()==='silah'&&/Yabancı/.test(txt(M,'oynaR')),'düellodan çıkınca silah ekranında kalınır');
+  M.__t.start('civi');M.history.back();await wait(60);ok(M.__t.mode==='pause','run sırasında tarayıcının geri düğmesi oyunu kapatmaz, duraklatır');
+  d.getElementById('quit').click();d.getElementById('toMenu').click();ok(acik()==='silah','"Silah değiştir" silah ekranını açar');
+  bas('ayar');d.getElementById('resetB').click();d.getElementById('resetB').click();ok(acik()==='ayar'&&txt(M,'resetB')==='Rakip sıfırlandı','rakip sıfırlanınca ayarlarda kalır ve söyler');
+  d.getElementById('geriB').click();await wait(60);bas('ayar');ok(txt(M,'resetB')==='Rakibi sıfırla','"Rakip sıfırlandı" yazısı ekrandan çıkınca gider');
+  M.__t.start('civi');let kal=true;for(let i=0;i<3;i++){M.history.back();await wait(60);kal&&=M.__t.mode==='pause';d.getElementById('resume').click();kal&&=M.__t.mode==='play'&&!!M.history.state?.ek}ok(kal,'run sırasında geri düğmesi her seferinde duraklatır');
+  d.getElementById('pauseB').click();for(let i=0;i<2;i++){M.history.back();await wait(60)}ok(M.__t.mode==='pause'&&!!M.history.state?.ek,'duraklatılmışken geri düğmesi run\'ı kaybettirmez');d.getElementById('resume').click();
+  d.getElementById('pauseB').click();d.getElementById('quit').click();d.getElementById('toMenu').click();bas('yuz');d.getElementById('face').hidden=false;M.history.back();await wait(60);
+  ok(d.getElementById('face').hidden&&acik()==='yuz','yüz kırpma açıkken geri düğmesi yalnızca onu kapatır');
+  // Oyunun geri tuşu, adımı oyun eklemediyse önceki siteye gitmemeli
+  {const Z=open('d-0110000','tr-TR'),z=Z.document;ok(!Z.location.hash,'bozuk bağlantı adresten silinir');let n=0;const ge=Z.history.back.bind(Z.history);Z.history.back=()=>{n++;ge()};
+   const boy=Z.history.length;z.querySelector('[data-ac="ayar"]').click();z.getElementById('geriB').click();await wait(60);ok(Z.history.length===boy+1&&n===1&&!z.querySelector('.ana').hidden,'bozuk bağlantıdan sonra alt ekran ve geri tuşu çalışır')}
+  {const Z=open(null,'tr-TR'),z=Z.document,ge=Z.history.back.bind(Z.history);Z.history.back=()=>setTimeout(ge,700);z.querySelector('[data-ac="ayar"]').click();z.getElementById('geriB').click();z.querySelector('[data-ac="duello"]').click();await wait(900);
+   ok(!z.querySelector('[data-ek="duello"]').hidden&&Z.history.state?.ek==='duello','yavaş telefonda geri haberi geç gelse de yeni açılan ekran kapanmaz')}
+  {const Z=open(null,'tr-TR'),z=Z.document;let n=0;const ge=Z.history.back.bind(Z.history);Z.history.back=()=>{n++;ge()};z.querySelector('[data-ac="ayar"]').click();z.getElementById('geriB').click();z.getElementById('langB').click();await wait(60);ok(n===1&&!z.querySelector('.ana').hidden,'geri tuşundan hemen sonra dil değişince ikinci kez geri gidilmez')}
+  {const Z=open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR',false,{eski:open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR',false,{eski:{location:{href:'https://example.test/game/#d-1200000000000-3-1ul-41796c61-abc123'},localStorage:{length:0},sessionStorage:{length:0}},kapali:true}),kapali:true}),z=Z.document;await wait(30);
+   let n=0;Z.history.back=()=>n++;ok(!!Z.location.hash&&!z.getElementById('ekB').hidden,'sekme kaydı kapalıyken bağlantı adreste kalır');z.getElementById('geriB').click();ok(n===0&&!z.querySelector('.ana').hidden,'bağlantı adresteyken geri tuşu oyundan çıkarmaz')}
+  ok(M.errors.length===0,'ekranlarda sayfa hatası yok '+M.errors.join(';'))}
  console.log('Kayıp ve normal oyun');
  G=play(B,'civi',false);await wait(1300);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
  {const e=B.document.getElementById('end');ok(!e.hidden&&B.document.getElementById('hud').hidden,'bitiş ekranı açılınca oyun göstergeleri kapanır');
@@ -375,7 +404,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   oyna(Q,4);ok(alt(Q).startsWith('Yabancı:')&&var_(alt(Q),t.SOZ.final.yab),'ilk rakip Yabancı olarak konuşur: '+alt(Q));
   t.start('civi');t.G.p.inv=0;t.hurt(1e4,'Yürüyen');ok(var_(txt(Q,'eQ'),t.SOZ.suru.yab),'rakibe varmadan ölünce de sözü var: '+txt(Q,'eQ').trim());
   t.start('civi');t.G.t=150;oyna(Q,.1);t.G.p.inv=0;t.hurt(1e4,'Rakibin mermisi');ok(var_(txt(Q,'eQ'),t.SOZ.kaybet.yab),'yoklamada rakip öldürürse sürü sözü söylemez: '+txt(Q,'eQ').trim());
-  d.getElementById('toMenu').click();const lore=d.getElementById('loreD');ok(lore&&!lore.open&&/gölge/.test(lore.textContent),'hikâye menüde kapalı bir başlıkta');
+  d.getElementById('toMenu').click();const lore=d.getElementById('loreD');ok(lore&&lore.closest('.ek').hidden&&/gölge/.test(lore.textContent),'hikâye menüde kendi ekranında, kendiliğinden açılmaz');
   const F=open('d-1200000000000-3-1ul-41796c61-abc123','en-US',true);await wait(30);const f=F.__t;f.S.tips={...TUM};f.start('civi');f.G.t=f.G.run;oyna(F,2);
   ok(alt(F).startsWith('Ayla (shadow):')&&/Ayla sent me/.test(alt(F))&&!TRCH.test(alt(F)),'arkadaşın gölgesi onun adıyla ve İngilizce konuşur: '+alt(F));
   f.G.p.inv=0;f.hurt(1e4,'Rakibin mermisi',1);ok(f.G.over&&/Ayla/.test(txt(F,'eQ'))&&!TRCH.test(txt(F,'eQ')),'yenilince son söz arkadaşının gölgesinden: '+txt(F,'eQ').trim());
@@ -383,21 +412,21 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   F.document.getElementById('toMenu').click();ok(!TRCH.test(txt(F,'loreD')),'hikâye İngilizcede çevrili');
   ok(Q.errors.length===0&&F.errors.length===0&&!t.AUD.err&&!f.AUD.err,'hikâyede sayfa hatası yok '+Q.errors.concat(F.errors).join(';'))}
  console.log('Ansiklopedi');
- {const A2=open(null,'tr-TR',false,{zarSay:true}),t=A2.__t,d=A2.document,$=i=>d.getElementById(i),sekme=n=>$('ansT').children[n].click(),kartlar=()=>[...$('ansL').querySelectorAll('.ak')],anahtar=()=>kartlar().map(k=>k.querySelector('canvas').dataset.k);
-  ok($('ans').hidden,'açılışta kapalı');$('ansB').click();ok(!$('ans').hidden&&$('menu').inert&&A2.history.state?.ans===1,'menüdeki düğme açar, tarayıcı geçmişine bir adım ekler');
+ {const A2=open(null,'tr-TR',false,{zarSay:true}),t=A2.__t,d=A2.document,$=i=>d.getElementById(i),sekme=n=>$('ansT').children[n].click(),kartlar=()=>[...$('ansL').querySelectorAll('.ak')],kapali=()=>!!d.querySelector('[data-ek="ansiklopedi"]').hidden,ac=()=>d.querySelector('[data-ac="ansiklopedi"]').click(),anahtar=()=>kartlar().map(k=>k.querySelector('canvas').dataset.k);
+  ok(kapali(),'açılışta kapalı');ac();ok(!kapali()&&d.querySelector('.ana').hidden&&A2.history.state?.ek==='ansiklopedi','menüdeki düğme açar, tarayıcı geçmişine bir adım ekler');
   const beklenen=[[...Object.keys(t.FOE),'rakip'],Object.keys(t.WEP),Object.keys(t.UP),[...Object.keys(t.ARENA),'damla','can','halka','kirmizi']],zar=A2.__zar;
   ok(beklenen.every((b,n)=>{sekme(n);return anahtar().join()===b.join()}),'her yaratığın, silahın, gücün ve arenanın bir kartı var');
   const eksik=[...beklenen.flat(),...Object.keys(t.SAHNE)].filter(k=>{if(!t.SAHNE[k]||!beklenen.flat().includes(k))return true;try{t.resim(d.createElement('canvas'),k);return false}catch(e){return k+': '+e.message}});
   ok(!eksik.length,'her kartın resmi hatasız çiziliyor '+eksik.join());ok(Object.keys(t.FOE).every(k=>t.ANS[k]),'her yaratığın açıklaması var');
   ok(A2.__zar===zar,'resimler oynanışın zarını atmaz');
-  const boş=[],turkce=[];const geriBas=async()=>{$('ansX').click();for(let i=0;i<100&&A2.history.state?.ans;i++)await wait(10);await wait(10)};await geriBas();ok($('ans').hidden&&!$('menu').inert&&!A2.history.state?.ans&&!$('ansL').children.length,'"Geri" düğmesi kapatır ve geçmişi toplar');
-  for(const dil of ['tr','en']){if(dil==='en')$('langB').click();$('ansB').click();for(let n=0;n<4;n++){sekme(n);for(const k of kartlar()){const y=k.querySelector('b').textContent,m=k.textContent;if(!y||m.length<y.length+15||/undefined|NaN|\{\d\}/.test(m))boş.push(y);if(dil==='en'&&TRCH.test(m))turkce.push(m)}if(dil==='en'&&TRCH.test($('ans').textContent))turkce.push(n+'. sekme')}await geriBas()}
+  const boş=[],turkce=[];const geriBas=async()=>{$('geriB').click();for(let i=0;i<100&&A2.history.state?.ek;i++)await wait(10);await wait(10)};await geriBas();ok(kapali()&&!d.querySelector('.ana').hidden&&!A2.history.state?.ek&&!$('ansL').children.length,'"Geri" düğmesi kapatır ve geçmişi toplar');
+  for(const dil of ['tr','en']){if(dil==='en')$('langB').click();ac();for(let n=0;n<4;n++){sekme(n);for(const k of kartlar()){const y=k.querySelector('b').textContent,m=k.textContent;if(!y||m.length<y.length+15||/undefined|NaN|\{\d\}/.test(m))boş.push(y);if(dil==='en'&&TRCH.test(m))turkce.push(m)}if(dil==='en'&&TRCH.test(d.querySelector('[data-ek="ansiklopedi"]').textContent+$('ekT').textContent))turkce.push(n+'. sekme')}await geriBas()}
   ok(!boş.length,'her kartta ad ve açıklama var '+boş.join());ok(!turkce.length,'İngilizcede Türkçe metin kalmıyor '+turkce.join(' | '));
   sekme(1);ok(/Weak|Loses/.test($('ansL').textContent),'silah kartı kime yenildiğini yazar');const pop=f=>new Promise(r=>{A2.addEventListener('popstate',()=>setTimeout(r),{once:true});f()});
-  $('ansX').click();await wait(0);$('ansB').click();for(let i=0;i<100&&!A2.history.state?.ans;i++)await wait(10);ok(!$('ans').hidden,'kapatıp hemen açınca açık kalır');
-  await pop(()=>A2.history.back());ok($('ans').hidden,'tarayıcının geri tuşu kapatır');
-  await pop(()=>A2.history.forward());ok($('ans').hidden,'ileri tuşu açmaz');$('ansB').click();await pop(()=>A2.history.back());ok($('ans').hidden,'ileri gidip açınca da geri tuşu kapatır');
-  $('ansB').click();t.start('civi');for(let i=0;i<120;i++)t.step(1/60);t.draw();const g=t.G,yer=g.p.x;t.resim(d.createElement('canvas'),'dalga');ok(t.G===g&&g.p.x===yer,'resim çizmek süren oyunun durumuna dokunmaz');t.draw();
-  $('pauseB').click();$('quit').click();await wait(400);$('toMenu').click();ok($('ans').hidden,'menüye dönünce kapalı');ok(!A2.errors.length,'ansiklopedide sayfa hatası yok '+A2.errors.join(';'))}
+  $('geriB').click();await wait(0);ac();for(let i=0;i<100&&!A2.history.state?.ek;i++)await wait(10);ok(!kapali(),'kapatıp hemen açınca açık kalır');
+  await pop(()=>A2.history.back());ok(kapali(),'tarayıcının geri tuşu kapatır');
+  await pop(()=>A2.history.forward());ok(!kapali(),'ileri tuşu yeniden açar');await geriBas();ac();await pop(()=>A2.history.back());ok(kapali(),'ileri gidip açınca da geri tuşu kapatır');
+  ac();t.start('civi');for(let i=0;i<120;i++)t.step(1/60);t.draw();const g=t.G,yer=g.p.x;t.resim(d.createElement('canvas'),'dalga');ok(t.G===g&&g.p.x===yer,'resim çizmek süren oyunun durumuna dokunmaz');t.draw();
+  $('pauseB').click();$('quit').click();await wait(400);$('toMenu').click();ok(kapali(),'menüye dönünce kapalı');ok(!A2.errors.length,'ansiklopedide sayfa hatası yok '+A2.errors.join(';'))}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
