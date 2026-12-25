@@ -47,7 +47,31 @@ async function uiBas(re, sn = 15) {
     if (!m) return null; console.log('     basılan: ' + ['resource-id', 'text', 'content-desc'].map(k => (new RegExp(` ${k}="([^"]*)"`).exec(d) || [])[1]).join(' | ')); sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`); return true; }, sn);
 }
 
+// Sıralamaya gerçekten katılır ve çıkar. Oyunun kullandığı gerçek sunucuda dener, kendi kaydını siler
+async function siralama() {
+  console.log('İnternet varken sıralama');
+  sh('svc wifi enable; svc data enable');
+  ok(await bekle(() => js('fetch("https://dunku-ben-liste.pages.dev/liste",{signal:AbortSignal.timeout(8000)}).then(y=>y.status===200)'), 90), 'uygulama sıralama sunucusuna ulaştı');
+  for (const [ad, ek] of [['düz', ''], ['keepalive', ',keepalive:true']])
+    console.log(`     ${ad} POST: ` + await js(`fetch("https://dunku-ben-liste.pages.dev/ben",{method:"POST",body:JSON.stringify({gizli:"0".repeat(32)}),signal:AbortSignal.timeout(8000)${ek}}).then(async y=>y.status+" "+await y.text(),e=>"HATA "+e)`));
+  const durum = () => js('document.getElementById("topMe").textContent+" | "+document.getElementById("topMsg").textContent');
+  try {
+    await js('(()=>{document.getElementById("topD").open=true;document.getElementById("topN").value="Deneme"})()'); await wait(1500);
+    await dokun('#topJ');
+    ok(await bekle(() => js('/^[0-9a-f]{16}$/.test(JSON.parse(localStorage.dunkuben_sira).liste?.k||"")&&!document.getElementById("topX").hidden'), 20), 'uygulamadan listeye katılındı (' + await durum() + ')'); cek('12-siralama');
+  } finally {
+    await js('document.activeElement?.blur()'); await wait(800);
+    await js('document.getElementById("topX").click()'); await wait(300); await js('document.getElementById("topX").click()');
+    ok(await bekle(() => js('!JSON.parse(localStorage.dunkuben_sira).liste'), 20), 'listeden çıkıldı, deneme kaydı silindi (' + await durum() + ')');
+  }
+}
+
 try {
+  if (process.env.YALNIZ_SIRALAMA) { // daha yeni Android'de yalnızca sıralama denenir
+    adb('install', '-r', APK); sh('settings put secure immersive_mode_confirmations confirmed'); ac(); await menude();
+    console.log('     tarayıcı: ' + await js('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]'));
+    await siralama(); await bitir();
+  }
   console.log('İnternetsiz ilk açılış');
   adb('install', '-r', APK);
   sh('settings put global window_animation_scale 0; settings put secure immersive_mode_confirmations confirmed');
@@ -121,10 +145,11 @@ try {
   ok(await bekle(() => js('!document.getElementById("face").hidden'), 15) || await durumYaz(), 'çekilen fotoğraf kırpma ekranına geldi'); cek('10-cekilen');
   await dokun('#faceOk'); await wait(500); ok(await js('!document.getElementById("dropB").hidden'), 'yüz karaktere kondu'); await js('document.getElementById("menu").scrollTop=0'); await wait(500); cek('11-yuzlu-menu');
 
-  console.log('İnternet varken sıralama');
-  sh('svc wifi enable; svc data enable'); 
-  ok(await bekle(() => js('fetch("https://dunku-ben-liste.pages.dev/liste",{signal:AbortSignal.timeout(8000)}).then(y=>y.status===200)'), 90), 'uygulama sıralama sunucusuna ulaştı');
+  await siralama();
 } catch (e) { fails++; console.log('  FAIL beklenmedik: ' + e.message); try { cek('hata'); } catch { } }
-const cokme = sh(`logcat -d -b crash | grep -A 12 ${PAKET} | head -40 || true`);
-ok(!cokme, 'uygulama hiç çökmedi ' + cokme);
-console.log(fails ? `\n${fails} HATA` : '\nSanal telefon denemesi geçti'); process.exit(fails ? 1 : 0);
+bitir();
+function bitir() {
+  const cokme = sh(`logcat -d -b crash | grep -A 12 ${PAKET} | head -40 || true`);
+  ok(!cokme, 'uygulama hiç çökmedi ' + cokme);
+  console.log(fails ? `\n${fails} HATA` : '\nSanal telefon denemesi geçti'); process.exit(fails ? 1 : 0);
+}
