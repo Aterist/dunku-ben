@@ -1109,7 +1109,7 @@ function goster(k){const yeni=k!==ek;ek=k;for(const e of document.querySelectorA
 function adim(k){try{const h=history.state;if(h?.ek||location.hash)history.replaceState({ek:k,biz:h?.biz},'');else history.pushState({ek:k,biz:1},'')}catch{}}
 const adimVar=()=>{if(!history.state?.ek)adim('silah')}; // run sırasında geri düğmesi sayfadan çıkarmasın
 function git(k){const h=history.state;goster(k);if(k){if(k!==h?.ek)adim(k)}
- else if(atla);else if(h?.biz){atla=1;clearTimeout(atlaS);atlaS=setTimeout(()=>atla=0,400);history.back()}else if(h?.ek)try{history.replaceState(null,'')}catch{}}
+ else if(atla);else if(h?.biz){atla=1;clearTimeout(atlaS);atlaS=setTimeout(()=>atla=0,3000);history.back()}else if(h?.ek)try{history.replaceState(null,'')}catch{}}
 addEventListener('popstate',e=>{if(atla){atla--;if(mode!=='menu')adimVar();else if(ek)adim(ek);return}if(location.hash)return; // bağlantıyı fromHash alır
  if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause')adimVar();else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
 $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){git(b.dataset.ac);$('geriB').focus({preventScroll:true})}});
