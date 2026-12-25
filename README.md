@@ -16,6 +16,10 @@ Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretili
 
 Oyuncu menüden yüzünü çekip ya da galeriden seçip 1:1 kırparak karaktere koyabilir. "Dünkü sen" aynı fotoğrafın mürekkep hâlidir. Fotoğrafın aslı yalnızca o cihazın tarayıcısında saklanır; sunucuya, repoya ve bağlantılara gitmez. Oyuncu isterse (varsayılan kapalı) meydan okuma bağlantısının sonuna yüzünün 24x24 piksellik, 4 tonlu 8-bit hali eklenir (`pack`, `pixels`); arkadaşı onu rakibin yüzü olarak görür. Harf ve renk tablosu (`B64`, `PX`) değişirse eski yüzler bozulur.
 
+## Hikâye
+
+Buradan çıkmanın tek yolu içeride bekleyen gölgeyi yenmektir; çıkanın kendi gölgesi içeride kalır. İlk gölge adını unutmuş bir Yabancı, sonrakiler dünkü sensin. Hikâye menüde "Hikâye" başlığında durur, oyunda gölgenin sözleriyle geçer: yoklamaya gelince, yaralanınca, finale inince, canı yarılanınca ve sonuç ekranında. Sözler altyazı olarak çıkar, oyunu durdurmaz. Sesi kayıt değildir: sözdeki ünlüler Web Audio ile kısa bir mırıltıya çevrilir. Bütün sözler `index.html` içinde `SOZ` tablosundadır, İngilizceleri `EN` sözlüğündedir.
+
 ## Silahlar ve karşılık döngüsü
 
 Her silah ikisini yener, ikisine yenilir:

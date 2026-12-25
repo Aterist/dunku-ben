@@ -318,5 +318,33 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   n.face={me:{},rv:{},px};N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI')}
  N.document.getElementById('dropB').click();ok(N.localStorage.getItem('dunkuben_yuz')===null,'fotoğrafı kaldır düğmesi siler');
  ok(N.errors.length===0,'yeni içerikte sayfa hatası yok '+N.errors.join(';'));
+ console.log('Hikâye ve altyazı');
+ {const Q=open(null,'tr-TR',true);await wait(30);const t=Q.__t,d=Q.document,TUM={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1};
+  const sozler=Object.entries(t.SOZ).flatMap(([k,v])=>k==='silah'?v:Object.values(v).flat());
+  ok(sozler.every(m=>html.split(m).length===3),'her sözün İngilizcesi var '+sozler.filter(m=>html.split(m).length!==3).join(' | '));
+  ok(sozler.every(m=>m.length<=70),'sözler kısa, altyazıda en çok iki üç satır');
+  // Oyuncu ölmeden ve seviye atlamadan sn saniye oynatır
+  const oyna=(w,sn)=>{const t=w.__t;for(let i=0;i<sn*60&&!t.G.over;i++){const G=t.G;G.p.inv=9;G.p.hp=G.p.max;G.xp=0;w.__now=(w.__now||0)+1/60;t.step(1/60)}t.draw()};
+  const alt=w=>w.document.getElementById('soz').hidden?'':txt(w,'soz').trim(),var_=(m,l)=>l.some(q=>m.endsWith(q));
+  t.S.tips={...TUM};t.S.rival={w:'dalga',b:{buz:1},gen:2,hp:9000};t.start('civi');let G=t.G;oyna(Q,1);ok(alt(Q)==='','rakip yokken altyazı yok');
+  G.t=150;const t0=G.t;oyna(Q,2);ok(alt(Q).startsWith('Dünkü sen:')&&var_(alt(Q),t.SOZ.yokla.ben),'rakip yoklamaya gelince konuşur: '+alt(Q));
+  ok(t.mode==='play'&&Math.abs(G.t-t0-2)<.05,'konuşurken oyun durmaz');ok(t.AUD.fx.hece>3,'sözün mırıltısı çalar ('+t.AUD.fx.hece+' hece)');
+  t.hit(G.vis,1e6,'zehir');oyna(Q,1);ok(var_(alt(Q),t.SOZ.yara.ben),'yaralanınca konuşur: '+alt(Q));oyna(Q,6);ok(alt(Q)==='','altyazı kendiliğinden kalkar');
+  G.t=G.run;oyna(Q,2);ok(var_(alt(Q),t.SOZ.final.ben),'finale inince konuşur: '+alt(Q));
+  G.boss.hp=G.boss.max*.45;oyna(Q,1);ok(var_(alt(Q),t.SOZ.yari.ben),'canı yarılanınca konuşur: '+alt(Q));
+  G.boss.hp=G.boss.max*.4;oyna(Q,8);ok(alt(Q)==='','yarı can sözü bir kez söylenir');
+  t.hit(G.boss,1e7,'zehir');ok(G.over&&var_(txt(Q,'eQ'),t.SOZ.kazan.ben)&&!d.getElementById('eQ').hidden,'sonuç ekranında son sözü durur: '+txt(Q,'eQ').trim());
+  t.S.rival={w:'dalga',b:{},gen:3,hp:9000};t.start('civi');G=t.G;t.draw();ok(alt(Q)==='','yeni run altyazısız başlar');G.t=G.run;oyna(Q,2);ok(alt(Q).endsWith(t.SOZ.silah[2]),'ikinci finalde sıradaki söz gelir, silaha göre değişir: '+alt(Q));
+  t.S.mute=true;const h0=t.AUD.fx.hece;t.start('civi');t.G.t=t.G.run;oyna(Q,3);ok(alt(Q)&&t.AUD.fx.hece===h0,'ses kapalıyken mırıltı yok, altyazı sürer');
+  t.S.rival={...t.FIRST};t.S.tips={...TUM,final:0};t.start('civi');t.G.t=t.G.run;oyna(Q,2);ok(txt(Q,'tip')&&alt(Q)==='','ipucu okunurken söz bekler');
+  oyna(Q,4);ok(alt(Q).startsWith('Yabancı:')&&var_(alt(Q),t.SOZ.final.yab),'ilk rakip Yabancı olarak konuşur: '+alt(Q));
+  t.start('civi');t.G.p.inv=0;t.hurt(1e4,'Yürüyen');ok(var_(txt(Q,'eQ'),t.SOZ.suru.yab),'rakibe varmadan ölünce de sözü var: '+txt(Q,'eQ').trim());
+  t.start('civi');t.G.t=150;oyna(Q,.1);t.G.p.inv=0;t.hurt(1e4,'Rakibin mermisi');ok(var_(txt(Q,'eQ'),t.SOZ.kaybet.yab),'yoklamada rakip öldürürse sürü sözü söylemez: '+txt(Q,'eQ').trim());
+  d.getElementById('toMenu').click();const lore=d.getElementById('loreD');ok(lore&&!lore.open&&/gölge/.test(lore.textContent),'hikâye menüde kapalı bir başlıkta');
+  const F=open('d-1200000000000-3-1ul-41796c61-abc123','en-US',true);await wait(30);const f=F.__t;f.S.tips={...TUM};f.start('civi');f.G.t=f.G.run;oyna(F,2);
+  ok(alt(F).startsWith('Ayla:')&&/Ayla sent me/.test(alt(F))&&!TRCH.test(alt(F)),'arkadaşın gölgesi onun adıyla ve İngilizce konuşur: '+alt(F));
+  f.G.p.inv=0;f.hurt(1e4,'Rakibin mermisi',1);ok(f.G.over&&/Ayla/.test(txt(F,'eQ'))&&!TRCH.test(txt(F,'eQ')),'yenilince son söz arkadaşının gölgesinden: '+txt(F,'eQ').trim());
+  F.document.getElementById('toMenu').click();ok(!TRCH.test(txt(F,'loreD')),'hikâye İngilizcede çevrili');
+  ok(Q.errors.length===0&&F.errors.length===0&&!t.AUD.err&&!f.AUD.err,'hikâyede sayfa hatası yok '+Q.errors.concat(F.errors).join(';'))}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
