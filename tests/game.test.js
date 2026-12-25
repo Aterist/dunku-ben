@@ -8,9 +8,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TRCH=/[ğüşıöçİĞÜŞÖÇ]/;
 // Tarayıcı sesi yerine sahte bir AudioContext: düğümleri sayar, geçersiz değer gelirse hata atar (gerçek tarayıcı da atar)
 function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)||!(t>=0))throw new Error('bad set '+v+' '+t)},exponentialRampToValueAtTime(v,t){if(!isFinite(v)||v<=0||!(t>=0))throw new Error('bad ramp '+v)},linearRampToValueAtTime(){},setTargetAtTime(v){if(!isFinite(v))throw new Error('bad target')},cancelScheduledValues(){}});
- const node=()=>({connect:n=>n,disconnect(){},start(t){if(t!==undefined&&!(t>=0))throw new Error('bad start')},stop(){},frequency:P(),gain:P(),Q:P(),playbackRate:P(),threshold:P(),knee:P(),ratio:P(),attack:P(),release:P(),type:''});
+ const node=()=>({connect:n=>n,disconnect(){},start(t){if(t!==undefined&&!(t>=0))throw new Error('bad start')},stop(){},frequency:P(),gain:P(),Q:P(),playbackRate:P(),threshold:P(),knee:P(),ratio:P(),attack:P(),release:P(),delayTime:P(),pan:P(),curve:null,type:''});
  w.__now=0;w.__src=0;
- w.AudioContext=class{constructor(){this.sampleRate=8000;this.destination={}}get currentTime(){return w.__now}resume(){}createOscillator(){w.__src++;return node()}createGain(){return node()}createBiquadFilter(){return node()}createBufferSource(){w.__src++;return node()}createDynamicsCompressor(){return node()}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}}}
+ w.AudioContext=class{constructor(){this.sampleRate=8000;this.destination={}}get currentTime(){return w.__now}resume(){}createOscillator(){w.__src++;return node()}createGain(){return node()}createBiquadFilter(){return node()}createBufferSource(){w.__src++;return node()}createDynamicsCompressor(){return node()}createDelay(){return node()}createWaveShaper(){return node()}createStereoPanner(){return node()}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}}}
 // eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz
 function open(hash,lang,aud,{eski,kapali}={}){
  const errors=[];
@@ -103,10 +103,10 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  console.log('Müzik, ses efektleri ve hasar görselleri');
  const C=open(null,'tr-TR',true);await wait(30);
  // Bir run oynatır; sahte saat oyun saatiyle ilerler, müzik zamanlayıcısı ve çizim de çalışır
- function run(weapon,ups,until){const t=C.__t;t.start(weapon);const G=t.G;Object.assign(G.b,ups);const seen={},bpm={};let i=0,drawErr='';
+ function run(weapon,ups,until){const t=C.__t;t.start(weapon);const G=t.G;Object.assign(G.b,ups);const seen={},bpm={},t0=C.__now;let i=0,drawErr='';
   while(!G.over&&i<60000){i++;G.p.hp=G.p.max;if(t.mode==='level'){t.take(G.offer[0]);continue}
    if(G.boss&&G.t-G.bossT>6){G.boss.hp=Math.min(G.boss.hp,5);G.p.x=G.boss.x+50;G.p.y=G.boss.y}
-   t.step(1/60);C.__now=G.t;if(i%6===0)t.sched();
+   t.step(1/60);C.__now=t0+G.t;if(i%6===0)t.sched();
    for(const e of G.E)for(const k of ['cut','pin','burn','shock','wv'])if(e[k]>0)seen[k]=1;
    if(i%300===0){try{t.draw()}catch(e){drawErr=e.message}}
    const s=Math.round(G.t);if(s===20||s===150||s===285)bpm[s]=t.AUD.bpm;if(G.boss&&G.t-G.bossT>4)bpm.boss=t.AUD.bpm;if(until&&G.t>until)break}
@@ -122,6 +122,16 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(['o_kes','o_yan','o_eri'].some(k=>A1.fx[k]>0)&&A1.fx.o_kes>0,'ölüm sesleri silaha göre çalıyor');
  ok(A1.peak<=.4,'hiçbir efekt yüksek değil (en yüksek '+A1.peak+')');
  r=run('civi',{},60);ok(C.__t.AUD.fx.civi>0&&C.__t.AUD.fx.del>0&&r.seen.pin,'çivi atış ve delme sesi, delik izi');
+ // Her silahın kendi atış sesi var; rakip de kendi silahının sesini çıkarır
+ for(const w of Object.keys(C.__t.WEP)){const t=C.__t,f={...t.AUD.fx};run(w,{},25);ok(t.AUD.fx[w]>(f[w]||0),w+': kendi atış sesi çalıyor ('+((t.AUD.fx[w]||0)-(f[w]||0))+')')}
+ {const t=C.__t,yok=[];for(const b of [{sekme:1},{}])for(const w of Object.keys(t.WEP)){const k=w==='testere'&&!b.sekme?'r_don':'r_'+w,n=t.AUD.fx[k]||0;t.start('civi');t.G.rv={...t.G.rv,w,b};t.G.t=t.G.run-.1;for(let i=0;i<900&&!t.G.over;i++){t.G.p.hp=t.G.p.max;if(t.G.boss)t.G.boss.hp=t.G.boss.max;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);C.__now+=1/60}if(!((t.AUD.fx[k]||0)>n))yok.push(k)}
+  ok(yok.length===0,'rakibin her silahı duyuluyor '+yok.join(', '))}
+ // Örnekler: sayılar geçerli, tepe 1'i aşmaz, sonu tıklamadan biter; silah sesleri telefon hoparlöründe (300 Hz üstü) de duyulur
+ {const t=C.__t,bozuk=[],pes=[];for(const k of Object.keys(t.TARIF))for(let i=0;i<t.TARIF[k][0];i++){const d=t.ham(k,i);let mx=0,top=0,ust=0,a=0,b=0;const c=1-Math.exp(-2*Math.PI*300/32000);
+   for(const x of d){mx=Math.max(mx,Math.abs(x));if(!isFinite(x))mx=9;a+=(x-a)*c;const y=x-a;b+=(y-b)*c;const z=y-b;top+=x*x;ust+=z*z}
+   if(!(mx>.5&&mx<=1.001)||Math.abs(d[d.length-1])>.01)bozuk.push(k+i);if((t.WEP[k]||['kes','del','boom'].includes(k))&&Math.sqrt(ust/top)<.3)pes.push(k+i)}
+  ok(bozuk.length===0,'ses örnekleri temiz '+bozuk.join(', '));ok(pes.length===0,'silah sesleri telefon hoparlörü için fazla pes değil '+pes.join(', '))}
+ ok(C.__t.AUD.err===0,'hiçbir ses ya da nota hata vermedi ('+C.__t.AUD.err+')');
  const n0=C.__t.AUD.notes;C.__t.S.mus=false;run('dalga',{},20);ok(C.__t.AUD.notes===n0&&C.__t.AUD.fx.dalga>0,'müzik kapalıyken nota yok, efektler sürüyor');
  C.__t.S.mus=true;
  ok(C.errors.length===0,'sesli oyunda sayfa hatası yok '+C.errors.join(';'));

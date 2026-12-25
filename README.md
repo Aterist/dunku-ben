@@ -6,7 +6,8 @@ Tarayıcıda oynanan bir roguelite. 5 dakika hayatta kalırsın, sonunda dünkü
 
 Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretilir, ses dosyası ya da lisans gerektiren bir kaynak yoktur.
 
-- Müzik elektronik bir ritimdir. Run kızıştıkça dakikada 104 vuruştan 144'e hızlanır, katmanlar eklenir, rakip gelince 150 üstüne çıkıp sertleşir. Can azalınca ve seviye seçerken boğuklaşır.
+- Müzik elektronik bir ritimdir. Sekiz ölçülük dört bölüm döner; bas, arpej ve ezgi bölümden bölüme değişir. Run kızıştıkça dakikada 104 vuruştan 144'e hızlanır, katmanlar eklenir, rakip gelince 150 üstüne çıkıp kendi ezgisiyle sertleşir. Can azalınca ve seviye seçerken boğuklaşır.
+- Beş silahın atış, isabet ve ölüm sesleri ayrıdır; rakip aynı silahın pes ve kısık halini çıkarır. Bu sesler bir kez hesaplanıp örnek olarak saklanır (`TARIF`), telefon hoparlöründe de duyulacak biçimde yazılmıştır.
 - Efektler hasar türüne göre değişir: çivi ve saçma delme, testere kesme, ateş izi ve patlama yanma, zincir elektrik sesi çıkarır. Efektler müzikten kısıktır, menüdeki düğmeyle kısık, orta veya yüksek seçilir.
 - Aynı türler karakterin üstünde de görünür: kesik izi, delik, alev, elektrik kıvılcımı, zehir kabarcıkları ve buz dikenleri. Hareketi azaltma ayarı açıksa titreme yapılmaz.
 
@@ -80,7 +81,7 @@ Oyunu açmak için `index.html` dosyasını tarayıcıda açman yeter.
 ## Okunaklılık kuralları
 
 - Süs parçaları her zaman mermilerin ve oyuncunun altında çizilir. Tehlike işaretleri (`warn`) renk olmadan da ayırt edilir: mayın çentikli çember, yıldırım zikzak, bomba daralan halka, zehir kabarcık, ateş üçgen.
-- Ses sınırı dolunca hasar, kalkan ve rakip mayını sesleri için ayrılmış iki yer vardır (`CRIT`).
+- Ses sınırı dolunca hasar, kalkan, rakip mayını ve bitiş sesleri için ayrılmış iki yer vardır (`CRIT`).
 - Yeni oyuncuya kurallar oyun içinde, sırası gelince bir kez gösterilir (`TIPS`). Menüde uzun metin açılır bölümlerdedir.
 
 ## Yeni metin eklerken
