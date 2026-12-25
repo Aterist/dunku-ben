@@ -11,11 +11,12 @@ function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)|
  const node=()=>({connect:n=>n,disconnect(){},start(t){if(t!==undefined&&!(t>=0))throw new Error('bad start')},stop(){},frequency:P(),gain:P(),Q:P(),playbackRate:P(),threshold:P(),knee:P(),ratio:P(),attack:P(),release:P(),delayTime:P(),pan:P(),curve:null,type:''});
  w.__now=0;w.__src=0;
  w.AudioContext=class{constructor(){this.sampleRate=8000;this.destination={}}get currentTime(){return w.__now}resume(){}createOscillator(){w.__src++;return node()}createGain(){return node()}createBiquadFilter(){return node()}createBufferSource(){w.__src++;return node()}createDynamicsCompressor(){return node()}createDelay(){return node()}createWaveShaper(){return node()}createStereoPanner(){return node()}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}}}
-// eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz
-function open(hash,lang,aud,{eski,kapali}={}){
+// eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz. zarSay: oynanış zarının kaç kez atıldığını __zar'da sayar
+function open(hash,lang,aud,{eski,kapali,zarSay}={}){
  const errors=[];
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:'https://example.test/game/'+(hash?'#'+hash:''),
-  beforeParse(w){if(eski)for(const k of kapali?['localStorage']:['localStorage','sessionStorage'])for(let i=0;i<eski[k].length;i++)w[k].setItem(eski[k].key(i),eski[k].getItem(eski[k].key(i)));
+  beforeParse(w){if(zarSay){const z=w.Math.random;w.__zar=0;w.Math.random=()=>{w.__zar++;return z()}}
+   if(eski)for(const k of kapali?['localStorage']:['localStorage','sessionStorage'])for(let i=0;i<eski[k].length;i++)w[k].setItem(eski[k].key(i),eski[k].getItem(eski[k].key(i)));
    if(kapali)Object.defineProperty(w,'sessionStorage',{get(){throw new Error('kapalı')}});
    w.TextEncoder=util.TextEncoder;w.TextDecoder=util.TextDecoder;
    if(!w.crypto||!w.crypto.getRandomValues)w.crypto={getRandomValues:a=>nodeCrypto.randomFillSync(a)};
@@ -406,5 +407,22 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const k=w=>w.document.getElementById('eQ').dataset.kim;ok(k(F)==='dost'&&k(Q)==='yab','söz konuşanın renginde: '+k(F)+', '+k(Q))}
   F.document.getElementById('toMenu').click();ok(!TRCH.test(txt(F,'loreD')),'hikâye İngilizcede çevrili');
   ok(Q.errors.length===0&&F.errors.length===0&&!t.AUD.err&&!f.AUD.err,'hikâyede sayfa hatası yok '+Q.errors.concat(F.errors).join(';'))}
+ console.log('Ansiklopedi');
+ {const A2=open(null,'tr-TR',false,{zarSay:true}),t=A2.__t,d=A2.document,$=i=>d.getElementById(i),sekme=n=>$('ansT').children[n].click(),kartlar=()=>[...$('ansL').querySelectorAll('.ak')],kapali=()=>!!d.querySelector('[data-ek="ansiklopedi"]').hidden,ac=()=>d.querySelector('[data-ac="ansiklopedi"]').click(),anahtar=()=>kartlar().map(k=>k.querySelector('canvas').dataset.k);
+  ok(kapali(),'açılışta kapalı');ac();ok(!kapali()&&d.querySelector('.ana').hidden&&A2.history.state?.ek==='ansiklopedi','menüdeki düğme açar, tarayıcı geçmişine bir adım ekler');
+  const beklenen=[[...Object.keys(t.FOE),'rakip'],Object.keys(t.WEP),Object.keys(t.UP),[...Object.keys(t.ARENA),'damla','can','halka','kirmizi']],zar=A2.__zar;
+  ok(beklenen.every((b,n)=>{sekme(n);return anahtar().join()===b.join()}),'her yaratığın, silahın, gücün ve arenanın bir kartı var');
+  const eksik=[...beklenen.flat(),...Object.keys(t.SAHNE)].filter(k=>{if(!t.SAHNE[k]||!beklenen.flat().includes(k))return true;try{t.resim(d.createElement('canvas'),k);return false}catch(e){return k+': '+e.message}});
+  ok(!eksik.length,'her kartın resmi hatasız çiziliyor '+eksik.join());ok(Object.keys(t.FOE).every(k=>t.ANS[k]),'her yaratığın açıklaması var');
+  ok(A2.__zar===zar,'resimler oynanışın zarını atmaz');
+  const boş=[],turkce=[];const geriBas=async()=>{$('geriB').click();for(let i=0;i<100&&A2.history.state?.ek;i++)await wait(10);await wait(10)};await geriBas();ok(kapali()&&!d.querySelector('.ana').hidden&&!A2.history.state?.ek&&!$('ansL').children.length,'"Geri" düğmesi kapatır ve geçmişi toplar');
+  for(const dil of ['tr','en']){if(dil==='en')$('langB').click();ac();for(let n=0;n<4;n++){sekme(n);for(const k of kartlar()){const y=k.querySelector('b').textContent,m=k.textContent;if(!y||m.length<y.length+15||/undefined|NaN|\{\d\}/.test(m))boş.push(y);if(dil==='en'&&TRCH.test(m))turkce.push(m)}if(dil==='en'&&TRCH.test(d.querySelector('[data-ek="ansiklopedi"]').textContent+$('ekT').textContent))turkce.push(n+'. sekme')}await geriBas()}
+  ok(!boş.length,'her kartta ad ve açıklama var '+boş.join());ok(!turkce.length,'İngilizcede Türkçe metin kalmıyor '+turkce.join(' | '));
+  sekme(1);ok(/Weak|Loses/.test($('ansL').textContent),'silah kartı kime yenildiğini yazar');const pop=f=>new Promise(r=>{A2.addEventListener('popstate',()=>setTimeout(r),{once:true});f()});
+  $('geriB').click();await wait(0);ac();for(let i=0;i<100&&!A2.history.state?.ek;i++)await wait(10);ok(!kapali(),'kapatıp hemen açınca açık kalır');
+  await pop(()=>A2.history.back());ok(kapali(),'tarayıcının geri tuşu kapatır');
+  await pop(()=>A2.history.forward());ok(!kapali(),'ileri tuşu yeniden açar');await geriBas();ac();await pop(()=>A2.history.back());ok(kapali(),'ileri gidip açınca da geri tuşu kapatır');
+  ac();t.start('civi');for(let i=0;i<120;i++)t.step(1/60);t.draw();const g=t.G,yer=g.p.x;t.resim(d.createElement('canvas'),'dalga');ok(t.G===g&&g.p.x===yer,'resim çizmek süren oyunun durumuna dokunmaz');t.draw();
+  $('pauseB').click();$('quit').click();await wait(400);$('toMenu').click();ok(kapali(),'menüye dönünce kapalı');ok(!A2.errors.length,'ansiklopedide sayfa hatası yok '+A2.errors.join(';'))}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();

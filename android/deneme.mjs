@@ -83,8 +83,8 @@ try {
   await wait(1000); cek('1-menu');
 
   console.log('Oynama ve geri düğmesi');
-  for (const [i, k] of ['duello', 'sira', 'yuz', 'hikaye', 'gecmis', 'nasil', 'ayar'].entries()) {
-    await dokun(`[data-ac=${k}]`); const acti = await js(`!document.querySelector('.ek[data-ek=${k}]').hidden&&document.querySelector('.ana').hidden`); if (i % 2 === 0) cek('1' + 'abcdefg'[i] + '-' + k);
+  for (const [i, k] of ['duello', 'sira', 'yuz', 'hikaye', 'ansiklopedi', 'gecmis', 'nasil', 'ayar'].entries()) {
+    await dokun(`[data-ac=${k}]`); const acti = await js(`!document.querySelector('.ek[data-ek=${k}]').hidden&&document.querySelector('.ana').hidden`); if (i % 2 === 0) cek('1' + 'abcdefgi'[i] + '-' + k);
     geri(); ok(acti && await bekle(() => js('!document.querySelector(".ana").hidden'), 5) && onde().includes(PAKET), `${k} tuşu ekranını açtı, geri düğmesi ana ekrana döndü`); await wait(500);
   }
   await dokun('#oynaB'); cek('1h-silah'); await dokun('#weps button');
