@@ -35,6 +35,7 @@ function kurtaran(G) {
   for (let k = 0; k < YON; k++) for (const dur of [ADIMLIK / HIZ, 9]) yol.push({ vx: Math.cos((k * 2 * Math.PI) / YON) * HIZ, vy: Math.sin((k * 2 * Math.PI) / YON) * HIZ, x: p.x, y: p.y, dur, ok: true });
   const F = G.F.filter((f) => f.life > 0).map((f) => ({ x: f.x, y: f.y, vx: f.vx, vy: f.vy, life: f.life, b: f.b, r: f.r }));
   const H = G.fr.filter((h) => !h.hit).map((h) => ({ x: h.x, y: h.y, r: h.r, g: h.g, gap: h.gap || 0.62, max: h.max || 430 }));
+  // 'kis' alanı can götürmez, yalnızca yavaşlatır; bu yüzden kaçılacak tehlike sayılmaz
   const Z = G.zone.filter((z) => z.k !== 'kis').map((z) => ({ x: z.x, y: z.y, r: z.r, k: z.k, t: z.t, live: z.t > 0 ? (z.k === 'yildirim' ? 0.15 : z.k === 'bomba' ? 0.1 : z.life || 3.5) : z.live }));
   for (let i = 1; i <= n; i++) {
     for (const f of F) {

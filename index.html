@@ -1288,12 +1288,12 @@ const offer=()=>{const own=Object.keys(G.b),es=eksikEs(),a=Object.keys(UP).filte
 const AUTO={wep:{civi:['cok','sekme'],sacma:['cok','patlama'],testere:['cok','zincir'],dalga:['cok','zehir'],mayin:['cok','patlama']},
  all:['zincir','zehir','salgin','patlama','cok','kalkan','buz','cam','ikiz','girdap','suru','sekme','diken','hirs','kirilma','kumar','ayna','iz','vampir','sabit'],own:1.5};
 function best(o){const q=[...new Set([...(AUTO.wep[G.w]||[]),...AUTO.all])],pt=k=>{const i=q.indexOf(k);return(i<0?q.length/2:i)-(lv(k)?AUTO.own:0)},t=o.filter(k=>!dup(k));return(t.length?t:o).reduce((a,k)=>pt(k)<pt(a)?k:a)}
-function autoTake(){const k=best(G.offer);if(!G.got)G.gotL=[];if(k==='can')G.got=L('Nefes al');else{G.gotL=[...G.gotL,UP[k].n+' '+(lv(k)+1)].slice(-3);G.got=L('{0} alındı',G.gotL.join(', '))}G.gotT=G.t+2.5;tip('oto');take(k)}
+function autoTake(){const k=best(G.offer);if(!G.got)G.gotL=[];if(k==='can')G.got=L('Nefes al');else{G.gotL=[...G.gotL,UP[k].n+' '+(lv(k)+1)].slice(-3);G.got=L('{0} alındı',G.gotL.join(', '))}G.gotT=G.t+2.5;tip('oto');take(k,1)}
 function setAuto(v){S.auto=v;save();autoUI();if(!v&&G){if(G.tq)G.tq=G.tq.filter(q=>q!=='oto');if(G.tk==='oto')G.tt=0}if(v&&mode==='level')autoTake()}
 const autoUI=()=>{for(const e of document.querySelectorAll('[data-auto]'))e.checked=!!S.auto};
 for(const e of document.querySelectorAll('[data-auto]'))e.onchange=()=>{if(mode==='level'&&performance.now()-G.lvAt<=250)autoUI();else setAuto(e.checked)}; // ekran açılır açılmaz gelen dokunuş sayılmaz
-function take(k){if(k==='can')doldur('nefes',30);else{G.b[k]=lv(k)+1;if(k==='vampir'){G.p.max-=10;G.p.hp=Math.min(G.p.hp,G.p.max)}}chips();$('level').hidden=true;mode='play';if(G.b[k]===3)for(const q of birlesen(G.b))if(BIR[q].es.includes(k)){bulundu(q);snd(330,.35,'triangle',.06,990);G.parts.push({x:G.p.x,y:G.p.y,ring:120,t:.4,vx:0,vy:0,c:'#ffe066'})}}
-// Birleşim açıldı: ilk kez kurulduysa kaydedilir; gizliyse adı ve ne yaptığı yazılır, artık her ekranda görünür
+function take(k,oto){if(k==='can')doldur('nefes',30);else{G.b[k]=lv(k)+1;if(k==='vampir'){G.p.max-=10;G.p.hp=Math.min(G.p.hp,G.p.max)}}chips();$('level').hidden=true;mode='play';if(G.b[k]===3)for(const q of birlesen(G.b))if(BIR[q].es.includes(k)&&!(oto&&gizli(q))){bulundu(q);chips();snd(330,.35,'triangle',.06,990);G.parts.push({x:G.p.x,y:G.p.y,ring:120,t:.4,vx:0,vy:0,c:'#ffe066'})}}
+// Birleşim açıldı (gizli olanı otomatik seçim kurduysa çalışır ama ele verilmez, oyuncu kendi seçince bulunur): ilk kez kurulduysa kaydedilir; gizliyse adı ve ne yaptığı yazılır, artık her ekranda görünür
 function bulundu(q){const g=gizli(q);if(!S.bul?.includes(q)){S.bul=[...(S.bul||[]),q];save()}
  if(g){G.tip=L('Gizli bir birleşim buldun: {0}! {1}',L(BIR[q].n),L(BIR[q].d));G.tk='bul';G.tt=5.5}else banner(L('{0} açıldı',L(BIR[q].n)))}
 // Seviye kartında birleşim satırı (gizliyse yazılmaz): alınca açılacaksa ne yaptığı, değilse eşi
@@ -1310,7 +1310,7 @@ function levelUp(){
 }
 $('picks').onclick=e=>{const b=e.target.closest('button');if(b&&performance.now()-G.lvAt>250)take(b.dataset.k)};
 $('reroll').onclick=()=>{if(G.rer>0){G.rer--;levelUp()}};
-const chips=()=>{$('chips').innerHTML=(G.got?`<span class="got">${G.got}</span>`:'')+[WEP[G.w].n,...Object.keys(G.b).map(k=>UP[k].n+' '+G.b[k])].map(s=>`<span>${s}</span>`).join('')+birlesen(G.b).map(k=>`<span class="bir">${L(BIR[k].n)}</span>`).join('')};
+const chips=()=>{$('chips').innerHTML=(G.got?`<span class="got">${G.got}</span>`:'')+[WEP[G.w].n,...Object.keys(G.b).map(k=>UP[k].n+' '+G.b[k])].map(s=>`<span>${s}</span>`).join('')+birlesen(G.b).filter(k=>!gizli(k)).map(k=>`<span class="bir">${L(BIR[k].n)}</span>`).join('')};
 
 // ---------- İstatistik paneli: her run küçülmüş başlar, düğmesine basınca büyür ----------
 const YAZI={beyaz:'Beyaz',sari:'Sarı',kont:'Yüksek kontrast'},DIGER={cevre:'Çevre',ustun:'Silah üstünlüğü',damla:'Can damlası',nefes:'Nefes al',yara:'Rakibi yaralamak',final:'Final öncesi',diger:'Diğer'};
@@ -1444,7 +1444,7 @@ $('langB').onclick=()=>{S.lang=LANG==='en'?'tr':'en';save();setLang(S.lang);menu
 $('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];S.dene=deneme0();delete S.tips.goz;save();menu();$('resetB').textContent=L('Rakip sıfırlandı')};
 $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'öldü')} ${fmt(x.t)} | ${WEP[x.w].n} | ${names(x.b)} | ${x.vs?L('düello: {0}',x.vs):L('rakip nesil {0}',x.gen)}${x.k?L(' | öldüren: {0}',L(x.k)):''}`).join('\n');
  copy(s,$('copyB'),L('Kopyalandı'))};
-const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=[WEP[G.w].n,names(G.b),...birlesen(G.b).map(k=>L(BIR[k].n))].join(' · ');$('pI').innerHTML=istYaz();$('pO').innerHTML=istYaz([0,0,0]);autoUI();pAyar(false);$('pause').hidden=false;$('pAna').scrollTop=0}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
+const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=[WEP[G.w].n,names(G.b),...birlesen(G.b).filter(k=>!gizli(k)).map(k=>L(BIR[k].n))].join(' · ');$('pI').innerHTML=istYaz();$('pO').innerHTML=istYaz([0,0,0]);autoUI();pAyar(false);$('pause').hidden=false;$('pAna').scrollTop=0}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
 // Duraklatmanın ayarları run'ı bozmadan aynı pencerede açılır. Run'ı bitiren iki tuş ikinci dokunuş ister; hemen ardından gelen dokunuş sayılmaz. Ana menüye dönerken yenilgi sesi çalmaz (G.sus): menü müziğinin üstüne binerdi
 const BITIR={pMenu:'Ana menü',quit:"Run'ı bırak"};let bitK='',bitS=0;const bitSor=k=>{bitK=k;bitS=performance.now();for(const i in BITIR){$(i).textContent=L(i===k?'Emin misin? Run biter':BITIR[i]);$(i).classList.toggle('emin',i===k)}};
 const pAyar=v=>{$('pAyar').hidden=!v;$('pAna').hidden=v;bitSor('')},birak=()=>{G.quit=true;G.killer='bırakıldı';$('pause').hidden=true;finish(false)};

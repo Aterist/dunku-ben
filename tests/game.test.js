@@ -555,6 +555,10 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   let c=goster({[e1]:1});ok(c&&!sizan($('level').textContent).length&&!c.querySelector('.bir'),dil+': seviye kartı eşini yazmaz');t.take('can');
   c=goster({[e1]:3,[e2]:2});ok(c&&!sizan($('level').textContent).length&&!c.querySelector('.bir'),dil+': açılmadan hemen önce de yazmaz');
   ok(!t.S.bul.length&&t.gizli(k),dil+': kurulmadan açılmaz');
+  // Otomatik seçim kurarsa: güç çalışır ama hiçbir yazı ele vermez
+  t.take('can');t.S.auto=true;G.b={[e1]:3,[e2]:2};G.tip='';G.xp=G.need;for(const q of t.UK.filter(q=>q!==e1&&q!==e2).slice(0,4))G.b[q]=3;for(let i=0;i<60&&G.b[e2]<3;i++){G.xp=G.need;t.step(1/60)}t.draw();ok(G.b[e2]===3&&t.bir(k)&&t.gizli(k)&&!sizan(txt(Q,'tip')+txt(Q,'chips')+G.ban).length,dil+': otomatik seçim kurarsa çalışır, ele verilmez '+sizan(txt(Q,'tip')+txt(Q,'chips')+G.ban));
+  $('pauseB').click();ok(!sizan($('pOwn').textContent).length,dil+': o sırada duraklatma ekranında da yazmaz');birakIki(Q);await wait(400);$('toMenu').click();t.setAuto(false);
+  t.start('civi');t.G.b={[e1]:3,[e2]:2};
   // Kurulunca: haberi, güç listesi, kayıt, bütün ekranlar
   t.take(e2);t.step(1/60);t.draw();ok(sizan(txt(Q,'tip')).length>=2&&/Gizli|secret/.test(txt(Q,'tip'))&&(!EN||!TRCH.test(txt(Q,'tip'))),dil+': kurunca adı ve ne yaptığı yazılır');
   ok(sizan(txt(Q,'chips')).length===1&&JSON.parse(Q.localStorage.getItem('dunkuben1')).bul.includes(k)&&!t.gizli(k),dil+': güç listesine girer, hemen kaydedilir');
