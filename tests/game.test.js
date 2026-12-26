@@ -399,7 +399,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   for(const [yara,bek] of [[0,0],[.9,1]]){kur({yara});t.G.t=299.99;t.step(1/60);t.step(1/60);const f=!!t.G.boss;t.G.p.hp=5;t.G.yara=yara?0:5;t.step(1/60);ok(f&&t.G.kol===bek,'finalde destek değişmez: '+(yara?'sürüde zorlanana kalır':'iyi gelene sonradan eklenmez'))}
   // Düello finali: başkasının build'ine karşı destek sıfırlanır (sıralama ve skor adil kalsın), kendi build'inle düelloda kalır
   for(const [own,bek] of [[false,0],[true,1]]){t.D={w:'civi',b:{},gen:1,hp:2400,name:'Ali',id:'',to:'',code:'',own};kur({yara:.9});const once=t.G.kol;t.G.t=t.G.run-.01;t.step(1/60);t.step(1/60);const f=!!t.G.boss;
-   const e={x:0,y:0,r:10,hp:1e6,max:1e6,boss:true};t.G.raw=0;t.hit(e,100,'silah',false);const kat=(1e6-e.hp)/t.G.raw*1; // rakibe giden hasarın desteksiz ölçüye oranı
+   const e={x:0,y:0,r:10,hp:1e6,max:1e6,boss:true};t.G.raw=0;t.hit(e,100,'silah',false);const kat=(1e6-e.hp)/t.G.raw; // rakibe giden hasarın desteksiz ölçüye oranı
    ok(t.G.duel&&once===1&&f&&t.G.kol===bek,own?'kendi build\'inle düello finalinde destek kalır':'başkasının build\'ine karşı düello finali desteksiz');son[own]=kat}
   t.D=null;ok(yakin(son[true]/son[false],1+K.hasar),'düello finalinde destek hasarı da gider ('+(son[true]/son[false]).toFixed(2)+')');
   // Etkisi: daha çok hasar ve can damlası; sonraki rakibin canını belirleyen ölçü desteksiz kalır
