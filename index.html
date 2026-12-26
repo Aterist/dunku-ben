@@ -1715,7 +1715,7 @@ function warn(){const two=(c,w,fn)=>{x.lineJoin=x.lineCap='round';x.beginPath();
   else if(q.k==='bomba'&&q.t>0){shrink(q,q.r,q.t/1.1,'#ff6552');two('#ff6552',3,()=>{for(const [a,b] of [[1,1],[1,-1]]){x.moveTo(q.x-6*a,q.y-6*b);x.lineTo(q.x+6*a,q.y+6*b)}})}
   else if(q.k==='mayin'&&(q.t>0||q.live>0)){x.globalAlpha=q.t>0?.55:1;two('#ff6552',3,()=>{for(let i=0;i<8;i++){const a=i*TAU/8;x.moveTo(q.x+Math.cos(a)*q.r,q.y+Math.sin(a)*q.r);x.lineTo(q.x+Math.cos(a)*(q.r-9),q.y+Math.sin(a)*(q.r-9));x.moveTo(q.x+Math.cos(a+.1)*q.r,q.y+Math.sin(a+.1)*q.r);x.arc(q.x,q.y,q.r,a+.1,a+TAU/8-.1)}});x.globalAlpha=1}
   else if(q.k==='zehir')two('#ff6552',2.5,()=>{for(const [a,b,c] of [[-13,6,6],[9,-10,8],[14,13,4]]){x.moveTo(q.x+a+c,q.y+b);x.arc(q.x+a,q.y+b,c,0,TAU)}});
-  else if(q.k==='ates'){x.globalAlpha=q.t>0?.55:1;alevOb('rakip',q,q.r,q.t>0?.55:Math.min(1.15,.5+q.live*1.6));x.globalAlpha=1}}
+  else if(q.k==='ates')alevOb('rakip',q,q.r,Math.min(1,.45+q.live*1.4))}
  const b=G.boss;if(b&&!b.dead&&b.im<FIN.hazir)for(const k of [0,.5])shrink(b,b.r+14,b.im/FIN.hazir+k,'#ff6552'); // imza hamlesi geliyor: çember rakibin üstüne kapanınca çıkar
  for(const e of G.E)if(e.k==='fitil'&&e.fu>0&&!e.dead)shrink(e,72,e.fu/.75,'#ff6552')}
 // Girdabın içinde dönerek yanan alevler
@@ -1737,12 +1737,14 @@ function gece(kam,z,sx,sy,vis){const p=G.p,o=GECE.kucuk,w=Math.max(1,Math.ceil(v
  x.fillStyle='#ff6552';x.beginPath();for(const e of G.E)if(!e.boss&&vis(e)&&dist(e,p)>L0*.72){const g=e.r*.34,q=Math.max(1.8,e.r*.17);for(const s of [-1,1]){x.moveTo(e.x+s*g+q,e.y-2);x.arc(e.x+s*g,e.y-2,q,0,TAU)}}x.fill()}
 // Can azalınca ekranın kenarları kızarır: esik altında başlar, can düştükçe koyulaşır ve kalp gibi atar. Ortası hep açık kalır.
 // Tehlike işaretleri, rakip ve mermiler bunun üstüne çizilir; renk kırmızı mermilerden koyudur. Hareketi azalt açıksa atmaz, sabit durur.
-const KAN={esik:.35,az:.45,cok:.95,en:.2};let kanA=0;
+const KAN={esik:.35,az:.45,cok:.95,en:.2};let kanA=0,kanF=0,kanT=0,kanB='';
 const kanGuc=()=>{const u=G.p.hp/G.p.max;return G.over||!(u<KAN.esik)?0:KAN.az+(KAN.cok-KAN.az)*clamp((KAN.esik-u)/(KAN.esik-.08),0,1)};
-function kanKenar(){const h=kanGuc();kanA+=(h-kanA)*.12;if(kanA<.02)return;const w=Math.ceil(vw/8),b=Math.ceil(vh/8),d=Math.min(w,b)*KAN.en;
- const im=hazir('kan'+w+'x'+b,w,b,c=>{const n=26,cev=2*(w+b);for(let i=0;i<n;i++){let t=i/n*cev,a,e;if(t<w){a=t;e=0}else if((t-=w)<b){a=w;e=t}else if((t-=b)<w){a=w-t;e=b}else{a=0;e=b-(t-w)}
+// Atışın hızı cana bağlı olduğu için fazı biriktirilir: G.t ile çarpılsaydı can akarken kenar titrerdi
+function kanKenar(){const h=kanGuc();kanA+=(h-kanA)*.12;kanF+=(4+3*h)*clamp(G.t-kanT,0,.05);kanT=G.t;if(kanA<.02)return;const w=Math.ceil(vw/8),b=Math.ceil(vh/8),d=Math.min(w,b)*KAN.en;
+ if(kanB!==w+'x'+b){kanB=w+'x'+b;delete SPR.kan}
+ const im=hazir('kan',w,b,c=>{const n=26,cev=2*(w+b);for(let i=0;i<n;i++){let t=i/n*cev,a,e;if(t<w){a=t;e=0}else if((t-=w)<b){a=w;e=t}else if((t-=b)<w){a=w-t;e=b}else{a=0;e=b-(t-w)}
   const q=d*(1.05+hs(i,4)*.75),g=c.createRadialGradient(a,e,0,a,e,q);g.addColorStop(0,'rgba(205,14,38,.56)');g.addColorStop(.4,'rgba(205,14,38,.24)');g.addColorStop(1,'rgba(205,14,38,0)');c.fillStyle=g;c.fillRect(a-q,e-q,q*2,q*2)}});
- x.save();x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=Math.min(1,kanA*(calm?.85:.8+.2*Math.sin(G.t*(4+3*h))));x.drawImage(im,0,0,vw,vh);x.restore()}
+ x.save();x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=Math.min(1,kanA*(calm?.85:.8+.2*Math.sin(kanF)));x.drawImage(im,0,0,vw,vh);x.restore()}
 // Sahneyi x'e çizer. Ansiklopedi resimleri de aynı işlevi kendi küçük tuvalinde kullanır: G.z yakınlık, G.kam bakılan nokta.
 function sahne(){
  const p=G.p,kam=G.kam||p,z=G.z||clamp(Math.min(vw,vh)/560,.66,1.5);x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=INK;x.fillRect(0,0,vw,vh);
