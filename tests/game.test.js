@@ -14,8 +14,9 @@ function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)|
  w.__now=0;w.__src=0;
  w.AudioContext=class{constructor(){this.sampleRate=8000;this.destination={}}get currentTime(){return w.__now}resume(){}createOscillator(){w.__src++;return node()}createGain(){return node()}createBiquadFilter(){return node()}createBufferSource(){w.__src++;return node()}createDynamicsCompressor(){return node()}createDelay(){return node()}createWaveShaper(){return node()}createStereoPanner(){return node()}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}}}
 // zarSay ile açılan sekmede __zarAt verilirse zar oradan gelir (aynı run'ı iki kez oynatmak için).
+// kayit: verilirse tuvale basılan her resmi ve değişen her ayarı ona bildirir
 // eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz. zarSay: oynanış zarının kaç kez atıldığını __zar'da sayar
-function open(hash,lang,aud,{eski,kapali,zarSay}={}){
+function open(hash,lang,aud,{eski,kapali,zarSay,kayit}={}){
  const errors=[];
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:'https://example.test/game/'+(hash?'#'+hash:''),
   beforeParse(w){if(zarSay){const z=w.Math.random;w.__zar=0;w.Math.random=()=>{w.__zar++;return w.__zarAt?w.__zarAt():z()}}
@@ -26,7 +27,7 @@ function open(hash,lang,aud,{eski,kapali,zarSay}={}){
    Object.defineProperty(w.navigator,'language',{value:lang||'en-US'});
    const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});
    // Gerçek tarayıcı gibi: eksi yarıçap hata verir (Dalga'yı donduran hata buydu)
-   const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):noop[k],set:()=>true});
+   const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):kayit&&k==='drawImage'?(...a)=>kayit(k,a):noop[k],set:(t,k,v)=>{if(kayit)kayit(k,v);return true}});
    w.HTMLCanvasElement.prototype.getContext=()=>cizer;w.matchMedia=()=>({matches:false});
    if(aud)fakeAudio(w);w.addEventListener('error',e=>errors.push(e.message))},virtualConsole:new (require('jsdom').VirtualConsole)()});
  dom.window.errors=errors;return dom.window}
@@ -808,5 +809,24 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const G=kur('meydan',{},{ayna:3},true),b=G.boss;b.x=G.p.x+300;b.y=G.p.y;let c=0;adim(G,4,()=>{b.cd=b.sx=1e9;G.F=[];});c=G.F.length;t.hit(b,10,'silah',false);let v=0;adim(G,.3,()=>{b.cd=b.sx=1e9;v=Math.max(v,G.F.length)});ok(c===0&&v===1,'rakibin Aynası vurulunca tek mermiyle karşılık verir')}
   ok(![P,E1,E2,E3].some(w=>w.errors.length),'nesil içeriğinde sayfa hatası yok '+[P,E1,E2,E3].map(w=>w.errors.join()).join(';'));
   const Q=open(null,'en-US'),q=Q.__t;q.S.yeni=Object.keys(A);const y=q.yeniYaz();ok(y.startsWith('Newly opened: ')&&!TRCH.test(y)&&!/arenası|gücü/.test(y),'duyuru İngilizce de var ('+y+')')}
+ console.log('Alev ve az can uyarısı');
+ {const w=open(null,'tr-TR'),t=w.__t;t.start('civi');const G=t.G;
+  // Kaydeden tuval: sahnenin hangi resmi nereye bastığını tutar
+  const bas=s=>{const is=[],c=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>is.push(a):k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});t.SAHNE.deneme=s;t.resim({width:232,height:232,getContext:()=>c},'deneme');delete t.SAHNE.deneme;return is};
+  const kare=k=>Array.from({length:t.KARE},(_,f)=>t.alevler(k,f)),sen=kare('sen'),rak=kare('rakip'),say=(is,d)=>is.filter(a=>d.includes(a[0])).length,o=[{x:750,y:750}];
+  ok(new Set([...sen,...rak]).size===2*t.KARE&&sen[0]===t.alevler('sen',0),'alev kareleri bir kez çizilip saklanır');
+  let is=bas(()=>({fire:[{x:750,y:750,r:20,t:1}]}));ok(say(is,sen)>=2&&!say(is,rak),'senin ateş izin alev resimleriyle çizilir ('+say(is,sen)+')');
+  is=bas(()=>({zone:[{x:750,y:750,r:20,t:0,live:1,k:'ates'}]}));const canli=is.filter(a=>rak.includes(a[0]));ok(canli.length>=2&&!say(is,sen),'rakibin ateşi kendi alevleriyle çizilir, seninkiyle karışmaz');
+  is=bas(()=>({zone:[{x:750,y:750,r:20,t:.8,k:'ates'}]}));const uy=is.filter(a=>rak.includes(a[0]));ok(uy.length===canli.length&&uy.every((a,i)=>a.slice(1).every(Number.isFinite)&&a[4]>0&&a[4]<canli[i][4]),'rakibin henüz yanmayan ateş işareti daha küçük alevle görünür');
+  is=bas(()=>({fire:[{x:750,y:750,r:20,t:.05}]}));const son=is.filter(a=>sen.includes(a[0]));is=bas(()=>({fire:[{x:750,y:750,r:20,t:.9}]}));ok(son[0][4]<is.filter(a=>sen.includes(a[0]))[0][4]*.6,'sönen alev küçülür');
+  const guc=h=>{G.p.hp=G.p.max*h;return t.kanGuc()};ok(guc(1)===0&&guc(t.KAN.esik)===0,'can yeterken ekran kenarı kızarmaz');ok(guc(.3)>0&&guc(.1)>guc(.2)&&guc(.2)>guc(.3)&&guc(.01)<=1,'can azaldıkça kızarıklık artar');
+  G.over=true;ok(guc(.1)===0,'run bitince kızarıklık kalkar');G.over=false;
+  // Can her karede azalırken (rakibin zehri) kenar titremez: kalp gibi yavaş atar
+  const al=[];let ga=1;
+  const f=open(null,'tr-TR',false,{kayit:(k,v)=>{if(k==='globalAlpha')ga=v;else if(k==='drawImage'&&v[1]===0&&v[2]===0&&v[3]===f.innerWidth&&v[4]===f.innerHeight)al.push(ga)}});
+  f.__t.start('civi');const F=f.__t.G;F.t=340;for(let i=0;i<180;i++){F.t+=1/60;F.p.hp=F.p.max*(.3-i*.001);f.__t.draw()}
+  const tepe=al.filter((v,i)=>i&&i<al.length-1&&v>al[i-1]&&v>=al[i+1]).length;ok(al.length>150&&tepe>0&&tepe<=4,'can akarken kırmızı kenar titremez (3 saniyede '+tepe+' atış)');
+  f.__t.start('civi');al.length=0;for(let i=0;i<60;i++)f.__t.draw();ok(!al.length,'kırmızı kenar yeni run'+"'a taşınmaz");
+  guc(.1);for(let i=0;i<30;i++)t.draw();ok(!w.errors.length&&!f.errors.length,'az canla çizim hatasız '+w.errors.concat(f.errors).join())}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
