@@ -22,7 +22,7 @@ const MESAFE_IYI = {
 const KACIS = { civi: 150, sacma: 105, testere: 62, dalga: 95, mayin: 120 };
 // İyi botun yükseltme önceliği: önce silaha özel ikisi, sonra genel sıra (botu yazanın tahmini; ölçüm değil)
 const ONCELIK_SILAH = { civi: ['cok', 'sekme'], sacma: ['cok', 'patlama'], testere: ['cok', 'zincir'], dalga: ['cok', 'zehir'], mayin: ['cok', 'patlama'] };
-const ONCELIK_GENEL = ['cok', 'zincir', 'zehir', 'salgin', 'patlama', 'ikiz', 'kalkan', 'girdap', 'sekme', 'buz', 'kirilma', 'hirs', 'kumar', 'iz', 'cam', 'diken', 'vampir', 'sabit'];
+const ONCELIK_GENEL = ['cok', 'zincir', 'zehir', 'salgin', 'patlama', 'ikiz', 'kalkan', 'girdap', 'suru', 'sekme', 'buz', 'kirilma', 'hirs', 'kumar', 'ayna', 'iz', 'cam', 'diken', 'vampir', 'sabit'];
 const oncelik = (w) => [...new Set([...(ONCELIK_SILAH[w] || []), ...ONCELIK_GENEL])];
 const mesafeOrta = (G) => MESAFE_ORTA[G.w] || VARSAYILAN.mesafe;
 const mesafeIyi = (G) => (MESAFE_IYI[G.w] || {})[G.rv.w] || mesafeOrta(G);

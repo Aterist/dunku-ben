@@ -1,6 +1,6 @@
 # Denge raporu
 
-Mod **kisa**, tohum **1**, **406** run, oyun özeti `0f5c5310ee33`.
+Mod **kisa**, tohum **1**, **444** run, oyun özeti `20641f48f690`.
 
 Karşılık döngüsü: Çivi > Dalga ve Mayın; Saçma > Testere ve Çivi; Testere > Çivi ve Dalga; Dalga > Saçma ve Mayın; Mayın > Testere ve Saçma.
 
@@ -149,6 +149,8 @@ Orta bot gibi yürüyen bot, oyunun ilk rakibine karşı, silahlar sırayla. Tab
 | Yükseltme | Öncelik verince kazanma | Tabandan fark (puan) | Ort. düzey | Matriste alanlar | Matriste almayanlar |
 |---|---|---|---|---|---|
 | Diken | %100 (%51-100) | +50 | 2.25 | %47 (59) | %52 (191) |
+| Gölge Sürüsü | %100 (%51-100) | +50 | 3 | - (0) | %51 (250) |
+| Ayna | %75 (%30-95) | +25 | 1.75 | - (0) | %51 (250) |
 | Çoğalma | %75 (%30-95) | +25 | 3 | %61 (139) | %38 (111) |
 | Patlama | %75 (%30-95) | +25 | 2.25 | %64 (109) | %40 (141) |
 | Siper | %75 (%30-95) | +25 | 3 | %30 (56) | %57 (194) |
@@ -189,6 +191,8 @@ Silah matrisindeki (iki kademe birlikte) kaybedilen run'lar: nerede, kaçıncı 
 | Sütunlar | %0 (%0-43), ulaşma %0 | %40 (%12-77), ulaşma %80 | %100 (%57-100), ulaşma %100 |
 | Bataklık | %20 (%4-62), ulaşma %40 | %20 (%4-62), ulaşma %60 | %100 (%57-100), ulaşma %100 |
 | Fırtına | %60 (%23-88), ulaşma %60 | %80 (%38-96), ulaşma %100 | %100 (%57-100), ulaşma %100 |
+| Gece | %20 (%4-62), ulaşma %20 | %80 (%38-96), ulaşma %100 | %80 (%38-96), ulaşma %100 |
+| Geçitler | %20 (%4-62), ulaşma %20 | %40 (%12-77), ulaşma %60 | %80 (%38-96), ulaşma %100 |
 
 ## 6. Nesil
 

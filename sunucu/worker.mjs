@@ -16,11 +16,11 @@ const AG_KATIL = 30;         // bir ağdan günlük yeni kayıt
 const GOVDE = 1000;          // istek gövdesi, karakter
 
 // ---------- Build denetimi: sayılar index.html ile aynı kalmalı (tests/sunucu.test.js karşılaştırır) ----------
-const SILAH = 5, YUKSELTME = 18, EN_COK = 6;
+const SILAH = 5, YUKSELTME = 20, EN_COK = 6;
 const GEREK = [[1, 0], [3, 2]]; // salgın zehirsiz, kırılma buzsuz alınamaz
 const ILK_CAN = 2400, ARTIS = 1.35, CAN = [1500, 20000];
 function buildUygun(kod) {
-  const m = /^d-(\d)([0-3]{12}(?:[0-3]{6})?)-(\d{1,3})-([0-9a-z]{2,5})$/.exec(kod);
+  const m = /^d-(\d)([0-3]{12}(?:[0-3]{6}(?:[0-3]{2})?)?)-(\d{1,3})-([0-9a-z]{2,5})$/.exec(kod);
   if (!m || +m[1] >= SILAH) return false;
   const y = [...m[2].padEnd(YUKSELTME, '0')].map(Number), nesil = +m[3], can = parseInt(m[4], 36);
   if (nesil < 1 || y.filter(Boolean).length > EN_COK || GEREK.some(([a, b]) => y[a] && !y[b])) return false;

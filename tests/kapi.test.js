@@ -175,6 +175,21 @@ for (const w of P.oyun.WK) { // iki gölge birden, rakip vurdukça
   ok(n >= 30 && kapali <= n * 0.05, `Üçüz, ${ad[w]}: iki gölge ve rakip birlikteyken de kaçış var (kapalı ${kapali}/${n})`);
 }
 
+{ // Ayna: vurdukça gelen tek mermi, öbür atışlarla üst üste gelse de kaçışı kapatmaz; çıktığı an duran oyuncu yana çekilip kurtulur
+  for (const w of P.oyun.WK) {
+    let n = 0, kapali = 0, enAz = 9;
+    for (let s = 1; s <= 8; s++) {
+      const G = kur(w, { ayna: 3, cok: 2 }, s % 2 ? 750 : 40, s % 3 ? 750 : 40, s * 23), b = G.boss, eski = new Set(); let o = 9, son = -9;
+      for (let i = 0; i < 16 / ADIM; i++) {
+        G.spawn = 99; G.xp = 0; G.p.hp = G.p.max; G.over = false; b.hp = b.max; G.B = []; b.ay = 1; t.inp.x = Math.cos(i / 80 + s); t.inp.y = Math.sin(i / 80 + s); for (const q of [...G.F, ...G.zone, ...G.fr]) eski.add(q); t.step(ADIM);
+        if ((b.ayT ?? 0) > o + 0.5) { enAz = Math.min(enAz, G.t - son); son = G.t; if (Math.hypot(G.p.x - b.x, G.p.y - b.y) >= 110) { n++; if (kapatti(G, (q) => !eski.has(q))) kapali++; } } o = b.ayT ?? 0;
+      }
+    }
+    t.inp.x = t.inp.y = 0;
+    ok(n >= 25 && kapali <= n * 0.05 && enAz >= t.AYNA.r.ara[3] - 0.05, `Rakibin Aynası, ${ad[w]}: kaçış açık kalır, en sık ${enAz.toFixed(1)} sn'de bir (kapalı ${kapali}/${n})`);
+  }
+}
+
 console.log('Dövüş içinde, üst üste atışlarla');
 for (const w of P.oyun.WK) {
   const ilk = olc(P, 'ilk', w, 1, 40), ust = olc(P, 'enUst', w, 1, 40);
