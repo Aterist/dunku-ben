@@ -226,6 +226,11 @@
       "kural": "Gelişmiş rakip: karşılık kenarında güçlü taraf [Testere > Dalga]",
       "olcum": "uzun, tohum 1: iki ayrı ölçümde (oyun 955bbab6c883 ve 47d597f2b977) 16 run'da 0 ya da 1 galibiyet",
       "not": "İlk ölçümde bulundu; düzeltilene kadar PR'ı durdurmaz. Düzelince bu kayıt silinir."
+    },
+    {
+      "kural": "Gelişmiş rakip: rakip silahları arası fark",
+      "olcum": "kısa, tohum 1: 55 puan (silah başına 20 run); daha büyük ölçümde silah başına 80 run ile önceki oyunda 41, Mayın düzeltmesiyle 45 puan",
+      "not": "PR #60'ta bulundu, 26 Aralık 2026'da kullanıcı onayıyla yazıldı. Çivi taşıyan rakip zor, Saçma taşıyan kolay. Düzelince bu kayıt silinir."
     }
   ]
 }
