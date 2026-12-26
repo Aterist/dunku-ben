@@ -1122,7 +1122,8 @@ function step(dt){
  // sürü
  if(!G.boss&&G.t>=G.run){for(const e of G.E){e.dead=true;burst(e.x,e.y,INK,3)}G.F=[];
   const a=R()*TAU;G.boss={boss:1,k:'boss',x:clamp(p.x+Math.cos(a)*300,60,W-60),y:clamp(p.y+Math.sin(a)*300,60,W-60),r:22,hp:G.rv.hp*(G.wound?1-VIS.wound:1),max:G.rv.hp,cd:1.5,id:++G.id};
-  G.E=[G.boss];G.bossT=G.t;doldur('final',p.max*.5);topla();$('bossbar').hidden=false;$('bname').textContent=who()+' · '+WEP[G.rv.w].n;soyle('final',1);banner(L('{0} geldi',who()));snd(80,.7,'sawtooth',.09,240)}
+  G.E=[G.boss];G.bossT=G.t;if(G.duel&&!G.rv.own)G.kol=0; // başkasının build'ine karşı final desteksizdir: sayılan dövüşte iki taraf eşit
+  doldur('final',p.max*.5);topla();$('bossbar').hidden=false;$('bname').textContent=who()+' · '+WEP[G.rv.w].n;soyle('final',1);banner(L('{0} geldi',who()));snd(80,.7,'sawtooth',.09,240)}
  if(G.boss)evre(dt);
  G.spawn-=dt;
  if(G.spawn<=0&&G.E.length<(G.boss?14:210)){const m=G.t/60;
@@ -1239,7 +1240,7 @@ function hamle(b,dt){if(b.im==null)return false;const o=b.im;
 
 // ---------- Destek: zorlanan oyuncuya sezdirmeden yardım. Yalnızca ekler, kimseden bir şey almaz; G.kol 0 iken oyun desteksiz hâliyle birebir aynıdır ----------
 // Üç işaret: sürünün son saniyelerde aldığı can (yara), azalmış can, birbirini de silahı da desteklemeyen güçler. Biri yeter, birlikteyken destek büyür.
-// Rakibin verdiği hasar yara sayılmaz ama azalttığı can sayılır. Destek finale girerken donar: finalde zorlanmak desteği artırmaz.
+// Rakibin verdiği hasar yara sayılmaz ama azalttığı can sayılır. Destek finale girerken donar: finalde zorlanmak desteği artırmaz. Başkasının build'ine karşı düelloda ise final başlarken sıfırlanır.
 const KOL={omur:20,yara:[.3,.7],can:[.45,.15],uyumsuz:[.4,1],ek:.3,damla:2,hasar:.15,teklif:2}; // yaranın yarı ömrü (sn); desteğin başladığı ve tam olduğu yara (azami canın payı), kalan can ve uyumsuz güç payı; uyumsuzluğun en çok ekleyeceği destek; tam destekte can damlası olasılığına, hasara ve uyumlu teklif ağırlığına eklenen kat
 // Birbirini büyüten güçler. Silaha uyanlar AUTO.wep'te.
 const UYUM=['zehir salgin','zehir cok','zehir sekme','zehir hirs','zehir ikiz','buz kirilma','buz cok','buz ikiz','buz iz','kirilma kumar','zincir cok','zincir sekme','zincir hirs','zincir sabit','patlama girdap','patlama salgin','patlama hirs','patlama vampir','girdap salgin','girdap iz','girdap vampir','cam diken','cam kumar','kalkan hirs','kalkan sabit','diken kalkan','kumar cok','ikiz kumar','ikiz hirs','ayna kalkan','ayna diken','ayna sabit','suru patlama','suru vampir','suru hirs'].map(q=>q.split(' '));
