@@ -394,8 +394,14 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   kur({yara:.9});for(let i=0;i<60*K.omur*2;i++){t.G.p.hp=100;t.G.p.inv=1;t.G.E=[];t.G.xp=0;t.step(1/60)}ok(t.G.kol===0,'işler düzelince destek kendiliğinden biter');
   // Sürünün verdiği hasar sayılır, rakibinki sayılmaz
   kur();const y0=t.G.yara;t.G.p.inv=0;t.hurt(20,'yuru');const y1=t.G.yara;t.G.p.inv=0;t.hurt(20,'rakip',true);ok(yakin(y1-y0,.2)&&t.G.yara===y1&&t.G.p.hp<80,'sürünün aldığı can sayılır, rakibin aldığı sayılmaz');
+  const son={};
   // Final: destek girişteki hâlinde donar
   for(const [yara,bek] of [[0,0],[.9,1]]){kur({yara});t.G.t=299.99;t.step(1/60);t.step(1/60);const f=!!t.G.boss;t.G.p.hp=5;t.G.yara=yara?0:5;t.step(1/60);ok(f&&t.G.kol===bek,'finalde destek değişmez: '+(yara?'sürüde zorlanana kalır':'iyi gelene sonradan eklenmez'))}
+  // Düello finali: başkasının build'ine karşı destek sıfırlanır (sıralama ve skor adil kalsın), kendi build'inle düelloda kalır
+  for(const [own,bek] of [[false,0],[true,1]]){t.D={w:'civi',b:{},gen:1,hp:2400,name:'Ali',id:'',to:'',code:'',own};kur({yara:.9});const once=t.G.kol;t.G.t=t.G.run-.01;t.step(1/60);t.step(1/60);const f=!!t.G.boss;
+   const e={x:0,y:0,r:10,hp:1e6,max:1e6,boss:true};t.G.raw=0;t.hit(e,100,'silah',false);const kat=(1e6-e.hp)/t.G.raw*1; // rakibe giden hasarın desteksiz ölçüye oranı
+   ok(t.G.duel&&once===1&&f&&t.G.kol===bek,own?'kendi build\'inle düello finalinde destek kalır':'başkasının build\'ine karşı düello finali desteksiz');son[own]=kat}
+  t.D=null;ok(yakin(son[true]/son[false],1+K.hasar),'düello finalinde destek hasarı da gider ('+(son[true]/son[false]).toFixed(2)+')');
   // Etkisi: daha çok hasar ve can damlası; sonraki rakibin canını belirleyen ölçü desteksiz kalır
   const vur=k=>{kur();t.G.kol=k;const e={x:0,y:0,r:10,hp:1e6,max:1e6,boss:true};t.hit(e,100,'silah',false);return [1e6-e.hp,t.G.raw]},v0=vur(0),v1=vur(1);
   ok(yakin(v1[0]/v0[0],1+K.hasar)&&yakin(v1[1],v0[1]),'destek hasarı artırır, sonraki rakibin canını artırmaz');

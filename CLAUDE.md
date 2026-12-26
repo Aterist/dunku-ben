@@ -46,7 +46,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - **Testler geçmeden yayın olmaz.** `.github/workflows/pages.yml` içindeki `deploy` işi `test` işine bağlı kalır.
 - **Denge sayısı değiştiren iş ile başka iş aynı PR'da olmaz.** Özellik PR'ı sayıya dokunmak zorundaysa bunu planda söyle.
 - **Rakibin uzak atışlarında neredeyse her zaman bir açık kapı kalır** (110 px'ten uzakta; üst üste binen atışlarda %5 kadarı kapanabilir, dibindeki atıştan tepki süresinde kaçılmaz). Yeni bir rakip atışı `kapi` ve `yelpaze` ile yazılır, imza hamleleri de bu kurala uyar; `tests/kapi.test.js` en üst yükseltmelerde de denetler.
-- **Zorlanan oyuncuya destek (`KOL`, `destek`) sezdirilmez**: hiçbir ekranda, ipucunda ya da uyarıda yazmaz. Yalnızca ekler, iyi oynayandan bir şey almaz; `G.kol` 0 iken oyun desteksiz hâliyle birebir aynı kalmalı (aynı sayıda `R`).
+- **Zorlanan oyuncuya destek (`KOL`, `destek`) sezdirilmez**: hiçbir ekranda, ipucunda ya da uyarıda yazmaz. Yalnızca ekler, iyi oynayandan bir şey almaz; `G.kol` 0 iken oyun desteksiz hâliyle birebir aynı kalmalı (aynı sayıda `R`). Başkasının build'ine karşı düelloda destek final başlarken sıfırlanır: skor ve sıralama finalde eşit şartta belirlenir.
 - **Android uygulaması `android/` içindedir ve oyunu değiştirmeden sarar.** `index.html`'e uygulamaya özel kod ekleme; oyun yeni bir internet adresi ya da yazı tipi kullanırsa `android/` da güncellenir (`tests/android.test.js` denetler). İmza anahtarı ve parolası depoya asla girmez. Uygulamanın paket adı ve imzası değişmez, değişirse telefondaki sürüm güncellenemez.
 
 ## Simülasyonu okurken
