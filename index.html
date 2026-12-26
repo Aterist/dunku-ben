@@ -1714,9 +1714,9 @@ function cizim(q,n,N,mk){const nn=n*n,m=n+1,K=YUZ.ad,ov=new Uint8Array(nn),L=[],
  // arka plan: kenardan başlayıp kenarın renklerinde ilerleyen alan mürekkep olur, yüz başlığın karanlığından çıkar
  const ark=new Uint8Array(nn),yol=[];for(let i=0;i<nn;i++){const e=i%n,y=i/n|0;if((e===0||e===n-1||y===0)&&y<n*.8&&kn[no[i]]>kt*.06){ark[i]=1;yol.push(i)}}
  while(yol.length){const i=yol.pop(),e=i%n;for(const k of [e?i-1:-1,e<n-1?i+1:-1,i-n,i+n])if(k>=0&&k<nn&&!ark[k]&&kn[no[k]]>kt*.06){const [u,v]=uv(k,n);if(u*u/.3+v*v/.6>1){ark[k]=1;yol.push(k)}}}
- ot.sort((a,b)=>a-b);as.sort((a,b)=>a-b);const orta=ot[ot.length*.55|0],hedef=YUZ.ten+(1-YUZ.ten)*as[as.length*.55|0],us=orta>.02&&hedef<orta?Math.log(hedef)/Math.log(Math.min(.98,orta)):1, // koyu ten koyu kalır: ışık dengesi yüzü fotoğraftakinden çok açmaz
+ ot.sort((a,b)=>a-b);as.sort((a,b)=>a-b);const orta=ot[ot.length*.55|0],hedef=YUZ.ten+(1-YUZ.ten)*as[as.length*.55|0],us=orta>.02&&hedef<orta?Math.max(1,Math.log(hedef)/Math.log(Math.min(.98,orta))):1, // koyu ten koyu kalır: ışık dengesi yüzü fotoğraftakinden çok açmaz
  ren=T.map(t=>{if(!t[3])return[INKR,INKR];const c=[0,1,2].map(i=>t[i]/t[3]),h=[4,5,6].map(i=>t[i]/t[3]),lu=a=>.3*a[0]+.59*a[1]+.11*a[2],g=lu(c),h0=Math.max(lu(h),.08),ac=.1+Math.pow(g,us)*.86;
-  return[h.map((v,i)=>clamp(ac*(1+(v-h0)/h0*YUZ.can),0,1)*[255,250,240][i]),g>orta*1.28?[255,138,118]:g>orta*.86?[255,101,82]:g>orta*.5?[150,50,44]:[34,22,26]]});
+  return[h.map((v,i)=>Math.max(INKR[i],clamp(ac*(1+(v-h0)/h0*YUZ.can),0,1)*[255,250,240][i])),g>orta*1.28?[255,138,118]:g>orta*.86?[255,101,82]:g>orta*.5?[150,50,44]:[34,22,26]]});
  const sinir=kutu(ark,2),me=mk(N),rv=mk(N),A=me.getContext('2d'),B=rv.getContext('2d'),da=A.createImageData(N,N),db=B.createImageData(N,N),or=n/N;
  for(let y=0;y<N;y++)for(let e=0;e<N;e++){const a=clamp((e+.5)*or-.5,0,n-1.001),b=clamp((y+.5)*or-.5,0,n-1.001),a0=a|0,b0=b|0,fa=a-a0,fb=b-b0,i=b0*n+a0,w0=(1-fa)*(1-fb),w1=fa*(1-fb),w2=(1-fa)*fb,w3=fa*fb,o=(y*N+e)*4,at=(s,k,t)=>s[i*k+t]*w0+s[(i+1)*k+t]*w1+s[(i+n)*k+t]*w2+s[(i+n+1)*k+t]*w3;
   const bg=at(sinir,1,0),j=en(at(V,3,0),at(V,3,1),at(V,3,2)),z=Math.max(clamp((at(iz,1,0)-es)/(es*.45),0,1),clamp((bg-.12)*6,0,1));for(let c=0;c<3;c++){da.data[o+c]=ren[j][0][c]*(1-z)+INKR[c]*z;db.data[o+c]=ren[j][1][c]*(1-z)+INKR[c]*z}da.data[o+3]=db.data[o+3]=255}

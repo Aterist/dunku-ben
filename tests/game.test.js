@@ -501,8 +501,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(!hata&&Z.__zar===z0&&!Z.errors.length,'Fenerci, ikizleri, gölgesi ve kopyası oynanış zarını atmadan çizilir '+hata+Z.errors.join(';'))
   // rakibin finalde aldığı hasar (al) çizimin saydamlığına karışmaz: tuval 0-1 dışındaki değeri yok sayar
   let say=null;const Q=open(null,'tr-TR',false,{kayit:(k,v)=>{if(k==='globalAlpha'&&say)say.push(v)}}),q=Q.__t;q.start('civi');q.step(1/60);const b=q.G;b.boss={boss:1,k:'boss',x:b.p.x+60,y:b.p.y,vx:0,vy:0,r:22,hp:900,max:1000,cd:9,id:9,bl:[]};
-  const ciz=al=>{b.boss.al=al;b.parts.length=0;q.vseed=7;say=[];q.draw();const r=say;say=null;return r},yok=(ciz(undefined),ciz(undefined)),kotu=[.4,500].map(ciz);
-  ok(yok.length>5&&[yok,...kotu].flat().every(v=>v>=0&&v<=1)&&kotu.every(l=>l.join()===yok.join()),'finalde hasar alan rakip de baştaki gibi çizilir, feneri parıltının altında kaybolmaz')}
+  const ciz=al=>{b.boss.al=al;b.parts.length=0;q.vseed=7;say=[];q.draw();const r=say;say=null;return r},yok=(ciz(undefined),ciz(undefined)),kotu=[.4,500].map(ciz);b.boss.cl={x:b.p.x+90,y:b.p.y};const yari=ciz(500).map(v=>+v.toFixed(3)); // kopya yarı saydam: parıltılar da yarıya iner
+  ok(yok.length>5&&[yok,...kotu].flat().every(v=>v>=0&&v<=1)&&kotu.every(l=>l.join()===yok.join())&&yari.includes(.18)&&yari.includes(.08),'finalde hasar alan rakip de baştaki gibi çizilir, feneri parıltının altında kaybolmaz')}
  // Kırpma kılavuzu yalnızca ekrandadır, kesilen fotoğrafa karışmaz
  {const D2=N.document,k=D2.querySelector('.kirp'),y=()=>[...k.querySelectorAll('svg text')].map(e=>e.textContent).join();const tr=y();D2.getElementById('langB').click();const en=y();D2.getElementById('langB').click();
   ok(tr==='Gözler,Çene'&&en==='Eyes,Chin'&&k.querySelector('canvas#crop')&&!k.querySelector('#crop svg'),'kırpma ekranında göz ve çene kılavuzu var ('+tr+' / '+en+')')}
