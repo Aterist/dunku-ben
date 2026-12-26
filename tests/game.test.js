@@ -471,6 +471,30 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const k=w=>w.document.getElementById('eQ').dataset.kim;ok(k(F)==='dost'&&k(Q)==='yab','söz konuşanın renginde: '+k(F)+', '+k(Q))}
   F.document.getElementById('toMenu').click();ok(!TRCH.test(txt(F,'loreD')),'hikâye İngilizcede çevrili');
   ok(Q.errors.length===0&&F.errors.length===0&&!t.AUD.err&&!f.AUD.err,'hikâyede sayfa hatası yok '+Q.errors.concat(F.errors).join(';'))}
+ console.log('Yabancı ilk run\'da kısacık görünür');
+ {const TUM={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1},hazir=async(lang,o)=>{const w=open(null,lang,true,o);await wait(30);w.__t.S.tips={...TUM};w.__t.start('civi');return w},alt=w=>w.document.getElementById('soz').hidden?'':txt(w,'soz').trim();
+  // sn saniye oynatır; Yabancı göründüğü kare sayısını döndürür.
+  const oyna=(w,sn)=>{const t=w.__t;let n=0;for(let i=0;i<Math.round(sn*60)&&!t.G.over;i++){const G=t.G;G.p.hp=G.p.max;G.xp=0;t.step(1/60);if(G.goz)n++;t.draw()}return n};
+  const gec=(w,at)=>{w.__t.start('civi');w.__t.G.t=at||44.9;return oyna(w,7)};
+  const Q=await hazir('tr-TR'),t=Q.__t;let G=t.G;G.t=44.5;ok(oyna(Q,.4)===0,'45. saniyeden önce görünmez');
+  oyna(Q,1.5);G=t.G;ok(G.goz&&alt(Q).startsWith('Yabancı:')&&alt(Q).endsWith(t.SOZ.goz.yab[0]),'45. saniyede görünür ve konuşur: '+alt(Q));
+  ok(!G.E.includes(G.goz)&&!G.E.some(e=>e.boss)&&!G.boss&&!G.vis&&Q.document.getElementById('bossbar').hidden,'yalnızca görüntüdür: sürüde yeri yok, can çubuğu açılmaz');
+  {const u=dist2(G.goz,G.p);ok(u>90&&u<220,'oyuncunun yakınında, üstünde değil ('+Math.round(u)+')');G.p.x=G.p.y=40;oyna(Q,.2);ok(dist2(G.goz,G.p)<220&&G.goz.x>=30&&G.goz.y>=30&&Number.isFinite(G.goz.x),'oyuncu uzaklaşınca ekrandan çıkmaz, haritada kalır')}
+  {const p=G.p;G.E=[];G.F=[];G.zone=[];G.sky=[];p.inv=0;p.x=G.goz.x;p.y=G.goz.y;p.hp=50;t.step(1/60);ok(p.hp===50,'dokununca can gitmez')}
+  oyna(Q,5);ok(!t.G.goz&&t.G.t<60&&alt(Q)==='','60. saniyedeki sürüden önce kaybolur ('+t.G.t.toFixed(1)+')');ok(oyna(Q,20)===0,'aynı run\'da bir kez görünür');
+  const run=o=>{t.S.hist=[{w:'civi',b:{},win:false,t:30,gen:0,vs:'',k:'',...o}]};
+  run({});ok(gec(Q)>200,'45. saniyeden önce ölen, sonraki run\'da görür');
+  run({t:80});ok(gec(Q)===0,'gören oyuncuya bir daha görünmez');
+  run({t:300,vs:'Ayla'});ok(gec(Q)>200,'düello geçmişi ilk run\'dan saymaz');
+  t.S.hist=[];t.S.rival={w:'dalga',b:{buz:1},gen:1,hp:3000};ok(gec(Q)===0,'rakip dünkü sen olunca görünmez');t.S.rival={...t.FIRST};
+  ok(gec(Q,150)===0,'zamanı geçtiyse sonradan çıkmaz');
+  t.start('civi');t.G.t=44.9;t.G.tip='x';t.G.tt=3;oyna(Q,2);ok(!t.G.goz&&t.G.tip,'ekrandaki ipucunun bitmesini bekler');oyna(Q,2.5);ok(t.G.goz&&t.G.tip===''&&alt(Q),'ipucu bitince görünür, sözü ipucuyla çakışmaz');
+  const F=open('d-1200000000000-3-1ul-41796c61-abc123','en-US',true);await wait(30);F.__t.S.tips={...TUM};ok(F.__t.D&&gec(F)===0,'düelloda görünmez');
+  const E=await hazir('en-US');E.__t.G.t=44.9;oyna(E,1.5);ok(alt(E).startsWith('Stranger:')&&/Hang on/.test(alt(E))&&!TRCH.test(alt(E)),'İngilizcesi var: '+alt(E));
+  // Oynanış zarı: aynı kareler Yabancı varken ve yokken aynı sayıda zar atar
+  const zar=async g=>{const w=await hazir('tr-TR',{zarSay:true});if(!g)w.__t.S.hist=[{t:99}];w.__t.G.t=45;const z=w.__zar;for(let i=0;i<320;i++)w.__t.goz(1/60);return[w.__zar-z,w.__t.G.gozDone]};
+  const [z1,d1]=await zar(true),[z0]=await zar(false);ok(d1&&z1===0&&z0===0,'oynanışın zarını atmaz');
+  ok(Q.errors.length+E.errors.length+F.errors.length===0&&!t.AUD.err,'Yabancı görünürken sayfa hatası yok '+Q.errors.concat(E.errors,F.errors).join(';'))}
  console.log('Ansiklopedi');
  {const A2=open(null,'tr-TR',false,{zarSay:true}),t=A2.__t,d=A2.document,$=i=>d.getElementById(i),sekme=n=>$('ansT').children[n].click(),kartlar=()=>[...$('ansL').querySelectorAll('.ak')],kapali=()=>!!d.querySelector('[data-ek="ansiklopedi"]').hidden,ac=()=>d.querySelector('[data-ac="ansiklopedi"]').click(),anahtar=()=>kartlar().map(k=>k.querySelector('canvas').dataset.k);
   ok(kapali(),'açılışta kapalı');ac();ok(!kapali()&&d.querySelector('.ana').hidden&&A2.history.state?.ek==='ansiklopedi','menüdeki düğme açar, tarayıcı geçmişine bir adım ekler');
