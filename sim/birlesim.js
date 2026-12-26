@@ -67,7 +67,8 @@ if (process.argv[2] === '--isci') {
     })));
     if (kayit) fs.writeFileSync(kayit, JSON.stringify(L));
   }
-  const Z = L.filter((o) => o.z), orta = (a) => (a.length ? Math.round([...a].sort((x, y) => x - y)[a.length >> 1]) : '-');
+  const Z = L.filter((o) => o.z); if (!Z.length) throw new Error('Finale ulaşan run yok; run sayısını artır.');
+  const orta = (a) => (a.length ? Math.round([...a].sort((x, y) => x - y)[a.length >> 1]) : '-');
   const pay = (a, N) => (N ? `%${Math.round((a / N) * 100)}` : '-');
   console.log(`Finale ulaşan ${Z.length} run. Finalden önce alınan güç düzeyi: en az ${Math.min(...Z.map((o) => o.z.length))}, ortanca ${orta(Z.map((o) => o.z.length))} (hepsi dolu olması için 18). 10. seviye ortanca ${orta(Z.map((o) => o.z[9]).filter(Boolean))}. saniyede.`);
   for (const rk of Object.keys(RAKIP)) {

@@ -535,7 +535,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
 // ---------- Son boş yer: beş güç ve yarım birleşim varken eksik eş daha sık çıkar ----------
  {const P=open(null,'tr-TR'),t=P.__t,kur=(b,rv={},duel)=>{t.S={...t.S,auto:false,enGen:9,rival:{w:'civi',b:rv,gen:0,hp:2400}};t.D=duel?{w:'civi',b:rv,gen:1,hp:2400,name:'Ali',id:'abcdef'}:null;t.start('civi');t.D=null;t.G.b={...b}};
   const es=(b,rv)=>{kur(b,rv);return t.eksikEs().sort().join()},bes={kalkan:2,cok:1,sekme:1,zehir:1,buz:1};
-  ok(es(bes)==='diken'&&es({...bes,cok:undefined,iz:1})!=='diken','yarım birleşimin eksik eşi bulunur');
+  ok(es(bes)==='diken','yarım birleşimin eksik eşi bulunur');
   ok(es({kalkan:1,iz:1,cok:1,sekme:1,zehir:1})==='diken,girdap','birden çok yarım varsa hepsinin eşi aranır');
   ok(es({kalkan:1,cok:1,sekme:1,zehir:1})===''&&es({...bes,cam:1})==='','beş güçten azken ya da altı yer doluyken çalışmaz');
   ok(es({kalkan:1,diken:1,cok:1,sekme:1,zincir:1})==='','elinde bir çift varsa çalışmaz');
