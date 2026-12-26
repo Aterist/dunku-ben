@@ -156,6 +156,15 @@ const es = (k) => Object.fromEntries(t.BIR[k].es.map((q) => [q, 3]));
   };
   ok([0, 1].every((y) => [0, 1.6, 3.1, 4.7].every((a) => !dene(a, y))) && dene(null, 0) > 0, 'Ateş Hortumu: ortasına düşen, yürüyünce yanmadan çıkar, duran yanar');
 }
+{ // Rakibin girdabı: yavaşlayan ve çamurdaki oyuncu da yürüyerek kurtulur, tutarken rakip daha seyrek vurur
+  const cik = (yavas, camur) => {
+    const G = kur('civi', { girdap: 3 }, 750, 750, 7), p = G.p, b = G.boss; if (camur) { G.ar = 'camur'; G.obs = [{ x: 750, y: 750, r: 900 }]; } b.x = 200; b.y = 750; G.zone = [{ x: 750, y: 750, r: 140, t: 0, live: 99, k: 'girdap' }]; p.x = 760; p.y = 750; const x0 = p.x;
+    for (let i = 0; i < 1 / ADIM; i++) { G.spawn = 99; b.cd = b.sx = 99; if (yavas) p.slow = 9; t.inp.x = 1; t.inp.y = 0; t.step(ADIM); } t.inp.x = 0; return p.x - x0;
+  }, h = cik(0, 0), oran = [cik(1, 0) / h / 0.62, cik(0, 1) / h / 0.7, cik(1, 1) / h / 0.434];
+  ok(h > 60 && oran.every((o) => Math.abs(o - 1) < 0.1), `girdaptan yürüyerek çıkılır, yavaşken de aynı oranda (${h.toFixed(0)} px/sn; ${oran.map((o) => o.toFixed(2))})`);
+  const at = (tut) => { const G = kur('civi', { girdap: 1 }, 750, 750, 7), b = G.boss; let n = 0; b.x = 750 - 270; b.y = 750; for (let i = 0; i < 20 / ADIM; i++) { G.spawn = 99; b.sx = 99; b.hp = b.max; G.B = []; G.p.hp = G.p.max; G.zone = tut ? [{ x: G.p.x, y: G.p.y, r: 95, t: 0, live: 9, k: 'girdap' }] : []; const f = G.F.length; t.step(ADIM); if (G.F.length > f) n++; G.F = []; } return n; }, a = at(0), y = at(1);
+  ok(a > 10 && y < a * 0.65 && y > a * 0.35, `girdap tutarken rakip yarı hızda saldırır (${a} yerine ${y})`);
+}
 { // Üçüz: art arda üç vuruşla çıkar, vuramazsa dağılır
   const G = kur('civi', es('ucuz'), 750, 750, 5), b = G.boss, R = t.RGUC.ucuz, bekle = (sn) => { for (let i = 0; i < sn / ADIM; i++) { G.spawn = 99; b.cd = 99; if (b.cl) b.cl.cd = 99; if (b.cl2) b.cl2.cd = 99; G.F = []; G.B = []; G.p.hp = G.p.max; b.hp = b.max; t.step(ADIM); } }, vur = () => { G.p.inv = 0; t.hurt(5, 'Rakibin mermisi', 1); };
   for (let i = 0; i < 6; i++) { vur(); bekle(R.ara + 0.5); } const seyrek = !!b.cl2;

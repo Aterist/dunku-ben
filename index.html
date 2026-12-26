@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dünkü Ben: Rövanş</title>
-<meta name="claude:search" content="Oynanabilir aksiyon roguelite prototipi: her run değişen dört arenada beş dakika hayatta kalınır, silah otomatik ateş eder, seviye atladıkça yükseltme seçilir. Sondaki boss, oyuncunun son kazanan build'idir. Düello modunda bir arkadaşın build'ine karşı iki dakikalık kısa run oynanır, meydan okuma bağlantıyla gönderilir. Yenen, kendi build'iyle rövanş bağlantısı yollar ve iki oyuncu arasındaki skor tutulur. Türkçe ve İngilizce oynanır (Yesterday's Me). Suluboya zemin, kapüşonlu beyaz oyuncu, mürekkep gibi dağılıp parçalanan düşmanlar, mercan rengi tehlikeler. Survivors-like, arena shooter game.">
+<meta name="claude:search" content="Oynanabilir aksiyon roguelite prototipi: her run değişen dört arenada beş buçuk dakika hayatta kalınır, silah otomatik ateş eder, seviye atladıkça yükseltme seçilir. Sondaki boss, oyuncunun son kazanan build'idir. Düello modunda bir arkadaşın build'ine karşı iki dakikalık kısa run oynanır, meydan okuma bağlantıyla gönderilir. Yenen, kendi build'iyle rövanş bağlantısı yollar ve iki oyuncu arasındaki skor tutulur. Türkçe ve İngilizce oynanır (Yesterday's Me). Suluboya zemin, kapüşonlu beyaz oyuncu, mürekkep gibi dağılıp parçalanan düşmanlar, mercan rengi tehlikeler. Survivors-like, arena shooter game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&family=Unbounded:wght@800&display=swap">
 <style>
 /* Beyaz = oyuncu, mercan = tehlike, koyu = sürü. Tek palet, iki temada da aynı. */
@@ -237,13 +237,13 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 .pen>.in{margin:auto;width:100%;max-width:480px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;gap:12px;padding:16px 14px;background:#1a5652;border:3px solid #0a1c20;border-radius:20px 15px 22px 14px/15px 21px 14px 22px;box-shadow:0 8px 0 #0a1c2080;animation:pen .16s ease-out}
 @keyframes pen{from{opacity:0;transform:scale(.95)}}
 .pen h2{font-size:clamp(20px,6vw,26px);text-wrap:balance}#pAna{text-align:center}#pAna .ist{text-align:start}#pAna .chk{text-align:start;justify-content:center}
-.pen .row>*{flex-basis:120px}.pen .emin{color:#ff8f7d}.pen .bas2{display:flex;align-items:center;gap:14px}
+.pen .row>*{flex-basis:120px}.pen .emin{color:#ff8f7d}#picks.yasak button{outline:3px dashed #ff8f7d;outline-offset:-3px}#picks.yasak b{text-decoration:line-through #ff8f7d 2px}.pen .bas2{display:flex;align-items:center;gap:14px}
 @media (max-height:520px) and (min-width:560px){.pen{padding:8px}.pen>.in{max-width:900px;gap:8px;padding:10px 14px}#picks{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#picks button{padding:10px}}
 </style>
 <div id="level" class="ov pen" hidden><div class="in">
  <h2 id="lvT"></h2><div class="cards" id="picks"></div>
  <label class="chk"><input type="checkbox" data-auto><span data-t>Bir daha sorma, en iyiyi seç</span></label>
- <button id="reroll" class="go"></button><small id="own"></small>
+ <div class="row"><button id="reroll" class="go"></button><button id="yasB"></button></div><small id="own"></small>
  <div id="lvI" class="ist"></div>
 </div></div>
 
@@ -288,7 +288,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 
 <script>
 {
-const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2,W=1500,RUN=300;
+const $=i=>document.getElementById(i),R=Math.random,TAU=Math.PI*2,W=1500,RUN=330;
 // Oynanışın zarı R, görsel ve ses süslerinin zarı V. Parçacık, leke, titreme, ses tınısı V kullanır; böylece süs değişince oynanış ve denge ölçümü değişmez.
 let vz=(Date.now()^0x9e3779b9)>>>0||1;const V=()=>{vz^=vz<<13;vz^=vz>>>17;vz^=vz<<5;return(vz>>>0)/4294967296};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -424,7 +424,7 @@ const EN={
  'Rakibin bombası':"Rival's bomb",'Rakibin yıldırımı':"Rival's lightning",'Rakibin ateş izi':"Rival's fire trail",'Rakibin birikintisi':"Rival's pool",'bırakıldı':'abandoned',
  'Yürüyen':'Walker','Koşucu':'Runner','Dev':'Giant','Tükürücü':'Spitter','Bölünen':'Splitter','Yavru':'Spawnling','Fitilli':'Fuse','Şifacı':'Healer','Yıldırım':'Lightning','Rakibin mayını':"Rival's mine",'Çevre':'Surroundings','Arena: {0}. {1}':'Arena: {0}. {1}',
  'Seviye {0}: birini seç':'Level {0}: pick one','Nefes al':'Catch your breath','30 can kazan.':'Gain 30 health.','Rakip olursan: {0}.':'As a rival: {0}.',
- 'Rakibinde de var, ona karşı %8 az hasar':'Your rival has it too, 8% less damage to it','Yeniden çek ({0})':'Reroll ({0})','Sende: {0}. En fazla 6 farklı yükseltme.':'You have: {0}. Up to 6 different upgrades.',
+ 'Rakibinde de var, ona karşı %8 az hasar':'Your rival has it too, 8% less damage to it','Yeniden çek ({0})':'Reroll ({0})','Yasakla ({0})':'Banish ({0})','Yasakla: hangi güç bir daha çıkmasın?':'Banish: which power should not come back?','Sende: {0}. En fazla 6 farklı yükseltme.':'You have: {0}. Up to 6 different upgrades.',
  'Dünkü seni yendin.':'You beat yesterday you.','{0} yenildi.':'{0} is beaten.','Kazandın':'You won','Sıradaki rakibin bu halin. ':'Your next rival is this version of you. ',
  'Run bırakıldı':'Run abandoned','Rakibin kazandı':'Your rival won','Sürü seni yedi':'The swarm ate you',
  'Dövüş süresi':'Fight time','{0} sn':'{0} s','Süre':'Time','Seviye':'Level','Bir de başka silahla dene.':'Now try another weapon.',
@@ -435,7 +435,7 @@ const EN={
  'Şimdiye kadar: {0}.':'So far: {0}.','{0} hasar':'{0} damage','{0} hasar engelledi':'{0} damage prevented','{0} can doldurdu':'{0} health restored','İstatistik yazısı':'Stats text','Beyaz':'White','Sarı':'Yellow','Yüksek kontrast':'High contrast',
  'Hasarın nereden geldi':'Where your damage came from','Rövanş gönder':'Send rematch','Arkadaşına meydan oku':'Challenge a friend',
  "2 dakika hayatta kal, sonra bu build'i yen. Seviyeler hızlı gelir.":'Survive 2 minutes, then beat this build. Levels come fast.',
- "5 dakika hayatta kal, sonra rakibini yen. Kazanırsan build'in bir sonraki rakibin olur.":'Survive 5 minutes, then beat your rival. If you win, your build becomes your next rival.',
+ "5 buçuk dakika hayatta kal, sonra rakibini yen. Kazanırsan build'in bir sonraki rakibin olur.":'Survive five and a half minutes, then beat your rival. If you win, your build becomes your next rival.',
  'Meydan okumayı kopyala':'Copy challenge',"{0} senin build'ini yendi (süre {1}), rövanş istiyor":'{0} beat your build (time {1}) and wants a rematch',
  "Düello: kendi build'in":'Duel: your own build','Düello: {0} sana meydan okuyor':'Duel: {0} challenges you','Rakibin: Dünkü sen, {0}. nesil':'Your rival: yesterday you, generation {0}','Rakibin: Yabancı':'Your rival: Stranger',
  'Sen {0} · {1} {2}':'You {0} · {1} {2}',"Rakibin build'i ve silah tablosu":"Rival's build and weapon chart",'Silahı {0}. Ona güçlü olanlar: {1}.':'Its weapon is {0}. Strong against it: {1}.','Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.':'A strong weapon deals 30% more and takes 20% less. Weak ones: {0}. The same weapon as its own deals 20% less.',
@@ -494,8 +494,8 @@ if(!/^[0-9a-f]{6}$/.test(S.id||''))S.id=[...crypto.getRandomValues(new Uint8Arra
 if(!Array.isArray(S.bul))S.bul=[];if(!ARENA[S.ar])S.ar='meydan';if(!S.tips||typeof S.tips!=='object')S.tips=S.hist?.length?{yuru:1,damla:1,can:1,halka:1,yokla:1,final:1}:{};if(!S.foes||typeof S.foes!=='object')S.foes={};
 // Şimdiki asıl rakibe karşı kaybedilen denemeler. n: sayı, t: en uzun süre, can: rakibin en az kaldığı can yüzdesi (0: finale hiç gelinmedi, 100: gelindi, vurulmadı ya da bilinmiyor)
 const deneme0=()=>({gen:S.rival.gen,n:0,t:0,can:0});
-// Bu kayıttan önce oynayanlar sıfırdan başlamasın: aynı rakibe karşı son run'lar geçmişten sayılır
-if(S.dene?.gen!==S.rival.gen){S.dene=deneme0();for(const h of S.hist||[]){if(h.vs)continue;if(h.win||h.gen!==S.rival.gen)break;S.dene.n++;S.dene.t=Math.max(S.dene.t,Math.min(RUN-1,h.t||0));if(h.t>=RUN)S.dene.can=100}}
+// Bu kayıttan önce oynayanlar sıfırdan başlamasın: aynı rakibe karşı son run'lar geçmişten sayılır (o zaman final 300. saniyedeydi)
+if(S.dene?.gen!==S.rival.gen){S.dene=deneme0();for(const h of S.hist||[]){if(h.vs)continue;if(h.win||h.gen!==S.rival.gen)break;S.dene.n++;S.dene.t=Math.max(S.dene.t,Math.min(299,h.t||0));if(h.t>=300)S.dene.can=100}}
 // En yüksek nesil. Bu kayıttan önce oynayanların açtıkları şimdiki rakipten ve geçmişten bulunur; açılanlar menüde bir kez yazılır, açılan arena sıradaki run'a gelir
 {const g=Math.max(S.rival.gen|0,...(S.hist||[]).filter(h=>!h.vs).map(h=>(h.gen|0)+(h.win?1:0)));if(!(S.enGen>=0)){S.enGen=0;acildi(acilan(0,g))}S.enGen=Math.max(S.enGen,g)}
 function acildi(a){if(!a.length)return;S.yeni=a;const y=a.filter(k=>ARENA[k]).pop();if(y)S.ar=y}
@@ -820,7 +820,7 @@ function start(w){
  document.querySelectorAll('.out').forEach(e=>e.remove());
  lastW=w;adimVar();audio();MU.son='';MU.tema='';MU.kok=MU.k0=0;
  G={w,b:{},duel:!!D,run:D?120:RUN,xm:D?2.6:1,rv:D||S.rival,t:0,L:1,xp:0,need:5,p:{x:W/2,y:W/2,r:13,hp:100,max:100,inv:0,po:0,slow:0,still:0,fx:1,fy:0,gT:0},
-  E:[],B:[],F:[],gems:[],fire:[],zone:[],rings:[],fr:[],parts:[],bolts:[],boom:[],cd:.4,ang:0,spawn:1,hits:0,rer:2,kills:0,
+  E:[],B:[],F:[],gems:[],fire:[],zone:[],rings:[],fr:[],parts:[],bolts:[],boom:[],cd:.4,ang:0,spawn:1,hits:0,rer:4,yas:1,yasak:[],kills:0,
   ar:D?'meydan':S.ar||'meydan',dost:[],sk:0,mines:[],vor:[],sky:[],path:[],st:0,shT:0,vk:0,gibs:[],dmg:{},ist:{vur:{},koru:{},can:{},son:[]},boss:null,bossT:0,raw:0,yara:0,kol:0,shake:0,trail:0,ban:'',banT:0,over:false,id:0};
  if(!D&&S.yeni){delete S.yeni;save()}
  for(const s of ['menu','end','level','pause'])$(s).hidden=true;
@@ -843,8 +843,12 @@ function gec(o,bos){const K=kuyu(),i=K.findIndex(q=>dist(q,o)<q.r-8);if(i<0){o.g
  const q=K[i],c=K[1-i];if(bos&&(dist(c,G.p)<bos||dist(c,G.p)>dist(q,G.p)*GEC.yol))return false;o.x=c.x-(o.x-q.x);o.y=c.y-(o.y-q.y);o.gk=1;for(const k of K)G.parts.push({x:k.x,y:k.y,ring:62,t:.28,vx:0,vy:0,c:'#c9b6ff'});return true}
 // Oyuncuya giden kısa yol kuyudan geçiyorsa kuyuyu, yoksa oyuncuyu gösterir
 function hedef(e,bos){const p=G.p,K=kuyu();if(!K.length||e.gk)return p;let h=p,m=dist(e,p)*GEC.yol;for(let i=0;i<2;i++){const c=dist(K[1-i],p),l=dist(e,K[i])+c;if(c>=bos&&l<m){m=l;h=K[i]}}return h}
+// Yıldırım oyuncuyu her seferinde değil, SIM.sira çakışta bir hedefler; ötekiler yakınına düşer ama durduğu yere değmez. Arada durup Siper'i kullanacak ya da sürüyü altına çekecek kadar süre kalır.
+const SIM={ara:2.2,son:2.8,sira:3,en:115,uzak:300}; // iki çakış arası (sn), finalde, kaçta biri oyuncuya, ötekilerin oyuncuya en az ve en çok uzaklığı
 function sky(dt){if(G.ar!=='firtina')return;const p=G.p;G.skT=(G.skT??4)-dt;
- if(G.skT<=0){G.skT=G.boss?2.8:2.2;for(let i=0;i<(G.t>150?3:2);i++)G.sky.push({x:clamp(p.x+(i?R()*560-280:R()*120-60),20,W-20),y:clamp(p.y+(i?R()*560-280:R()*120-60),20,W-20),r:54,t:1.1})}
+ if(G.skT<=0){G.skT=G.boss?SIM.son:SIM.ara;const h=(G.skN=(G.skN??-1)+1)%SIM.sira===0;for(let i=0;i<(G.t>150?3:2);i++){let x,y,n=0;
+  if(h&&!i){x=p.x+R()*120-60;y=p.y+R()*120-60}else do{const a=R()*TAU,l=SIM.en+R()*(SIM.uzak-SIM.en);x=p.x+Math.cos(a)*l;y=p.y+Math.sin(a)*l}while((x<20||x>W-20||y<20||y>W-20)&&++n<20);
+  G.sky.push({x:clamp(x,20,W-20),y:clamp(y,20,W-20),r:54,t:1.1})}}
  for(const z of G.sky){z.t-=dt;if(z.t<=0&&!z.hit){z.hit=1;sfx('sok',.09);G.bolts.push({a:{x:z.x+20,y:z.y-420},b:{x:z.x,y:z.y},t:.16});
   for(const e of G.E)if(!e.dead&&dist(z,e)<z.r+e.r){hit(e,(e.boss?25:45)/(1+.05*(G.L-1)),'cevre',false);if(G.over)return}
   if(dist(z,p)<z.r+p.r-6){hurt(12,'Yıldırım');if(G.over)return}}}
@@ -929,11 +933,13 @@ const say=(t,k,v)=>{const o=G.ist[t];o[k]=(o[k]||0)+v};
 function pay(src,d,cam,ku,kr){const q=d/(cam*ku*kr);say('vur',src,q);if(cam!==1)say('vur','cam',q*(cam-1));if(ku!==1)say('vur','kumar',q*cam*(ku-1));if(kr!==1)say('vur','kirilma',q*cam*ku*(kr-1))}
 // Canı en çok azamiye kadar doldurur, gerçekten dolan kadarını yazar
 function doldur(k,v){const p=G.p,h=p.hp;p.hp=Math.min(p.max,p.hp+v);if(p.hp>h)say('can',k,p.hp-h)}
+const ZEH=2.4,INV=.6,VAM=.008; // rakibin zehri saniyede kaç can alır; rakip vurunca kaç saniye bir daha vurulamazsın (sürüde .45), art arda vuruşlar zincirlenmesin; Vampir'i her vuruşta düzey başına canının ne kadarını doldurur
 // Rakibin darbesi oyuncuya kaç vurur
-function rakipD(d){const v=vs(G.w,G.rv.w);d*=(G.vis?VIS.dmg:1)*.75*(1+Math.min(.5,G.rv.gen*.05))*(v>0?EDGE.upTaken:v<0?EDGE.downTaken:1);if(G.p.slow>0&&rl('kirilma'))d*=1+.2*rl('kirilma');return d}
-// Silinen mermi, ancak yolu oyuncunun durduğu yere çıkıyorsa engellenmiş hasar sayılır. Aynı anda gelenlerden biri vururdu (.45 sn dokunulmazlık), o yüzden biri yazılır; kalkan açıkken yazılmaz
+// Finaldeki çarpan 1.12'den başlar (INV'in ilk rakibe verdiği rahatlığı geri alır), nesil başına .02 artar, en çok 1.4; yoklamada nesil payı yok
+function rakipD(d){const v=vs(G.w,G.rv.w);d*=.75*(G.vis?VIS.dmg:Math.min(1.4,1.12+G.rv.gen*.02))*(v>0?EDGE.upTaken:v<0?EDGE.downTaken:1);if(G.p.slow>0&&rl('kirilma'))d*=1+.2*rl('kirilma');return d}
+// Silinen mermi, ancak yolu oyuncunun durduğu yere çıkıyorsa engellenmiş hasar sayılır. Aynı anda gelenlerden biri vururdu (kısa dokunulmazlık), o yüzden biri yazılır; kalkan açıkken yazılmaz
 function sildi(f,src){const p=G.p,h=f.vx*f.vx+f.vy*f.vy,t=h?((p.x-f.x)*f.vx+(p.y-f.y)*f.vy)/h:0,an=G.t+t;
- if(t<=0||t>f.life||G.sh||p.inv>t||G.ist.son.some(s=>Math.abs(s-an)<.45)||Math.hypot(f.x+f.vx*t-p.x,f.y+f.vy*t-p.y)>=f.r+p.r-3)return;G.ist.son=G.ist.son.filter(s=>s>G.t-.45);G.ist.son.push(an);say('koru',src,(f.boss?rakipD(f.d):f.d)*(G.boss&&G.yum||1))}
+ if(t<=0||t>f.life||G.sh||p.inv>t||G.ist.son.some(s=>Math.abs(s-an)<(f.boss?INV:.45))||Math.hypot(f.x+f.vx*t-p.x,f.y+f.vy*t-p.y)>=f.r+p.r-3)return;G.ist.son=G.ist.son.filter(s=>s>G.t-INV);G.ist.son.push(an);say('koru',src,(f.boss?rakipD(f.d):f.d)*(G.boss&&G.yum||1))}
 
 function hit(e,d,src,proc=true){
  if(e.dead)return;const cam=1+lv('cam')*.55*(1-G.p.hp/G.p.max);let ku=1,kr=1;
@@ -976,12 +982,13 @@ function hurt(d,who,boss){
  if(boss&&rl('hirs')){const b=G.boss||G.vis;if(b){b.hs=Math.min(5,(b.hs||0)+1);if(rbir('ucuz')){b.us=G.t-(b.uv??-99)<RGUC.ucuz.ara||b.cl2?(b.us||0)+1:1;b.uv=G.t}}}
  if(boss){d=rakipD(d);if(vs(G.w,G.rv.w)>0)say('koru','ustun',d/EDGE.upTaken-d);
   if(rl('zehir'))p.po=1.5+rl('zehir');if(rl('buz'))p.slow=.7+.4*rl('buz');
-  if(rl('vampir')&&G.boss)G.boss.hp=Math.min(G.boss.max,G.boss.hp+G.boss.max*.012*rl('vampir')*(G.yum||1))}
- if(!boss)G.yara+=d/p.max;p.hp-=d;p.inv=.45;G.shake=.25;{const a=G.E.length?Math.atan2(p.y-(near(p,200)||p).y,p.x-(near(p,200)||p).x):V()*TAU;for(let i=0;i<11;i++){const q=a+(V()-.5)*1.5,v=60+V()*230;G.parts.push({x:p.x,y:p.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.3+V()*.25,c:BLOOD,drip:1})}stain(p.x,p.y,a,BLOOD,.3,4)}sfx('acı',.12);const k=KIND[who];if(k==='zehir')sfx('zehir',.3);else if(k)mark(p,k);
+  if(rl('vampir')&&G.boss)G.boss.hp=Math.min(G.boss.max,G.boss.hp+G.boss.max*VAM*rl('vampir')*(G.yum||1))}
+ if(!boss)G.yara+=d/p.max;p.hp-=d;p.inv=boss?INV:.45;G.shake=.25;{const a=G.E.length?Math.atan2(p.y-(near(p,200)||p).y,p.x-(near(p,200)||p).x):V()*TAU;for(let i=0;i<11;i++){const q=a+(V()-.5)*1.5,v=60+V()*230;G.parts.push({x:p.x,y:p.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.3+V()*.25,c:BLOOD,drip:1})}stain(p.x,p.y,a,BLOOD,.3,4)}sfx('acı',.12);const k=KIND[who];if(k==='zehir')sfx('zehir',.3);else if(k)mark(p,k);
  if(p.hp<=0){G.killer=who;for(let i=0;i<26;i++){const q=V()*TAU,v=60+V()*280;G.parts.push({x:p.x,y:p.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.4+V()*.5,c:BLOOD,drip:1})}for(let i=0;i<6;i++)stain(p.x,p.y,i*TAU/6,BLOOD,.45,5);return finish(false)}
  if(lv('diken'))sac(8+4*lv('diken'),16+9*lv('diken'));
 }
 function sac(n,d){const p=G.p;for(let i=0;i<n;i++){const a=i*TAU/n;G.B.push({x:p.x,y:p.y,vx:Math.cos(a)*430,vy:Math.sin(a)*430,d,life:.5,r:5,b:0,last:null,src:'diken',pr:1})}}
+const TUK={dk:2.3,pay:.1}; // Tükürücü 1. dakikada gelmeye başlar; bu dakikaya kadar payı az, sonra .15
 function spawn(type,elite,at){
  const f=FOE[type],p=G.p,m=G.t/60;let x,y,i=0;
  do{const a=R()*TAU,s=430+R()*120;x=clamp(p.x+Math.cos(a)*s,20,W-20);y=clamp(p.y+Math.sin(a)*s,20,W-20)}while(Math.hypot(x-p.x,y-p.y)<300&&++i<12);if(at){x=at.x;y=at.y}
@@ -1046,7 +1053,7 @@ function foeTwin(b,dt,a,K='cl'){
   let tx,ty;for(const o of [0,.5,-.5,1,-1,1.6,-1.6,2.2,-2.2,2.8,-2.8]){tx=p.x+Math.cos(a+o)*240;ty=p.y+Math.sin(a+o)*240;if(tx>30&&tx<W-30&&ty>30&&ty<W-30)break}
   const dc=dist(c,p),k=dt*(dc<FNEAR+40?3:1.4);c.x=clamp(c.x+(tx-c.x)*k,30,W-30);c.y=clamp(c.y+(ty-c.y)*k,30,W-30);if(dc<FNEAR)c.cd=Math.max(c.cd,w==='sacma'?.6:.25)} // dibindeyken saldırmaz, önce uzaklaşır
  else if(dist(c,p)<FNEAR+40){c.x=clamp(c.x-Math.cos(c.aim)*178*dt,30,W-30);c.y=clamp(c.y-Math.sin(c.aim)*178*dt,30,W-30)} // nişan alırken üstüne gelinirse geri çekilir
- c.cd-=dt;const q=Math.atan2(p.y-c.y,p.x-c.x);if(w==='sacma'&&c.cd<.6&&c.aim==null)c.aim=q;if(c.cd>0)return;c.cd=(T.cd-T.cut*rl('ikiz'))*(K==='cl'?1:RGUC.ucuz.cd);
+ c.cd-=dt*(tutuk()?GIR.ates:1);const q=Math.atan2(p.y-c.y,p.x-c.x);if(w==='sacma'&&c.cd<.6&&c.aim==null)c.aim=q;if(c.cd>0)return;c.cd=(T.cd-T.cut*rl('ikiz'))*(K==='cl'?1:RGUC.ucuz.cd);
  const shot=(q,sp,life,r,o)=>{const n=G.F.length;foeShot(c.x,c.y,q,sp,T.d,life,1,0,r);if(G.F.length>n)Object.assign(G.F[n],o)};
  if(w==='civi')shot(q,230,2.4,6);
  else if(w==='sacma'){for(let i=0;i<4;i++)shot(c.aim+(i/3-.5)*.6,280,1.05,6,{hv:1});c.aim=null}
@@ -1054,12 +1061,14 @@ function foeTwin(b,dt,a,K='cl'){
  else if(w==='dalga')G.fr.push({x:c.x,y:c.y,r:0,g:q+R()*1.3*(Math.sin(Math.atan2(W/2-c.y,W/2-c.x)-q)<0?-1:1),hit:0,gap:T.gap,d:T.d,max:340});
  else{const u=R()*TAU,l=40+R()*70;const in1=(o,v)=>o+v>15&&o+v<W-15?o+v:o-v;G.zone.push({x:in1(p.x,Math.cos(u)*l),y:in1(p.y,Math.sin(u)*l),r:27,t:.9,life:2.4,k:'mayin',d:T.d})}
 }
+const GIR={cek:88,ates:.5}; // rakibin girdabı: çekişi (px/sn; oyuncu yavaşlayınca aynı oranda azalır, yürüyen hep kurtulur), oyuncuyu tutarken rakibin saldırı hızı
+const tutuk=()=>G.zone.some(z=>z.k==='girdap'&&!(z.t>0)&&dist(z,G.p)<z.r*1.5);
 function bossAI(b,dt){
  const p=G.p,rv=G.rv,w=rv.w,a=Math.atan2(p.y-b.y,p.x-b.x),d=dist(p,b),m=rv.b.cok||0,low=1-b.hp/b.max,gen=Math.min(8,rv.gen);
  let rate=(1+low*.3*rl('cam'))*(1+gen*.03);
  b.ph=(b.ph||0)+dt;const camp=rl('sabit')&&b.ph%7<2.4;if(camp)rate*=1.3+.25*rl('sabit');
  rate*=1+.07*rl('hirs')*(b.hs||0);const hiz=seri(rate);const want={civi:270,sacma:125,testere:30,dalga:150,mayin:130}[w];let sp=118*(1+low*.12*rl('cam'))*mud(b);
- const don=b.fz>0?.5:1;rate*=don;if(b.fz>0)sp*=.3;else if(b.ct>0)sp*=.85;const bek=hamle(b,dt);if(b.aim!=null||bek)sp=0; // nişan alırken yerinde durur, gösterdiği koni ve kapısı kaymaz
+ const don=(b.fz>0?.5:1)*(tutuk()?GIR.ates:1);rate*=don;if(b.fz>0)sp*=.3;else if(b.ct>0)sp*=.85;const bek=hamle(b,dt);if(b.aim!=null||bek)sp=0; // nişan alırken yerinde durur, gösterdiği koni ve kapısı kaymaz
  if(!camp||w==='testere'){const s=d>want+20?1:d<want-40?-.8:0,o=Math.sin(b.ph*.6)>0?1:-1,h=s>0?hedef(b,GEC.rakip):p,y=h===p?a:Math.atan2(h.y-b.y,h.x-b.x);
   b.x+=(Math.cos(y)*s+Math.cos(y+1.57)*o*.55)*sp*dt;b.y+=(Math.sin(y)*s+Math.sin(y+1.57)*o*.55)*sp*dt;
   if(sp&&gec(b,GEC.rakip)){b.cd=Math.max(b.cd,.7);b.sx=Math.max(b.sx??2.5,.7)}} // kuyudan çıkar çıkmaz ateş etmez
@@ -1149,7 +1158,7 @@ function step(dt){
  const il=Math.hypot(inp.x,inp.y),mv=il>.15,sp=178*(p.slow>0?.62:1)*mud(p);
  if(mv){const s=Math.min(1,il)/il;p.x=clamp(p.x+inp.x*s*sp*dt,p.r,W-p.r);p.y=clamp(p.y+inp.y*s*sp*dt,p.r,W-p.r);p.fx=inp.x/il;p.fy=inp.y/il;p.still=0}else p.still+=dt;
  push(p);p.gT-=dt;if(gec(p)){p.gT=GEC.ara;p.inv=Math.max(p.inv,GEC.inv);snd(300,.22,'sine',.05,640)}
- if(p.po>0){p.po-=dt;p.hp-=3.2*dt*(G.yum||1);if(p.hp<=0){G.killer='Rakibin zehri';return finish(false)}}
+ if(p.po>0){p.po-=dt;p.hp-=ZEH*dt*(G.vis?VIS.dmg:1)*(G.yum||1);if(p.hp<=0){G.killer='Rakibin zehri';return finish(false)}}
  if(lv('iz')&&mv&&(G.trail-=dt)<=0){G.trail=.14;G.fire.push({x:p.x,y:p.y,r:17+3*lv('iz'),t:1.4+.5*lv('iz')})}
  goz(dt);visit(dt);magnet(dt);sky(dt);if(G.over)return;extras(dt);if(G.over)return;
  // sürü
@@ -1161,7 +1170,7 @@ function step(dt){
  G.spawn-=dt;
  if(G.spawn<=0&&G.E.length<(G.boss?14:210)){const m=G.t/60;
   if(G.boss){G.spawn=1.1;spawn('yuru')}
-  else{G.spawn=(G.vis?2.5:1)/(1.35+m*1.25);const n=1+(R()<m*.16?1:0);for(let i=0;i<n;i++){const q=R();spawn(m>2.6&&q<.05+m*.012?'dev':m>1&&q<.15?'tukur':m>2.3&&q<.17?'sifa':m>1.7&&q<.22?'fitil':m>2.6&&q<.27?'bolu':m>.5&&q<.44?'kos':'yuru')}}}
+  else{G.spawn=(G.vis?2.5:1)/(1.35+m*1.25);const n=1+(R()<m*.16?1:0);for(let i=0;i<n;i++){const q=R();spawn(m>2.6&&q<.05+m*.012?'dev':m>1&&q<.15?(m<TUK.dk&&q>=TUK.pay?'yuru':'tukur'):m>2.3&&q<.17?'sifa':m>1.7&&q<.22?'fitil':m>2.6&&q<.27?'bolu':m>.5&&q<.44?'kos':'yuru')}}}
  const min=Math.floor(G.t/60);if(!G.boss&&min>(G.min||0)){G.min=min;spawn(min<3?'yuru':'dev',true);for(let i=0;i<4+min*3;i++)spawn('kos');banner(L('Sürü geliyor'))}
  gibTick(dt);tick(p,dt);for(const e of G.E){if(e.dead)continue;e.fl-=dt;e.fz-=dt;e.ct-=dt;if(e.ct<0)e.ch=0;tick(e,dt);
   if(e.po>0){e.pt-=dt;hit(e,e.po*2.1*dt,'zehir',false);if(e.pt<=0)e.po=0;if(e.dead)continue}
@@ -1194,7 +1203,7 @@ function step(dt){
  for(const z of G.zone){if(z.t>0){z.t-=dt;if(z.t<=0){
    if(z.k==='yildirim'){z.live=.15;sfx('sok',.09)}else if(z.k==='bomba'){z.live=.1;for(let i=0;i<8;i++)foeShot(z.x,z.y,i*TAU/8,210,9,1.3,1,0,5)}else z.live=z.life||3.5;if(z.k==='kis'){G.parts.push({x:z.x,y:z.y,ring:z.r,t:.4,vx:0,vy:0,c:'#cdeeff'});sfx('buz',.1)}}}
   else if(z.k==='kis'){z.live-=dt;if(dist(z,p)<z.r+p.r-6)p.slow=Math.max(p.slow,RGUC.kis.sure)} // Kara Kış: vurmaz, yavaşlatır
-  else if(z.k==='girdap'){z.live-=dt;const d=dist(z,p);if(d<z.r*1.5&&d>6){p.x+=(z.x-p.x)/d*88*dt;p.y+=(z.y-p.y)/d*88*dt}}
+  else if(z.k==='girdap'){z.live-=dt;const d=dist(z,p);if(d<z.r*1.5&&d>6){const c=GIR.cek*(p.slow>0?.62:1)*mud(p)*dt;p.x+=(z.x-p.x)/d*c;p.y+=(z.y-p.y)/d*c}}
   else if(z.k==='mayin'){z.live-=dt;if(z.live<=0&&z.live>-1){if(!z.d)for(let i=0;i<4;i++)foeShot(z.x,z.y,i*TAU/4+.78,190,10,1.2,1,0,5);G.parts.push({x:z.x,y:z.y,ring:40,t:.22,vx:0,vy:0,c:'#ffa53d'});sfx('boom',.12)}else if(dist(z,p)<z.r+p.r-8){z.live=-9;G.parts.push({x:z.x,y:z.y,ring:50,t:.22,vx:0,vy:0,c:'#ffa53d'});sfx('boom',.12);hurt(z.d||15,'Rakibin mayını',1);if(G.over)return}}
   else{z.live-=dt;if(dist(z,p)<z.r+p.r-6){if(z.k==='yildirim'||z.k==='bomba')hurt(15,z.k==='bomba'?'Rakibin bombası':'Rakibin yıldırımı',1);else hurt(z.k==='ates'?8:7,z.k==='ates'?'Rakibin ateş izi':'Rakibin birikintisi',1);if(G.over)return}}}
  G.zone=G.zone.filter(z=>z.t>0||z.live>0);
@@ -1223,7 +1232,7 @@ function goz(dt){const p=G.p,o=G.goz;
 function gozCiz(){const o=G.goz;if(!o)return;const p=G.p,d=dist(p,o)||1;const al=.65*Math.min(1,o.t/.6,(GOZ.len-o.t)/.5);if(al<=0)return;x.globalAlpha=al;shade(o,o.r,'n',(p.x-o.x)/d,(p.y-o.y)/d);x.globalAlpha=1}
 
 // ---------- Yoklama: rakip yarı yolda kendini gösterir ----------
-const VIS={at:150,len:13,hp:.14,dmg:.55,wound:.12}; // süre, can payı, hasar çarpanı, finalde eksik başlayacağı can
+const VIS={at:150,len:13,hp:.14,dmg:.5,wound:.12}; // süre, can payı, hasar çarpanı (zehrine de işler; nesil payı yoklamada eklenmez), finalde eksik başlayacağı can
 function visit(dt){
  if(!G.vis){if(G.duel||G.visDone||G.boss||G.t<VIS.at)return;
   const p=G.p,a=Math.atan2(W/2-p.y,W/2-p.x)+R()-.5,hp=G.rv.hp*VIS.hp;
@@ -1231,7 +1240,7 @@ function visit(dt){
   G.visDone=true;G.E.push(G.vis);$('bossbar').hidden=false;$('bname').textContent=L('{0} seni yokluyor · {1}',who(),WEP[G.rv.w].n);soyle('yokla',1);banner(L('{0} seni yokluyor',who()));snd(80,.5,'sawtooth',.08,200);return}
  G.vis.left-=dt;if(G.vis.left<=0){const v=G.vis;v.dead=true;burst(v.x,v.y,'#ff6552',30);endVisit();banner(L('Finalde görüşürüz'))}
 }
-function endVisit(){G.vis=null;G.zone=[];G.fr=[];G.F=G.F.filter(f=>!f.boss);$('bossbar').hidden=true}
+function endVisit(){G.vis=null;G.p.po=0;G.zone=[];G.fr=[];G.F=G.F.filter(f=>!f.boss);$('bossbar').hidden=true}
 
 // ---------- Finalin evreleri: rakip oyuncunun finaldeki gücüne göre dayanır, yarı canda imza hamlesini açar ----------
 // Rakibin canı, o ana kadar vurduğun hasarla en az FIN.sure saniyede bitecek kadar olur; can çubuğundaki oran hiç değişmez. Zayıf vurana ek can gelmez.
@@ -1302,7 +1311,7 @@ const dup=k=>G.rv.b[k]&&!lv(k);
 // Son boş yer: beş gücün varken hiçbir birleşimin iki eşi de sende değilse, elindekilerin eksik eşleri daha sık çıkar. Garanti değil; elinde bir çift olunca ya da altıncı güç alınınca biter.
 const SONES=3; // eksik eşin teklif ağırlığı kaç katına çıkar
 const eksikEs=()=>{const E=Object.values(BIR).map(q=>q.es);return Object.keys(G.b).length!==5||E.some(e=>e.every(lv))?[]:E.flatMap(e=>e.filter(k=>!lv(k)&&e.some(lv)))};
-const offer=()=>{const own=Object.keys(G.b),es=eksikEs(),a=Object.keys(UP).filter(k=>lv(k)<3&&(acik(k)||lv(k)||G.rv.b[k])&&(lv(k)||own.length<6)&&(!UP[k].need||lv(UP[k].need)));
+const offer=()=>{const own=Object.keys(G.b),es=eksikEs(),a=Object.keys(UP).filter(k=>lv(k)<3&&!G.yasak.includes(k)&&(acik(k)||lv(k)||G.rv.b[k])&&(lv(k)||own.length<6)&&(!UP[k].need||lv(UP[k].need)));
  const pull=a=>{const w=a.map(k=>(lv(k)||UP[k].need?1.8:1)*(es.includes(k)?SONES:1)*(S.auto&&G.kol&&!dup(k)&&uyar(k)?1+KOL.teklif*G.kol:1));let q=R()*w.reduce((x,y)=>x+y,0),i=0;while(i<a.length-1&&(q-=w[i])>0)i++;return a.splice(i,1)[0]}; // bunca yükseltme arasında build kurulabilsin diye sahip oldukların biraz daha sık çıkar
  const o=[];while(o.length<3&&a.length)o.push(pull(a));
  const f=a.filter(k=>!dup(k));if(f.length&&o.every(dup))o[es.includes(o[2])&&!es.includes(o[1])?1:2]=pull(f);return o}; // üçü birden kırmızı çıkmaz: birinin yerine kırmızısız biri çekilir; giden, son yerin aranan eşi olmasın
@@ -1322,16 +1331,19 @@ function bulundu(q){const g=gizli(q);if(!S.bul?.includes(q)){S.bul=[...(S.bul||[
 // Seviye kartında birleşim satırı (gizliyse yazılmaz): alınca açılacaksa ne yaptığı, değilse eşi
 const birYaz=k=>Object.keys(BIR).filter(q=>!gizli(q)&&BIR[q].es.includes(k)).map(q=>birles(q,{...G.b,[k]:lv(k)+1})?`<span class="tag up">${L('{0} açılır!',L(BIR[q].n))}</span><small>${L(BIR[q].d)}</small>`:`<small class="bir">${esli(q)}: ${L(BIR[q].n)}</small>`).join('');
 function levelUp(){
- mode='level';snd(440,.2,'triangle',.06,880);
+ mode='level';G.yasA=false;snd(440,.2,'triangle',.06,880);
  const o=offer();if(!o.length)o.push('can');G.offer=o;if(window.__bot)return;if(S.auto)return autoTake();
- $('lvT').textContent=L('Seviye {0}: birini seç',G.L);
  $('picks').innerHTML=o.map((k,i)=>k==='can'?`<button data-k="can"><b>${L('Nefes al')}</b><small>${L('30 can kazan.')}</small></button>`:
   `<button data-k="${k}"><b>${UP[k].n} ${lv(k)+1}</b><small>${UP[k].d}</small>${neYapti(k)}${birYaz(k)}<small>${L('Rakip olursan: {0}.',UP[k].r)}</small>${dup(k)?'<span class="tag">'+L('Rakibinde de var, ona karşı %8 az hasar')+'</span>':''}</button>`).join('');
- $('reroll').textContent=L('Yeniden çek ({0})',G.rer);$('reroll').hidden=!G.rer;
+ $('reroll').textContent=L('Yeniden çek ({0})',G.rer);yasUI();
  $('own').textContent=G.L===2&&S.hist.length<2?L('Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.'):L('Sende: {0}. En fazla 6 farklı yükseltme.',names(G.b));
  $('lvI').innerHTML=istYaz();$('level').hidden=false;$('level').firstElementChild.scrollTop=0;G.lvAt=performance.now();autoUI();
 }
-$('picks').onclick=e=>{const b=e.target.closest('button');if(b&&performance.now()-G.lvAt>250)take(b.dataset.k)};
+// Yasakla: run başına bir hak. İki adımlıdır, ilk basış yalnızca kipi açar (hakkı harcamaz, geri dönülür); sonra dokunulan güç o run'da bir daha teklif edilmez, elindeyse düzeyi kalır. Yerine yeni teklif gelir.
+function yasUI(){$('lvT').textContent=G.yasA?L('Yasakla: hangi güç bir daha çıkmasın?'):L('Seviye {0}: birini seç',G.L);const b=$('yasB');b.textContent=G.yasA?L('Vazgeç'):L('Yasakla ({0})',G.yas);b.hidden=!G.yas||G.offer[0]==='can';$('picks').classList.toggle('yasak',G.yasA);if(G.yasA)$('reroll').hidden=true;else $('reroll').hidden=!G.rer}
+function sec(k){if(performance.now()-G.lvAt<=250)return;if(!G.yasA)return take(k);G.yas--;G.yasak.push(k);levelUp()}
+$('yasB').onclick=()=>{if(mode!=='level'||!G.yas||performance.now()-G.lvAt<=250)return;G.yasA=!G.yasA;G.lvAt=performance.now();yasUI()};
+$('picks').onclick=e=>{const b=e.target.closest('button');if(b)sec(b.dataset.k)};
 $('reroll').onclick=()=>{if(G.rer>0){G.rer--;levelUp()}};
 const chips=()=>{$('chips').innerHTML=(G.got?`<span class="got">${G.got}</span>`:'')+[WEP[G.w].n,...Object.keys(G.b).map(k=>UP[k].n+' '+G.b[k])].map(s=>`<span>${s}</span>`).join('')+birlesen(G.b).filter(k=>!gizli(k)).map(k=>`<span class="bir">${L(BIR[k].n)}</span>`).join('')};
 
@@ -1405,7 +1417,7 @@ function menu(k=ek){
  document.querySelectorAll('.out').forEach(e=>e.remove());
  mode='menu';for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
  const r=D||S.rival;
- setLang(LANG);faceUI();$('intro').textContent=L(D?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':'5 dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
+ setLang(LANG);faceUI();$('intro').textContent=L(D?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':'5 buçuk dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
  $('mine').hidden=!S.rival.gen;$('noMine').hidden=!!S.rival.gen;$('sendB').textContent=L('Meydan okumayı kopyala');$('nick').value=S.name||'';
  const kimle=D?(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.mine?L('Bu senin kendi bağlantın'):D.own?L("Düello: kendi build'in"):L('Düello: {0} sana meydan okuyor',esc(D.name)))):(r.gen?L('Rakibin: Dünkü sen, {0}. nesil',r.gen):L('Rakibin: Yabancı'));$('oynaR').innerHTML=kimle;
  $('rival').innerHTML=`<b>${kimle}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}${D&&D.mine?`<small>${L('Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.')}</small>`:''}${D&&!D.own&&D.liste&&D.liste!==sira().liste?.k?`<small>${L('Yenilirsen {0} sıralamada bir galibiyet alır. Bunun için cihazına özel rastgele bir kod gönderilir, adın gönderilmez.',esc(D.name))}</small>`:''}${D?'':denemeYaz(S.dene)}<div class="pick">${L('Silahı {0}. Ona güçlü olanlar: {1}.','<b>'+WEP[r.w].n+'</b>','<b>'+wn(beatenBy(r.w))+'</b>')}</div>
@@ -1830,6 +1842,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,IMZA,imza,UYUM,BIR,GIZLI,gizli,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>

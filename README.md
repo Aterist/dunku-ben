@@ -1,6 +1,6 @@
 # Dünkü Ben / Yesterday's Me
 
-Tarayıcıda oynanan bir roguelite. 5 dakika hayatta kalırsın, sonunda dünkü kazanan build'inle dövüşürsün. Arkadaşına build'ini bağlantıyla yollarsın, yenen rövanş gönderir, skor iki tarafta da tutulur. Oyun Türkçe ve İngilizce; telefonun diline göre açılır, menüdeki düğmeyle değişir.
+Tarayıcıda oynanan bir roguelite. 5,5 dakika hayatta kalırsın, sonunda dünkü kazanan build'inle dövüşürsün. Arkadaşına build'ini bağlantıyla yollarsın, yenen rövanş gönderir, skor iki tarafta da tutulur. Oyun Türkçe ve İngilizce; telefonun diline göre açılır, menüdeki düğmeyle değişir.
 
 ## Ses ve görseller
 
