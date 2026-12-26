@@ -800,8 +800,8 @@ function sky(dt){if(G.ar!=='firtina')return;const p=G.p;G.skT=(G.skT??4)-dt;
 // ---------- Mayın, ikiz, girdap, kalkan ----------
 function blast(m,rad,d,src,proc){G.parts.push({x:m.x,y:m.y,ring:rad,t:.22,vx:0,vy:0,c:'#ffa53d'});burst(m.x,m.y,'#ffe066',6);sfx('boom',.12);
  for(const e of G.E)if(!e.dead&&dist(m,e)<rad+e.r){hit(e,d,src,proc);if(G.over)return}}
-const GUC={ // birleşimlerin sayıları. Oyuncu: diken d hasar, ara aynı hedefe iki değme arası, r uzaklık, n kırılınca fırlayan, f onların hasarı; hortum d yanma; paraton d hasar, ara iki yıldırım arası, r menzil, sac sıçrama; ucuz st gereken seri
- kirpi:{d:16,ara:.45,r:46,n:14,f:34},hortum:{d:16},paraton:{d:30,ara:.6,r:200,sac:42},ucuz:{st:12}};
+const GUC={ // birleşimlerin sayıları. Oyuncu: diken d hasar, ara aynı hedefe iki değme arası, r uzaklık, n kırılınca fırlayan, f onların hasarı; hortum d yanma (3. düzey ateş izininki kadar, ikisi üst üste vurmaz); paraton d hasar, ara iki yıldırım arası, r menzil, sac sıçrama; ucuz st gereken seri
+ kirpi:{d:16,ara:.45,r:46,n:14,f:34},hortum:{d:21},paraton:{d:30,ara:.6,r:200,sac:42},ucuz:{st:12}};
 // Rakip: kirpi n diken, sp hız, d hasar; hortum r yanan orta, t uyarı, life süre; paraton n yıldırım, uz uzaklık, r alan, t uyarı, ara iki çember arası; ucuz n art arda vuruş, ara iki vuruş arası en çok, sure vuramazsa gölgenin gidişi, cd seyreltme
 const RGUC={kirpi:{n:12,sp:205,d:10},hortum:{r:60,t:1.3,life:1},paraton:{n:6,uz:100,r:38,t:1,ara:1.2},ucuz:{n:3,ara:5,sure:8,cd:1.4}};
 // Oyuncunun gölgesi: 0,9 saniye önceki yerinde durur, seçilen silahı daha düşük güçle kullanır. Hasarı hep 'ikiz' sayılır; Çoğalma ve Sekme onu büyütmez.
