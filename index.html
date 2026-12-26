@@ -935,7 +935,7 @@ function pay(src,d,cam,ku,kr){const q=d/(cam*ku*kr);say('vur',src,q);if(cam!==1)
 function doldur(k,v){const p=G.p,h=p.hp;p.hp=Math.min(p.max,p.hp+v);if(p.hp>h)say('can',k,p.hp-h)}
 const ZEH=2.4,INV=.6,VAM=.008; // rakibin zehri saniyede kaç can alır; rakip vurunca kaç saniye bir daha vurulamazsın (sürüde .45), art arda vuruşlar zincirlenmesin; Vampir'i her vuruşta düzey başına canının ne kadarını doldurur
 // Rakibin darbesi oyuncuya kaç vurur
-// Finalde rakip nesil başına %2 sert vurur, en çok 1.4 kat; yoklamada nesil payı yok
+// Finaldeki çarpan 1.12'den başlar (INV'in ilk rakibe verdiği rahatlığı geri alır), nesil başına .02 artar, en çok 1.4; yoklamada nesil payı yok
 function rakipD(d){const v=vs(G.w,G.rv.w);d*=.75*(G.vis?VIS.dmg:Math.min(1.4,1.12+G.rv.gen*.02))*(v>0?EDGE.upTaken:v<0?EDGE.downTaken:1);if(G.p.slow>0&&rl('kirilma'))d*=1+.2*rl('kirilma');return d}
 // Silinen mermi, ancak yolu oyuncunun durduğu yere çıkıyorsa engellenmiş hasar sayılır. Aynı anda gelenlerden biri vururdu (kısa dokunulmazlık), o yüzden biri yazılır; kalkan açıkken yazılmaz
 function sildi(f,src){const p=G.p,h=f.vx*f.vx+f.vy*f.vy,t=h?((p.x-f.x)*f.vx+(p.y-f.y)*f.vy)/h:0,an=G.t+t;

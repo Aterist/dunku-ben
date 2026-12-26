@@ -223,9 +223,11 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Rakip gelir, aynı darbeyi güçlü, nötr ve zayıf eşleşmede karşılaştırır
  function duel(w,rw){k.S.rival={w:rw,b:{},hp:2400,gen:0};k.start(w);const G=k.G;G.visDone=true;G.t=G.run;k.step(1/60);
   const b=G.boss,h0=b.hp;k.hit(b,100,'x');const dealt=h0-b.hp;G.p.inv=0;const p0=G.p.hp;k.hurt(10,'test',1);return{dealt,taken:p0-G.p.hp}}
- const up=duel('testere','civi'),wk=duel('mayin','civi');
- ok(Math.abs(up.dealt-130)<.01&&Math.abs(up.taken-6)<.01,'karşılık silahı rakibe %30 fazla vurur, %20 az yer');
- ok(Math.abs(wk.dealt-80)<.01&&Math.abs(wk.taken-9)<.01,'zayıf silah rakibe %20 az vurur, %20 fazla yer');
+ const up=duel('testere','civi'),wk=duel('mayin','civi'),nt=duel('civi','civi').taken;
+ ok(Math.abs(up.dealt-130)<.01&&Math.abs(up.taken-nt*.8)<.01,'karşılık silahı rakibe %30 fazla vurur, %20 az yer');
+ ok(Math.abs(wk.dealt-80)<.01&&Math.abs(wk.taken-nt*1.2)<.01,'zayıf silah rakibe %20 az vurur, %20 fazla yer');
+ // Rakibin vuruşu nesille yavaş artar ve tavanı vardır: ilk rakip güçsüz, eski bir rakip geçilmez olmasın
+ {const v=g=>{k.S.rival={w:'civi',b:{},hp:2400,gen:g};k.start('civi');return k.rakipD(10)},d=[0,1,3,7,30].map(v);ok(Math.abs(d[0]-8.4)<.01&&Math.abs(d[3]-9.45)<.01&&d.every((x,i)=>!i||x>d[i-1])&&d[4]<=10.5+.01,'rakibin vuruşu nesille artar, tavanı aşmaz: '+d.map(x=>x.toFixed(1)))}
  // Testere dibine yapışan düşmanı da keser
  k.start('testere');let Gk=k.G;Gk.spawn=1e9;Gk.magN=99;Gk.visDone=true;const e={x:Gk.p.x+22,y:Gk.p.y,k:'yuru',r:12,hp:1e6,max:1e6,sp:0,d:0,xp:0,cd:99,id:999,h:{}};Gk.E.push(e);
  for(let i=0;i<180;i++){e.x=Gk.p.x+22;e.y=Gk.p.y;k.step(1/60)}ok(e.hp<1e6-100,'testere dibindeki düşmanı keser');
@@ -369,7 +371,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(Math.abs(a-t.ZEH)<.1&&Math.abs(b/a-t.VIS.dmg)<.03,'yoklamada rakibin zehri de vuruşu gibi hafifler ('+a.toFixed(1)+' yerine '+b.toFixed(1)+')');
   G.p.po=4;G.vis.left=.001;t.step(1/60);ok(!G.vis&&!(G.p.po>0),'yoklama bitince zehri de gider');
   const pay=dk=>{t.start('civi');const G=t.G;G.magN=99;G.visDone=true;let n=0,tk=0;for(let i=0;i<4000;i++){G.t=dk*60;G.min=9;G.spawn=0;G.E=[];G.p.hp=G.p.max;G.xp=0;t.step(1/60);for(const e of G.E){n++;tk+=e.k==='tukur'}}return tk/n},p1=pay(1.5),p2=pay(2.5);
-  ok(p1>.03&&p1<.09&&p2>.12,'Tükürücü 2. dakikada az, sonra her zamanki kadar gelir ('+p1.toFixed(2)+', '+p2.toFixed(2)+')')}
+  ok(Math.abs(p1-t.TUK.pay)<.025&&t.TUK.pay<.12&&p2>.12,'Tükürücü 2. dakikada az, sonra her zamanki kadar gelir ('+p1.toFixed(2)+', '+p2.toFixed(2)+')')}
  // Otomatik seçim: "Bir daha sorma, en iyiyi seç" her seviye ekranında durur, açıkken ekran çıkmaz, duraklatma ve ayarlardan kapanır
  {const P=open(null,'tr-TR'),t=P.__t,D1=P.document,el=i=>D1.getElementById(i),kutu=i=>el(i).querySelector('[data-auto]'),bas=c=>c.click();
   const seviye=()=>{const L0=t.G.L;t.G.xp=t.G.need;for(let i=0;i<5&&t.G.L===L0;i++){t.G.p.hp=t.G.p.max;t.step(1/60)}},say=()=>Object.values(t.G.b).reduce((a,b)=>a+b,0);
@@ -451,7 +453,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  {const m=[...html.replace(/^\s*\/\/.*$/gm,'').replace(/[;}]\s*\/\/.*$/gm,';').matchAll(/(['"])((?:\\.|(?!\1).)*)\1/g)].map(x=>x[2]);ok(m.length>300&&m.some(x=>/Parmağını basılı/.test(x))&&!m.some(x=>/destek|kolaylık|zorlan|yardım|assist|struggl|easier|\bhelp/i.test(x)),'destek hiçbir metinde geçmez: ekran, ipucu, güç açıklaması, İngilizcesi')}
  // Her silah, her arena ve her rakiple her adım çizilir: tek bir çizim hatası oyunu dondurur
  {const P=open(null,'tr-TR'),t=P.__t,W=Object.keys(t.WEP),A=Object.keys(t.ARENA);let err='';
-  W.forEach((w,i)=>{for(const t0 of [0,149.5,299.5]){const all={};t.UK.forEach((u,j)=>{if((j+i)%3===0)all[u]=2});t.S.ar=A[(i+(t0|0))%A.length];t.S.rival={w:W[(i+2)%W.length],b:all,gen:2,hp:6000};t.start(w);const G=t.G;if(t0)t.UK.forEach((u,j)=>{if(j%5===i)G.b[u]=3});G.t=t0;
+  W.forEach((w,i)=>{for(const t0 of [0,149.5,t.RUN-.5]){const all={};t.UK.forEach((u,j)=>{if((j+i)%3===0)all[u]=2});t.S.ar=A[(i+(t0|0))%A.length];t.S.rival={w:W[(i+2)%W.length],b:all,gen:2,hp:6000};t.start(w);const G=t.G;if(t0)t.UK.forEach((u,j)=>{if(j%5===i)G.b[u]=3});G.t=t0;
    for(let k=0;k<240&&!G.over;k++){G.p.hp=60;t.inp.x=Math.cos(k/40)*.7;t.inp.y=Math.sin(k/40)*.7;if(t0&&k%60===0)for(const q of Object.keys(t.FOE))t.spawn(q,false,{x:G.p.x+90,y:G.p.y-90});if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);try{t.draw()}catch(e){if(!err.includes(w))err+=w+' '+e.message+'; '}}}});
   ok(!err,'her silah her adımda hatasız çizilir '+err)}
  // Harita sınırı yaratıklar için de geçerli: köşeye kovalanan, savrulan ya da itilen yaratık gövdesiyle içeride kalır, damlası da içeriye düşer
