@@ -2,8 +2,10 @@
 
 `index.html`'i olduğu gibi içine alan küçük bir kabuk. Kütüphane ve Gradle yok, yalnızca Android SDK araçları (`derle.sh`). En az Android 8.
 
+- **Yeni sürüm uyarısı:** İnternet varsa uygulama GitHub'daki son sürüm numarasına bakar (saatte en çok bir kez). Kendisinden yeniyse ana ekrana "!" düğmesi koyar (`assets/guncelle.js`); dokununca açıklar ve indirmeyi tarayıcıda açar.
+- **Sürüm yazısı:** Ana ekranın altındaki `v1.0.<sayı>`, yayında basılır (`derle.sh` ve `pages.yml`); depodaki `index.html`'de boştur.
 - **İnternetsiz:** Oyun ve yazı tipleri uygulamanın içinde. Sayfa `https://aterist.github.io/dunku-ben/` adresiyle açılır ama bu adrese giden istek internete çıkmaz, `Ana.java` uygulamanın içindeki dosyayı verir. Bu yüzden düello bağlantıları doğru adresi taşır ve sıralama sunucusunda ayar gerekmez.
-- **İnternet yalnızca sıralama için:** Oyunun gittiği tek dış adres sıralama sunucusudur. Bağlantı yokken biten düellonun sonucu bekler, sonra gönderilir.
+- **İnternet sıralama ve sürüm kontrolü için:** Oyunun gittiği tek dış adres sıralama sunucusudur. Bağlantı yokken biten düellonun sonucu bekler, sonra gönderilir.
 - **APK tuşu:** Menünün sağ üstündeki indirme tuşu yalnız web'de görünür, uygulamada `assets/yazi/yazi.css` onu gizler.
 - **Kayıtlar** uygulamanın kendi alanındadır; tarayıcıdaki kayıtla ortak değildir. Uygulama silinirse kayıtlar da silinir, üzerine güncelleme kurulursa kalır.
 - **Geri düğmesi:** Run sırasında duraklatır, bitiş ekranında menüye döner, menüde uygulamayı arka plana alır (`assets/geri.js`).

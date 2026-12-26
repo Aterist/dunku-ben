@@ -47,6 +47,18 @@ async function uiBas(re, sn = 15) {
     if (!m) return null; console.log('     basılan: ' + ['resource-id', 'text', 'content-desc'].map(k => (new RegExp(` ${k}="([^"]*)"`).exec(d) || [])[1]).join(' | ')); sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`); return true; }, sn);
 }
 
+// Deneme paketinin sürüm sayısı yayındakinden küçüktür: internet varken "!" çıkmalı, dokununca açıklama gelmeli
+async function guncelleme() {
+  console.log('Yeni sürüm uyarısı');
+  sh('svc wifi enable; svc data enable');
+  sh(`am force-stop ${PAKET}`); ac(); await menude();
+  ok(await bekle(() => js('!!document.getElementById("guncelleB")'), 90), 'yeni sürüm varken ana ekranda "!" çıkar');
+  cek('guncelle-1');
+  await dokun('#guncelleB'); cek('guncelle-2');
+  ok(await bekle(() => /(Yeni sürüm|New version): 1\.0\.\d+/.test(sh('uiautomator dump /sdcard/u.xml > /dev/null; cat /sdcard/u.xml'))), 'dokununca yeni sürüm anlatılır');
+  geri(); await wait(600);
+}
+
 // Sıralamaya gerçekten katılır ve çıkar. Oyunun kullandığı gerçek sunucuda dener, kendi kaydını siler
 async function siralama() {
   console.log('İnternet varken sıralama');
@@ -183,6 +195,7 @@ try {
   await dokun('#faceOk'); await wait(500); ok(await js('!document.getElementById("dropB").hidden'), 'yüz karaktere kondu'); cek('11a-yuz-ekrani'); geri(); await wait(800); cek('11-yuzlu-menu');
 
   await siralama();
+  await guncelleme();
 } catch (e) { fails++; console.log('  FAIL beklenmedik: ' + e.message); try { cek('hata'); } catch { } }
 bitir();
 function bitir() {

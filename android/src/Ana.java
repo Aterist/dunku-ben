@@ -1,10 +1,13 @@
 package io.github.aterist.dunkuben;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.media.AudioManager;
 import android.net.Uri;
@@ -31,6 +34,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.HashMap;
 import org.json.JSONObject;
 
@@ -43,12 +48,15 @@ public class Ana extends Activity {
  static final String SITE = "aterist.github.io", YOL = "/dunku-ben/", ADRES = "https://" + SITE + YOL;
  static final String SIRA = "dunku-ben-liste.pages.dev", YAZI = "fonts.googleapis.com";
  static final int RESIM = 1;
+ static final String SURUMLER = "https://github.com/Aterist/dunku-ben/releases/latest";
+ static final String APK = SURUMLER + "/download/Dunku-Ben.apk", ETIKET = "/releases/tag/v1.0.";
 
  private FrameLayout kap;
  private WebView web;
  private ValueCallback<Uri[]> bekleyen;
  private boolean kamera, hazir;
- private long durdu;
+ private long durdu, bakildi;
+ private int yeniSurum;
 
  @Override protected void onCreate(Bundle b) {
   super.onCreate(b);
@@ -102,9 +110,10 @@ public class Ana extends Activity {
   }
   @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
    Uri u = r.getUrl();
+   if ("dunku".equals(u.getScheme())) { guncellemeSor(); return true; }
    return !(SITE.equals(u.getHost()) && YOL.equals(u.getPath()));
   }
-  @Override public void onPageFinished(WebView w, String adres) { hazir = true; }
+  @Override public void onPageFinished(WebView w, String adres) { hazir = true; isaretle(); }
   @Override public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail d) {
    // Android bellek açmak için sayfayı kapatabilir: uygulama çökmesin, oyun menüden açılsın
    if (w != web) return true;
@@ -126,6 +135,53 @@ public class Ana extends Activity {
 
  private static WebResourceResponse yok() {
   return new WebResourceResponse("text/plain", "utf-8", 404, "Yok", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
+ }
+
+ // ---------- Yeni sürüm ----------
+ // "Son sürüm" adresi, etiketinde sürüm sayısı yazan sayfaya yönlendirir; yönlendirme izlenmez, yalnızca adresi okunur.
+ // Oyunun sayfası bu isteği yapmaz. İnternet yoksa sessizce geçilir.
+ private void surumBak() {
+  final long simdi = SystemClock.elapsedRealtime();
+  if (yeniSurum > 0 || bakildi > 0 && simdi - bakildi < 3600000) return;
+  bakildi = simdi;
+  new Thread(new Runnable() { @Override public void run() {
+   HttpURLConnection c = null;
+   try {
+    c = (HttpURLConnection) new URL(SURUMLER).openConnection();
+    c.setInstanceFollowRedirects(false);
+    c.setConnectTimeout(8000);
+    c.setReadTimeout(8000);
+    String y = c.getHeaderField("Location");
+    int i = y == null ? -1 : y.indexOf(ETIKET);
+    if (i < 0) throw new IOException("sürüm okunamadı");
+    final int son = Integer.parseInt(y.substring(i + ETIKET.length()));
+    if (son > getPackageManager().getPackageInfo(getPackageName(), 0).versionCode)
+     runOnUiThread(new Runnable() { @Override public void run() { yeniSurum = son; isaretle(); } });
+   } catch (IOException | NumberFormatException | PackageManager.NameNotFoundException e) {
+    runOnUiThread(new Runnable() { @Override public void run() { bakildi = 0; } }); // bir dahaki dönüşte yeniden denenir
+   } finally {
+    if (c != null) c.disconnect();
+   }
+  }}).start();
+ }
+
+ private void isaretle() {
+  if (yeniSurum > 0 && hazir && web != null && !isDestroyed()) web.evaluateJavascript(oku("guncelle.js"), null);
+ }
+
+ private void guncellemeSor() {
+  new AlertDialog.Builder(this)
+   .setTitle(getString(R.string.yeni, "1.0." + yeniSurum))
+   .setMessage(R.string.yeniAciklama)
+   .setPositiveButton(R.string.indir, new DialogInterface.OnClickListener() {
+    @Override public void onClick(DialogInterface d, int k) {
+     try {
+      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(APK)));
+     } catch (ActivityNotFoundException e) { /* tarayıcı yok */ }
+    }
+   })
+   .setNegativeButton(R.string.sonra, null)
+   .show();
  }
 
  // ---------- Düello bağlantısı ----------
@@ -236,6 +292,7 @@ public class Ana extends Activity {
  @Override protected void onStart() {
   super.onStart();
   surdur(); // galeriden dönen fotoğraf onResume'dan önce gelir, sayfa o an uyanık olmalı
+  surumBak();
   // Oyun bekleyen düello sonuçlarını sayfa açılırken gönderir. Uygulama günlerce açık kalabildiği için menüye dönüşte sayfa yenilenir.
   if (hazir && bekleyen == null && durdu > 0 && SystemClock.elapsedRealtime() - durdu > 60000)
    web.evaluateJavascript("window.__t&&__t.mode==='menu'&&document.getElementById('face').hidden", new ValueCallback<String>() {
