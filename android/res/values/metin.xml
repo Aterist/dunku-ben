@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources><string name="ad">Dünkü Ben</string>
  <string name="tekrar">Fotoğraf alınamadı, bir daha dene.</string>
- <string name="yeni">Yeni sürüm: %1$s</string>
- <string name="yeniAciklama">İndir\'e basınca tarayıcı açılır. İnen dosyayı açıp kur: eski sürümün üzerine kurulur, kayıtların kalır.</string>
- <string name="indir">İndir</string>
+ <string name="izin">Android bir kez izin ister</string>
+ <string name="izinAciklama">Açılan sayfadaki anahtarı aç, sonra geri dön. Güncelleme kaldığı yerden sürer, kayıtların kalır.</string>
+ <string name="izinAc">İzin sayfasını aç</string>
  <string name="sonra">Sonra</string></resources>

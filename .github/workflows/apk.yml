@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ['34', '36'] # 36'da yalnızca sıralama denenir: telefonlardaki daha yeni tarayıcıya yakın
+        api: ['34', '36'] # 36'da yalnızca sıralama ve güncelleme denenir: telefonlardaki daha yeni tarayıcıya yakın
     env:
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
@@ -52,7 +52,13 @@ jobs:
           openssl rand -hex 16 > "$KEYSTORE_PASS_FILE"
           keytool -genkeypair -keystore "$KEYSTORE" -storepass:file "$KEYSTORE_PASS_FILE" -alias deneme -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Dunku Ben Deneme"
           android/derle.sh
-          HATA_AYIKLA=1 android/derle.sh
+          export HATA_AYIKLA=1
+          android/derle.sh
+          # Güncelleme denemesi: bir sonraki sürüm, bir de aynısının başka anahtarla imzalanmışı
+          export SURUM=$((SURUM + 1))
+          CIKTI="$RUNNER_TEMP/yeni" android/derle.sh
+          keytool -genkeypair -keystore "$RUNNER_TEMP/yabanci.jks" -storepass:file "$KEYSTORE_PASS_FILE" -alias yabanci -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Yabanci"
+          KEYSTORE="$RUNNER_TEMP/yabanci.jks" CIKTI="$RUNNER_TEMP/yabanci" android/derle.sh
       - name: Sanal telefonu aç
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -69,7 +75,9 @@ jobs:
           tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1
       - name: Dene
         env:
-          YALNIZ_SIRALAMA: ${{ matrix.api != '34' && '1' || '' }}
+          KISA: ${{ matrix.api != '34' && '1' || '' }}
+          YENI: ${{ runner.temp }}/yeni/Dunku-Ben-Deneme-hata.apk
+          YABANCI: ${{ runner.temp }}/yabanci/Dunku-Ben-Deneme-hata.apk
         run: PATH="$ANDROID_HOME/platform-tools:$PATH" node android/deneme.mjs android/cikti/Dunku-Ben-Deneme-hata.apk "$RUNNER_TEMP/ekran"
       - uses: actions/upload-artifact@v4
         if: always()

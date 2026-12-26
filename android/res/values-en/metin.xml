@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources><string name="ad">Yesterday\'s Me</string>
  <string name="tekrar">The photo did not come through, please try again.</string>
- <string name="yeni">New version: %1$s</string>
- <string name="yeniAciklama">Download opens your browser. Open the file and install it over the old version; your saves stay.</string>
- <string name="indir">Download</string>
+ <string name="izin">Android asks for permission once</string>
+ <string name="izinAciklama">Turn on the switch on the next page, then come back. The update carries on from here and your saves stay.</string>
+ <string name="izinAc">Open permission page</string>
  <string name="sonra">Later</string></resources>
