@@ -1103,16 +1103,16 @@ function step(dt){
 }
 
 // ---------- Göz ucu: yeni oyuncu, sonda kiminle dövüşeceğini daha ilk dakikada görsün. Yabancı kısacık belirir, bir söz söyler, dağılır ----------
-// Yalnızca görüntüdür: G.E'ye girmez, vurulmaz, vurmaz, yer tutmaz, R kullanmaz. İlk rakibe karşı 45. saniyeyi geçen ilk run'da bir kez olur; daha önce ölen sonraki run'da görür.
+// Yalnızca görüntüdür: G.E'ye girmez, vurulmaz, vurmaz, yer tutmaz, R kullanmaz. Rakip hâlâ Yabancı iken bir kez olur; görüp sözünü duyana S.tips.goz yazılır, göremeden ölen sonraki run'da görür. Bu yenilikten önce de epey oynamış olana çıkmaz (geçmişe bakar).
 const GOZ={at:45,pay:12,len:4.8,uzak:170}; // çıktığı saniye, ekrandaki ipucu bitsin diye en çok bekleyeceği, kaldığı süre (sn), oyuncuya uzaklığı
-const gozGerek=()=>!G.duel&&!G.rv.gen&&!S.hist.some(h=>!h.vs&&h.t>GOZ.at);
+const gozGerek=()=>!G.duel&&!G.rv.gen&&!S.tips.goz&&!S.hist.some(h=>!h.vs&&h.t>GOZ.at+GOZ.pay+GOZ.len);
 function goz(dt){const p=G.p,o=G.goz;
  if(!o){if(G.gozDone||G.t<GOZ.at||G.tip&&G.t<GOZ.at+GOZ.pay)return;G.gozDone=true;if(G.t>GOZ.at+GOZ.pay+1||!gozGerek())return;
   const a=Math.atan2(W/2-p.y,W/2-p.x)+V()*1.2-.6;G.goz={x:p.x+Math.cos(a)*GOZ.uzak,y:p.y+Math.sin(a)*GOZ.uzak,r:22,t:0};burst(G.goz.x,G.goz.y,INK,16);soyle('goz',.5);return}
- o.t+=dt;const d=dist(o,p)||1,q=clamp(d,GOZ.uzak*.6,GOZ.uzak*1.15)/d; // oyuncu yürüyünce ekrandan çıkmasın, üstüne de binmesin diye peşinden süzülür
+ o.t+=dt;if(o.t>2&&!S.tips.goz){S.tips.goz=1;save()}const d=dist(o,p)||1,q=clamp(d,GOZ.uzak*.6,GOZ.uzak*1.15)/d; // oyuncu yürüyünce ekrandan çıkmasın, üstüne de binmesin diye peşinden süzülür
  o.x=clamp(p.x+(o.x-p.x)*q,30,W-30);o.y=clamp(p.y+(o.y-p.y)*q,30,W-30);
  if(o.t>=GOZ.len){burst(o.x,o.y,INK,18);burst(o.x,o.y,'#ff6552',8);G.goz=null}}
-function gozCiz(){const o=G.goz;if(!o)return;const p=G.p,d=dist(p,o)||1;x.globalAlpha=.65*Math.min(1,o.t/.6,(GOZ.len-o.t)/.5);if(x.globalAlpha>0)shade(o,o.r,'n',(p.x-o.x)/d,(p.y-o.y)/d);x.globalAlpha=1}
+function gozCiz(){const o=G.goz;if(!o)return;const p=G.p,d=dist(p,o)||1;const al=.65*Math.min(1,o.t/.6,(GOZ.len-o.t)/.5);if(al<=0)return;x.globalAlpha=al;shade(o,o.r,'n',(p.x-o.x)/d,(p.y-o.y)/d);x.globalAlpha=1}
 
 // ---------- Yoklama: rakip yarı yolda kendini gösterir ----------
 const VIS={at:150,len:13,hp:.14,dmg:.55,wound:.12}; // süre, can payı, hasar çarpanı, finalde eksik başlayacağı can
@@ -1346,7 +1346,7 @@ $('muteB').onclick=()=>{S.mute=!S.mute;save();vol();labels()};
 $('musB').onclick=()=>{S.mus=S.mus===false;save();vol();labels()};
 $('fxB').onclick=()=>{S.fxv=((S.fxv??1)+1)%3;save();audio();vol();labels();sfx('kes',0)};
 $('langB').onclick=()=>{S.lang=LANG==='en'?'tr':'en';save();setLang(S.lang);menu()};
-$('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];S.dene=deneme0();save();menu();$('resetB').textContent=L('Rakip sıfırlandı')};
+$('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];S.dene=deneme0();delete S.tips.goz;save();menu();$('resetB').textContent=L('Rakip sıfırlandı')};
 $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'öldü')} ${fmt(x.t)} | ${WEP[x.w].n} | ${names(x.b)} | ${x.vs?L('düello: {0}',x.vs):L('rakip nesil {0}',x.gen)}${x.k?L(' | öldüren: {0}',L(x.k)):''}`).join('\n');
  copy(s,$('copyB'),L('Kopyalandı'))};
 const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=WEP[G.w].n+' · '+names(G.b);$('pI').innerHTML=istYaz();$('pO').innerHTML=istYaz([0,0,0]);autoUI();pAyar(false);$('pause').hidden=false;$('pAna').scrollTop=0}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
@@ -1549,7 +1549,7 @@ function sahne(){
  if(G.mag){const m=G.mag;x.fillStyle=x.strokeStyle='#d5f26b';x.globalAlpha=.16;circ(m.x,m.y,m.r);x.fill();x.globalAlpha=m.left<4&&(m.left*4|0)%2?.35:1;x.lineWidth=3;x.stroke();x.lineWidth=9;x.beginPath();x.arc(m.x,m.y,m.r-9,-1.57,-1.57+TAU*m.c/MAG.hold);x.stroke();x.globalAlpha=1;
   if(!vis(m)||dist(m,p)>210){const a=Math.atan2(m.y-p.y,m.x-p.x);x.save();x.translate(p.x+Math.cos(a)*52,p.y+Math.sin(a)*52);x.rotate(a);x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.fill();x.restore()}}
  for(const g of G.gems)if(vis(g)){x.fillStyle=g.h?'#ffd0c9':'#d5f26b';const s=g.h?6:g.v>8?6:g.v>1?4.5:3;x.strokeStyle=INK;x.lineWidth=1.5;x.beginPath();x.moveTo(g.x,g.y-s*1.7);x.quadraticCurveTo(g.x+s*1.7,g.y+s*.5,g.x,g.y+s*1.2);x.quadraticCurveTo(g.x-s*1.7,g.y+s*.5,g.x,g.y-s*1.7);x.fill();x.stroke()}
- gibDraw();
+ gibDraw();gozCiz();
  for(const e of G.E)if(!e.boss&&vis(e)){const sk=skin(e);
   if(e.k==='fitil'&&e.fu>0){x.globalAlpha=.28;x.fillStyle='#ff6552';circ(e.x,e.y,72);x.fill();x.globalAlpha=1}
   if(e.k==='sifa'&&e.heal>0){x.strokeStyle='#8df0a0';x.lineWidth=4;x.globalAlpha=e.heal*2.5;circ(e.x,e.y,135*(1-e.heal));x.stroke();x.globalAlpha=1}
@@ -1562,7 +1562,7 @@ function sahne(){
  if(G.w==='testere'&&lv('ikiz')){x.globalAlpha=.7;for(const b of G.tb||[])gear(b,'#f6fbf4',-12);x.globalAlpha=1}
  x.lineWidth=3;x.strokeStyle='#e9ffb0';for(const b of G.bolts){x.beginPath();x.moveTo(b.a.x,b.a.y);x.lineTo((b.a.x+b.b.x)/2+V()*24-12,(b.a.y+b.b.y)/2+V()*24-12);x.lineTo(b.b.x,b.b.y);x.stroke()}
  for(const q of G.parts){x.globalAlpha=Math.min(1,q.t*4);if(q.ring){x.strokeStyle=q.c;x.lineWidth=4;circ(q.x,q.y,q.ring*(1-q.t*2));x.stroke()}else{x.fillStyle=q.c;circ(q.x,q.y,q.c===INK?1.5+q.t*7:3);x.fill()}}x.globalAlpha=1;
- warn();gozCiz();
+ warn();
  const b=G.boss||G.vis;if(b&&!b.dead){const d=dist(p,b)||1;
   if(b.aim!=null){x.fillStyle='#ff655244';x.beginPath();x.moveTo(b.x,b.y);const k=b.kp,u=b.aim-.5,v=b.aim+.5,q=clamp(k.g-k.h,u,v),z=clamp(k.g+k.h,u,v),l=313+33*rl('cok');x.arc(b.x,b.y,l,u,q);x.lineTo(b.x,b.y);x.arc(b.x,b.y,l,z,v);x.fill()}
   if(b.cl&&b.cl.aim!=null){const c=b.cl;x.fillStyle='#ff655244';x.beginPath();x.moveTo(c.x,c.y);x.arc(c.x,c.y,300,c.aim-.36,c.aim+.36);x.fill()}
