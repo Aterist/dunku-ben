@@ -532,6 +532,22 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const kart=k=>d.querySelector(`#picks [data-k="${k}"]`).textContent,x=G.offer.find(k=>k!=='diken'&&/^(sabit|zincir|girdap|iz|ikiz|hirs)$/.test(k));ok(/Kirpi açılır!/.test(kart('diken'))&&/ 3 \+ .* 3: /.test(kart(x)),'seviye kartı eşi ve açılacak birleşimi yazar: '+kart(x).slice(0,160));
   t.S.rival={w:'civi',b:{...es('hortum'),kalkan:3,diken:2},hp:3000,gen:1};t.take('can');$('pauseB').click();birakIki(Q);await wait(400);$('toMenu').click();const li=$('rival').textContent;ok(/Ateş Hortumu:/.test(li)&&!/Kirpi:/.test(li),'rakibin birleşimi menüdeki kartında yazar');
   ok(!Q.errors.length,'birleşimlerde sayfa hatası yok '+Q.errors.join(';'))}
+// ---------- Son boş yer: beş güç ve yarım birleşim varken eksik eş daha sık çıkar ----------
+ {const P=open(null,'tr-TR'),t=P.__t,kur=(b,rv={},duel)=>{t.S={...t.S,auto:false,enGen:9,rival:{w:'civi',b:rv,gen:0,hp:2400}};t.D=duel?{w:'civi',b:rv,gen:1,hp:2400,name:'Ali',id:'abcdef'}:null;t.start('civi');t.D=null;t.G.b={...b}};
+  const es=(b,rv)=>{kur(b,rv);return t.eksikEs().sort().join()},bes={kalkan:2,cok:1,sekme:1,zehir:1,buz:1};
+  ok(es(bes)==='diken','yarım birleşimin eksik eşi bulunur');
+  ok(es({kalkan:1,iz:1,cok:1,sekme:1,zehir:1})==='diken,girdap','birden çok yarım varsa hepsinin eşi aranır');
+  ok(es({kalkan:1,cok:1,sekme:1,zehir:1})===''&&es({...bes,cam:1})==='','beş güçten azken ya da altı yer doluyken çalışmaz');
+  ok(es({kalkan:1,diken:1,cok:1,sekme:1,zincir:1})==='','elinde bir çift varsa çalışmaz');
+  ok(es({kumar:1,cok:1,sekme:1,zehir:1,buz:1})==='','yarım birleşim yoksa çalışmaz');
+  const pay=(b,k,rv,duel)=>{kur(b,rv,duel);let n=0;for(let i=0;i<4000;i++)n+=t.offer().includes(k);return n/4000},once=pay(bes,'girdap'),sonra=pay(bes,'diken'),kirmizi=pay(bes,'diken',{diken:3}),duello=pay(bes,'diken',{},true);
+  ok(sonra>once*1.8&&sonra<.75,'son boş yerde eksik eş belirgin sık ama garanti değil çıkar ('+[once,sonra].map(x=>x.toFixed(2))+')');
+  ok(kirmizi>once*1.8&&duello>once*1.8,'eş rakipte de varsa ve düelloda da öyle ('+[kirmizi,duello].map(x=>x.toFixed(2))+')');
+  // Kırmızı kuralı: eş kırmızıyken de her ekranda kırmızısız bir seçenek kalır, otomatik seçim kırmızıyı almaz
+  let hep=0,oto=0,esli=0;kur({...bes,kalkan:3,cok:3,sekme:3,zehir:3,buz:3},Object.fromEntries(t.UK.filter(k=>k!=='kumar').map(k=>[k,3])));t.S.auto=true;
+  for(let i=0;i<3000;i++){const o=t.offer(),red=k=>t.G.rv.b[k]&&!t.G.b[k];if(o.every(red))hep++;if(red(t.best(o)))oto++;if(o.includes('diken'))esli++;if(new Set(o).size!==3)hep++}t.S.auto=false;
+  ok(!hep&&!oto,'eş sık çıkarken de her ekranda kırmızısız bir seçenek kalır, otomatik seçim onu alır');ok(esli>3000*.3,'kırmızısız seçenek eklenirken aranan eş atılmaz ('+(esli/3000).toFixed(2)+')');
+  ok(!P.errors.length,'son boş yerde sayfa hatası yok '+P.errors.join(';'))}
  console.log('Ansiklopedi');
  {const A2=open(null,'tr-TR',false,{zarSay:true}),t=A2.__t,d=A2.document,$=i=>d.getElementById(i),sekme=n=>$('ansT').children[n].click(),kartlar=()=>[...$('ansL').querySelectorAll('.ak')],kapali=()=>!!d.querySelector('[data-ek="ansiklopedi"]').hidden,ac=()=>d.querySelector('[data-ac="ansiklopedi"]').click(),anahtar=()=>kartlar().map(k=>k.querySelector('canvas').dataset.k);
   ok(kapali(),'açılışta kapalı');ac();ok(!kapali()&&d.querySelector('.ana').hidden&&A2.history.state?.ek==='ansiklopedi','menüdeki düğme açar, tarayıcı geçmişine bir adım ekler');
