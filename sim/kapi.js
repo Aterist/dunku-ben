@@ -20,6 +20,10 @@ const SENARYO = {
   gelismis: { ad: 'Gelişmiş rakip', b: { cok: 3, zehir: 3, salgin: 3, patlama: 3, zincir: 3, sekme: 3 }, gen: 3, can: 0.6 },
   enUst: { ad: 'En üst atış', b: EN_UST, gen: 8, can: 0.15 },
   ikizli: { ad: 'En üst atış ve İkiz', b: { ...EN_UST, ikiz: 3 }, gen: 8, can: 0.15 },
+  // Güç birleşimleri (BIR): en üst atış yükseltmelerinin üstüne birer eş güç
+  kirpi: { ad: 'En üst atış ve Kirpi', b: { ...EN_UST, kalkan: 3, diken: 3 }, gen: 8, can: 0.15 },
+  hortum: { ad: 'En üst atış ve Ateş Hortumu', b: { ...EN_UST, girdap: 3, iz: 3 }, gen: 8, can: 0.15 },
+  paraton: { ad: 'En üst atış ve Paratoner', b: { ...EN_UST, zincir: 3 }, gen: 8, can: 0.15 },
 };
 
 // Atış anındaki tehlikelerden kaçıran hareket sayısı (0..33)
