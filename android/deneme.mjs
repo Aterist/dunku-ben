@@ -63,7 +63,7 @@ async function guncelleme() {
   ok(await bekle(() => js('!!document.getElementById("guncelleB")'), 90), 'yeni sürüm varken ana ekranda "Güncelle" tuşu çıkar (' + await yazi().catch(() => 'yok') + ')');
   cek('guncelle-1');
   await bas(); ok(await ol('bozuk', 60) && !artik(), 'gerçek yayın yönlendirmeyle indi, bu paketin sürümü olmadığı için kurulmadı (' + await yazi() + ')'); cek('guncelle-2-baska-paket');
-  sh('svc wifi disable; svc data disable'); await wait(3000);
+  sh('svc wifi disable; svc data disable'); await bekle(() => sh('dumpsys connectivity').includes('Active default network: none'), 30); await wait(1000);
   await bas(); ok(await ol('ag', 60) && await js('__t.mode') === 'menu', 'internet yokken söyledi, oyun açık kaldı (' + await yazi() + ')'); cek('guncelle-3-internet-yok');
 
   console.log('Yeni sürüm: indirme'); // buradan sonra telefonun interneti kapalı, sunucuya kabloyla ulaşılıyor
@@ -256,7 +256,7 @@ try {
   fails++; console.log('  FAIL beklenmedik: ' + e.message);
   try { // takılan sayfa mı, bağlantı mı, telefon mu
     cek('hata'); await durumYaz(); await baglan().catch(e => console.log('     ' + e.message)); await durumYaz();
-    console.log(sh(`logcat -d -t 400 | grep -E "ANR|Not responding|chromium|dunkuben|lowmemorykiller|Choreographer" | tail -40 || true`));
+    console.log(sh(`logcat -d -b main,system,events,crash | grep -iE "am_kill|am_proc_died|am_crash|am_anr|am_low_memory|lmkd|lowmemorykiller|has died|Killing [0-9]|render process|Force stopping|ANR in|killinfo|Fatal signal|tombstone" | tail -40 || true; cat /proc/meminfo | head -3; dumpsys activity exit-info ${PAKET} | head -60 || true`));
   } catch { }
 }
 bitir();
