@@ -19,7 +19,7 @@ function dene(t, sec, zaman, rnd, hedef) {
   const cift = () => E.filter((e) => e.every(lv)), yarim = () => E.flatMap(([x, y]) => (lv(x) && !lv(y) ? [y] : lv(y) && !lv(x) ? [x] : []));
   const son = () => Object.keys(G.b).length === 5 && !cift().length && yarim().length > 0;
   const iz = { ekran: 0, cikti: 0, al: null, hazir: null };
-  G.b = {}; G.rer = 2;
+  G.b = {}; G.rer = 4;
   for (const z of zaman) {
     const beklet = son(), es = yarim();
     let o = t.offer(); if (!o.length) break;
