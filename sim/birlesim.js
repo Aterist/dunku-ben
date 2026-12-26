@@ -80,7 +80,7 @@ if (process.argv[2] === '--isci') {
       for (let i = 0; i < TEKRAR; i++) {
         const o = Z[i % Z.length];
         t.start(oyun.WK[(i / Z.length | 0) % 5]);
-        a.push(dene(t, sec, o.z, rnd, sec === 'hedef' ? Object.values(t.BIR)[i % 4].es : null));
+        a.push(dene(t, sec, o.z, rnd, sec === 'hedef' ? Object.values(t.BIR)[i % Object.keys(t.BIR).length].es : null));
       }
       const x = a.filter((q) => q.ekran), al = x.filter((q) => q.al !== null), s = (l, f) => l.filter(f).length;
       console.log(`| ${SEC[sec]} | ${pay(s(a, (q) => (sec === 'hedef' ? q.hedef : q.hazir)), a.length)} | ${pay(x.length, a.length)} | ${pay(x.reduce((q, y) => q + y.cikti, 0), x.reduce((q, y) => q + y.ekran, 0))} | ${pay(s(x, (q) => q.cikti), x.length)} | ${pay(al.length, x.length)} | ${pay(s(al, (q) => q.hazir), al.length)} | ${orta(al.map((q) => q.al))} | ${pay(s(a, (q) => q.dolu), a.length)} |`);

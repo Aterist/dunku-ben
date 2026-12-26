@@ -509,7 +509,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  console.log('Güç birleşimleri');
  {const Q=open(null,'tr-TR'),t=Q.__t,B=t.BIR,d=Q.document,$=i=>d.getElementById(i),es=(k,n=3)=>Object.fromEntries(B[k].es.map(q=>[q,n]));
   const kur=(b={},rb={},w='civi',final)=>{t.S.rival={w:'civi',b:rb,hp:5000,gen:1};t.start(w);const G=t.G;Object.assign(G.b,b);G.spawn=1e9;G.magN=99;G.visDone=true;G.cd=1e9;t.inp.x=t.inp.y=0;if(final){G.t=G.run;t.step(1/60);G.boss.cd=1e9}return G},dusman=(G,x,ex)=>{const e={x:G.p.x+x,y:G.p.y,k:'dev',r:20,hp:1e6,max:1e6,sp:0,d:0,xp:1,cd:99,id:++G.id,h:{},...ex};G.E.push(e);return e},git=(G,sn,f)=>{for(let i=0;i<sn*60;i++){G.spawn=1e9;G.cd=1e9;G.xp=0;if(f)f(i);t.step(1/60)}};
-  ok(Object.keys(B).length===4&&Object.keys(B).every(k=>B[k].es.length===2&&B[k].es.every(q=>t.UP[q])&&t.UYUM.some(u=>B[k].es.every(q=>u.includes(q)))),'her birleşim iki gerçek güçten oluşur, uyum listesinde de vardır');
+  ok(Object.keys(B).length===5&&Object.keys(B).every(k=>B[k].es.length===2&&B[k].es.every(q=>t.UP[q])&&t.UYUM.some(u=>B[k].es.every(q=>u.includes(q)))),'her birleşim iki gerçek güçten oluşur, uyum listesinde de vardır');
   let G=kur();ok(Object.keys(B).every(k=>{G.b={...es(k),[B[k].es[1]]:2};const y=t.bir(k);G.b=es(k);return!y&&t.bir(k)}),'iki güç de 3 olunca açılır, 2 yetmez');
   // Kirpi: kalkan hazırken yakındakine değer, kırılınca fırlar
   const kirpi=n=>{const G=kur({kalkan:3,diken:n});G.sh=true;dusman(G,60);git(G,1);const don=G.dmg.diken||0;G.B=[];G.p.inv=0;t.hurt(5,'Yürüyen');return[don,G.B.filter(b=>b.src==='diken').length,G.p.hp]};
@@ -524,42 +524,79 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   let kotu='';for(const w of t.WK){const tek=(()=>{const G=kur({ikiz:3,hirs:2},{},w);const e=dusman(G,60);G.st=30;git(G,3.5,i=>{e.x=G.p.x+(w==='testere'?45:60);e.y=G.p.y});return G.twin2?1e9:G.dmg.ikiz})();
    const G=kur({ikiz:3,hirs:3},{},w);const e=dusman(G,60);G.st=t.GUC.ucuz.st-1;git(G,.5);const once=!!G.twin2;G.st=t.GUC.ucuz.st;git(G,3,i=>{e.x=G.p.x+(w==='testere'?45:60);e.y=G.p.y});const var_=!!G.twin2,iki=G.dmg.ikiz;G.sh=true;G.p.inv=0;t.hurt(5,'Yürüyen');git(G,.05);const kal=!!G.twin2;G.sh=false;G.p.inv=0;t.hurt(5,'Yürüyen');git(G,.05);if(once||!var_||!kal||G.twin2||!(iki>tek*1.2))kotu+=w+' '+[once,var_,kal,!!G.twin2,Math.round(iki),Math.round(tek)]+'; '}
   ok(!kotu,'Üçüz: vurulmadan öldürünce ikinci gölge çıkar ve vurur, hasar alınca gider '+kotu);
+  // Kara Kış: can azalınca çevre donar, gelen mermi kırılır; bekleme süresi dolmadan yinelenmez, uzaktaki donmaz
+  const kis=(n,can,sn=.1,uz=200)=>{const G=kur({buz:3,cam:n}),e=dusman(G,uz),T=[];let f={x:G.p.x+90,y:G.p.y,vx:-1,vy:0,d:5,life:9,r:6};G.F=[f];G.p.hp=can;git(G,sn,()=>{G.p.hp=can;G.p.inv=1;if(e.fz>0&&!T.v)T.push(G.t);T.v=e.fz>0});t.draw();return{don:T.length,kir:!G.F.includes(f),v:G.dmg.buz||0}};
+  a=kis(3,40);ok(a.don===1&&a.kir&&a.v>0&&[kis(2,40),kis(3,60)].every(o=>!o.don&&!o.kir&&!o.v)&&!kis(3,40,.1,600).don,'Beşinci birleşim: can azalınca çevre donar, mermiler kırılır, uzaktaki donmaz');
+  ok(kis(3,40,t.GUC.kis.ara-1).don===1&&kis(3,40,t.GUC.kis.ara+1).don===2,'Beşinci birleşim: bekleme süresi dolunca yinelenir');
+  {const G=kur({buz:3,cam:3},{},'civi',true);G.p.hp=40;G.boss.x=G.p.x+200;G.boss.y=G.p.y;git(G,.1);ok(G.boss.fz>1&&G.ist.vur.buz>0,'Beşinci birleşim: rakibi de kısa süre dondurur, hasarı istatistikte buz satırına yazılır')}
   // Rakibin karşılıkları
   const rak=(k,n,f)=>{const G=kur({},{...es(k),[B[k].es[1]]:n},'civi',true);let v=0;G.boss.x=G.p.x+300;git(G,12,()=>{G.p.hp=G.p.max;G.boss.cd=1e9;G.p.x=G.p.y=750;v=Math.max(v,f(G))});return v},yanan=G=>G.zone.filter(z=>z.k==='ates'&&z.r===t.RGUC.hortum.r).length,yil=G=>G.zone.filter(z=>z.k==='yildirim'&&z.r===t.RGUC.paraton.r).length;
   ok(rak('kirpi',3,G=>G.F.length)>=t.RGUC.kirpi.n-3&&!rak('kirpi',2,G=>G.F.length),'rakibin Kirpi\'si: kalkan kapanınca diken saçar');
   ok(rak('hortum',3,yanan)>0&&!rak('hortum',2,yanan),'rakibin Ateş Hortumu: girdabının ortası yanar');
   ok(rak('paraton',3,yil)>0&&!rak('paraton',2,yil),'rakibin Paratoner\'i: siperdeyken çevresine yıldırım iner');
   const uc=n=>{const G=kur({},{ikiz:3,hirs:n},'civi',true);for(let i=0;i<4;i++){G.p.inv=0;G.p.hp=100;t.hurt(5,'Rakibin mermisi',1);git(G,1,()=>{G.F=[]})}t.draw();return!!G.boss.cl2};ok(uc(3)&&!uc(2),'rakibin Üçüz\'ü: art arda vurunca ikinci gölgesi çıkar');
+  const kisR=(n,uz)=>{const G=kur({},{buz:3,cam:n},'civi',true),h=G.p.hp;G.yari=1;let g=0,s=0,ilk=0;G.boss.x=G.p.x+uz;G.boss.y=G.p.y;G.boss.max=1e6;G.boss.hp=4e5;git(G,3,()=>{G.boss.cd=G.boss.sx=1e9;G.boss.im=t.FIN.hazir+1;G.boss.hp=4e5;G.boss.x=G.p.x+uz;G.boss.y=G.p.y;const z=G.zone.find(z=>z.k==='kis');if(z&&!g){g=G.t;ilk=z.t}if(G.p.slow>0&&!s)s=G.t;t.draw()});return{uyari:ilk,ara:s-g,yavas:!!s,can:G.p.hp===h}};
+  {const y=kisR(3,120),u=kisR(3,300);ok(y.uyari>1&&y.yavas&&y.ara>=1&&y.can&&u.uyari>1&&!u.yavas&&!kisR(2,120).uyari,'rakibin beşinci birleşimi: canı azalınca çevresi en az 1 sn önceden işaretlenir, içinde kalan yavaşlar, can gitmez '+JSON.stringify(y))}
   // Yoklamada da çalışır, bitince iz bırakmaz
   G=kur({},Object.assign({},...Object.keys(B).slice(0,3).map(k=>es(k))));G.visDone=false;G.t=150;git(G,20,()=>{G.p.hp=100;if(G.vis)G.vis.hp=G.vis.max;t.draw()});ok(!G.vis&&!G.zone.length&&!G.F.some(f=>f.boss),'yoklamada da çalışır, bitince alan temizdir');
-  // Ekranlar
+  // Ekranlar (hepsi daha önce kurulmuş; gizli olanın kurulmadan önceki hâli bir sonraki bölümde)
+  t.S.bul=Object.keys(B);
   G=kur({kalkan:3,diken:2});t.take('diken');t.draw();ok(txt(Q,'banner')==='Kirpi açıldı'&&/Kirpi/.test(txt(Q,'chips')),'açılınca yazısı çıkar, güç listesine eklenir');t.take('can');
   G.banT=0;G.b={kalkan:3,diken:2,zincir:1};G.xp=G.need;const R0=Q.Math.random;t.step(1/60);let g=0;while(!(G.offer.includes('diken')&&G.offer.some(k=>k!=='diken'&&/^(sabit|zincir|girdap|iz|ikiz|hirs)$/.test(k)))&&g++<400){G.rer=9;$('reroll').click()}Q.Math.random=R0;
   const kart=k=>d.querySelector(`#picks [data-k="${k}"]`).textContent,x=G.offer.find(k=>k!=='diken'&&/^(sabit|zincir|girdap|iz|ikiz|hirs)$/.test(k));ok(/Kirpi açılır!/.test(kart('diken'))&&/ 3 \+ .* 3: /.test(kart(x)),'seviye kartı eşi ve açılacak birleşimi yazar: '+kart(x).slice(0,160));
   t.S.rival={w:'civi',b:{...es('hortum'),kalkan:3,diken:2},hp:3000,gen:1};t.take('can');$('pauseB').click();birakIki(Q);await wait(400);$('toMenu').click();const li=$('rival').textContent;ok(/Ateş Hortumu:/.test(li)&&!/Kirpi:/.test(li),'rakibin birleşimi menüdeki kartında yazar');
   ok(!Q.errors.length,'birleşimlerde sayfa hatası yok '+Q.errors.join(';'))}
+// ---------- Gizli birleşim: kurulana kadar hiçbir ekran onu ele vermez, kurulunca bir daha kapanmaz ----------
+ console.log('Gizli birleşim');
+ for(const [dil0,no] of [['tr-TR',0],['en-US',0],['tr-TR',1],['en-US',1]]){const Q=open(null,dil0),t=Q.__t,B=t.BIR,d=Q.document,$=i=>d.getElementById(i),tum=[...t.GIZLI],dil=dil0+' '+(no+1),k=tum[no],[e1,e2]=B[k].es,EN=dil0==='en-US';
+  // Adı, açıklamaları ve "eş 3 + eş 3" satırı ekranda aranır; dilin karşılığı açık birleşimin kartından okunur
+  const ansGuc=()=>{d.querySelector('[data-ac="ansiklopedi"]').click();$('ansT').children[2].click();return $('ansL')},kartlar=()=>[...ansGuc().querySelectorAll('.ak')];
+  t.S.bul=Object.keys(B);const acikK=kartlar(),iz=tum.flatMap(q=>{const c=acikK.find(x=>x.querySelector('canvas').dataset.k===q);return[c.querySelector('b').textContent,c.querySelector('.bir').textContent,c.querySelector('span').textContent,c.querySelector('small:last-child').textContent.replace(/^[^:]*: /,'')]}),sizan=m=>iz.filter(z=>m.includes(z));
+  ok(tum.length>=1&&tum.length<Object.keys(B).length&&tum.every(q=>B[q])&&iz.length===tum.length*4&&iz.every(z=>z.length>3),dil+': gizli birleşim var, hepsi gizli değil');
+  t.S.bul=[];let K=kartlar(),L0=$('ansL').innerHTML;ok(!sizan(L0).length&&!tum.some(q=>L0.includes('data-k="'+q+'"'))&&K.filter(x=>x.classList.contains('gizli')).length===tum.length&&K.length===acikK.length&&!Object.keys(B).some(q=>!tum.includes(q)&&!L0.includes('data-k="'+q+'"')),dil+': ansiklopedi adını ve eşlerini yazmaz, bir gizli birleşim olduğunu gösterir, öbürleri görünür '+sizan(L0));
+  // Rakibin kartı
+  t.S.rival={w:'civi',b:{[e1]:3,[e2]:3},hp:3000,gen:1};t.start('civi');$('pauseB').click();birakIki(Q);await wait(400);$('toMenu').click();ok(!sizan($('rival').textContent).length&&$('rival').querySelector('li'),dil+': rakibin kartında yazmaz '+sizan($('rival').textContent));
+  // Seviye kartı: eşin yarısı varken de, bir sonraki düzey açacakken de
+  t.S.rival={w:'civi',b:{},hp:3000,gen:1};t.start('civi');const G=t.G;G.spawn=1e9;G.cd=1e9;const goster=b=>{G.b={...b};G.xp=G.need;t.step(1/60);let g=0;while(!(G.offer.includes(e2)&&t.mode==='level')&&g++<900){G.rer=9;$('reroll').click()}return G.offer.includes(e2)?d.querySelector(`#picks [data-k="${e2}"]`):null};
+  let c=goster({[e1]:1});ok(c&&!sizan($('level').textContent).length&&!c.querySelector('.bir'),dil+': seviye kartı eşini yazmaz');t.take('can');
+  c=goster({[e1]:3,[e2]:2});ok(c&&!sizan($('level').textContent).length&&!c.querySelector('.bir'),dil+': açılmadan hemen önce de yazmaz');
+  ok(!t.S.bul.length&&t.gizli(k),dil+': kurulmadan açılmaz');
+  // Otomatik seçim kurarsa: güç çalışır ama hiçbir yazı ele vermez
+  t.take('can');t.S.auto=true;G.b={[e1]:3,[e2]:2};G.tip='';G.xp=G.need;for(const q of t.UK.filter(q=>q!==e1&&q!==e2).slice(0,4))G.b[q]=3;for(let i=0;i<60&&G.b[e2]<3;i++){G.xp=G.need;t.step(1/60)}t.draw();ok(G.b[e2]===3&&t.bir(k)&&t.gizli(k)&&!sizan(txt(Q,'tip')+txt(Q,'chips')+G.ban).length,dil+': otomatik seçim kurarsa çalışır, ele verilmez '+sizan(txt(Q,'tip')+txt(Q,'chips')+G.ban));
+  $('pauseB').click();ok(!sizan($('pOwn').textContent).length,dil+': o sırada duraklatma ekranında da yazmaz');birakIki(Q);await wait(400);$('toMenu').click();t.setAuto(false);
+  t.start('civi');t.G.b={[e1]:3,[e2]:2};
+  // Kurulunca: haberi, güç listesi, kayıt, bütün ekranlar
+  t.take(e2);t.step(1/60);t.draw();ok(sizan(txt(Q,'tip')).length>=2&&/Gizli|secret/.test(txt(Q,'tip'))&&(!EN||!TRCH.test(txt(Q,'tip'))),dil+': kurunca adı ve ne yaptığı yazılır');
+  ok(sizan(txt(Q,'chips')).length===1&&JSON.parse(Q.localStorage.getItem('dunkuben1')).bul.includes(k)&&!t.gizli(k),dil+': güç listesine girer, hemen kaydedilir');
+  $('pauseB').click();ok(sizan($('pOwn').textContent).length===1,dil+': duraklatma ekranında yazar');birakIki(Q);await wait(400);$('toMenu').click();
+  $('resetB').click();$('resetB').click();ok(!t.gizli(k),dil+': rakibi sıfırlamak yeniden gizlemez');L0=(kartlar(),$('ansL').innerHTML);ok(L0.includes('data-k="'+k+'"')&&$('ansL').querySelectorAll('.gizli').length===tum.length-1,dil+': ansiklopedide açılır');
+  t.start('civi');t.G.b={[e1]:3,[e2]:2};t.G.tip='';t.take(e2);ok(!t.G.tip&&sizan(t.G.ban).length===1,dil+': ikinci kez kurunca her birleşim gibi kısa yazı çıkar');
+  ok(!Q.errors.length,dil+': gizli birleşimde sayfa hatası yok '+Q.errors.join(';'))}
+ {const oyn=(bul,no)=>{const Q=open(null,'tr-TR',false,{zarSay:true}),t=Q.__t;let zr=7;Q.__zarAt=()=>(zr=zr*16807%2147483647)/2147483647;t.S.bul=bul;t.S.rival={w:'civi',b:{},hp:3000,gen:1};t.start('civi');const z=Q.__zar,[e1,e2]=t.BIR[t.GIZLI[no]].es;t.G.b={[e1]:3,[e2]:2};t.take(e2);const o=[t.bir(t.GIZLI[no])];for(let i=0;i<600&&t.mode==='play';i++)t.step(1/60);return JSON.stringify([o,Q.__zar-z,t.G.E.length,t.G.p.hp,t.G.kills,t.G.dmg])},Q=open(null,'tr-TR').__t;ok(Q.GIZLI.every((k,i)=>oyn([],i)===oyn(Object.keys(Q.BIR),i)),'gizlilik oyunu değiştirmez: güç aynı çalışır, oynanışın zarı aynı kalır')}
+ {const Q=open(null,'tr-TR'),K='dunkuben1',s=JSON.parse(Q.localStorage.getItem(K)),yeni=v=>{const o={...s,rival:{w:'civi',b:{},hp:3000,gen:2},bul:v};if(v===undefined)delete o.bul;Q.localStorage.setItem(K,JSON.stringify(o));return open(null,'tr-TR',false,{eski:Q}).__t},g=t=>t.gizli(t.GIZLI[0]);
+  ok(g(yeni())&&g(yeni('bozuk'))&&!g(yeni([...yeni().GIZLI])),'eski ya da bozuk kayıtta gizli başlar, bulan oyuncuda sayfa yenilenince de açık kalır')}
 // ---------- Son boş yer: beş güç ve yarım birleşim varken eksik eş daha sık çıkar ----------
  {const P=open(null,'tr-TR'),t=P.__t,kur=(b,rv={},duel)=>{t.S={...t.S,auto:false,enGen:9,rival:{w:'civi',b:rv,gen:0,hp:2400}};t.D=duel?{w:'civi',b:rv,gen:1,hp:2400,name:'Ali',id:'abcdef'}:null;t.start('civi');t.D=null;t.G.b={...b}};
-  const es=(b,rv)=>{kur(b,rv);return t.eksikEs().sort().join()},bes={kalkan:2,cok:1,sekme:1,zehir:1,buz:1};
+  const es=(b,rv)=>{kur(b,rv);return t.eksikEs().sort().join()},bes={kalkan:2,cok:1,sekme:1,zehir:1,kumar:1};
   ok(es(bes)==='diken','yarım birleşimin eksik eşi bulunur');
   ok(es({kalkan:1,iz:1,cok:1,sekme:1,zehir:1})==='diken,girdap','birden çok yarım varsa hepsinin eşi aranır');
   ok(es({kalkan:1,cok:1,sekme:1,zehir:1})===''&&es({...bes,cam:1})==='','beş güçten azken ya da altı yer doluyken çalışmaz');
   ok(es({kalkan:1,diken:1,cok:1,sekme:1,zincir:1})==='','elinde bir çift varsa çalışmaz');
-  ok(es({kumar:1,cok:1,sekme:1,zehir:1,buz:1})==='','yarım birleşim yoksa çalışmaz');
+  ok(es({kumar:1,cok:1,sekme:1,zehir:1,patlama:1})==='','yarım birleşim yoksa çalışmaz');
   const pay=(b,k,rv,duel)=>{kur(b,rv,duel);let n=0;for(let i=0;i<4000;i++)n+=t.offer().includes(k);return n/4000},once=pay(bes,'girdap'),sonra=pay(bes,'diken'),kirmizi=pay(bes,'diken',{diken:3}),duello=pay(bes,'diken',{},true);
   ok(sonra>once*1.8&&sonra<.75,'son boş yerde eksik eş belirgin sık ama garanti değil çıkar ('+[once,sonra].map(x=>x.toFixed(2))+')');
   ok(kirmizi>once*1.8&&duello>once*1.8,'eş rakipte de varsa ve düelloda da öyle ('+[kirmizi,duello].map(x=>x.toFixed(2))+')');
   // Kırmızı kuralı: eş kırmızıyken de her ekranda kırmızısız bir seçenek kalır, otomatik seçim kırmızıyı almaz
-  let hep=0,oto=0,esli=0;kur({...bes,kalkan:3,cok:3,sekme:3,zehir:3,buz:3},Object.fromEntries(t.UK.filter(k=>k!=='kumar').map(k=>[k,3])));t.S.auto=true;
+  let hep=0,oto=0,esli=0;kur({...bes,kalkan:3,cok:3,sekme:3,zehir:3,kumar:3},Object.fromEntries(t.UK.filter(k=>k!=='patlama').map(k=>[k,3])));t.S.auto=true;
   for(let i=0;i<3000;i++){const o=t.offer(),red=k=>t.G.rv.b[k]&&!t.G.b[k];if(o.every(red))hep++;if(red(t.best(o)))oto++;if(o.includes('diken'))esli++;if(new Set(o).size!==3)hep++}t.S.auto=false;
   ok(!hep&&!oto,'eş sık çıkarken de her ekranda kırmızısız bir seçenek kalır, otomatik seçim onu alır');ok(esli>3000*.3,'kırmızısız seçenek eklenirken aranan eş atılmaz ('+(esli/3000).toFixed(2)+')');
   ok(!P.errors.length,'son boş yerde sayfa hatası yok '+P.errors.join(';'))}
  console.log('Ansiklopedi');
  {const A2=open(null,'tr-TR',false,{zarSay:true}),t=A2.__t,d=A2.document,$=i=>d.getElementById(i),sekme=n=>$('ansT').children[n].click(),kartlar=()=>[...$('ansL').querySelectorAll('.ak')],kapali=()=>!!d.querySelector('[data-ek="ansiklopedi"]').hidden,ac=()=>d.querySelector('[data-ac="ansiklopedi"]').click(),anahtar=()=>kartlar().map(k=>k.querySelector('canvas').dataset.k);
   ok(kapali(),'açılışta kapalı');ac();ok(!kapali()&&d.querySelector('.ana').hidden&&A2.history.state?.ek==='ansiklopedi','menüdeki düğme açar, tarayıcı geçmişine bir adım ekler');
-  const beklenen=[[...Object.keys(t.FOE),'rakip'],Object.keys(t.WEP),[...Object.keys(t.UP),...Object.keys(t.BIR)],[...Object.keys(t.ARENA),'damla','can','halka','kirmizi']],zar=A2.__zar;
+  const beklenen=[[...Object.keys(t.FOE),'rakip'],Object.keys(t.WEP),[...Object.keys(t.UP),...Object.keys(t.BIR).filter(k=>!t.gizli(k)),...t.GIZLI.map(()=>'gizli')],[...Object.keys(t.ARENA),'damla','can','halka','kirmizi']],zar=A2.__zar;
   ok(beklenen.every((b,n)=>{sekme(n);return anahtar().join()===b.join()}),'her yaratığın, silahın, gücün, birleşimin ve arenanın bir kartı var');
-  const eksik=[...beklenen.flat(),...Object.keys(t.SAHNE)].filter(k=>{if(!t.SAHNE[k]||!beklenen.flat().includes(k))return true;try{t.resim(d.createElement('canvas'),k);return false}catch(e){return k+': '+e.message}});
+  const eksik=[...beklenen.flat(),...Object.keys(t.SAHNE)].filter(k=>{if(!t.SAHNE[k]||!beklenen.flat().includes(k)&&!t.GIZLI.includes(k))return true;try{t.resim(d.createElement('canvas'),k);return false}catch(e){return k+': '+e.message}});
   ok(!eksik.length,'her kartın resmi hatasız çiziliyor '+eksik.join());ok(Object.keys(t.FOE).every(k=>t.ANS[k]),'her yaratığın açıklaması var');
   ok(A2.__zar===zar,'resimler oynanışın zarını atmaz');
   const boş=[],turkce=[];const geriBas=async()=>{$('geriB').click();for(let i=0;i<100&&A2.history.state?.ek;i++)await wait(10);await wait(10)};await geriBas();ok(kapali()&&!d.querySelector('.ana').hidden&&!A2.history.state?.ek&&!$('ansL').children.length,'"Geri" düğmesi kapatır ve geçmişi toplar');
