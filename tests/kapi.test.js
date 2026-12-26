@@ -117,6 +117,64 @@ for (const k of Object.keys(t.IMZA)) {
   ok(n >= 40 && kapali <= n * 0.05 && dar <= n * 0.1, `${t.IMZA[k].n}: rakibin öbür saldırılarıyla birlikte de kaçış var (kapalı ${kapali}/${n}, dar ${dar})`);
 }
 
+console.log('Güç birleşimleri');
+// Birleşimin saldırısı gerçek oyunda çıkar; çıktığı anda, rakibin öbür atışları da havadayken, kaçıran hareket aranır.
+// Oyuncu burada hiç kaçmadığı için o an zaten vurmak üzere olan bir mermi olabilir. Sayılan, birleşimin kapattığı kaçıştır: onun parçaları (yeni) olmasaydı açık olan.
+const kapatti = (G, yeni) => { if (kurtaran(G)) return false; const o = [G.F, G.zone, G.fr]; for (const k of ['F', 'zone', 'fr']) G[k] = G[k].filter((q) => !yeni(q)); const v = kurtaran(G) > 0; [G.F, G.zone, G.fr] = o; return v; };
+const es = (k) => Object.fromEntries(t.BIR[k].es.map((q) => [q, 3]));
+{
+  const an = { // saldırının çıktığı anı yakalar
+    kirpi: (G, o) => { const v = o.v && !G.boss.dkn; o.v = G.boss.dkn; return v; },
+    paraton: (G, o) => { const v = G.boss.prN > (o.v || 0); o.v = G.boss.prN; return v; },
+    hortum: (G, o) => { const z = G.zone.find((z) => z.k === 'ates' && z.r === t.RGUC.hortum.r && !o[z.x]); if (z) o[z.x] = 1; return !!z; },
+  };
+  for (const k of Object.keys(an)) {
+    let n = 0, kapali = 0, erken = 0;
+    for (const w of P.oyun.WK) for (let s = 1; s <= 6; s++) for (const yer of [[750, 750], [40, 750], [30, 30]]) {
+      const G = kur(w, es(k), yer[0], yer[1], s * 41), o = {}, eski = new Set(); let q = s * 2.4; const m = 115 + s * 22;
+      while (Math.min(yer[0] + Math.cos(q) * m, yer[1] + Math.sin(q) * m) < 30) q += 0.3;
+      G.boss.x = yer[0] + Math.cos(q) * m; G.boss.y = yer[1] + Math.sin(q) * m;
+      for (let i = 0; i < 16 / ADIM; i++) {
+        G.spawn = 99; G.xp = 0; G.p.hp = G.p.max; G.over = false; G.boss.hp = G.boss.max; G.B = []; for (const q of [...G.F, ...G.zone, ...G.fr]) eski.add(q); t.step(ADIM);
+        if (!an[k](G, o)) continue;
+        for (const z of G.zone) if (z.t > 0 && !z.g && (z.k === 'ates' || z.k === 'yildirim' && z.r === t.RGUC.paraton.r)) { z.g = 1; if (z.t < 0.98) erken++; }
+        if (Math.hypot(G.p.x - G.boss.x, G.p.y - G.boss.y) < 110) continue;
+        n++; if (kapatti(G, (q) => !eski.has(q))) kapali++;
+      }
+    }
+    ok(n >= 60 && kapali <= n * 0.05 && !erken, `${t.BIR[k].n}: ortada, duvarda ve köşede kaçış var, işaretler 1 sn önceden görünür (kapalı ${kapali}/${n})`);
+  }
+}
+{ // Ateş Hortumu tam altında açılırsa: çekişe karşı yürüyen, yavaşlamışken bile yanmadan çıkar; duran yanar
+  const dene = (aci, yavas) => {
+    const G = kur('civi', es('hortum'), 750, 750, 7), p = G.p, b = G.boss; b.x = 750 - 400; b.y = 750;
+    for (let i = 0; i < 200 && !G.zone.some((z) => z.k === 'girdap'); i++) { G.spawn = 99; b.cd = 99; if (yavas) p.slow = 9; t.step(ADIM); }
+    const z = G.zone.find((z) => z.k === 'girdap'); if (!z) throw new Error('Girdap açılmadı');
+    p.x = z.x; p.y = z.y; p.hp = p.max; G.B = [];
+    for (let i = 0; i < 4 / ADIM; i++) { G.spawn = 99; b.cd = b.sx = 99; b.sk = 99; G.zone = G.zone.filter((q) => q.r !== 20); if (yavas) p.slow = 9; const y = aci != null && i * ADIM > TEPKI; t.inp.x = y ? Math.cos(aci) : 0; t.inp.y = y ? Math.sin(aci) : 0; t.step(ADIM); }
+    t.inp.x = t.inp.y = 0; return p.max - p.hp;
+  };
+  ok([0, 1].every((y) => [0, 1.6, 3.1, 4.7].every((a) => !dene(a, y))) && dene(null, 0) > 0, 'Ateş Hortumu: ortasına düşen, yürüyünce yanmadan çıkar, duran yanar');
+}
+{ // Üçüz: art arda üç vuruşla çıkar, vuramazsa dağılır
+  const G = kur('civi', es('ucuz'), 750, 750, 5), b = G.boss, R = t.RGUC.ucuz, bekle = (sn) => { for (let i = 0; i < sn / ADIM; i++) { G.spawn = 99; b.cd = 99; if (b.cl) b.cl.cd = 99; if (b.cl2) b.cl2.cd = 99; G.F = []; G.B = []; G.p.hp = G.p.max; b.hp = b.max; t.step(ADIM); } }, vur = () => { G.p.inv = 0; t.hurt(5, 'Rakibin mermisi', 1); };
+  for (let i = 0; i < 6; i++) { vur(); bekle(R.ara + 0.5); } const seyrek = !!b.cl2;
+  for (let i = 0; i < R.n; i++) { vur(); bekle(1); } const cikti = !!b.cl2; bekle(R.sure);
+  ok(!seyrek && cikti && !b.cl2, 'Üçüz: aralıklı vuruşta ikinci gölge çıkmaz, art arda vurunca çıkar, bir süre vuramayınca dağılır');
+}
+for (const w of P.oyun.WK) { // iki gölge birden, rakip vurdukça
+  let n = 0, kapali = 0;
+  for (let s = 1; s <= 10; s++) {
+    const G = kur(w, es('ucuz'), 750, 750, s * 17), b = G.boss, eski = new Set(); b.x = 750 + Math.cos(s) * 220; b.y = 750 + Math.sin(s) * 220; let o = 0;
+    for (let i = 0; i < 20 / ADIM; i++) {
+      G.spawn = 99; G.xp = 0; G.p.hp = G.p.max; G.over = false; b.hp = b.max; G.B = []; b.us = 3; b.uv = G.t; t.inp.x = Math.cos(i / 90 + s); t.inp.y = Math.sin(i / 90 + s); for (const q of [...G.F, ...G.zone, ...G.fr]) eski.add(q); t.step(ADIM);
+      if (b.cl2.cd > o + 0.5 && Math.hypot(G.p.x - b.x, G.p.y - b.y) >= 110) { n++; if (kapatti(G, (q) => !eski.has(q) && (q.d && q.k === 'mayin' || Math.hypot(q.x - b.cl2.x, q.y - b.cl2.y) < 12))) kapali++; } o = b.cl2.cd;
+    }
+  }
+  t.inp.x = t.inp.y = 0;
+  ok(n >= 30 && kapali <= n * 0.05, `Üçüz, ${ad[w]}: iki gölge ve rakip birlikteyken de kaçış var (kapalı ${kapali}/${n})`);
+}
+
 console.log('Dövüş içinde, üst üste atışlarla');
 for (const w of P.oyun.WK) {
   const ilk = olc(P, 'ilk', w, 1, 40), ust = olc(P, 'enUst', w, 1, 40);
