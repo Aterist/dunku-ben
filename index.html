@@ -1001,11 +1001,11 @@ function shard(e){const q=near(e,220,e),a=q?Math.atan2(q.y-e.y,q.x-e.x):R()*TAU;
 
 // Mayın atışı: ilk mayın her zaman hedefin yoluna düşer. Çoğalma'nın her fazlası menzildeki başka bir düşmana gider; düşman yetmezse sırayla hedefin bir yanına, öbür yanına ve önüne.
 // Yerde en çok 11 + 3 × Çoğalma mayın durur: yer dolunca silah susmaz, en eski mayınlar yenilere yer açar.
-function mayinAt(p,e,m){const H=[e],yan=G.my=-(G.my||1),Y=[[.5*yan,1],[-.5*yan,1],[0,.55]],yeni=[];
+function mayinAt(p,e,m){const H=[e],yan=G.my=-(G.my||1),Y=[[.4*yan,1],[-.4*yan,1],[0,.55]],yeni=[];
  const at=(o,q,k)=>{const a=Math.atan2(o.y-p.y,o.x-p.x)+q,d=k*Math.min(230,Math.max(45,dist(p,o)-(o.boss?0:22)));yeni.push({x:p.x,y:p.y,vx:Math.cos(a)*d/.28,vy:Math.sin(a)*d/.28,f:.28,t:MINE.life})};
  if(m)for(const [q] of G.E.filter(q=>!q.dead&&q!==e).map(q=>[q,dist(p,q)-q.r]).filter(q=>q[1]<270).sort((a,b)=>a[1]-b[1])){if(H.length>m)break;if(H.every(h=>dist(h,q)>40))H.push(q)}
  for(let i=0;i<=m;i++)if(H[i])at(H[i],0,1);else at(e,...Y[i-H.length]);
- let c=G.mines.filter(q=>!q.src).length+yeni.length-MINE.max-MINE.art*m;G.mines=G.mines.filter(q=>q.src||c--<=0);
+ let c=G.mines.filter(q=>!q.src).length+yeni.length-MINE.max-MINE.art*m;G.mines=G.mines.filter(q=>{if(q.src||c--<=0)return true;burst(q.x,q.y,'#f6fbf4',2)});
  G.mines.push(...yeni);sfx('mayin',.2)}
 function weapon(dt){
  const p=G.p,m=lv('cok'),pw=.88**m;let rate=1;

@@ -268,7 +268,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    ac(m);foe(g,'dev',200);const sinir=n.MINE.max+n.MINE.art*m;for(let i=0;i<sinir+5;i++)g.mines.push({x:20,y:20+i,vx:0,vy:0,f:0,t:9,no:i});g.mines.push({x:20,y:900,vx:0,vy:0,f:0,t:9,d:1,src:'ikiz'});n.step(1/60);
    const y=g.mines.filter(z=>!z.src),k=y.filter(z=>z.no!=null).map(z=>z.no);if(y.length-k.length!==m+1)sus+=m+' ';if(y.length!==sinir||k[k.length-1]!==sinir+4||k.some((z,i)=>i&&z!==k[i-1]+1)||!g.mines.some(z=>z.src))cok+=m+':'+y.length+' '}
   ok(!iska,'her Çoğalma düzeyinde bir mayın hedefe düşer '+iska);ok(!yol,'tek atıştaki mayınlardan biri üstüne yürüyen düşmanın yolundadır '+yol);ok(!dag,'Çoğalma\'nın her mayını başka bir düşmana gider '+dag);
-  ok(!kaz,'Çoğalma\'nın her düzeyi Mayın\'ı güçlendirir '+kaz);ok(!sus,'yerde eski mayın çokken de yeni mayın atılır '+sus);ok(!cok,'yerdeki mayın sayısı sınırlı, en eskisi yer açar, gölgeninki sayılmaz '+cok)}
+  ok(!kaz,'dört düşman varken Çoğalma\'nın her düzeyi Mayın\'ı güçlendirir '+kaz);ok(!sus,'yerde eski mayın çokken de yeni mayın atılır '+sus);ok(!cok,'yerdeki mayın sayısı sınırlı, en eskisi yer açar, gölgeninki sayılmaz '+cok)}
  n.start('civi');g=quiet();g.b.kalkan=1;n.step(1/60);n.hurt(20,'Yürüyen');const h1=g.p.hp;g.p.inv=0;n.hurt(20,'Yürüyen');ok(h1===100&&g.p.hp===80,'kalkan bir darbeyi tutar, ikincisi geçer');
  n.start('dalga');g=quiet();g.b.diken=1;const nB=g.B.length;n.hurt(5,'Yürüyen');ok(g.B.length-nB===12,'diken hasar alınca saçılır');
  // Oyuncunun gölgesi, seçilen silahı kullanır; hasarı "ikiz" sayılır
