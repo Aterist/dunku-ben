@@ -67,8 +67,9 @@ async function guncelleme() {
   await bas(); ok(await ol('ag', 60) && await js('__t.mode') === 'menu', 'internet yokken söyledi, oyun açık kaldı (' + await yazi() + ')'); cek('guncelle-3-internet-yok');
 
   console.log('Yeni sürüm: indirme'); // buradan sonra telefonun interneti kapalı, sunucuya kabloyla ulaşılıyor
-  const iyi = readFileSync(process.env.YENI), yabanci = readFileSync(process.env.YABANCI); let kip = 'iyi', inen = 0;
+  const iyi = readFileSync(process.env.YENI), yabanci = readFileSync(process.env.YABANCI); let kip = 'iyi', inen = 0, sorulan = 0;
   const sunucu = createServer(async (i, y) => {
+    sorulan++;
     if (i.url === '/releases/latest') return y.writeHead(302, { Location: `http://127.0.0.1:${KAPI}/releases/tag/v1.0.${SON}` }).end();
     if (i.url === '/releases/latest/download/Dunku-Ben.apk') return y.writeHead(302, { Location: '/dosya' }).end();
     if (i.url !== '/dosya') return y.writeHead(404).end();
@@ -78,8 +79,9 @@ async function guncelleme() {
     const parca = Math.ceil(d.length / 20), son = kip === 'kopuk' ? 8 : 20;
     for (let n = 0; n < son; n++) { y.write(d.subarray(n * parca, (n + 1) * parca)); if (kip !== 'iyi') await wait(kip === 'yavas' ? 500 : 50); }
     if (kip === 'kopuk') y.destroy(); else y.end();
-  }).listen(KAPI, '127.0.0.1');
-  const kaynakla = async () => { sh(`am force-stop ${PAKET}`); ac('--es', 'kaynak', KAYNAK); await menude(); if (!await bekle(() => js('!!document.getElementById("guncelleB")'), 20)) throw new Error('Güncelle tuşu çıkmadı'); };
+  });
+  await new Promise(r => sunucu.listen(KAPI, '127.0.0.1', r)); // adb komutları beklerken sunucu açılamaz, uygulama ondan önce sormasın
+  const kaynakla = async () => { sh(`am force-stop ${PAKET}`); ac('--es', 'kaynak', KAYNAK); await menude(); if (!await bekle(() => js('!!document.getElementById("guncelleB")'), 20)) throw new Error(`Güncelle tuşu çıkmadı (sunucuya ${sorulan} istek geldi)`); };
   try {
     adb('reverse', `tcp:${KAPI}`, `tcp:${KAPI}`); await kaynakla();
     kip = 'kopuk'; await bas(); ok(await ol('ag') && !artik(), 'yarıda kopan indirme söylendi, yarım dosya kalmadı');

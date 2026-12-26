@@ -32,6 +32,7 @@ class Guncelle {
  static final String SURUMLER = "https://github.com/Aterist/dunku-ben/releases/latest";
  static final String APK = "/download/Dunku-Ben.apk", ETIKET = "/releases/tag/v1.0.";
  static final int IZIN = 2;
+ private static final String YARIM = "yarim.apk";
 
  /** Oyuncuya söylenecek sorun: "yer" (telefonda yer yok) ya da "bozuk" (dosya bu uygulamanın yeni sürümü değil). */
  private static class Sorun extends IOException { Sorun(String m) { super(m); } }
@@ -61,7 +62,12 @@ class Guncelle {
   if (surum > 0 || bakildi > 0 && simdi - bakildi < 3600000) return;
   bakildi = simdi;
   new Thread(new Runnable() { @Override public void run() {
-   if (dosya(ana).exists() && surumu(dosya(ana)) == 0) dosya(ana).delete(); // kurulmuş sürümün artığı
+   synchronized (Guncelle.class) {
+    new File(ana.getCacheDir(), YARIM).delete();
+    final int v = surumu(dosya(ana));
+    if (v == 0) dosya(ana).delete(); // kurulmuş sürümün artığı
+    else ana.runOnUiThread(new Runnable() { @Override public void run() { surum = Math.max(surum, v); isaretle(); } }); // inmiş, kurulmamış: internetsiz de kurulur
+   }
    HttpURLConnection c = null;
    try {
     c = baglan(kaynak);
@@ -103,7 +109,9 @@ class Guncelle {
   new Thread(new Runnable() { @Override public void run() {
    String s = "hazir";
    try {
-    if (surumu(dosya(ana)) < surum) indir(); // önceden inip kurulmamış dosya yeniden inmez
+    synchronized (Guncelle.class) { // kapatılıp açılan uygulamanın eski indirmesi bitmeden yenisi başlamaz: ikisi aynı dosyaya yazar
+     if (surumu(dosya(ana)) < surum) indir(); // önceden inip kurulmamış dosya yeniden inmez
+    }
    } catch (Sorun e) {
     s = e.getMessage();
    } catch (IOException | RuntimeException e) {
@@ -120,7 +128,7 @@ class Guncelle {
 
  // Yarım kalan dosya asıl adını hiç almaz. Android https'ten http'ye yönlendirmeyi izlemez; son adrese yine de bakılır.
  private void indir() throws IOException {
-  File g = new File(ana.getCacheDir(), "yarim.apk");
+  File g = new File(ana.getCacheDir(), YARIM);
   HttpURLConnection c = baglan(kaynak + APK);
   try {
    c.setRequestProperty("Accept-Encoding", "identity"); // boyu bilinsin
@@ -154,7 +162,7 @@ class Guncelle {
    PackageInfo ben = p.getPackageInfo(ana.getPackageName(), PackageManager.GET_SIGNATURES), y = p.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES);
    return y != null && ben.packageName.equals(y.packageName) && y.versionCode > ben.versionCode && y.signatures != null && y.signatures.length > 0
     && new HashSet<Signature>(Arrays.asList(y.signatures)).equals(new HashSet<Signature>(Arrays.asList(ben.signatures))) ? y.versionCode : 0;
-  } catch (PackageManager.NameNotFoundException e) { return 0; }
+  } catch (PackageManager.NameNotFoundException | RuntimeException e) { return 0; }
  }
 
  // ---------- İzin ve kurulum ----------
