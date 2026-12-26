@@ -1264,10 +1264,13 @@ function magnet(dt){
 // ---------- Seviye ----------
 // Kırmızı uyarı: rakibinde olan bir gücü ilk kez almak ona vurduğun hasarı düşürür (resist). Güç sende zaten varsa ceza da işlemiştir, büyütmek artırmaz.
 const dup=k=>G.rv.b[k]&&!lv(k);
-const offer=()=>{const own=Object.keys(G.b),a=Object.keys(UP).filter(k=>lv(k)<3&&(acik(k)||lv(k)||G.rv.b[k])&&(lv(k)||own.length<6)&&(!UP[k].need||lv(UP[k].need)));
- const pull=a=>{const w=a.map(k=>(lv(k)||UP[k].need?1.8:1)*(S.auto&&G.kol&&!dup(k)&&uyar(k)?1+KOL.teklif*G.kol:1));let q=R()*w.reduce((x,y)=>x+y,0),i=0;while(i<a.length-1&&(q-=w[i])>0)i++;return a.splice(i,1)[0]}; // bunca yükseltme arasında build kurulabilsin diye sahip oldukların biraz daha sık çıkar
+// Son boş yer: beş gücün varken hiçbir birleşimin iki eşi de sende değilse, elindekilerin eksik eşleri daha sık çıkar. Garanti değil; elinde bir çift olunca ya da altıncı güç alınınca biter.
+const SONES=3; // eksik eşin teklif ağırlığı kaç katına çıkar
+const eksikEs=()=>{const E=Object.values(BIR).map(q=>q.es);return Object.keys(G.b).length!==5||E.some(e=>e.every(lv))?[]:E.flatMap(e=>e.filter(k=>!lv(k)&&e.some(lv)))};
+const offer=()=>{const own=Object.keys(G.b),es=eksikEs(),a=Object.keys(UP).filter(k=>lv(k)<3&&(acik(k)||lv(k)||G.rv.b[k])&&(lv(k)||own.length<6)&&(!UP[k].need||lv(UP[k].need)));
+ const pull=a=>{const w=a.map(k=>(lv(k)||UP[k].need?1.8:1)*(es.includes(k)?SONES:1)*(S.auto&&G.kol&&!dup(k)&&uyar(k)?1+KOL.teklif*G.kol:1));let q=R()*w.reduce((x,y)=>x+y,0),i=0;while(i<a.length-1&&(q-=w[i])>0)i++;return a.splice(i,1)[0]}; // bunca yükseltme arasında build kurulabilsin diye sahip oldukların biraz daha sık çıkar
  const o=[];while(o.length<3&&a.length)o.push(pull(a));
- const f=a.filter(k=>!dup(k));if(f.length&&o.every(dup))o[2]=pull(f);return o}; // üçü birden kırmızı çıkmaz: sonuncunun yerine kırmızısız biri çekilir
+ const f=a.filter(k=>!dup(k));if(f.length&&o.every(dup))o[es.includes(o[2])&&!es.includes(o[1])?1:2]=pull(f);return o}; // üçü birden kırmızı çıkmaz: birinin yerine kırmızısız biri çekilir; giden, son yerin aranan eşi olmasın
 // Otomatik seçim: "bir daha sorma" açıkken teklifin en iyisi sorulmadan alınır. Zar atmaz, yeniden çekmez.
 // Kırmızı uyarılı güç, kırmızısız seçenek varken hiç alınmaz (rakip son kazanan build'in: build'ler de tekrar etmez). Sıra: silaha uyan güçler, sonra genel sıra; elindekini büyütmek öne alınır.
 const AUTO={wep:{civi:['cok','sekme'],sacma:['cok','patlama'],testere:['cok','zincir'],dalga:['cok','zehir'],mayin:['cok','patlama']},
@@ -1777,6 +1780,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,uyar,AUTO,KOL,FIN,GOZ,goz,IMZA,imza,UYUM,BIR,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,IMZA,imza,UYUM,BIR,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
