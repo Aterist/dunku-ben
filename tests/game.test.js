@@ -817,6 +817,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(new Set([...sen,...rak]).size===2*t.KARE&&sen[0]===t.alevler('sen',0),'alev kareleri bir kez çizilip saklanır');
   let is=bas(()=>({fire:[{x:750,y:750,r:20,t:1}]}));ok(say(is,sen)>=2&&!say(is,rak),'senin ateş izin alev resimleriyle çizilir ('+say(is,sen)+')');
   is=bas(()=>({zone:[{x:750,y:750,r:20,t:0,live:1,k:'ates'}]}));const canli=is.filter(a=>rak.includes(a[0]));ok(canli.length>=2&&!say(is,sen),'rakibin ateşi kendi alevleriyle çizilir, seninkiyle karışmaz');
+  is=bas(()=>({zone:[{x:750,y:750,r:20,t:.8,k:'ates'}]}));const uy=is.filter(a=>rak.includes(a[0]));ok(uy.length===canli.length&&uy.every((a,i)=>a.slice(1).every(Number.isFinite)&&a[4]>0&&a[4]<canli[i][4]),'rakibin henüz yanmayan ateş işareti daha küçük alevle görünür');
   is=bas(()=>({fire:[{x:750,y:750,r:20,t:.05}]}));const son=is.filter(a=>sen.includes(a[0]));is=bas(()=>({fire:[{x:750,y:750,r:20,t:.9}]}));ok(son[0][4]<is.filter(a=>sen.includes(a[0]))[0][4]*.6,'sönen alev küçülür');
   const guc=h=>{G.p.hp=G.p.max*h;return t.kanGuc()};ok(guc(1)===0&&guc(t.KAN.esik)===0,'can yeterken ekran kenarı kızarmaz');ok(guc(.3)>0&&guc(.1)>guc(.2)&&guc(.2)>guc(.3)&&guc(.01)<=1,'can azaldıkça kızarıklık artar');
   G.over=true;ok(guc(.1)===0,'run bitince kızarıklık kalkar');G.over=false;
@@ -825,6 +826,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const f=open(null,'tr-TR',false,{kayit:(k,v)=>{if(k==='globalAlpha')ga=v;else if(k==='drawImage'&&v[1]===0&&v[2]===0&&v[3]===f.innerWidth&&v[4]===f.innerHeight)al.push(ga)}});
   f.__t.start('civi');const F=f.__t.G;F.t=340;for(let i=0;i<180;i++){F.t+=1/60;F.p.hp=F.p.max*(.3-i*.001);f.__t.draw()}
   const tepe=al.filter((v,i)=>i&&i<al.length-1&&v>al[i-1]&&v>=al[i+1]).length;ok(al.length>150&&tepe>0&&tepe<=4,'can akarken kırmızı kenar titremez (3 saniyede '+tepe+' atış)');
+  f.__t.start('civi');al.length=0;for(let i=0;i<60;i++)f.__t.draw();ok(!al.length,'kırmızı kenar yeni run'+"'a taşınmaz");
   guc(.1);for(let i=0;i<30;i++)t.draw();ok(!w.errors.length&&!f.errors.length,'az canla çizim hatasız '+w.errors.concat(f.errors).join())}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
