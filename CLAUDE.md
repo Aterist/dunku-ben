@@ -83,6 +83,6 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
 - `sunucu/`: düello sıralamasının Cloudflare sunucusu (`worker.mjs`), veritabanı (`sema.sql`), kurulum ve temizlik (`README.md`). Oyunla birlikte yayınlanmaz, ayrı yayınlanır.
 - `tests/sunucu.test.js`: sunucu testleri (sayma, hile ve ad süzgeci, gizlilik, oyunla uyum) ve oyunun sunucuyla birlikte denendiği testler (katılma, bağlantı, sonuç gönderme, panel).
-- `android/`: Android uygulaması (`src/Ana.java`), derleme (`derle.sh`), sanal telefon denemesi (`deneme.mjs`), açıklama (`README.md`). `tests/android.test.js`: uygulamanın oyunla uyumu.
+- `android/`: Android uygulaması (`src/Ana.java`), uygulama içi güncelleme (`src/Guncelle.java`, tuşu `assets/guncelle.js`), derleme (`derle.sh`), sanal telefon denemesi (`deneme.mjs`), açıklama (`README.md`). `tests/android.test.js`: uygulamanın oyunla uyumu.
 - `.github/workflows/apk.yml`: PR'da sanal telefon denemesi, `main`'de imzalı APK'yı Releases'e koyma.
 - `.github/workflows/pages.yml`: test ve yayın. `.github/workflows/denge.yml`: PR'da kısa simülasyon ve fark yorumu; elle uzun simülasyon.

@@ -22,6 +22,8 @@ if [ "${DENEME:-}" = 1 ]; then
 fi
 if [ "${HATA_AYIKLA:-}" = 1 ]; then AD=$AD-hata; fi
 sed "s/PAKET\.foto/$PAKET.foto/" AndroidManifest.xml > "$GECICI/AndroidManifest.xml"
+# Denemenin bilgisayardaki güncelleme sunucusu şifresizdir; yayınlanan pakette şifresiz bağlantı kapalı kalır
+if [ "${HATA_AYIKLA:-}" = 1 ]; then sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' "$GECICI/AndroidManifest.xml"; fi
 "$BUILD_TOOLS/aapt2" compile --dir "$GECICI/res" -o "$GECICI/res.zip"
 "$BUILD_TOOLS/aapt2" link -I "$ANDROID_JAR" --manifest "$GECICI/AndroidManifest.xml" -A "$GECICI/assets" --rename-manifest-package "$PAKET" \
   --version-code "$SURUM" --version-name "1.0.$SURUM" ${HATA_AYIKLA:+--debug-mode} --java "$GECICI/r" -o "$GECICI/ham.apk" "$GECICI/res.zip"

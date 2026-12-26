@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sürüm numarası ve paket adı derle.sh'de verilir. İzin yalnızca internet: düello sıralaması için. Kamera, telefonun kendi kamera uygulamasıyla açılır. -->
+<!-- Sürüm numarası ve paket adı derle.sh'de verilir. İki izin: internet (düello sıralaması ve yeni sürüm) ve kurulum ekranını açma (yalnızca oyunun kendi yeni sürümü; telefon ilk seferde oyuncuya sorar). Kamera, telefonun kendi kamera uygulamasıyla açılır. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.aterist.dunkuben">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
  <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
  <!-- allowBackup kapalı: oyun "fotoğrafın aslı hep bu cihazda kalır" diyor -->
  <application android:label="@string/ad" android:icon="@mipmap/simge" android:theme="@style/Oyun" android:allowBackup="false" android:dataExtractionRules="@xml/yedek" android:usesCleartextTraffic="false" android:appCategory="game">

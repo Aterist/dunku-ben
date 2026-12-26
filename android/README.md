@@ -2,7 +2,9 @@
 
 `index.html`'i olduğu gibi içine alan küçük bir kabuk. Kütüphane ve Gradle yok, yalnızca Android SDK araçları (`derle.sh`). En az Android 8.
 
-- **Yeni sürüm uyarısı:** İnternet varsa uygulama GitHub'daki son sürüm numarasına bakar (saatte en çok bir kez). Kendisinden yeniyse ana ekrana "!" düğmesi koyar (`assets/guncelle.js`); dokununca açıklar ve indirmeyi tarayıcıda açar.
+- **Yeni sürüm uyarısı:** İnternet varsa uygulama GitHub'daki son sürüm numarasına bakar (saatte en çok bir kez). Kendisinden yeniyse ana ekrana "Güncelle" tuşu koyar (`assets/guncelle.js`).
+- **Güncelleme** (`src/Guncelle.java`): Tuş yeni APK'yı tarayıcı açmadan indirir, yüzdeyi gösterir ve Android'in kurulum ekranını açar; son "Güncelle" onayı Android'indir. İlk seferde Android "bu uygulamadan yükleme" izni ister; izin verilip dönülünce inen dosyayla sürer. Kurulum ekranından önce dosyanın bu uygulamanın aynı anahtarla imzalı daha yeni sürümü olduğuna bakılır. Bağlantı koparsa, yer yoksa, izin verilmezse ya da vazgeçilirse oyun açık kalır, tuş nedenini yazar ve yeniden dener. Run sürerken inen dosya kurulum ekranını açmaz, tuş ana ekranda bekler. 1.0.226 ve öncesi bu sürüme bir kez eski "!" düğmesiyle, tarayıcıdan geçer.
+- **İzinler:** İnternet ve kurulum ekranını açma (`REQUEST_INSTALL_PACKAGES`). Başka izin yok.
 - **Sürüm yazısı:** Ana ekranın altındaki `v1.0.<sayı>`, yayında basılır (`derle.sh` ve `pages.yml`); depodaki `index.html`'de boştur.
 - **İnternetsiz:** Oyun ve yazı tipleri uygulamanın içinde. Sayfa `https://aterist.github.io/dunku-ben/` adresiyle açılır ama bu adrese giden istek internete çıkmaz, `Ana.java` uygulamanın içindeki dosyayı verir. Bu yüzden düello bağlantıları doğru adresi taşır ve sıralama sunucusunda ayar gerekmez.
 - **İnternet sıralama ve sürüm kontrolü için:** Oyunun gittiği tek dış adres sıralama sunucusudur. Bağlantı yokken biten düellonun sonucu bekler, sonra gönderilir.
@@ -20,4 +22,4 @@ Gereken iki gizli değer (Settings > Secrets and variables > Actions), TPIC Maa�
 
 ## Deneme
 
-Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.
+Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu, güncelleme (izin, kopan indirme, dolu telefon, yabancı imza, vazgeçme, gerçek kurulum). Android 16'da yalnız sıralama ve güncelleme denenir. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.

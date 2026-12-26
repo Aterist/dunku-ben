@@ -5,8 +5,8 @@ let fails=0;const ok=(c,m)=>{if(c)console.log('  ok  '+m);else{fails++;console.l
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // Run'ı bitiren tuşlar iki dokunuş ister ve hemen ardından geleni saymaz; bekleme yerine saat ileri alınır
 const birakIki=w=>{const q=w.document.getElementById('quit'),p=w.performance,n=p.now;q.click();p.now=()=>n.call(p)+400;q.click();p.now=n};
-const html=oku('index.html'),ana=oku('android','src','Ana.java'),man=oku('android','AndroidManifest.xml'),css=oku('android','assets','yazi','yazi.css'),geri=oku('android','assets','geri.js');
-const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
+const html=oku('index.html'),ana=oku('android','src','Ana.java'),yeni=oku('android','src','Guncelle.java'),man=oku('android','AndroidManifest.xml'),css=oku('android','assets','yazi','yazi.css'),geri=oku('android','assets','geri.js');
+const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana+yeni)||[])[1];
 (async()=>{
  console.log('Adresler');
  const site=sabit('SITE'),yol=sabit('YOL'),sira=sabit('SIRA'),yazi=sabit('YAZI');
@@ -27,14 +27,24 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
  const dosya=[...css.matchAll(/url\((.*?)\)/g)].map(m=>m[1]);
  ok(dosya.length>0&&dosya.every(u=>u.startsWith(`https://${site}${yol}yazi/`)&&/^[a-z-]+\.woff2$/.test(u.split('/').pop())&&fs.existsSync(path.join(__dirname,'..','android','assets','yazi',u.split('/').pop()))),'yazı dosyalarının hepsi yerinde');
  console.log('Sürüm');
+ ok(sabit('SURUMLER')+sabit('APK')===APK,'uygulamanın indirdiği adres de aynı dosya');
  const derle=oku('android','derle.sh'),pages=oku('.github','workflows','pages.yml'),gun=oku('android','assets','guncelle.js'),BOS='<small id="surum"></small>';
  ok(html.split(BOS).length===2,'sürüm yazısının yeri oyunda bir kez ve boş');
  ok([derle,pages].every(d=>d.includes('<small id=\\"surum\\"></small>|'))&&pages.includes('fetch-depth: 0'),'APK ve web yayını sürümü aynı yere basıyor');
  ok(pages.includes('v1.0.$(git rev-list --count HEAD)')&&oku('.github','workflows','apk.yml').includes('V="v1.0.$(git rev-list --count HEAD)"')&&sabit('ETIKET')==='/releases/tag/v1.0.','uygulamanın okuduğu etiket yayınlananla aynı biçimde');
- {const d=new JSDOM(html,{url:`https://${site}${yol}`,runScripts:'outside-only'}).window;d.eval(gun);d.eval(gun);const b=d.document.querySelectorAll('.ana .ust #guncelleB');ok(b.length===1&&b[0].textContent==='!','"!" düğmesi ana ekrana bir kez eklenir')}
+ {const d=new JSDOM(html,{url:`https://${site}${yol}`,runScripts:'outside-only'}).window,h=d.document,ciz=(s,y=0)=>d.eval(gun+`({v:999,d:'${s}',y:${y}})`),yaz=()=>[...h.querySelectorAll('#guncelleB b,#guncelleB small')].map(e=>e.textContent).join('|');
+  ok(!html.includes('guncelleB'),"web'de güncelleme tuşu yok");
+  ciz('');ciz('');ok(h.querySelectorAll('.ana .ust #guncelleB').length===1&&yaz()==='Güncelle|Yeni sürüm hazır: 1.0.999','"Güncelle" tuşu ana ekrana bir kez eklenir ve sürümü yazar');
+  const drm=[...new Set([...yeni.matchAll(/durum\("(\w*)"\)|Sorun\("(\w+)"\)|\? "(yer)" : "(ag)"/g)].flatMap(m=>m.slice(1).filter(x=>x!==undefined)).concat('hazir'))],gor=new Set;
+  for(const dil of ['tr','en'])for(const s of drm){h.documentElement.lang=dil;ciz(s,42);const m=yaz();gor.add(m);if(!/^[^|]+\|[^|]+$/.test(m)||/undefined/.test(m))gor.add('eksik')}
+  ok(drm.length===7&&gor.size===14&&!gor.has('eksik'),'uygulamanın her durumunun iki dilde ayrı yazısı var: '+drm.map(s=>s||'yeni').join(', '));
+  ciz('iniyor',42);const b=h.getElementById('guncelleB');ok(b.disabled&&yaz().startsWith('Downloading 42%'),'inerken yüzde yazar, yeniden basılamaz');
+  ciz('ag');h.documentElement.lang='tr';await wait(0);ok(!b.disabled&&yaz().startsWith('Güncelle|İnmedi'),'inmezse yeniden basılır, dil değişince yazı da değişir')}
  ok(ana.includes('"dunku".equals')&&gun.includes("'dunku:guncelle'"),'düğme ile uygulama aynı adreste anlaşıyor');
+ {const ad=d=>[...oku('android','res',d,'metin.xml').matchAll(/name="(\w+)"/g)].map(m=>m[1]).join();ok(ad('values')===ad('values-en')&&[...(ana+yeni).matchAll(/R\.string\.(\w+)/g)].every(m=>ad('values').split(',').includes(m[1])),'uygulamanın kendi metinleri iki dilde de var')}
+ ok(/FLAG_DEBUGGABLE\) == 0 \? null : a\.getIntent/.test(yeni)&&man.includes('usesCleartextTraffic="false"')&&/if \[ "\$\{HATA_AYIKLA:-\}" = 1 \]; then sed -i 's\/usesCleartextTraffic/.test(derle)&&!/HATA_AYIKLA/.test(oku('.github','workflows','apk.yml').split('yayin:')[1]),'deneme sunucusu ve şifresiz bağlantı yayınlanan uygulamada kapalı');
  console.log('İzinler');
- ok([...man.matchAll(/uses-permission android:name="([^"]*)"/g)].map(m=>m[1]).join()==='android.permission.INTERNET','tek izin internet');
+ ok([...man.matchAll(/uses-permission android:name="([^"]*)"/g)].map(m=>m[1]).join()==='android.permission.INTERNET,android.permission.REQUEST_INSTALL_PACKAGES','izinler: internet ve kurulum ekranı');
  ok(man.includes('android:allowBackup="false"'),'yüz fotoğrafı bulut yedeğine gitmiyor');
  console.log('Geri düğmesi');
  const w=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:`https://${site}${yol}`,virtualConsole:new VirtualConsole(),beforeParse(w){

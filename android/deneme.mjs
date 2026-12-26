@@ -1,7 +1,9 @@
-// APK'yı sanal telefonda dener: internetsiz açılış, dokunma, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, yüz fotoğrafı, sıralama.
+// APK'yı sanal telefonda dener: internetsiz açılış, dokunma, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, yüz fotoğrafı, sıralama, güncelleme.
 // Kullanım: node android/deneme.mjs <hata ayıklanabilir apk> <ekran görüntüsü klasörü>   (adb'ye bağlı bir telefon ister)
+// Güncelleme denemesi iki paket daha ister: YENI (aynı anahtar, bir büyük sürüm) ve YABANCI (başka anahtar) ortam değişkenleri.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 const [, , APK, EKRAN] = process.argv, PAKET = 'io.github.aterist.dunkuben.deneme', ANA = PAKET + '/io.github.aterist.dunkuben.Ana', ADRES = 'https://aterist.github.io/dunku-ben/';
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 }), sh = k => adb('shell', k).trim();
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -47,16 +49,68 @@ async function uiBas(re, sn = 15) {
     if (!m) return null; console.log('     basılan: ' + ['resource-id', 'text', 'content-desc'].map(k => (new RegExp(` ${k}="([^"]*)"`).exec(d) || [])[1]).join(' | ')); sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`); return true; }, sn);
 }
 
-// Deneme paketinin sürüm sayısı yayındakinden küçüktür: internet varken "!" çıkmalı, dokununca açıklama gelmeli
+// Güncelleme. Önce GitHub'daki gerçek son sürümle: deneme paketinin sayısı küçük, adı ayrı olduğu için tuş çıkmalı, inen dosya kurulmamalı.
+// Sonra bilgisayardaki sunucuyla: kopan indirme, dolu telefon, yabancı imza, run sürerken indirme, izin, vazgeçme ve gerçek kurulum.
 async function guncelleme() {
-  console.log('Yeni sürüm uyarısı');
+  const SON = +/versionCode=(\d+)/.exec(sh(`dumpsys package ${PAKET}`))[1] + 1, KAPI = 8123, KAYNAK = `http://127.0.0.1:${KAPI}/releases/latest`;
+  const durum = () => js('document.getElementById("guncelleB")?.dataset.d'), yazi = () => js('document.getElementById("guncelleB").innerText.replace(/\\n/g," | ")');
+  const ol = (d, sn = 20) => bekle(async () => await durum() === d, sn), artik = () => sh(`run-as ${PAKET} ls cache`).split(/\s+/).filter(f => f.endsWith('.apk')).join();
+  const ekranda = (re, sn = 10) => bekle(() => re.test(sh('uiautomator dump /sdcard/u.xml > /dev/null; cat /sdcard/u.xml')), sn);
+  const bas = async () => { await bekle(() => js('!document.getElementById("guncelleB").disabled'), 20); await dokun('#guncelleB'); };
+  console.log('Yeni sürüm: GitHub');
   sh('svc wifi enable; svc data enable');
   sh(`am force-stop ${PAKET}`); ac(); await menude();
-  ok(await bekle(() => js('!!document.getElementById("guncelleB")'), 90), 'yeni sürüm varken ana ekranda "!" çıkar');
+  ok(await bekle(() => js('!!document.getElementById("guncelleB")'), 90), 'yeni sürüm varken ana ekranda "Güncelle" tuşu çıkar (' + await yazi().catch(() => 'yok') + ')');
   cek('guncelle-1');
-  await dokun('#guncelleB'); cek('guncelle-2');
-  ok(await bekle(() => /(Yeni sürüm|New version): 1\.0\.\d+/.test(sh('uiautomator dump /sdcard/u.xml > /dev/null; cat /sdcard/u.xml'))), 'dokununca yeni sürüm anlatılır');
-  geri(); await wait(600);
+  await bas(); ok(await ol('bozuk', 60) && !artik(), 'gerçek yayın yönlendirmeyle indi, bu paketin sürümü olmadığı için kurulmadı (' + await yazi() + ')'); cek('guncelle-2-baska-paket');
+  sh('svc wifi disable; svc data disable'); await wait(3000);
+  await bas(); ok(await ol('ag', 60) && await js('__t.mode') === 'menu', 'internet yokken söyledi, oyun açık kaldı (' + await yazi() + ')'); cek('guncelle-3-internet-yok');
+
+  console.log('Yeni sürüm: indirme'); // buradan sonra telefonun interneti kapalı, sunucuya kabloyla ulaşılıyor
+  const iyi = readFileSync(process.env.YENI), yabanci = readFileSync(process.env.YABANCI); let kip = 'iyi', inen = 0;
+  const sunucu = createServer(async (i, y) => {
+    if (i.url === '/releases/latest') return y.writeHead(302, { Location: `http://127.0.0.1:${KAPI}/releases/tag/v1.0.${SON}` }).end();
+    if (i.url === '/releases/latest/download/Dunku-Ben.apk') return y.writeHead(302, { Location: '/dosya' }).end();
+    if (i.url !== '/dosya') return y.writeHead(404).end();
+    inen++; const d = kip === 'yabanci' ? yabanci : iyi;
+    y.writeHead(200, { 'Content-Length': kip === 'dolu' ? 1e12 : d.length });
+    if (kip === 'dolu') return y.flushHeaders();
+    const parca = Math.ceil(d.length / 20), son = kip === 'kopuk' ? 8 : 20;
+    for (let n = 0; n < son; n++) { y.write(d.subarray(n * parca, (n + 1) * parca)); if (kip !== 'iyi') await wait(kip === 'yavas' ? 500 : 50); }
+    if (kip === 'kopuk') y.destroy(); else y.end();
+  }).listen(KAPI, '127.0.0.1');
+  const kaynakla = async () => { sh(`am force-stop ${PAKET}`); ac('--es', 'kaynak', KAYNAK); await menude(); if (!await bekle(() => js('!!document.getElementById("guncelleB")'), 20)) throw new Error('Güncelle tuşu çıkmadı'); };
+  try {
+    adb('reverse', `tcp:${KAPI}`, `tcp:${KAPI}`); await kaynakla();
+    kip = 'kopuk'; await bas(); ok(await ol('ag') && !artik(), 'yarıda kopan indirme söylendi, yarım dosya kalmadı');
+    kip = 'dolu'; await bas(); ok(await ol('yer') && !artik(), 'telefonda yer yokken söyledi (' + await yazi() + ')');
+    kip = 'yabanci'; await bas(); ok(await ol('bozuk') && !artik(), 'başka anahtarla imzalı dosya kurulmadı (' + await yazi() + ')');
+    kip = 'yavas'; await bas(); ok(await bekle(() => js('document.getElementById("guncelleB").disabled&&/[1-9]\\d?/.test(document.querySelector("#guncelleB b").textContent)'), 10), 'inerken yüzde görünüyor (' + await yazi() + ')'); cek('guncelle-4-iniyor');
+    await js('__t.start("civi")'); ok(await ol('hazir', 30), 'run sürerken indirme bitti'); await wait(2000);
+    ok(await js('__t.mode!=="menu"') && onde().includes(PAKET) && !await ekranda(/permission_primary|android:id\/button1/, 1), 'süren run bölünmedi');
+
+    console.log('Yeni sürüm: izin');
+    kip = 'iyi'; const once = inen; await kaynakla(); await bas();
+    ok(await ekranda(/bir kez izin ister|permission once/) && inen === once, 'inmiş dosya yeniden inmedi, izin anlatıldı'); cek('guncelle-5-izin');
+    ok(await uiBas(/text="(Sonra|Later|SONRA|LATER)"/) && await ol('izin'), 'sonraya bırakılınca tuş izin gerektiğini söylüyor (' + await yazi() + ')');
+    const izinSayfasi = async () => { await bas(); return await uiBas(/text="(İzin sayfasını aç|Open permission page|İZİN SAYFASINI AÇ|OPEN PERMISSION PAGE)"/) && await bekle(() => !onde().includes(PAKET + '/'), 8); };
+    ok(await izinSayfasi(), 'Android\'in izin sayfası açıldı'); await wait(1000); cek('guncelle-6-izin-sayfasi');
+    geri(); ok(await bekle(() => onde().includes(PAKET + '/'), 8) && await ol('izin') && await js('__t.mode') === 'menu', 'izin verilmeden dönülünce oyun açık, tuş yeniden denenebiliyor');
+    const kimlik = await js('__t.S.id'); await js('localStorage.guncelleme_denemesi="duruyor"');
+    await izinSayfasi(); await uiBas(/text="Allow from this source"/); await wait(1500); geri();
+    const KUR = /text="(Update|UPDATE|Install|INSTALL)"/;
+    ok(await ekranda(KUR, 20) && inen === once, 'izin verilip dönülünce kurulum ekranı kendiliğinden geldi, yeniden inmedi'); cek('guncelle-7-kurulum');
+
+    console.log('Yeni sürüm: kurulum');
+    await uiBas(/text="(Cancel|CANCEL)"/); ok(await bekle(() => onde().includes(PAKET + '/'), 10), 'kurulumdan vazgeçilince oyuna dönüldü');
+    await baglan(); ok(await ol('hazir') && await js('__t.mode') === 'menu', 'tuş kurmaya hazır bekliyor (' + await yazi() + ')'); cek('guncelle-8-vazgecti');
+    await bas(); ok(await uiBas(KUR), 'yeniden dokununca kurulum ekranı geldi');
+    ok(await bekle(() => sh(`dumpsys package ${PAKET}`).includes(`versionCode=${SON} `), 90), 'yeni sürüm eskisinin üzerine kuruldu'); await wait(1500); cek('guncelle-9-kuruldu');
+    ok(await uiBas(/text="(Open|OPEN)"/), 'kurulumdan sonra "Aç" düğmesi ekranda'); await menude();
+    ok(await js('document.getElementById("surum").textContent') === 'v1.0.' + SON, 'yeni sürüm açıldı'); cek('guncelle-10-yeni');
+    ok(await js('__t.S.id') === kimlik && await js('localStorage.guncelleme_denemesi') === 'duruyor', 'kayıtlar duruyor');
+    ok(await bekle(() => !artik(), 10), 'kurulan dosya telefondan silindi');
+  } finally { sunucu.close(); sunucu.closeAllConnections(); sh('svc wifi enable; svc data enable'); }
 }
 
 // Sıralamaya gerçekten katılır ve çıkar. Oyunun kullandığı gerçek sunucuda dener, kendi kaydını siler
@@ -77,10 +131,10 @@ async function siralama() {
 }
 
 try {
-  if (process.env.YALNIZ_SIRALAMA) { // daha yeni Android'de yalnızca sıralama denenir
+  if (process.env.KISA) { // daha yeni Android'de yalnızca sıralama ve güncelleme denenir
     adb('install', '-r', APK); sh('settings put secure immersive_mode_confirmations confirmed'); ac(); await menude();
     console.log('     tarayıcı: ' + await js('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]'));
-    await siralama(); await bitir();
+    await siralama(); await guncelleme(); bitir();
   }
   console.log('İnternetsiz ilk açılış');
   adb('install', '-r', APK);
