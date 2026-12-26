@@ -89,7 +89,10 @@ try {
     geri(); ok(acti && await bekle(() => js('!document.querySelector(".ana").hidden'), 5) && onde().includes(PAKET), `${k} tuşu ekranını açtı, geri düğmesi ana ekrana döndü`); await wait(500);
   }
   await dokun('#oynaB'); cek('1h-silah'); await dokun('#weps button');
-  ok(await js('__t.mode') === 'play', 'silaha dokununca run başladı');
+  ok(await js('!document.getElementById("hik").hidden&&__t.mode==="menu"'), 'ilk silah seçiminde giriş hikâyesi geldi'); cek('1i-hikaye');
+  geri(); ok(await bekle(() => js('document.getElementById("hik").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi hikâyeyi kapattı'); await wait(500);
+  await dokun('#weps button'); await dokun('#hikG');
+  ok(await js('__t.mode') === 'play', 'hikâye geçilince run başladı');
   ok(await bekle(() => js('__t.ac&&__t.ac.state==="running"&&__t.ac.currentTime>0')), 'ses çalışıyor');
   const p0 = await js('__t.G.p.x'); sh('input swipe 500 1500 900 1500 1500');
   ok(await js('__t.G.p.x') > p0 + 20, 'sürükleyince oyuncu yürüdü');

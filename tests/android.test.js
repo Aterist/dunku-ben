@@ -37,6 +37,7 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
  ok(bas()===0,'menüde: uygulama arka plana geçer');
  w.document.querySelector('[data-ac=ayar]').click();ok(!$('ekB').hidden&&bas()===1&&$('ekB').hidden&&w.__t.mode==='menu','alt ekranda: ana ekrana döner');await wait(30);ok(bas()===0,'ana ekranda yine arka plana geçer');
  {const s=w.document.createElement('style');s.textContent=css;ok(w.getComputedStyle($('apkB')).display!=='none',"web'de APK tuşu görünür");w.document.head.append(s);ok(w.getComputedStyle($('apkB')).display==='none','uygulamanın içinde APK tuşu gizli');s.remove()}
+ $('hik').hidden=false;ok(bas()===1&&$('hik').hidden&&w.__t.mode==='menu','giriş hikâyesi kapanır');
  $('face').hidden=false;ok(bas()===1&&$('face').hidden,'yüz kırpma ekranı kapanır');
  w.document.querySelector('[data-ac="ansiklopedi"]').click();ok($('ansL').children.length>0&&bas()===1&&!$('ansL').children.length,'ansiklopedi kapanır');
  w.__t.start('civi');ok(bas()===1&&w.__t.mode==='pause'&&!$('pause').hidden,'run sırasında: duraklatır');

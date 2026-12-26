@@ -184,12 +184,31 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
   <small id="faceMsg" role="status" style="flex-basis:100%"></small></div>
   <input type="file" id="snapI" accept="image/*" capture="user" hidden><input type="file" id="pickI" accept="image/*" hidden></div></div></div>
 <div class="ek in" data-ek="nasil" hidden><div class="duo"><ul id="how"><li data-t>Telefonda ekrana basıp sürükle, bilgisayarda WASD veya oklar. Ateş otomatik.</li><li data-t>Damla topla, seviye atla, her seviyede bir güç seç. En fazla 6 farklı güç taşırsın.</li><li data-t>Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.</li><li data-t>Yarı yolda rakibin seni yoklar. O an yaralarsan finale eksik canla gelir.</li><li data-t>Kırmızı olan her şey sana zarar verir.</li></ul><button id="tipB" data-t>İpuçlarını oyunda tekrar göster</button></div></div>
-<div class="ek in" data-ek="hikaye" hidden><div class="duo" id="loreD"><p data-t>Buradan çıkmanın tek yolu, içeride bekleyen gölgeyi yenmek. Çıkan kişinin kendi gölgesi içeride kalır, silahını ve güçlerini taşır.</p><p data-t>İlk gölge bir Yabancı. O kadar uzun bekledi ki adını unuttu. Onu yenersen çıkarsın, yerine senin gölgen geçer.</p><p data-t>Ama ertesi gün yine buradasın. Karşında dünkü sen var: bütün hamlelerini biliyor ve bu kez o çıkmak istiyor.</p><p data-t>Onu yenmenin yolu, dünkünden farklı biri olmak.</p></div></div>
+<div class="ek in" data-ek="hikaye" hidden><div class="duo" id="loreD"><p data-t>Buradan çıkmanın tek yolu, içeride bekleyen gölgeyi yenmek. Çıkan kişinin kendi gölgesi içeride kalır, silahını ve güçlerini taşır.</p><p data-t>İlk gölge bir Yabancı. O kadar uzun bekledi ki adını unuttu. Onu yenersen çıkarsın, yerine senin gölgen geçer.</p><p data-t>Ama ertesi gün yine buradasın. Karşında dünkü sen var: bütün hamlelerini biliyor ve bu kez o çıkmak istiyor.</p><p data-t>Onu yenmenin yolu, dünkünden farklı biri olmak.</p><button id="hikB" class="go" data-t>Hikâyeyi izle</button></div></div>
 <div class="ek in" data-ek="ansiklopedi" hidden><div id="ansT"></div><p id="ansN"></p><div id="ansL"></div></div>
 <div class="ek in" data-ek="gecmis" hidden><div class="duo" id="histD"><div id="hist"></div><button id="copyB">Sonuçları kopyala</button></div></div>
 <div class="ek in" data-ek="ayar" hidden><div class="duo"><div class="row"><button id="muteB"></button><button id="musB"></button><button id="fxB"></button><button id="resetB">Rakibi sıfırla</button></div>
   <label class="chk"><input type="checkbox" data-auto><span data-t>Seviye atlayınca sorma, en iyi gücü seç</span></label><div data-yazi></div></div></div>
 </div>
+
+<style>
+#hik{display:flex;padding:20px 16px;background:radial-gradient(ellipse 95% 60% at 50% 36%,#20655f,#0d2f2e);cursor:pointer}
+#hik .in{margin:auto;width:100%;max-width:440px;text-align:center}
+#hikA{display:block;width:100%;max-height:46vh;animation:belir .45s ease-out}#hikA>g{display:none}#hikA[data-k="0"] .h0,#hikA[data-k="1"] .h1,#hikA[data-k="2"] .h2,#hikA[data-k="3"] .h3{display:inline}
+#hikT{font-size:19px;line-height:1.45;text-wrap:balance;min-height:5.8em}
+#hikN{display:flex;justify-content:center;gap:8px}#hikN i{width:9px;height:9px;border-radius:50%;background:#ffffff40}#hikN i.on{background:var(--gem)}
+#hikG{text-align:center;background:none}#hikG[hidden]{display:block!important;visibility:hidden}
+@media (max-height:520px){#hik .in{gap:6px}#hikA{max-height:34vh}#hikT{min-height:3em;font-size:16px;max-width:none}#hikI,#hikG{min-height:40px}}
+</style>
+<div id="hik" class="ov" role="dialog" aria-modal="true" aria-label="Hikâye" data-ta hidden><div class="in">
+ <svg id="hikA" viewBox="0 0 400 220" aria-hidden="true">
+  <g class="h0"><path transform="translate(57 -81) scale(1.35)" filter="url(#ink)" fill="#0a1c20" opacity=".7" d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z"/><g fill="#ff6552"><path d="M160 40l30 16-3 10q-21-4-27-26zM246 40l-30 16 3 10q21-4 27-26z"/></g><use href="#cvP" transform="translate(146 84) scale(.6)"/></g>
+  <g class="h1"><path transform="translate(78 -53) scale(1.15)" filter="url(#ink)" fill="#0a1c20" d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z"/><g fill="#ff6552"><path d="M164 68l30 16-3 10q-21-4-27-26zM250 68l-30 16 3 10q21-4 27-26z"/></g><text x="207" y="158" text-anchor="middle" font-size="64" font-weight="800" font-family="Unbounded,sans-serif" fill="#fffef8">?</text></g>
+  <g class="h2"><use href="#cvG" transform="translate(-140 5) scale(.95)"/><use href="#cvP" transform="translate(10 5) scale(.95)"/></g>
+  <g class="h3"><use href="#cvG" transform="translate(40 62) scale(.62)" opacity=".5"/><use href="#cvP" transform="translate(40 -30) scale(1.15)"/><g filter="url(#ink)"><circle cx="252" cy="60" r="11" fill="#d5f26b"/><circle cx="286" cy="96" r="7" fill="#28b8c9"/><circle cx="240" cy="112" r="5" fill="#ff6552"/></g></g>
+ </svg>
+ <p id="hikT" aria-live="polite"></p><div id="hikN" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <button id="hikI" class="go"></button><button id="hikG" data-t>Geç</button></div></div>
 
 <div id="face" class="ov" hidden><div class="in"><h2 data-t>Yüzünü kareye sığdır</h2>
  <canvas id="crop" width="480" height="480" aria-label="Kırpma alanı, sürükleyerek taşı" data-ta></canvas>
@@ -370,6 +389,7 @@ const EN_ARENA={meydan:{n:'Open Field',d:'Empty ground, nowhere to hide.'},sutun
  gece:{n:'Night',d:'You only see what is near you. Fire, lightning and bullets light things up.'},gecit:{n:'Passages',d:'Two wells open into each other: enter one, come out of the other. Bullets cannot pass.'}};
 const EN_FOE={yuru:'Walker',kos:'Runner',dev:'Giant',tukur:'Spitter',bolu:'Splitter',yavru:'Spawnling',fitil:'Fuse',sifa:'Healer'};
 const EN={
+ 'Devam':'Next','Başla':'Start','Kapat':'Close','Geç':'Skip','Hikâyeyi izle':'Watch the story',
  'Kirpi':'Hedgehog','Ateş Hortumu':'Fire Whirl','Paratoner':'Lightning Rod','Üçüz':'Triplet','Kara Kış':'Deep Winter','Canın azalınca çevrendeki her şey donar, gelen mermiler kırılır. Bir süre sonra yinelenir.':'When your health runs low, everything around you freezes and incoming bullets shatter. It happens again after a while.','canı azalınca çevresini dondurur, yakınında yavaşlarsın':'freezes the ground around it when its health runs low and slows you if you are close','Birleşimler':'Combinations','Gizli birleşim':'Secret combination','En güçlü birleşimlerden biri. Hangi iki güçten doğduğunu kendin bul; kendin seçip kurunca burada açılır.':'One of the strongest combinations. Find out which two powers make it; it opens here once you pick and build it yourself.','Gizli bir birleşim buldun: {0}! {1}':'You found a secret combination: {0}! {1}','İki eş güç de 3. düzeye gelince yeni bir davranış açılır.':'When both powers of a pair reach level 3, a new behaviour opens.','{0} açıldı':'{0} unlocked','{0} açılır!':'Unlocks {0}!',
  'Kalkanın hazırken çevrende dikenler döner, kırılınca fırlar.':'While your shield is ready, thorns spin around you. They fly off when it breaks.','Girdabın çektiğini yakar.':'Your vortex burns what it pulls in.','Durunca çevrene yıldırım iner.':'While you stand still, lightning strikes around you.','Hasar almadan öldürdükçe ikinci bir gölgen çıkar, vurulunca gider.':'Kill without taking damage and a second shadow joins you. It leaves when you are hit.',
  'kalkanı kapanınca her yöne diken saçar':'throws thorns in every direction when its shield closes','girdabının ortası seni yakar':'the centre of its vortexes burns you','durup ateş ederken çevresine yıldırım iner':'lightning strikes around it while it stands and fires','seni art arda vurunca ikinci bir gölgesi çıkar':'a second shadow joins it when it hits you in a row',
@@ -1375,13 +1395,13 @@ const adimVar=()=>{if(!history.state?.ek)adim('silah')}; // run sırasında geri
 function git(k){const h=history.state;goster(k);if(k){if(k!==h?.ek)adim(k)}
  else if(atla);else if(h?.biz){atla=1;clearTimeout(atlaS);atlaS=setTimeout(()=>atla=0,3000);history.back()}else if(h?.ek)try{history.replaceState(null,'')}catch{}}
 addEventListener('popstate',e=>{if(atla){atla--;if(mode!=='menu')adimVar();else if(ek)adim(ek);return}if(location.hash)return; // bağlantıyı fromHash alır
- if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause'){if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();adimVar()}else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
+ if(!$('hik').hidden){$('hik').hidden=true;if(ek)adim(ek)}else if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause'){if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();adimVar()}else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
 $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){git(b.dataset.ac);$('geriB').focus({preventScroll:true})}});
 $('geriB').onclick=()=>{const k=ek;git('');document.querySelector(`[data-ac="${k}"]`)?.focus({preventScroll:true})};
 const denemeYaz=({n,t,can})=>!n?'':`<div class="pick dene">${can&&can<100?L('{0} deneme, en iyi: rakibin {1} canı kaldı',n,'<b>'+yuz(can)+'</b>'):can?L('{0} deneme, en iyi: finale ulaştın',n):L('{0} deneme, en iyi: {1} dayandın (final {2})',n,'<b>'+fmt(t)+'</b>',fmt(RUN))}</div>`;
 function menu(k=ek){
  document.querySelectorAll('.out').forEach(e=>e.remove());
- mode='menu';for(const s of ['end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
+ mode='menu';for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
  const r=D||S.rival;
  setLang(LANG);faceUI();$('intro').textContent=L(D?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':'5 dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
  $('mine').hidden=!S.rival.gen;$('noMine').hidden=!!S.rival.gen;$('sendB').textContent=L('Meydan okumayı kopyala');$('nick').value=S.name||'';
@@ -1436,7 +1456,17 @@ $('foes').onclick=e=>{const b=e.target.closest('button'),f=b&&S.foes[b.dataset.f
 $('code').oninput=()=>{const v=$('code').value,d=dec(v);if(d){adopt(d);$('code').value='';$('codeMsg').textContent='';menu('silah')}else $('codeMsg').textContent=v.trim()?L('Bu bir meydan okuma kodu değil.'):''};
 const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){if(adopt(d))bare();else held=location.hash;menu('silah')}else if(!d&&location.hash&&mode==='menu')bare()}; // saklanamadıysa adres kalır, düello yenilemede yine sürer
 addEventListener('hashchange',fromHash);
-$('weps').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.w)};
+// ---------- Giriş hikâyesi: metin Hikâye ekranındaki paragraflardır, her biri bir kare ----------
+// Kendiliğinden yalnız bir kez çıkar: hiç asıl run oynamamış oyuncu Yabancı'ya karşı ilk silahını seçince. Düelloda ve sonraki nesillerde çıkmaz; rakibi sıfırlamak da geri getirmez (S.hik).
+let hikW=null,hikK=0;
+const hikGerek=()=>!S.hik&&!D&&!S.rival.gen&&!S.enGen&&!S.hist.some(h=>!h.vs);
+function hikYaz(){const m=$('loreD').querySelectorAll('p'),son=hikK===m.length-1;$('hikT').textContent=m[hikK].textContent;$('hikA').setAttribute('data-k',hikK);
+ $('hikN').querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i===hikK));$('hikI').textContent=L(!son?'Devam':hikW?'Başla':'Kapat');$('hikG').hidden=son}
+function hikAc(w){hikW=w;hikK=0;hikYaz();$('hik').hidden=false;$('hik').scrollTop=0;$('hikI').focus({preventScroll:true})}
+function hikBit(){const w=hikW;$('hik').hidden=true;hikW=null;if(w){S.hik=1;save();start(w)}}
+$('hik').onclick=e=>{if(e.target.id==='hikG'||hikK===$('loreD').querySelectorAll('p').length-1)return hikBit();hikK++;hikYaz()};
+$('hikB').onclick=()=>hikAc(null);
+$('weps').onclick=e=>{const b=e.target.closest('button');if(b)hikGerek()?hikAc(b.dataset.w):start(b.dataset.w)};
 const labels=()=>{yaziUI();$('muteB').textContent=L(S.mute?'Sesi aç':'Sesi kapat');$('musB').textContent=L(S.mus===false?'Müziği aç':'Müziği kapat');$('fxB').textContent=L('Efekt sesi: {0}',L(['kısık','orta','yüksek'][S.fxv??1]));for(const e of document.querySelectorAll('[data-es]'))e.textContent=$(e.dataset.es).textContent}; // data-es: duraklatmadaki ses tuşu, menüdeki eşinin yaptığını yapar
 $('muteB').onclick=()=>{S.mute=!S.mute;save();vol();labels()};
 $('musB').onclick=()=>{S.mus=S.mus===false;save();vol();labels()};
@@ -1459,7 +1489,7 @@ document.addEventListener('visibilitychange',()=>{dur=0;bitSor('');if(document.h
 const keys={},KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
 const rd=()=>{inp.x=(keys.r?1:0)-(keys.l?1:0);inp.y=(keys.d?1:0)-(keys.u?1:0)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
- if(e.code==='Escape'){if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
+ if(e.code==='Escape'){if(!$('hik').hidden)$('hik').hidden=true;else if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
 addEventListener('keyup',e=>{if(KM[e.code]){keys[KM[e.code]]=0;rd()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;rd()});
 const cv=$('c');let x=cv.getContext('2d'),joy=null;
