@@ -31,6 +31,7 @@ function isler(mod, ana, oyun, grup) {
   // Nesille açılan içerik (oyun.ACIL) yalnızca kendi ölçüldüğü run'da açıktır; öbür gruplar yeni başlayan oyuncunun havuzuyla oynanır.
   // 2) Yükseltmeler: orta bot gibi yürür; "rastgele" taban, "zorla:x" o yükseltmeyi her gördüğünde alır. Rakip oyunun ilk rakibi, silah sırayla döner.
   //    Taban ile zorlanan run aynı tohumu paylaşır: aynı sürü, aynı ilk teklifler; fark seçimden gelir.
+  //    Nesille açılan güçte (Ayna, Gölge Sürüsü) havuz da büyür; onlarda ilk teklifler tabandan ayrılabilir.
   for (const y of ['rastgele', ...UK.map((k) => 'zorla:' + k)]) for (let i = 0; i < M.yukseltme; i++)
     ekle({ grup: 'yukseltme', bot: y, silah: WK[i % WK.length], rakip: FIRST, arena: MATRIS_ARENA, enGen: (oyun.ACIL || {})[y.slice(6)] || 0, ad: `yukseltme/${y}/${i}`, tohumAd: `yukseltme/${i}` });
   // 3) Nesil: aynı rakip build'i, yalnızca nesil sayısı değişir (rakibin canı sabit). Nesil çarpanlarını tek başına ölçer.

@@ -473,7 +473,7 @@ if(S.dene?.gen!==S.rival.gen){S.dene=deneme0();for(const h of S.hist||[]){if(h.v
 // En yüksek nesil. Bu kayıttan önce oynayanların açtıkları şimdiki rakipten ve geçmişten bulunur; açılanlar menüde bir kez yazılır, açılan arena sıradaki run'a gelir
 {const g=Math.max(S.rival.gen|0,...(S.hist||[]).filter(h=>!h.vs).map(h=>(h.gen|0)+(h.win?1:0)));if(!(S.enGen>=0)){S.enGen=0;acildi(acilan(0,g))}S.enGen=Math.max(S.enGen,g)}
 function acildi(a){if(!a.length)return;S.yeni=a;const y=a.filter(k=>ARENA[k]).pop();if(y)S.ar=y}
-const yeniYaz=()=>{const a=(S.yeni||[]).filter(k=>ARENA[k]||UP[k]);return a.length?L('Yeni açıldı: {0}.',a.map(k=>ARENA[k]?L('{0} arenası',ARENA[k].n):L('{0} gücü',UP[k].n)).join(', ')):''};
+const yeniYaz=()=>{const a=(Array.isArray(S.yeni)?S.yeni:[]).filter(k=>ARENA[k]||UP[k]);return a.length?L('Yeni açıldı: {0}.',a.map(k=>ARENA[k]?L('{0} arenası',ARENA[k].n):L('{0} gücü',UP[k].n)).join(', ')):''};
 save();
 setLang(S.lang||((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en'));
 const names=b=>Object.keys(b).map(k=>UP[k].n+' '+b[k]).join(', ')||L('yükseltme yok');
@@ -810,11 +810,11 @@ const pil=()=>G.ar==='sutun'?G.obs:[];
 const mud=o=>G.ar==='camur'&&G.obs.some(q=>dist(q,o)<q.r)?.7:1;
 function push(o){for(const q of pil()){const d=dist(o,q)||1,m=o.r+q.r;if(d<m){o.x=q.x+(o.x-q.x)/d*m;o.y=q.y+(o.y-q.y)/d*m}}}
 // Geçitler: kuyuya giren, öbür kuyunun karşı yanından aynı yöne yürüyerek çıkar. Mermi, halka ve damla geçmez.
-// Yaratık ya da rakip, oyuncu çıkış kuyusunun dibindeyken geçmez: kimse oyuncunun üstünde belirmesin. Oyuncu çıkınca kısa süre vurulmaz, kuyu ona bir süre kapanır.
+// Yaratık ya da rakip ancak çıkış kuyusu oyuncuya daha yakınsa geçer (yoksa kuyuda duran oyuncuya kimse değemez) ve oyuncu çıkışın dibindeyken geçmez: kimse oyuncunun üstünde belirmesin. Oyuncu çıkınca kısa süre vurulmaz, kuyu ona bir süre kapanır.
 const GEC={r:44,uz:300,yol:.85,bos:110,rakip:260,ara:2.5,inv:.4}; // kuyu yarıçapı ve ortaya uzaklığı; yaratık kuyuyu ancak yol bu kadar kısalıyorsa seçer; çıkışın oyuncuya en az uzaklığı (yaratık, rakip); oyuncunun yeniden geçebilmesi için bekleme ve dokunulmazlık (sn)
 const kuyu=()=>G.ar==='gecit'?G.obs:[];
 function gec(o,bos){const K=kuyu(),i=K.findIndex(q=>dist(q,o)<q.r-8);if(i<0){o.gk=0;return false}if(o.gk||o.gT>0)return false; // gk: içinden yeni çıktığı kuyudan ayrılmadan geri dönmez
- const q=K[i],c=K[1-i];if(bos&&dist(c,G.p)<bos)return false;o.x=c.x-(o.x-q.x);o.y=c.y-(o.y-q.y);o.gk=1;for(const k of K)G.parts.push({x:k.x,y:k.y,ring:62,t:.28,vx:0,vy:0,c:'#c9b6ff'});return true}
+ const q=K[i],c=K[1-i];if(bos&&(dist(c,G.p)<bos||dist(c,G.p)>dist(q,G.p)*GEC.yol))return false;o.x=c.x-(o.x-q.x);o.y=c.y-(o.y-q.y);o.gk=1;for(const k of K)G.parts.push({x:k.x,y:k.y,ring:62,t:.28,vx:0,vy:0,c:'#c9b6ff'});return true}
 // Oyuncuya giden kısa yol kuyudan geçiyorsa kuyuyu, yoksa oyuncuyu gösterir
 function hedef(e,bos){const p=G.p,K=kuyu();if(!K.length||e.gk)return p;let h=p,m=dist(e,p)*GEC.yol;for(let i=0;i<2;i++){const c=dist(K[1-i],p),l=dist(e,K[i])+c;if(c>=bos&&l<m){m=l;h=K[i]}}return h}
 function sky(dt){if(G.ar!=='firtina')return;const p=G.p;G.skT=(G.skT??4)-dt;
@@ -876,7 +876,7 @@ function ayna(dt){const p=G.p;G.ayT=(G.ayT||0)-dt;if(G.ayT>0)return;
 const SURU={her:[0,10,8,6],en:[0,4,6,8],t:7,hiz:150,gor:280,ara:.5,d:8,up:6,r:{ara:9,ilk:4,n:[0,2,3,4],uy:.9}};
 function suru(dt){const p=G.p,D0=G.dost;for(const o of D0){o.t-=dt;if(o.t<=0){burst(o.x,o.y,'#f6fbf4',6);continue}
   const e=dist(o,p)<430?near(o,SURU.gor):null,h=e||p,d=dist(o,h)||1,uz=e?e.r+o.r-2:p.r+34;o.a=Math.atan2(h.y-o.y,h.x-o.x);if(d>uz){const v=Math.min(SURU.hiz*dt,d-uz);o.x+=Math.cos(o.a)*v;o.y+=Math.sin(o.a)*v}
-  for(const q of D0)if(q!==o){const m=o.r+q.r,l=dist(o,q);if(l<m&&l>.1){o.x+=(o.x-q.x)/l*(m-l)*.3;o.y+=(o.y-q.y)/l*(m-l)*.3}}push(o);gec(o);o.x=clamp(o.x,o.r,W-o.r);o.y=clamp(o.y,o.r,W-o.r);
+  for(const q of D0)if(q!==o){const m=o.r+q.r,l=dist(o,q);if(l<m&&l>.1){o.x+=(o.x-q.x)/l*(m-l)*.3;o.y+=(o.y-q.y)/l*(m-l)*.3}}push(o);gec(o,1);o.x=clamp(o.x,o.r,W-o.r);o.y=clamp(o.y,o.r,W-o.r);
   if(e&&!(o.v>G.t)&&dist(o,e)<e.r+o.r+5){o.v=G.t+SURU.ara;hit(e,SURU.d+SURU.up*lv('suru'),'suru',false);if(G.over)return}}
  G.dost=D0.filter(o=>o.t>0)}
 const MINE={cd:.58,rad:72,d:37,life:9}; // atma aralığı, patlama yarıçapı, hasar, yerde kalma süresi
