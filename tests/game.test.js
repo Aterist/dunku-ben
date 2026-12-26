@@ -808,5 +808,17 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const G=kur('meydan',{},{ayna:3},true),b=G.boss;b.x=G.p.x+300;b.y=G.p.y;let c=0;adim(G,4,()=>{b.cd=b.sx=1e9;G.F=[];});c=G.F.length;t.hit(b,10,'silah',false);let v=0;adim(G,.3,()=>{b.cd=b.sx=1e9;v=Math.max(v,G.F.length)});ok(c===0&&v===1,'rakibin Aynası vurulunca tek mermiyle karşılık verir')}
   ok(![P,E1,E2,E3].some(w=>w.errors.length),'nesil içeriğinde sayfa hatası yok '+[P,E1,E2,E3].map(w=>w.errors.join()).join(';'));
   const Q=open(null,'en-US'),q=Q.__t;q.S.yeni=Object.keys(A);const y=q.yeniYaz();ok(y.startsWith('Newly opened: ')&&!TRCH.test(y)&&!/arenası|gücü/.test(y),'duyuru İngilizce de var ('+y+')')}
+ console.log('Alev ve az can uyarısı');
+ {const w=open(null,'tr-TR'),t=w.__t;t.start('civi');const G=t.G;
+  // Kaydeden tuval: sahnenin hangi resmi nereye bastığını tutar
+  const bas=s=>{const is=[],c=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>is.push(a):k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});t.SAHNE.deneme=s;t.resim({width:232,height:232,getContext:()=>c},'deneme');delete t.SAHNE.deneme;return is};
+  const kare=k=>Array.from({length:t.KARE},(_,f)=>t.alevler(k,f)),sen=kare('sen'),rak=kare('rakip'),say=(is,d)=>is.filter(a=>d.includes(a[0])).length,o=[{x:750,y:750}];
+  ok(new Set([...sen,...rak]).size===2*t.KARE&&sen[0]===t.alevler('sen',0),'alev kareleri bir kez çizilip saklanır');
+  let is=bas(()=>({fire:[{x:750,y:750,r:20,t:1}]}));ok(say(is,sen)>=2&&!say(is,rak),'senin ateş izin alev resimleriyle çizilir ('+say(is,sen)+')');
+  is=bas(()=>({zone:[{x:750,y:750,r:20,t:0,live:1,k:'ates'}]}));const canli=is.filter(a=>rak.includes(a[0]));ok(canli.length>=2&&!say(is,sen),'rakibin ateşi kendi alevleriyle çizilir, seninkiyle karışmaz');
+  is=bas(()=>({zone:[{x:750,y:750,r:20,t:.8,k:'ates'}]}));const uy=is.filter(a=>rak.includes(a[0]));ok(uy.length===canli.length&&uy.every((a,i)=>a[4]<canli[i][4]),'henüz yanmayan ateş işareti daha küçük görünür');
+  is=bas(()=>({fire:[{x:750,y:750,r:20,t:.05}]}));const son=is.filter(a=>sen.includes(a[0]));is=bas(()=>({fire:[{x:750,y:750,r:20,t:.9}]}));ok(son[0][4]<is.filter(a=>sen.includes(a[0]))[0][4]*.6,'sönen alev küçülür');
+  const guc=h=>{G.p.hp=G.p.max*h;return t.kanGuc()};ok(guc(1)===0&&guc(t.KAN.esik)===0,'can yeterken ekran kenarı kızarmaz');ok(guc(.3)>0&&guc(.1)>guc(.2)&&guc(.2)>guc(.3)&&guc(.01)<=1,'can azaldıkça kızarıklık artar');
+  G.over=true;ok(guc(.1)===0,'run bitince kızarıklık kalkar');G.over=false;guc(.1);for(let i=0;i<30;i++)t.draw();ok(!w.errors.length,'az canla çizim hatasız '+w.errors.join())}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();
