@@ -413,7 +413,7 @@ const EN={
  'Ama ertesi gün yine buradasın. Karşında dünkü sen var: bütün hamlelerini biliyor ve bu kez o çıkmak istiyor.':'But the next day you are here again. Facing you is yesterday you: it knows all your moves, and this time it wants to leave.','Onu yenmenin yolu, dünkünden farklı biri olmak.':'The way to beat it is to be someone different from yesterday.','Beni tanıdın mı? Dün burada sen vardın.':'Recognize me? Yesterday, this was you.',
  'Dün sen çıktın, ben kaldım. Unutmadım.':"You left yesterday, I stayed. I haven't forgotten.",'Şimdilik bakıyorum. Bugün ne öğrendin?':'Just looking for now. What did you learn today?','Sen de mi çıkışı arıyorsun?':'Looking for the way out too?',
  'Adımı sorma. Bekleye bekleye unuttum.':"Don't ask my name. I waited so long I forgot it.",'Bu acıdı. Dün böyle vurmuyordun.':"That hurt. You didn't hit like this yesterday.",'İyi. Finalde daha dikkatli olacağım.':"Good. I'll be more careful at the end.",
- 'Elin ağırmış. Belki de sen çıkarsın.':'You hit hard. Maybe you will be the one to leave.','Buradan tek kişi çıkar. Dün sendin, bugün benim.':"Only one of us leaves. Yesterday it was you, today it's me.",'Bütün gece senin hamlelerini çalıştım.':'I practiced your moves all night.',
+ 'Yeni biri daha. Dayan, sonda ben varım.':"Another new one. Hang on, I'm waiting at the end.",'Elin ağırmış. Belki de sen çıkarsın.':'You hit hard. Maybe you will be the one to leave.','Buradan tek kişi çıkar. Dün sendin, bugün benim.':"Only one of us leaves. Yesterday it was you, today it's me.",'Bütün gece senin hamlelerini çalıştım.':'I practiced your moves all night.',
  'Bildiğin her şeyi biliyorum. Bilmediğim bir şey göster.':"I know everything you know. Show me something I don't.",'Beni yenersen çıkarsın. Ama gölgen burada kalır.':'Beat me and you leave. But your shadow stays here.','Çok kişi geldi. Hiçbiri çıkamadı.':'Many came here. None of them left.',
  'Beni {0} yolladı. Sana selamı var.':'{0} sent me. They say hi.','Onun kazandığı günden kalan gölgesiyim.':"I'm the shadow left from the day they won.",'{0} çıktı, gölgesi sana kaldı.':'{0} left. The shadow is yours to deal with.',
  'Dur. Bu hamleyi bilmiyorum.':"Wait. I don't know this move.",'Bunu beklemiyordum. Dünden iyisin.':"I didn't expect that. You're better than yesterday.",'Kimse bu kadar yaklaşmamıştı.':'No one ever got this close.',
@@ -990,6 +990,7 @@ function flow(e,dt){e.t-=dt;if(e.vx){e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.drip){const 
 // ---------- Hikâye: gölgenin sözleri. Oyunu durdurmaz, altyazı olarak geçer, zar olarak V kullanır ----------
 // ben: dünkü sen, yab: ilk rakip Yabancı, dost: arkadaşının build'i ({0} onun adı). Aynı sıradaki sözler run'dan run'a sırayla döner.
 const SOZ={
+ goz:{yab:['Yeni biri daha. Dayan, sonda ben varım.']},
  yokla:{ben:['Beni tanıdın mı? Dün burada sen vardın.','Dün sen çıktın, ben kaldım. Unutmadım.','Şimdilik bakıyorum. Bugün ne öğrendin?'],
   yab:['Sen de mi çıkışı arıyorsun?','Adımı sorma. Bekleye bekleye unuttum.']},
  yara:{ben:['Bu acıdı. Dün böyle vurmuyordun.','İyi. Finalde daha dikkatli olacağım.'],
@@ -1019,7 +1020,7 @@ function replik(k){if(!S.soz||typeof S.soz!=='object')S.soz={};const w=kim(),a=k
 const soyle=(k,w)=>{if(!window.__bot)G.soz={k,w,m:''}}; // w: kaç saniye sonra
 function sozTick(dt){const s=G.soz;if(!s)return;
  if(!s.m){s.w-=dt;if(s.w>0||G.tip)return; // ipucu ekrandayken sözünü bekletir
-  if(s.k==='yokla'&&!G.vis){G.soz=null;return}
+  if(s.k==='yokla'&&!G.vis||s.k==='goz'&&!G.goz){G.soz=null;return}
   s.m=replik(s.k);s.left=clamp(1.8+s.m.length*.055,3,5);s.t=0;s.i=0;s.h=heceler(s.m)}
  s.t+=dt;while(s.i<s.h.length&&s.h[s.i].t<=s.t)hece(s.h[s.i++]);
  if((s.left-=dt)<=0)G.soz=null}
@@ -1036,7 +1037,7 @@ function hece(h){if(!ac||S.mute||ac.currentTime-(lastS.hece??-9)<.06)return;last
 const TIPS={yuru:()=>matchMedia('(pointer:coarse)').matches?'Parmağını basılı tut ve sürükle. Ateş otomatik.':'WASD veya oklarla yürü. Ateş otomatik.',damla:'Damlaları topla, seviye atla.',can:'Kırmızı olan her şey sana zarar verir.',halka:'Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.',yokla:'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.',final:"Onu yen, sıradaki rakibin bu build'in olsun.",oto:'Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.'};
 function tip(k){if(S.tips[k]||!TIPS[k])return;S.tips[k]=1;G.tq=G.tq||[];if(k==='final'||k==='yokla'){G.tq=[k,...(G.tk==='oto'||G.tq.includes('oto')?['oto']:[])];G.tt=0}else G.tq.push(k)} // rakip gelince eski ipucu beklemez; nereden kapatılacağı (oto) silinmez, sonra gösterilir
 function tipTick(dt){const p=G.p;if(G.t>.4)tip('yuru');if(!S.tips.damla&&G.t>4&&G.gems.length>1)tip('damla');if(p.hp<p.max-1&&G.t>1)tip('can');if(G.mag&&!G.boss)tip('halka');if(G.vis)tip('yokla');if(G.boss)tip('final');
- G.tt=(G.tt||0)-dt;if(G.tt<=0){const k=G.tq&&G.tq.shift(),t=k?TIPS[k]:'';if(k){G.tip=L(typeof t==='function'?t():t);G.tt=4.2;save()}else G.tip='';G.tk=k}}
+ G.tt=(G.tt||0)-dt;if(G.tt<=0){const k=!G.goz&&G.tq&&G.tq.shift(),t=k?TIPS[k]:'';if(k){G.tip=L(typeof t==='function'?t():t);G.tt=4.2;save()}else G.tip='';G.tk=k}}
 function step(dt){
  const p=G.p;G.t+=dt;p.inv-=dt;p.slow-=dt;G.shake-=dt;G.banT-=dt;tipTick(dt);destek(dt);sozTick(dt);
  // oyuncu
@@ -1045,7 +1046,7 @@ function step(dt){
  push(p);
  if(p.po>0){p.po-=dt;p.hp-=3.2*dt*(G.yum||1);if(p.hp<=0){G.killer='Rakibin zehri';return finish(false)}}
  if(lv('iz')&&mv&&(G.trail-=dt)<=0){G.trail=.14;G.fire.push({x:p.x,y:p.y,r:17+3*lv('iz'),t:1.4+.5*lv('iz')})}
- visit(dt);magnet(dt);sky(dt);if(G.over)return;extras(dt);if(G.over)return;
+ goz(dt);visit(dt);magnet(dt);sky(dt);if(G.over)return;extras(dt);if(G.over)return;
  // sürü
  if(!G.boss&&G.t>=G.run){for(const e of G.E){e.dead=true;burst(e.x,e.y,INK,3)}G.F=[];
   const a=R()*TAU;G.boss={boss:1,k:'boss',x:clamp(p.x+Math.cos(a)*300,60,W-60),y:clamp(p.y+Math.sin(a)*300,60,W-60),r:22,hp:G.rv.hp*(G.wound?1-VIS.wound:1),max:G.rv.hp,cd:1.5,id:++G.id};
@@ -1100,6 +1101,18 @@ function step(dt){
  for(const k of ['fire','bolts','parts']){if(k!=='fire')for(const e of G[k])flow(e,dt);G[k]=G[k].filter(e=>e.t>0)}
  if(G.xp>=G.need&&!G.gems.some(g=>g.hiz)){G.xp-=G.need;G.L++;G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);levelUp()}
 }
+
+// ---------- Göz ucu: yeni oyuncu, sonda kiminle dövüşeceğini daha ilk dakikada görsün. Yabancı kısacık belirir, bir söz söyler, dağılır ----------
+// Yalnızca görüntüdür: G.E'ye girmez, vurulmaz, vurmaz, yer tutmaz, R kullanmaz. Rakip hâlâ Yabancı iken bir kez olur; görüp sözünü duyana S.tips.goz yazılır, göremeden ölen sonraki run'da görür. Bu yenilikten önce de epey oynamış olana çıkmaz (geçmişe bakar).
+const GOZ={at:45,pay:12,len:4.8,uzak:170}; // çıktığı saniye, ekrandaki ipucu bitsin diye en çok bekleyeceği, kaldığı süre (sn), oyuncuya uzaklığı
+const gozGerek=()=>!G.duel&&!G.rv.gen&&!S.tips.goz&&!S.hist.some(h=>!h.vs&&h.t>GOZ.at+GOZ.pay+GOZ.len);
+function goz(dt){const p=G.p,o=G.goz;
+ if(!o){if(G.gozDone||G.t<GOZ.at||G.tip&&G.t<GOZ.at+GOZ.pay)return;G.gozDone=true;if(G.t>GOZ.at+GOZ.pay+1||!gozGerek())return;
+  const a=Math.atan2(W/2-p.y,W/2-p.x)+V()*1.2-.6;G.goz={x:p.x+Math.cos(a)*GOZ.uzak,y:p.y+Math.sin(a)*GOZ.uzak,r:22,t:0};burst(G.goz.x,G.goz.y,INK,16);soyle('goz',.5);return}
+ o.t+=dt;if(o.t>2&&!S.tips.goz){S.tips.goz=1;save()}const d=dist(o,p)||1,q=clamp(d,GOZ.uzak*.6,GOZ.uzak*1.15)/d; // oyuncu yürüyünce ekrandan çıkmasın, üstüne de binmesin diye peşinden süzülür
+ o.x=clamp(p.x+(o.x-p.x)*q,30,W-30);o.y=clamp(p.y+(o.y-p.y)*q,30,W-30);
+ if(o.t>=GOZ.len){burst(o.x,o.y,INK,18);burst(o.x,o.y,'#ff6552',8);G.goz=null}}
+function gozCiz(){const o=G.goz;if(!o)return;const p=G.p,d=dist(p,o)||1;const al=.65*Math.min(1,o.t/.6,(GOZ.len-o.t)/.5);if(al<=0)return;x.globalAlpha=al;shade(o,o.r,'n',(p.x-o.x)/d,(p.y-o.y)/d);x.globalAlpha=1}
 
 // ---------- Yoklama: rakip yarı yolda kendini gösterir ----------
 const VIS={at:150,len:13,hp:.14,dmg:.55,wound:.12}; // süre, can payı, hasar çarpanı, finalde eksik başlayacağı can
@@ -1333,7 +1346,7 @@ $('muteB').onclick=()=>{S.mute=!S.mute;save();vol();labels()};
 $('musB').onclick=()=>{S.mus=S.mus===false;save();vol();labels()};
 $('fxB').onclick=()=>{S.fxv=((S.fxv??1)+1)%3;save();audio();vol();labels();sfx('kes',0)};
 $('langB').onclick=()=>{S.lang=LANG==='en'?'tr':'en';save();setLang(S.lang);menu()};
-$('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];S.dene=deneme0();save();menu();$('resetB').textContent=L('Rakip sıfırlandı')};
+$('resetB').onclick=()=>{if(!sure){sure=true;$('resetB').textContent=L('Emin misin? Tekrar bas');return}leave();S.rival=FIRST;S.hist=[];S.dene=deneme0();delete S.tips.goz;save();menu();$('resetB').textContent=L('Rakip sıfırlandı')};
 $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'öldü')} ${fmt(x.t)} | ${WEP[x.w].n} | ${names(x.b)} | ${x.vs?L('düello: {0}',x.vs):L('rakip nesil {0}',x.gen)}${x.k?L(' | öldüren: {0}',L(x.k)):''}`).join('\n');
  copy(s,$('copyB'),L('Kopyalandı'))};
 const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=WEP[G.w].n+' · '+names(G.b);$('pI').innerHTML=istYaz();$('pO').innerHTML=istYaz([0,0,0]);autoUI();pAyar(false);$('pause').hidden=false;$('pAna').scrollTop=0}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
@@ -1536,7 +1549,7 @@ function sahne(){
  if(G.mag){const m=G.mag;x.fillStyle=x.strokeStyle='#d5f26b';x.globalAlpha=.16;circ(m.x,m.y,m.r);x.fill();x.globalAlpha=m.left<4&&(m.left*4|0)%2?.35:1;x.lineWidth=3;x.stroke();x.lineWidth=9;x.beginPath();x.arc(m.x,m.y,m.r-9,-1.57,-1.57+TAU*m.c/MAG.hold);x.stroke();x.globalAlpha=1;
   if(!vis(m)||dist(m,p)>210){const a=Math.atan2(m.y-p.y,m.x-p.x);x.save();x.translate(p.x+Math.cos(a)*52,p.y+Math.sin(a)*52);x.rotate(a);x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.fill();x.restore()}}
  for(const g of G.gems)if(vis(g)){x.fillStyle=g.h?'#ffd0c9':'#d5f26b';const s=g.h?6:g.v>8?6:g.v>1?4.5:3;x.strokeStyle=INK;x.lineWidth=1.5;x.beginPath();x.moveTo(g.x,g.y-s*1.7);x.quadraticCurveTo(g.x+s*1.7,g.y+s*.5,g.x,g.y+s*1.2);x.quadraticCurveTo(g.x-s*1.7,g.y+s*.5,g.x,g.y-s*1.7);x.fill();x.stroke()}
- gibDraw();
+ gibDraw();gozCiz();
  for(const e of G.E)if(!e.boss&&vis(e)){const sk=skin(e);
   if(e.k==='fitil'&&e.fu>0){x.globalAlpha=.28;x.fillStyle='#ff6552';circ(e.x,e.y,72);x.fill();x.globalAlpha=1}
   if(e.k==='sifa'&&e.heal>0){x.strokeStyle='#8df0a0';x.lineWidth=4;x.globalAlpha=e.heal*2.5;circ(e.x,e.y,135*(1-e.heal));x.stroke();x.globalAlpha=1}
@@ -1654,6 +1667,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,uyar,AUTO,KOL,FIN,IMZA,imza,UYUM,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,uyar,AUTO,KOL,FIN,GOZ,goz,IMZA,imza,UYUM,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
