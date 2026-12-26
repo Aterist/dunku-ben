@@ -249,8 +249,9 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  const N=open(null,'tr-TR'),n=N.__t,quiet=()=>{const G=n.G;G.spawn=1e9;G.magN=99;G.visDone=true;return G};
  const foe=(G,k,o,ex)=>{const e=Object.assign({x:G.p.x+o,y:G.p.y,k,r:n.FOE[k].r,hp:1e6,max:1e6,sp:0,d:n.FOE[k].d,xp:1,cd:99,id:900+G.E.length,h:{}},ex);G.E.push(e);return e};
  const stay=(e,G,o,t)=>{for(let i=0;i<t;i++){e.x=G.p.x+o;e.y=G.p.y;n.step(1/60)}};
- const all={};n.UK.forEach((u,i)=>{if(i>=12)all[u]=1+i%3});
- const c1=n.enc({w:'mayin',b:all,gen:4,hp:3000}),d1=n.dec(c1);ok(d1&&d1.w==='mayin'&&JSON.stringify(d1.b)===JSON.stringify(all),'yeni silah ve yükseltmeler bağlantıya sığıyor');
+ // Bir build en çok 6 güç taşır; 12. sıradan sonraki 8 güç ikişer üst üste binen iki build'le denenir
+ const kur6=(a,s)=>{const b={};n.UK.forEach((u,i)=>{if(i>=a&&i<s)b[u]=1+i%3});return b},son=n.UK.length,sigar=b=>{const d=n.dec(n.enc({w:'mayin',b,gen:4,hp:3000}));return !!d&&d.w==='mayin'&&JSON.stringify(d.b)===JSON.stringify(b)};
+ ok(sigar(kur6(12,18))&&sigar(kur6(son-6,son)),'yeni silah ve yükseltmeler bağlantıya sığıyor');ok(!sigar(kur6(12,19)),'6\'dan çok güçlü build bağlantıda geçmez');
  ok(/^d-0[0-3]{12}-/.test(n.enc({w:'civi',b:{iz:2},gen:1,hp:3000})),'yeni yükseltme yoksa bağlantı eski biçimde');
  n.start('mayin');let g=quiet(),q=foe(g,'yuru',120);stay(q,g,120,120);ok(q.hp<1e6&&g.dmg.silah>0,'mayın basan düşmanı patlatır');
  n.start('civi');g=quiet();g.b.kalkan=1;n.step(1/60);n.hurt(20,'Yürüyen');const h1=g.p.hp;g.p.inv=0;n.hurt(20,'Yürüyen');ok(h1===100&&g.p.hp===80,'kalkan bir darbeyi tutar, ikincisi geçer');
@@ -675,7 +676,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const G=kur('gecit'),[q,s]=G.obs,p=G.p;ok(G.obs.length===2&&G.obs.every(o=>dist2(o,{x:750,y:750})>250&&o.x>150&&o.x<1350&&o.y>150&&o.y<1350),'iki kuyu, ortadan uzakta ve sahanın içinde');
    p.x=q.x-90;p.y=q.y;p.hp=p.max;t.inp.x=1;let g=-1;adim(G,1.5,i=>{if(g<0&&dist2(p,s)<120)g=i});ok(g>0&&dist2(p,s)<260&&p.x>s.x,'oyuncu birine girer, öbürünün karşı yanından çıkar');ok(p.gT>0,'hemen geri dönülmez');t.inp.x=0;p.x=s.x+70;p.y=s.y;p.gk=0;p.gT=2;t.inp.x=-1;let ic=99;adim(G,1.2,()=>ic=Math.min(ic,dist2(p,s)));ok(ic<20&&dist2(p,s)<260,'bekleme sürerken kuyunun üstünden yürünür');t.inp.x=0;
    G.F=[{x:q.x-30,y:q.y,vx:100,vy:0,d:5,r:5,life:5}];adim(G,.5);ok(G.F.length===1&&dist2(G.F[0],q)<60,'mermi geçmez');
-   const e={...q,k:'kos',r:14,gk:0};t.G.p.x=s.x+40;t.G.p.y=s.y;ok(t.gec(e,t.GEC.bos)===false&&dist2(e,q)<1,'oyuncu çıkıştayken yaratık geçmez');t.G.p.x=750;t.G.p.y=750;t.G.p.x=s.x+200;ok(t.gec(e,t.GEC.bos)!==false&&dist2(e,s)<60,'çıkış oyuncuya yakınsa yaratık da geçer');
+   const e={...q,k:'kos',r:14,gk:0};t.G.p.x=s.x+40;t.G.p.y=s.y;ok(t.gec(e,t.GEC.bos)===false&&dist2(e,q)<1,'oyuncu çıkıştayken yaratık geçmez');t.G.p.x=s.x+200;t.G.p.y=s.y;ok(t.gec(e,t.GEC.bos)!==false&&dist2(e,s)<60,'çıkış oyuncuya yakınsa yaratık da geçer');
    const y={...q,k:'kos',r:14,gk:0};p.x=q.x;p.y=q.y;ok(t.gec(y,t.GEC.bos)===false,'oyuncu kuyunun içindeyken gelen yaratık öbür kuyuya atılmaz');
    const V=kur('gecit'),v=V.p,[k0]=V.obs;v.x=k0.x;v.y=k0.y;v.gk=1;for(let i=0;i<4;i++)t.spawn('yuru',false,{x:k0.x+160*Math.cos(i*1.6),y:k0.y+160*Math.sin(i*1.6)});v.hp=v.max;adim(V,6);ok(v.hp<v.max,'kuyunun ortasında durmak güvenli yer değildir')}
   {const G=kur('gecit',{},{},true),b=G.boss,[q]=G.obs,p=G.p,u=Math.hypot(q.x-750,q.y-750),nx=(q.x-750)/u,ny=(q.y-750)/u;G.rv.w='testere';b.gk=0;b.x=q.x-nx*150;b.y=q.y-ny*150;p.x=q.x+nx*75;p.y=q.y+ny*75;let uzak=0;const px=p.x,py=p.y;adim(G,10,()=>{p.x=px;p.y=py;p.hp=p.max;b.sk=1e9;if(dist2(b,p)>300)uzak++});ok(uzak<60,'rakip kuyunun arkasındaki oyuncuya ulaşır, geri atılmaz ('+uzak+')')}

@@ -28,13 +28,17 @@
    "kumar",
    "hirs",
    "diken",
-   "girdap"
+   "girdap",
+   "ayna",
+   "suru"
   ],
   "ARENA": [
    "meydan",
    "sutun",
    "camur",
-   "firtina"
+   "firtina",
+   "gece",
+   "gecit"
   ],
   "FIRST": {
    "w": "civi",
@@ -101,14 +105,24 @@
    "hirs": "Hırs",
    "diken": "Diken",
    "girdap": "Girdap",
+   "ayna": "Ayna",
+   "suru": "Gölge Sürüsü",
    "meydan": "Meydan",
    "sutun": "Sütunlar",
    "camur": "Bataklık",
-   "firtina": "Fırtına"
+   "firtina": "Fırtına",
+   "gece": "Gece",
+   "gecit": "Geçitler"
   },
-  "ozet": "0f5c5310ee33"
+  "ACIL": {
+   "gece": 1,
+   "ayna": 3,
+   "gecit": 5,
+   "suru": 7
+  },
+  "ozet": "20641f48f690"
  },
- "runSayisi": 406,
+ "runSayisi": 444,
  "kademe": {
   "ilk": {
    "rakip": "Çoğalma 1, Sekme 1, 2400 can, nesil 0",
@@ -1561,6 +1575,20 @@
     "u": 3,
     "duzey": 2,
     "fark": 0
+   },
+   "ayna": {
+    "n": 4,
+    "k": 3,
+    "u": 3,
+    "duzey": 1.75,
+    "fark": 0.25
+   },
+   "suru": {
+    "n": 4,
+    "k": 4,
+    "u": 4,
+    "duzey": 3,
+    "fark": 0.5
    }
   },
   "matristeAlan": {
@@ -1653,6 +1681,16 @@
     "n": 84,
     "k": 45,
     "u": 64
+   },
+   "ayna": {
+    "n": 0,
+    "k": 0,
+    "u": 0
+   },
+   "suru": {
+    "n": 0,
+    "k": 0,
+    "u": 0
    }
   },
   "matristeAlmayan": {
@@ -1745,6 +1783,16 @@
     "n": 166,
     "k": 82,
     "u": 114
+   },
+   "ayna": {
+    "n": 250,
+    "k": 127,
+    "u": 178
+   },
+   "suru": {
+    "n": 250,
+    "k": 127,
+    "u": 178
    }
   }
  },
@@ -1814,6 +1862,40 @@
    "iyi": {
     "n": 5,
     "k": 5,
+    "u": 5
+   }
+  },
+  "gece": {
+   "acemi": {
+    "n": 5,
+    "k": 1,
+    "u": 1
+   },
+   "orta": {
+    "n": 5,
+    "k": 4,
+    "u": 5
+   },
+   "iyi": {
+    "n": 5,
+    "k": 4,
+    "u": 5
+   }
+  },
+  "gecit": {
+   "acemi": {
+    "n": 5,
+    "k": 1,
+    "u": 1
+   },
+   "orta": {
+    "n": 5,
+    "k": 2,
+    "u": 3
+   },
+   "iyi": {
+    "n": 5,
+    "k": 4,
     "u": 5
    }
   }
