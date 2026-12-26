@@ -58,8 +58,12 @@ async function guncelleme() {
   const ekranda = (re, sn = 10) => bekle(() => re.test(sh('uiautomator dump /sdcard/u.xml > /dev/null; cat /sdcard/u.xml')), sn);
   const bas = async () => { await bekle(() => js('!document.getElementById("guncelleB").disabled'), 20); await dokun('#guncelleB'); };
   // Android 14'ün sanal telefonunda Google Play Hizmetleri internete kavuşunca kendini yeniden başlatıyor, Android de onun yazı tipi hizmetini kullanan her uygulamayı
-  // "depends on provider ... in dying proc" diye kapatıyor: deneme yarıda kalıyordu. Bu bölüm orada hizmet kapalıyken, Android 16'da açıkken denenir.
-  if (!process.env.KISA) { console.log('     ' + sh('pm disable-user --user 0 com.google.android.gms')); await wait(3000); }
+  // "depends on provider ... in dying proc" diye kapatıyor: deneme yarıda kalıyordu. Orada yalnızca o yazı tipi hizmeti kapatılır (kurulumu denetleyen bölümü açık kalmalı).
+  if (!process.env.KISA) {
+    adb('root'); await wait(3000); adb('wait-for-device');
+    console.log('     ' + sh('pm disable com.google.android.gms/.fonts.provider.FontsProvider'));
+    adb('unroot'); await wait(3000); adb('wait-for-device');
+  }
   console.log('Yeni sürüm: GitHub');
   sh('svc wifi enable; svc data enable');
   sh(`am force-stop ${PAKET}`); ac(); await menude();
@@ -69,6 +73,7 @@ async function guncelleme() {
   sh('svc wifi disable; svc data disable'); await bekle(() => sh('dumpsys connectivity').includes('Active default network: none'), 30); await wait(1000);
   await bas(); ok(await ol('ag', 60) && await js('__t.mode') === 'menu', 'internet yokken söyledi, oyun açık kaldı (' + await yazi() + ')'); cek('guncelle-3-internet-yok');
 
+  const kurulumYaz = () => { console.log('     önde: ' + onde() + '\n     ekranda: ' + [...sh('uiautomator dump /sdcard/u.xml > /dev/null; cat /sdcard/u.xml').matchAll(/ text="([^"]+)"/g)].map(m => m[1]).join(' | ') + '\n' + sh('logcat -d | grep -iE "PackageManager|PackageInstaller|verif" | tail -30 || true')); return false; };
   console.log('Yeni sürüm: indirme'); // buradan sonra telefonun interneti kapalı, sunucuya kabloyla ulaşılıyor
   const iyi = readFileSync(process.env.YENI), yabanci = readFileSync(process.env.YABANCI); let kip = 'iyi', inen = 0, sorulan = 0;
   const sunucu = createServer(async (i, y) => {
@@ -110,7 +115,7 @@ async function guncelleme() {
     await uiBas(/text="(Cancel|CANCEL)"/); ok(await bekle(() => onde().includes(PAKET + '/'), 10), 'kurulumdan vazgeçilince oyuna dönüldü');
     await baglan(); ok(await ol('hazir') && await js('__t.mode') === 'menu', 'tuş kurmaya hazır bekliyor (' + await yazi() + ')'); cek('guncelle-8-vazgecti');
     await bas(); ok(await uiBas(KUR), 'yeniden dokununca kurulum ekranı geldi');
-    ok(await bekle(() => sh(`dumpsys package ${PAKET}`).includes(`versionCode=${SON} `), 90), 'yeni sürüm eskisinin üzerine kuruldu'); await wait(1500); cek('guncelle-9-kuruldu');
+    ok(await bekle(() => sh(`dumpsys package ${PAKET}`).includes(`versionCode=${SON} `), 90) || kurulumYaz(), 'yeni sürüm eskisinin üzerine kuruldu'); await wait(1500); cek('guncelle-9-kuruldu');
     ok(await uiBas(/text="(Open|OPEN)"/), 'kurulumdan sonra "Aç" düğmesi ekranda'); await menude();
     ok(await js('document.getElementById("surum").textContent') === 'v1.0.' + SON, 'yeni sürüm açıldı'); cek('guncelle-10-yeni');
     ok(await js('__t.S.id') === kimlik && await js('localStorage.guncelleme_denemesi') === 'duruyor', 'kayıtlar duruyor');
