@@ -57,6 +57,9 @@ async function guncelleme() {
   const ol = (d, sn = 20) => bekle(async () => await durum() === d, sn), artik = () => sh(`run-as ${PAKET} ls cache`).split(/\s+/).filter(f => f.endsWith('.apk')).join();
   const ekranda = (re, sn = 10) => bekle(() => re.test(sh('uiautomator dump /sdcard/u.xml > /dev/null; cat /sdcard/u.xml')), sn);
   const bas = async () => { await bekle(() => js('!document.getElementById("guncelleB").disabled'), 20); await dokun('#guncelleB'); };
+  // Android 14'ün sanal telefonunda Google Play Hizmetleri internete kavuşunca kendini yeniden başlatıyor, Android de onun yazı tipi hizmetini kullanan her uygulamayı
+  // "depends on provider ... in dying proc" diye kapatıyor: deneme yarıda kalıyordu. Bu bölüm orada hizmet kapalıyken, Android 16'da açıkken denenir.
+  if (!process.env.KISA) { console.log('     ' + sh('pm disable-user --user 0 com.google.android.gms')); await wait(3000); }
   console.log('Yeni sürüm: GitHub');
   sh('svc wifi enable; svc data enable');
   sh(`am force-stop ${PAKET}`); ac(); await menude();
