@@ -38,10 +38,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # sürüm sayısı commit sayısıdır (apk.yml ile aynı)
       - name: Yayın klasörünü hazırla
         run: |
           mkdir -p site
           cp index.html site/
+          sed -i "s|<small id=\"surum\"></small>|<small id=\"surum\">v1.0.$(git rev-list --count HEAD)</small>|" site/index.html
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

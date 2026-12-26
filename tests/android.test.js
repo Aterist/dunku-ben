@@ -26,6 +26,13 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana)||[])[1];
   ok(css.split('@font-face').some(f=>f.includes(`'${ad.replace(/\+/g,' ')}'`)&&f.includes(`font-weight: ${k};`)&&[...f.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/g)].some(m=>c>=parseInt(m[1],16)&&c<=parseInt(m[2]||m[1],16))),`${ad} ${k}: "${h}" harfi var`)}
  const dosya=[...css.matchAll(/url\((.*?)\)/g)].map(m=>m[1]);
  ok(dosya.length>0&&dosya.every(u=>u.startsWith(`https://${site}${yol}yazi/`)&&/^[a-z-]+\.woff2$/.test(u.split('/').pop())&&fs.existsSync(path.join(__dirname,'..','android','assets','yazi',u.split('/').pop()))),'yazı dosyalarının hepsi yerinde');
+ console.log('Sürüm');
+ const derle=oku('android','derle.sh'),pages=oku('.github','workflows','pages.yml'),gun=oku('android','assets','guncelle.js'),BOS='<small id="surum"></small>';
+ ok(html.split(BOS).length===2,'sürüm yazısının yeri oyunda bir kez ve boş');
+ ok([derle,pages].every(d=>d.includes('<small id=\\"surum\\"></small>|'))&&pages.includes('fetch-depth: 0'),'APK ve web yayını sürümü aynı yere basıyor');
+ ok(pages.includes('v1.0.$(git rev-list --count HEAD)')&&oku('.github','workflows','apk.yml').includes('V="v1.0.$(git rev-list --count HEAD)"')&&sabit('ETIKET')==='/releases/tag/v1.0.','uygulamanın okuduğu etiket yayınlananla aynı biçimde');
+ {const d=new JSDOM(html,{url:`https://${site}${yol}`,runScripts:'outside-only'}).window;d.eval(gun);d.eval(gun);const b=d.document.querySelectorAll('.ana .ust #guncelleB');ok(b.length===1&&b[0].textContent==='!','"!" düğmesi ana ekrana bir kez eklenir')}
+ ok(ana.includes('"dunku".equals')&&gun.includes("'dunku:guncelle'"),'düğme ile uygulama aynı adreste anlaşıyor');
  console.log('İzinler');
  ok([...man.matchAll(/uses-permission android:name="([^"]*)"/g)].map(m=>m[1]).join()==='android.permission.INTERNET','tek izin internet');
  ok(man.includes('android:allowBackup="false"'),'yüz fotoğrafı bulut yedeğine gitmiyor');

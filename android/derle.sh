@@ -13,6 +13,8 @@ CIKTI=$(realpath -m "${CIKTI:-cikti}"); GECICI=$(mktemp -d)
 mkdir -p "$CIKTI" "$GECICI"/{sinif,dex,r}
 PAKET=io.github.aterist.dunkuben; AD=Dunku-Ben
 cp -r res assets "$GECICI/"; cp ../index.html "$GECICI/assets/"
+# Oyunun tek değişen yeri: ana ekrandaki sürüm yazısı (web'deki yayın da aynısını basar)
+sed -i "s|<small id=\"surum\"></small>|<small id=\"surum\">v1.0.$SURUM</small>|" "$GECICI/assets/index.html"
 if [ "${DENEME:-}" = 1 ]; then
   PAKET=$PAKET.deneme; AD=Dunku-Ben-Deneme
   sed -i 's/Dünkü Ben/Dünkü Ben Deneme/' "$GECICI/res/values/metin.xml"

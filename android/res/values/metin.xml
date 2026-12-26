@@ -1,3 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources><string name="ad">Dünkü Ben</string>
- <string name="tekrar">Fotoğraf alınamadı, bir daha dene.</string></resources>
+ <string name="tekrar">Fotoğraf alınamadı, bir daha dene.</string>
+ <string name="yeni">Yeni sürüm: %1$s</string>
+ <string name="yeniAciklama">İndir\'e basınca tarayıcı açılır. İnen dosyayı açıp kur: eski sürümün üzerine kurulur, kayıtların kalır.</string>
+ <string name="indir">İndir</string>
+ <string name="sonra">Sonra</string></resources>
