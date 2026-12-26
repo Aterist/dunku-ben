@@ -479,6 +479,27 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const k=w=>w.document.getElementById('eQ').dataset.kim;ok(k(F)==='dost'&&k(Q)==='yab','söz konuşanın renginde: '+k(F)+', '+k(Q))}
   F.document.getElementById('toMenu').click();ok(!TRCH.test(txt(F,'loreD')),'hikâye İngilizcede çevrili');
   ok(Q.errors.length===0&&F.errors.length===0&&!t.AUD.err&&!f.AUD.err,'hikâyede sayfa hatası yok '+Q.errors.concat(F.errors).join(';'))}
+ console.log('Giriş hikâyesi');
+ {const W=open(null,'tr-TR');await wait(30);const d=W.document,$=i=>d.getElementById(i),t=W.__t,bas=()=>d.querySelector('#weps button').click(),acik=()=>!$('hik').hidden,m=()=>[...$('loreD').querySelectorAll('p')].map(p=>p.textContent);
+  $('oynaB').click();ok(!acik(),'menüde kendiliğinden açılmaz');bas();ok(acik()&&t.mode==='menu','ilk silah seçiminde önce hikâye gelir, run henüz başlamaz');
+  ok(m().length===4&&$('hikT').textContent===m()[0]&&$('hikA').dataset.k==='0'&&!$('hikG').hidden,'dört kare, ilki metni ve resmiyle');
+  for(let i=1;i<4;i++){$('hikI').click();ok($('hikT').textContent===m()[i]&&$('hikA').dataset.k===''+i,(i+1)+'. kare')}
+  ok($('hikI').textContent==='Başla'&&$('hikG').hidden,'son karede Başla');$('hikI').click();ok(!acik()&&t.mode==='play'&&t.S.hik===1,'Başla run\'ı açar');
+  t.G.p.inv=0;t.hurt(1e4,'Yürüyen');await wait(1300);$('toMenu').click();bas();ok(!acik()&&t.mode==='play','ikinci girişte çıkmaz');
+  ok(JSON.parse(W.localStorage.getItem('dunkuben1')).hik===1,'görüldüğü saklanır');
+  t.G.p.inv=0;t.hurt(1e4,'Yürüyen');await wait(1300);$('toMenu').click();$('resetB').click();$('resetB').click();$('oynaB').click();bas();ok(!acik(),'rakibi sıfırlamak geri getirmez');
+  birakIki(W);if(t.mode!=='menu')$('toMenu').click();d.querySelector('[data-ac="hikaye"]').click();$('hikB').click();ok(acik(),'Hikâye ekranından yeniden izlenir');
+  for(let i=0;i<3;i++)$('hikI').click();ok($('hikI').textContent==='Kapat','izlerken son düğme Kapat');$('hikI').click();ok(!acik()&&t.mode==='menu','kapanınca menüde kalır, run açılmaz');
+  ok(W.errors.length===0,'girişte hata yok '+W.errors.join(';'));
+  const Y=open(null,'en-US');await wait(30);const y=Y.document;y.getElementById('oynaB').click();y.querySelector('#weps button').click();
+  ok(!y.getElementById('hik').hidden&&!TRCH.test(y.getElementById('hik').textContent),'İngilizcede çevrili');
+  y.getElementById('hikG').click();ok(y.getElementById('hik').hidden&&Y.__t.mode==='play'&&Y.__t.S.hik===1,'Geç doğrudan run\'ı başlatır');
+  const Z=open(null,'tr-TR');await wait(30);const z=Z.document;z.getElementById('oynaB').click();await wait(30);z.querySelector('#weps button').click();Z.history.back();await wait(80);
+  ok(z.getElementById('hik').hidden&&Z.__t.mode==='menu'&&!Z.__t.S.hik,'geri tuşu hikâyeyi kapatır, görülmüş sayılmaz');
+  Z.document.querySelector('#weps button').click();Z.dispatchEvent(new Z.KeyboardEvent('keydown',{code:'Escape'}));ok(z.getElementById('hik').hidden&&Z.__t.mode==='menu'&&!z.querySelector('[data-ek="silah"]').hidden,'Escape yalnız hikâyeyi kapatır');
+  {const V=open(null,'tr-TR');await wait(30);V.__t.S.enGen=2;V.document.querySelector('#weps button').click();ok(V.__t.mode==='play','eskiden kazanıp rakibi sıfırlamış oyuncuya çıkmaz')}
+  const D2=open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR');await wait(30);D2.document.querySelector('#weps button').click();ok(D2.document.getElementById('hik').hidden&&D2.__t.mode==='play','düelloda çıkmaz');
+  for(const [ad,o] of [['ileri nesilde',{rival:{w:'dalga',b:{},gen:3,hp:9000}}],['daha önce oynamış olana',{hist:[{w:'civi',b:{},win:false,t:30,gen:0,vs:'',k:''}]}]]){const V=open(null,'tr-TR');await wait(30);Object.assign(V.__t.S,o);V.document.querySelector('#weps button').click();ok(V.document.getElementById('hik').hidden&&V.__t.mode==='play',ad+' çıkmaz')}}
  console.log('Yabancı ilk run\'da kısacık görünür');
  {const TUM={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1},hazir=async(lang,o)=>{const w=open(null,lang,true,o);await wait(30);w.__t.S.tips={...TUM};w.__t.start('civi');return w},alt=w=>w.document.getElementById('soz').hidden?'':txt(w,'soz').trim();
   // sn saniye oynatır; Yabancı göründüğü kare sayısını döndürür.
