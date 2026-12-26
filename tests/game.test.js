@@ -257,6 +257,18 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(sigar(kur6(12,18))&&sigar(kur6(son-6,son)),'yeni silah ve yükseltmeler bağlantıya sığıyor');ok(!sigar(kur6(12,19)),'6\'dan çok güçlü build bağlantıda geçmez');
  ok(/^d-0[0-3]{12}-/.test(n.enc({w:'civi',b:{iz:2},gen:1,hp:3000})),'yeni yükseltme yoksa bağlantı eski biçimde');
  n.start('mayin');let g=quiet(),q=foe(g,'yuru',120);stay(q,g,120,120);ok(q.hp<1e6&&g.dmg.silah>0,'mayın basan düşmanı patlatır');
+ // Çoğalma alınca da ilk mayın hedefin yoluna düşer, fazlalar başka düşmanlara gider, yerdeki eski mayınlar silahı susturmaz
+ {const ac=m=>{n.start('mayin');g=quiet();if(m)g.b.cok=m;g.cd=0};let iska='',yol='',dag='',sus='',cok='',kaz='',on=0;
+  for(let m=0;m<=3;m++){
+   for(const o of [90,150,200,250]){ac(m);q=foe(g,'yuru',o);for(let i=0;i<30;i++){q.x=g.p.x+o;q.y=g.p.y;n.step(1/60)}if(!(g.dmg.silah>0))iska+=m+':'+o+' ';
+    ac(m);q=foe(g,'yuru',o,{sp:62});g.cd=0;n.step(1/60);g.cd=1e9;for(let i=0;i<240&&!(g.dmg.silah>0);i++)n.step(1/60);if(!(g.dmg.silah>0))yol+=m+':'+o+' '}
+   const cev=[0,1,2,3].map(i=>[Math.cos(i*Math.PI/2)*(120+i*15),Math.sin(i*Math.PI/2)*(120+i*15)]);
+   ac(m);let E=cev.map(()=>foe(g,'dev',120));const tut=()=>E.forEach((e,i)=>{e.x=g.p.x+cev[i][0];e.y=g.p.y+cev[i][1]});tut();n.step(1/60);g.cd=1e9;for(let i=0;i<30;i++){tut();n.step(1/60)}const vur=E.filter(e=>e.hp<1e6).length;if(vur!==m+1)dag+=m+':'+vur+' ';
+   ac(m);E=cev.map(()=>foe(g,'dev',120));for(let i=0;i<600;i++){tut();n.step(1/60)}const top=g.dmg.silah;if(!(top>on*1.1))kaz+=m+':'+Math.round(on)+'>'+Math.round(top)+' ';on=top;
+   ac(m);foe(g,'dev',200);const sinir=n.MINE.max+n.MINE.art*m;for(let i=0;i<sinir+5;i++)g.mines.push({x:20,y:20+i,vx:0,vy:0,f:0,t:9,no:i});g.mines.push({x:20,y:900,vx:0,vy:0,f:0,t:9,d:1,src:'ikiz'});n.step(1/60);
+   const y=g.mines.filter(z=>!z.src),k=y.filter(z=>z.no!=null).map(z=>z.no);if(y.length-k.length!==m+1)sus+=m+' ';if(y.length!==sinir||k[k.length-1]!==sinir+4||k.some((z,i)=>i&&z!==k[i-1]+1)||!g.mines.some(z=>z.src))cok+=m+':'+y.length+' '}
+  ok(!iska,'her Çoğalma düzeyinde bir mayın hedefe düşer '+iska);ok(!yol,'tek atıştaki mayınlardan biri üstüne yürüyen düşmanın yolundadır '+yol);ok(!dag,'Çoğalma\'nın her mayını başka bir düşmana gider '+dag);
+  ok(!kaz,'Çoğalma\'nın her düzeyi Mayın\'ı güçlendirir '+kaz);ok(!sus,'yerde eski mayın çokken de yeni mayın atılır '+sus);ok(!cok,'yerdeki mayın sayısı sınırlı, en eskisi yer açar, gölgeninki sayılmaz '+cok)}
  n.start('civi');g=quiet();g.b.kalkan=1;n.step(1/60);n.hurt(20,'Yürüyen');const h1=g.p.hp;g.p.inv=0;n.hurt(20,'Yürüyen');ok(h1===100&&g.p.hp===80,'kalkan bir darbeyi tutar, ikincisi geçer');
  n.start('dalga');g=quiet();g.b.diken=1;const nB=g.B.length;n.hurt(5,'Yürüyen');ok(g.B.length-nB===12,'diken hasar alınca saçılır');
  // Oyuncunun gölgesi, seçilen silahı kullanır; hasarı "ikiz" sayılır

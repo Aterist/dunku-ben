@@ -915,7 +915,7 @@ function suru(dt){const p=G.p,D0=G.dost;for(const o of D0){o.t-=dt;if(o.t<=0){bu
   for(const q of D0)if(q!==o){const m=o.r+q.r,l=dist(o,q);if(l<m&&l>.1){o.x+=(o.x-q.x)/l*(m-l)*.3;o.y+=(o.y-q.y)/l*(m-l)*.3}}push(o);gec(o,1);o.x=clamp(o.x,o.r,W-o.r);o.y=clamp(o.y,o.r,W-o.r);
   if(e&&!(o.v>G.t)&&dist(o,e)<e.r+o.r+5){o.v=G.t+SURU.ara;hit(e,SURU.d+SURU.up*lv('suru'),'suru',false);if(G.over)return}}
  G.dost=D0.filter(o=>o.t>0)}
-const MINE={cd:.58,rad:72,d:37,life:9}; // atma aralığı, patlama yarıçapı, hasar, yerde kalma süresi
+const MINE={cd:.58,rad:72,d:37,life:9,max:11,art:3}; // atma aralığı, patlama yarıçapı, hasar, yerde kalma süresi, yerdeki en çok mayın ve Çoğalma'nın eklediği
 // Oyuncunun gölgesi, silaha göre. d + up × seviye: hasar; cd - cut × seviye: atış aralığı (testerede aynı hedefe iki kesik arası); see: hedef menzili; rad: yarıçap
 const TWIN={civi:{d:11,up:5,cd:1.15,cut:.17,see:380},sacma:{d:6,up:1,cd:1.15,cut:.22,see:265},testere:{d:14,up:4,cd:.35,rad:44},dalga:{d:14,up:4,cd:2.1,cut:.25,see:120,rad:125},mayin:{d:22,up:5,cd:1.6,cut:.25,see:270,rad:64}};
 
@@ -999,6 +999,14 @@ function shoot(a,d,sp,life,r=5,b=0){G.B.push({x:G.p.x,y:G.p.y,vx:Math.cos(a)*sp,
 function foeShot(x,y,a,sp,d,life,boss,b=0,r=6){if(G.F.length<260)G.F.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,d,life,boss,b,r})}
 function shard(e){const q=near(e,220,e),a=q?Math.atan2(q.y-e.y,q.x-e.x):R()*TAU;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,d:8,life:.6,r:4,b:0,last:e,sh:1})}
 
+// Mayın atışı: ilk mayın her zaman hedefin yoluna düşer. Çoğalma'nın her fazlası menzildeki başka bir düşmana gider; düşman yetmezse sırayla hedefin bir yanına, öbür yanına ve önüne.
+// Yerde en çok 11 + 3 × Çoğalma mayın durur: yer dolunca silah susmaz, en eski mayınlar yenilere yer açar.
+function mayinAt(p,e,m){const H=[e],yan=G.my=-(G.my||1),Y=[[.5*yan,1],[-.5*yan,1],[0,.55]],yeni=[];
+ const at=(o,q,k)=>{const a=Math.atan2(o.y-p.y,o.x-p.x)+q,d=k*Math.min(230,Math.max(45,dist(p,o)-(o.boss?0:22)));yeni.push({x:p.x,y:p.y,vx:Math.cos(a)*d/.28,vy:Math.sin(a)*d/.28,f:.28,t:MINE.life})};
+ if(m)for(const [q] of G.E.filter(q=>!q.dead&&q!==e).map(q=>[q,dist(p,q)-q.r]).filter(q=>q[1]<270).sort((a,b)=>a[1]-b[1])){if(H.length>m)break;if(H.every(h=>dist(h,q)>40))H.push(q)}
+ for(let i=0;i<=m;i++)if(H[i])at(H[i],0,1);else at(e,...Y[i-H.length]);
+ let c=G.mines.filter(q=>!q.src).length+yeni.length-MINE.max-MINE.art*m;G.mines=G.mines.filter(q=>q.src||c--<=0);
+ G.mines.push(...yeni);sfx('mayin',.2)}
 function weapon(dt){
  const p=G.p,m=lv('cok'),pw=.88**m;let rate=1;
  if(lv('sabit'))rate=p.still>.35?1+.45*lv('sabit'):.88;if(lv('hirs'))rate*=1+.009*lv('hirs')*G.st;
@@ -1017,8 +1025,7 @@ function weapon(dt){
   return}
  G.cd-=dt*rate;if(G.cd>0)return;
  if(G.w==='dalga'){G.cd=1.35;for(let i=0;i<=m;i++)G.rings.push({r:-i*50,d:29*pw,s:new Set()});sfx('dalga',.3);return}
- if(G.w==='mayin'){const e=near(p,270);G.cd=e?MINE.cd:.2;if(!e||G.mines.filter(q=>!q.src).length>10+3*m)return;const a=Math.atan2(e.y-p.y,e.x-p.x),d=Math.min(230,Math.max(45,dist(p,e)-(e.boss?0:22)));
-  for(let i=0;i<=m;i++){const q=a+(i-m/2)*.5;G.mines.push({x:p.x,y:p.y,vx:Math.cos(q)*d/.28,vy:Math.sin(q)*d/.28,f:.28,t:MINE.life})}sfx('mayin',.2);return}
+ if(G.w==='mayin'){const e=near(p,270);G.cd=e?MINE.cd:.2;if(e)mayinAt(p,e,m);return}
  const e=near(p,G.w==='civi'?430:265);if(!e){G.cd=.05;return}
  const a=Math.atan2(e.y-p.y,e.x-p.x);
  if(G.w==='civi'){G.cd=.34;for(let i=0;i<=m;i++){shoot(a+(i-m/2)*.13,15*pw,560,.9,5,lv('sekme'));G.B[G.B.length-1].pr=2}sfx('civi',.1)}
@@ -1898,6 +1905,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
