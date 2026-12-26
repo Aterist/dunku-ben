@@ -32,7 +32,7 @@ function isYap(P, is) {
     // "karsilik": rakibi yenen silahlardan biri (sırayla), "sabit": hep aynı silah
     const yenenler = WK.filter((k) => BEATS[k].includes(rakip.w));
     const silah = is.politika === 'karsilik' && yenenler.length ? yenenler[n % yenenler.length] : is.sabitSilah;
-    const r = oyna(P, { silah, rakip, arena, tohum: tohumla(is.tohum, 'adim' + n) }, botBul(is.bot, P.oyun));
+    const r = oyna(P, { silah, rakip, arena, enGen: rakip.gen, tohum: tohumla(is.tohum, 'adim' + n) }, botBul(is.bot, P.oyun));
     kayit.push({ ...r, adim: n, silah, rakipNesil: rakip.gen, rakipCanPuan: rakip.hp, rakipSilah: rakip.w });
     if (r.yeniRakip) rakip = r.yeniRakip;
     arena = r.sonrakiArena;

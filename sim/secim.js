@@ -22,7 +22,7 @@ if (process.argv[2] === '--isci') {
     // Zincir: kazanan build sonraki rakip olur; art arda kazanan iki build'in ortak yükseltme payı
     let rakip = JSON.parse(JSON.stringify(P.oyun.FIRST)), arena = 'meydan', once = null; const ortak = []; let kaz = 0;
     for (let n = 0; n < m.is.boy; n++) {
-      const r = oyna(P, { silah: m.is.silah, rakip, arena, tohum: tohumla(m.is.tohum, 'adim' + n) }, b);
+      const r = oyna(P, { silah: m.is.silah, rakip, arena, enGen: rakip.gen, tohum: tohumla(m.is.tohum, 'adim' + n) }, b);
       arena = r.sonrakiArena; if (!r.yeniRakip) continue;
       kaz++; const y = Object.keys(r.build); if (once) ortak.push(y.filter((k) => once.includes(k)).length / Math.max(1, Math.min(y.length, once.length)));
       once = y; rakip = r.yeniRakip;

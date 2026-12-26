@@ -28,10 +28,11 @@ function isler(mod, ana, oyun, grup) {
   // 1) Silah matrisi, iki kademe rakibe karşı
   for (const kademe of Object.keys(KADEME)) for (const bot of M.matrisBot || KADEME[kademe].bot) for (const silah of WK) for (const rw of WK) for (let i = 0; i < (kademe === 'ilk' ? M.matris : M.matris2); i++)
     ekle({ grup: 'matris', kademe, bot, silah, rakip: { ...KADEME[kademe].rakip(oyun), w: rw }, arena: MATRIS_ARENA, ad: `matris/${kademe}/${bot}/${silah}/${rw}/${i}` });
+  // Nesille açılan içerik (oyun.ACIL) yalnızca kendi ölçüldüğü run'da açıktır; öbür gruplar yeni başlayan oyuncunun havuzuyla oynanır.
   // 2) Yükseltmeler: orta bot gibi yürür; "rastgele" taban, "zorla:x" o yükseltmeyi her gördüğünde alır. Rakip oyunun ilk rakibi, silah sırayla döner.
   //    Taban ile zorlanan run aynı tohumu paylaşır: aynı sürü, aynı ilk teklifler; fark seçimden gelir.
   for (const y of ['rastgele', ...UK.map((k) => 'zorla:' + k)]) for (let i = 0; i < M.yukseltme; i++)
-    ekle({ grup: 'yukseltme', bot: y, silah: WK[i % WK.length], rakip: FIRST, arena: MATRIS_ARENA, ad: `yukseltme/${y}/${i}`, tohumAd: `yukseltme/${i}` });
+    ekle({ grup: 'yukseltme', bot: y, silah: WK[i % WK.length], rakip: FIRST, arena: MATRIS_ARENA, enGen: (oyun.ACIL || {})[y.slice(6)] || 0, ad: `yukseltme/${y}/${i}`, tohumAd: `yukseltme/${i}` });
   // 3) Nesil: aynı rakip build'i, yalnızca nesil sayısı değişir (rakibin canı sabit). Nesil çarpanlarını tek başına ölçer.
   for (const gen of NESIL) for (const bot of ['orta', 'iyi']) for (let i = 0; i < M.nesil; i++)
     ekle({ grup: 'nesil', bot, silah: WK[i % WK.length], rakip: { ...FIRST, gen }, gen, arena: MATRIS_ARENA, ad: `nesil/${gen}/${bot}/${i}`, tohumAd: `nesil/${bot}/${i}` });
