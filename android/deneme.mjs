@@ -252,7 +252,13 @@ try {
 
   await siralama();
   await guncelleme();
-} catch (e) { fails++; console.log('  FAIL beklenmedik: ' + e.message); try { cek('hata'); } catch { } }
+} catch (e) {
+  fails++; console.log('  FAIL beklenmedik: ' + e.message);
+  try { // takılan sayfa mı, bağlantı mı, telefon mu
+    cek('hata'); await durumYaz(); await baglan().catch(e => console.log('     ' + e.message)); await durumYaz();
+    console.log(sh(`logcat -d -t 400 | grep -E "ANR|Not responding|chromium|dunkuben|lowmemorykiller|Choreographer" | tail -40 || true`));
+  } catch { }
+}
 bitir();
 function bitir() {
   const cokme = sh(`logcat -d -b crash | grep -A 12 ${PAKET} | head -40 || true`);
