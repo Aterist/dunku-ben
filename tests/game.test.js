@@ -864,7 +864,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(P.every(p=>p[0].at<100&&(p[0].at>30||p[0].k!=='akin')),'ilki ilk 100 saniyede gelir, en erken aralıkta akın çıkmaz');
   const dolu=[...t.MAG.at.map(a=>[a,a+t.MAG.life]),[t.VIS.at,t.VIS.at+t.VIS.len],[t.GOZ.at,t.GOZ.at+t.GOZ.len],...[60,120,180,240,300].map(a=>[a,a+3]),[t.RUN,1e9]];
   ok(P.every(p=>p.every(o=>dolu.every(([a,b])=>son(o)<=a||o.at>=b))),'ipucunu bekleyip en geç başlasa da çekim noktasına, yoklamaya, göz ucuna, dakika sürüsüne ve finale değmez');
-  t.D={w:'civi',b:{},hp:2400,gen:0,name:'X',id:'',to:'',code:''};t.start('civi');{const z=Q.__zar,p=JSON.stringify(t.G.olP);ok(Array.from({length:20},()=>JSON.stringify(t.olayPlan())).every(q=>q===p)&&Q.__zar===z,'düelloda herkese aynı saniyede aynı olay çıkar');
+  t.D={w:'civi',b:{},hp:2400,gen:0,name:'X',id:'',to:'',code:''};t.start('civi');t.step(1/60);{const z=Q.__zar,p=JSON.stringify(t.G.olP);ok(t.G.olP.length===1&&Array.from({length:20},()=>JSON.stringify(t.olayPlan())).every(q=>q===p)&&Q.__zar===z,'düelloda herkese aynı saniyede aynı olay çıkar');
    ok(O.duel.every(o=>t.MAG.duel.every(a=>son(o,0)<=a||o.at>=a+t.MAG.life)&&(son(o,0)<=60||o.at>=63)&&son(o,0)<120),'düellodaki olay da başka anlara değmez')}
   // Altın koşucu
   let G=kur('altin');G.b.kalkan=1;G.sh=true;G.st=9;adim(G,.1);let e=G.olay&&G.olay.e;ok(e&&e.kacan&&/Altın koşucu/.test(ban())&&Math.hypot(e.x-G.p.x,e.y-G.p.y)>200,'altın koşucu uzakta belirir, duyurulur');
