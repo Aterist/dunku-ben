@@ -747,7 +747,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  console.log('Ansiklopedi');
  {const A2=open(null,'tr-TR',false,{zarSay:true}),t=A2.__t,d=A2.document,$=i=>d.getElementById(i),sekme=n=>$('ansT').children[n].click(),kartlar=()=>[...$('ansL').querySelectorAll('.ak')],kapali=()=>!!d.querySelector('[data-ek="ansiklopedi"]').hidden,ac=()=>d.querySelector('[data-ac="ansiklopedi"]').click(),anahtar=()=>kartlar().map(k=>k.querySelector('canvas').dataset.k);
   ok(kapali(),'açılışta kapalı');ac();ok(!kapali()&&d.querySelector('.ana').hidden&&A2.history.state?.ek==='ansiklopedi','menüdeki düğme açar, tarayıcı geçmişine bir adım ekler');
-  const beklenen=[[...Object.keys(t.FOE),'rakip'],Object.keys(t.WEP),[...Object.keys(t.UP),...Object.keys(t.BIR).filter(k=>!t.gizli(k)),...t.GIZLI.map(()=>'gizli')],[...Object.keys(t.ARENA),'damla','can','halka','kirmizi']],zar=A2.__zar;
+  const beklenen=[[...Object.keys(t.FOE),'rakip'],Object.keys(t.WEP),[...Object.keys(t.UP),...Object.keys(t.BIR).filter(k=>!t.gizli(k)),...t.GIZLI.map(()=>'gizli')],[...Object.keys(t.ARENA),'damla','can','halka','kirmizi','altin','akin','hazine']],zar=A2.__zar;
   ok(beklenen.every((b,n)=>{sekme(n);return anahtar().join()===b.join()}),'her yaratığın, silahın, gücün, birleşimin ve arenanın bir kartı var');
   const eksik=[...beklenen.flat(),...Object.keys(t.SAHNE)].filter(k=>{if(!t.SAHNE[k]||!beklenen.flat().includes(k)&&!t.GIZLI.includes(k))return true;try{t.resim(d.createElement('canvas'),k);return false}catch(e){return k+': '+e.message}});
   ok(!eksik.length,'her kartın resmi hatasız çiziliyor '+eksik.join());ok(Object.keys(t.FOE).every(k=>t.ANS[k]),'her yaratığın açıklaması var');
@@ -853,6 +853,39 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(!P.errors.length,'finalde sayfa hatası yok '+P.errors.join(';'));
   const Q=open(null,'en-US'),q=Q.__t;q.S.mute=true;const kalan=[];for(const k in q.IMZA){q.S.rival={w:'civi',b:{[k]:1},gen:1,hp:2000};q.start('civi');q.G.visDone=true;q.G.t=q.G.run-.01;q.step(1/60);q.step(1/60);q.G.boss.hp=q.G.boss.max*.4;q.step(1/60);if(!/^Signature move: /.test(q.G.ban)||TRCH.test(q.G.ban)||q.G.ban.endsWith(q.IMZA[k].n))kalan.push(q.G.ban)}
   ok(!kalan.length,'hamle adları İngilizce de var '+kalan.join())}
+ console.log('Sürpriz olaylar');
+ {const Q=open(null,'tr-TR',false,{zarSay:true}),t=Q.__t,O=t.OLAY,ban=()=>t.G.ban,xp=()=>t.G.gems.reduce((a,g)=>a+g.v,0);t.S.mute=true;
+  const kur=(k,o={})=>{t.D=null;t.S.ar='meydan';t.S.rival={w:'civi',b:{},hp:2400,gen:0};t.start('civi');const G=t.G;Object.assign(G,{spawn:1e9,magN:99,visDone:true,cd:1e9,min:99,t:25,olP:[{k,at:25}]},o);t.S.tips={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1,goz:1};t.inp.x=t.inp.y=0;return G},
+   adim=(G,sn,fn)=>{for(let i=0;i<sn*60&&!G.over;i++){G.spawn=1e9;G.cd=1e9;if(fn)fn(G);t.step(1/60)}},son=o=>o.at+O[o.k].sure;
+  // Plan
+  t.D=null;t.start('civi');const P=Array.from({length:4000},()=>t.olayPlan()),iki=P.filter(p=>p.length===2).length/4000,tur={};for(const p of P)for(const o of p)tur[o.k]=(tur[o.k]||0)+1;
+  ok(P.every(p=>p.length===1||p.length===2&&p[0].k!==p[1].k&&p[0].at<p[1].at)&&iki>.5&&iki<.7,'her run\'da bir ya da iki, birbirinden farklı olay var (iki olay %'+Math.round(iki*100)+')');
+  ok(['altin','akin','hazine'].every(k=>tur[k]>1000)&&new Set(P.map(p=>p.map(o=>o.k).join())).size===9,'üç olay da çıkar, bütün dizilişler görülür');
+  ok(P.every(p=>p[0].at<100&&(p[0].at>30||p[0].k!=='akin')),'ilki ilk 100 saniyede gelir, en erken aralıkta akın çıkmaz');
+  const dolu=[...t.MAG.at.map(a=>[a,a+t.MAG.life]),[t.VIS.at,t.VIS.at+t.VIS.len],[t.GOZ.at,t.GOZ.at+t.GOZ.len],...[60,120,180,240,300].map(a=>[a,a+3]),[t.RUN,1e9]];
+  ok(P.every(p=>p.every(o=>dolu.every(([a,b])=>son(o)<=a||o.at>=b))),'çekim noktasına, yoklamaya, göz ucuna, dakika sürüsüne ve finale değmez');
+  t.D={w:'civi',b:{},hp:2400,gen:0,name:'X',id:'',to:'',code:''};t.start('civi');{const z=Q.__zar,p=JSON.stringify(t.G.olP);ok(Array.from({length:20},()=>JSON.stringify(t.olayPlan())).every(q=>q===p)&&Q.__zar===z,'düelloda herkese aynı saniyede aynı olay çıkar');
+   ok(O.duel.every(o=>t.MAG.duel.every(a=>son(o)<=a||o.at>=a+t.MAG.life)&&(son(o)<=60||o.at>=63)&&son(o)<120),'düellodaki olay da başka anlara değmez')}
+  // Altın koşucu
+  let G=kur('altin');G.b.kalkan=1;G.sh=true;G.st=9;adim(G,.1);let e=G.olay&&G.olay.e;ok(e&&e.kacan&&/Altın koşucu/.test(ban())&&Math.hypot(e.x-G.p.x,e.y-G.p.y)>200,'altın koşucu uzakta belirir, duyurulur');
+  adim(G,3,()=>{G.p.x=e.x;G.p.y=e.y;G.E=G.E.filter(q=>q===e)});ok(G.p.hp===G.p.max&&G.sh&&G.st===9,'değince can almaz, kalkanı ve seriyi bozmaz');
+  {let kac=[],dis=0;for(const [a,b,s] of [[750,750,1],[60,60,1],[1440,60,-1],[750,1460,1]]){G=kur('altin');G.p.x=a;G.p.y=b;adim(G,.1);e=G.olay.e;e.x=a+120*s;e.y=b;let uzak=0;adim(G,4,()=>{uzak=Math.max(uzak,Math.hypot(e.x-a,e.y-b))});kac.push(Math.round(uzak));adim(G,8,()=>{dis=Math.max(dis,e.r-e.x,e.r-e.y,e.x+e.r-1500,e.y+e.r-1500)})}ok(Math.min(...kac)>230&&dis<8,'oyuncudan kaçar, haritadan çıkmaz ('+kac+' px)')}
+  G=kur('altin');adim(G,.1);e=G.olay.e;G.gems=[];t.hit(e,1e6,'silah',false);ok(!G.olay&&xp()>=G.need*O.altin.pay&&G.gems.some(g=>g.h)&&/yakaladın/.test(ban()),'vurulunca XP ve can damlası bırakır');
+  G=kur('altin');adim(G,O.altin.sure+.3);ok(!G.olay&&!G.E.length&&!G.gems.length&&/kaçtı/.test(ban()),'vurulmazsa süresi dolunca kaçar, ödül kalmaz');
+  // Koşucu akını
+  G=kur('akin');let dal=0,uz=1e9,ilk=0,once=0;G.p.x=80;G.p.y=80;adim(G,9,()=>{G.p.inv=9;const a=G.E.filter(q=>q.ak);if(a.length>once){if(!dal)ilk=a.length;dal++;for(const q of a.slice(once))uz=Math.min(uz,Math.hypot(q.x-80,q.y-80))}once=a.length});
+  ok(dal===O.akin.dalga&&ilk>=5&&uz>250&&G.E.every(q=>q.k==='kos'),'akın üç dalga koşucudur, köşedeki oyuncunun da dibinde belirmez ('+[dal,ilk,Math.round(uz)]+')');
+  G.gems=[];const nd=G.need;for(const q of [...G.E])t.hit(q,1e6,'silah',false);const kosXp=xp();G.p.x=G.p.y=1400;adim(G,.1,()=>{G.xp=-1e9});ok(!G.olay&&/durdurdun/.test(ban())&&kosXp>0&&xp()-kosXp>=nd*O.akin.pay*.7,'hepsi bitince ödül düşer');
+  G=kur('akin');adim(G,O.akin.sure+.3,()=>{G.p.inv=9;for(const q of G.E)q.fz=9});ok(!G.olay&&G.E.length>10&&!/durdurdun/.test(ban()),'zamanında bitmezse ödül yok, koşucular kalır');
+  // Hazine çemberi
+  G=kur('hazine');adim(G,.1);{const o=G.olay,ic=Math.min(o.x,o.y,1500-o.x,1500-o.y);let top=0;const gor=new Set();adim(G,8,()=>{G.p.x=o.x;G.p.y=o.y;G.xp=0;for(const g of G.gems)if(!gor.has(g)){gor.add(g);top+=g.v}});ok(ic>=90&&!G.olay&&gor.size===O.hazine.n&&top>=G.need*O.hazine.pay&&/senin/.test(ban()),'içinde durdukça XP yağar, dolunca kapanır')}
+  G=kur('hazine');adim(G,O.hazine.sure+.3);ok(!G.olay&&!G.gems.length&&/kapandı/.test(ban()),'girilmezse sessizce kapanır');
+  // Ortak
+  for(const k of ['altin','akin','hazine']){G=kur(k);adim(G,2);G.t=G.run;adim(G,.1);ok(G.boss&&!G.olay&&!G.E.some(q=>q.kacan||q.ak),k+': rakip inince olay biter')}
+  G=kur('altin',{tip:'x',tt:3});adim(G,2);const bek=!G.olay;adim(G,2);ok(bek&&G.olay,'ekrandaki ipucunun bitmesini bekler');
+  G=kur('altin',{t:60});adim(G,1);ok(!G.olay&&!G.olP.length,'anı geçmiş olay sonradan çıkmaz');
+  {const z=[];for(const k of ['altin','akin','hazine'])for(const ar of ['meydan','gece']){G=kur(k,{ar});adim(G,1);const n=Q.__zar;t.draw();z.push(Q.__zar-n);if(k==='altin'){G.p.x=100;G.p.y=100;G.olay.e.hp/=2;t.draw()}}ok(z.every(q=>q===0)&&!Q.errors.length,'çizimi hatasızdır ve oynanışın zarını atmaz '+Q.errors.join(';'))}
+  {const v=()=>{const g=kur('hazine');adim(g,1,()=>{const o=g.olay;if(o){g.p.x=o.x;g.p.y=o.y}});return g};const xp1=()=>{const g=v();return g.xp+g.gems.reduce((a,q)=>a+q.v*g.xm,0)},tek=xp1();G=null;ok(tek>0,'çemberden gelen XP seviyeye yazılır')}}
  console.log('Nesille açılan içerik');
  {const P=open(null,'tr-TR',false,{zarSay:true}),t=P.__t,A=t.ACIL,kayit=JSON.stringify(t.S),yeni=o=>{const s=JSON.parse(kayit);delete s.enGen;return {...s,mute:true,omur:{...s.omur,s:{...t.HEDEF}},...o}}; // her şey önceden altın: bitiş ekranındaki satır yalnızca açılan içeriği söyler
   ok(JSON.stringify(A)==='{"gece":1,"ayna":3,"gecit":5,"suru":7}'&&Object.keys(A).every(k=>t.ARENA[k]||t.UP[k]),'dört içerik var, her birinin nesli belli');
