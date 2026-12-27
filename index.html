@@ -461,7 +461,7 @@ const EN={
  'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.':'This is your rival. Wound it now and it starts the final hurt.',"Onu yen, sıradaki rakibin bu build'in olsun.":'Beat it and this build becomes your next rival.','Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.':'Every pick cuts both ways: if you win, your rival gets this power too.','Kim kimi yener: {0}':'Who beats whom: {0}','Bu rakibe karşı güçlü':'Strong against this rival','Bu rakibe karşı zayıf':'Weak against this rival',' Karşılığı: {0}.':' Its counter: {0}.','Düellodan çık, normal oyna':'Leave the duel, play normally',
  '{0} (gölge)':'{0} (shadow)','Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
  'Bu senin kendi bağlantın':'This is your own link','Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.':'To send you their own build, your friend has to beat yours and tap "Send rematch" at the end. You can still play against yourself.',
- '{0} altın oldu!':'{0} turned gold!','Altın oldu: {0}.':'Turned gold: {0}.','Altın':'Gold','Bütün run\'ların toplamı':'All runs together','Toplam hasar':'Total damage','Öldürme':'Kills','Ölüm':'Deaths','Galibiyet':'Wins','{0} / {1} run':'{0} of {1}','{0} run':'{0} runs','{0} kez':'{0} times','En çok seçtiğin silah':'Your most chosen weapon','En çok aldığın güç':'Your most taken power','En başarılı silahın':'Your most successful weapon','Henüz belli değil':'Not known yet','{0} run\'da {1} galibiyet, %{2}':'{1} wins in {0} runs, {2}%','Bir silahla en az {0} run bitirip birini kazanınca çıkar.':'Shows once you finish at least {0} runs with one weapon and win one of them.','Altın: {0} / {1}':'Gold: {0} / {1}','Hedefe ulaşan silah ya da güç altın olup parıldar. Yalnızca görünüşü değişir, gücü aynı kalır.':'A weapon or power that reaches its goal turns gold and sparkles. Only its look changes, its strength stays the same.','{0}. nesilde açılır':'Opens at generation {0}','Yavaşlamış ya da donmuşken öldürdüğün':'Kills while slowed or frozen','Donmuşken öldürdüğün':'Kills while frozen','Sıçrayan zehirle öldürdüğün':'Kills by poison that spread','Çoğalma varken silahınla öldürdüğün':'Weapon kills while you have it','Canın yarının altındayken öldürdüğün':'Kills while below half health','Üç kat vuruşla öldürdüğün':'Kills with a triple hit','Dururken silahınla öldürdüğün':'Weapon kills while standing still','Hasar almadan 10 öldürmeyi geçince silahınla öldürdüğün':'Weapon kills past 10 in a row without taking damage','Doldurduğu can':'Health it restored','Tuttuğu hasar':'Damage it blocked',
+ '{0} altın oldu!':'{0} turned gold!','Altın oldu: {0}.':'Turned gold: {0}.','Altın':'Gold','Bütün run\'ların toplamı':'All runs together','Toplam hasar':'Total damage','Öldürme':'Kills','Ölüm':'Deaths','Galibiyet':'Wins','{0} / {1} run':'{0} of {1}','{0} run':'Runs: {0}','En çok seçtiğin silah':'Your most chosen weapon','En çok aldığın güç':'Your most taken power','En başarılı silahın':'Your most successful weapon','Henüz belli değil':'Not known yet','{0} run\'da {1} galibiyet, %{2}':'Won {1} of {0}, {2}%','Bir silahla en az {0} run bitirip birini kazanınca çıkar.':'Shows once you finish at least {0} runs with one weapon and win one of them.','Altın: {0} / {1}':'Gold: {0} / {1}','Hedefe ulaşan silah ya da güç altın olup parıldar. Yalnızca görünüşü değişir, gücü aynı kalır.':'A weapon or power that reaches its goal turns gold and sparkles. Only its look changes, its strength stays the same.','{0}. nesilde açılır':'Opens at generation {0}','Yavaşlamış ya da donmuşken öldürdüğün':'Kills while slowed or frozen','Donmuşken öldürdüğün':'Kills while frozen','Sıçrayan zehirle öldürdüğün':'Kills by poison that spread','Çoğalma varken silahınla öldürdüğün':'Weapon kills while you have it','Canın yarının altındayken öldürdüğün':'Kills while below half health','Üç kat vuruşla öldürdüğün':'Kills with a triple hit','Dururken silahınla öldürdüğün':'Weapon kills while standing still','Hasar almadan 10 öldürmeyi geçince silahınla öldürdüğün':'Weapon kills past 10 in a row without taking damage','Doldurduğu can':'Health it restored','Tuttuğu hasar':'Damage it blocked',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
  'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
  'Bir daha sorma, en iyiyi seç':"Don't ask again, pick the best",'Seviye atlayınca sorma, en iyi gücü seç':"Don't ask on level up, pick the best power",'{0} alındı':'Got {0}','Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.':'Your powers are picked for you. Pause the game to turn this off.',
@@ -504,16 +504,18 @@ function setLang(l){LANG=l==='en'?'en':'tr';document.documentElement.lang=LANG;
 // ---------- Kayıt ----------
 let S={rival:FIRST,hist:[],mute:false};
 // ---------- Ömür sayaçları (S.omur): bütün run'ların toplamı. Yalnızca sayar ve gösterir: zar atmaz, güçleri ve dengeyi değiştirmez ----------
-// d hasar, k öldürme, o ölüm, r biten run, z zafer, s silah ya da güç başına sayı (HEDEF'e gelince altın olur), w silah başına [run, zafer], u güç başına kaç kez alındığı
+// d hasar, k öldürme, o ölüm, r biten run, z zafer, s silah ya da güç başına sayı (HEDEF'e gelince altın olur), w silah başına [run, zafer], u güç başına kaç run'da alındığı
 // "Rakibi sıfırla" bunlara dokunmaz. Run sürerken de aralıklarla kaydedilir: uygulama yarıda kapansa en çok OMUR_ARA saniyelik sayım gider
 // HEDEF: node sim/omur.js ile seçildi, o silah ya da güçle ortalama 5-10 run (botlar run başına ~2000 öldürür). Sayıyı düşürmek zararsız, yükseltmek oyuncunun altınını geri alır
 const OMUR_ARA=12,HEDEF={civi:2000,sacma:3000,testere:4000,dalga:5000,mayin:5000,
- zehir:3000,salgin:5000,buz:4000,kirilma:500,zincir:2500,patlama:10000,cok:5000,sekme:1500,cam:1000,vampir:3000,sabit:150,iz:2000,kalkan:800,ikiz:1200,kumar:1500,hirs:4000,diken:1500,girdap:2000,ayna:300,suru:3500};
+ zehir:3000,salgin:5000,buz:4000,kirilma:500,zincir:2500,patlama:10000,cok:5000,sekme:1500,cam:1000,vampir:3000,sabit:800,iz:2000,kalkan:800,ikiz:1200,kumar:1500,hirs:4000,diken:1500,girdap:2000,ayna:300,suru:3500};
 // Kendisi vurmayan güçler neyi sayar (burada olmayanlar: kendi vuruşuyla öldürdüğü)
 const SAYIM={buz:'Yavaşlamış ya da donmuşken öldürdüğün',kirilma:'Donmuşken öldürdüğün',salgin:'Sıçrayan zehirle öldürdüğün',cok:'Çoğalma varken silahınla öldürdüğün',cam:'Canın yarının altındayken öldürdüğün',kumar:'Üç kat vuruşla öldürdüğün',
  sabit:'Dururken silahınla öldürdüğün',hirs:'Hasar almadan 10 öldürmeyi geçince silahınla öldürdüğün',vampir:'Doldurduğu can',kalkan:'Tuttuğu hasar'};
 const omurla=o=>{const n=v=>Number.isFinite(v)&&v>0?v:0,q=(a,f)=>Object.fromEntries(Object.entries(a&&typeof a==='object'?a:{}).filter(([k])=>HEDEF[k]).map(([k,v])=>[k,f(v)]));o=o&&typeof o==='object'?o:{};
  return{d:n(o.d),k:n(o.k),o:n(o.o),r:n(o.r),z:n(o.z),s:q(o.s,n),w:q(o.w,v=>[n(v?.[0]),n(v?.[1])]),u:q(o.u,n)}};
+// Run sürerken kayıt: yalnızca sayaçları, yalnızca son kayıttan beri oynandıysa yazar. Duraklamış eski bir sekme öbür sekmede ilerleyen rakibi, geçmişi ve sayaçları ezmesin
+function omurSakla(){if(!G||G.over||!G.omK)return;G.omK=0;let s;try{s=JSON.parse(localStorage.getItem('dunkuben1'));if(s?.rival)localStorage.setItem('dunkuben1',JSON.stringify({...s,omur:S.omur}))}catch{}if(!s?.rival)save()}
 const omur=()=>S.omur?.s?S.omur:S.omur=omurla(S.omur),altin=k=>omur().s[k]>=HEDEF[k];
 try{const s=JSON.parse(localStorage.getItem('dunkuben1'));if(s&&WEP[s.rival?.w])S=s}catch{}
 const save=()=>{try{localStorage.setItem('dunkuben1',JSON.stringify(S))}catch{}};
@@ -963,7 +965,7 @@ function altinOldu(k){(G.altin=G.altin||[]).push(k);banner(L('{0} altın oldu!',
 // Öldürmeyi sahiplerine yazar. n: öldüren vuruşun hâli (so: hedef vuruştan önce yavaş ya da donmuştu, ku: Kumar'ın katı, kr: Kırılma'nın katı). Bir ölüm birden çok gücün olabilir; kendi kendine patlayan Fitilli kimsenin değildir
 function oldur(e,src,n){if(!src)return;const p=G.p,K=[],o=src==='silah';omur().k++;
  if(o)K.push(G.w);else if(UP[src]&&src!=='kalkan'&&src!=='buz')K.push(src);
- if(src==='zehir'&&e.bl)K.push('salgin');if(lv('buz')&&n.so)K.push('buz');if(n.kr>1)K.push('kirilma');if(n.ku>1)K.push('kumar');if(lv('cam')&&p.hp<p.max*.5)K.push('cam');
+ if(src==='zehir'&&e.zs)K.push('salgin');if(lv('buz')&&n.so)K.push('buz');if(n.kr>1)K.push('kirilma');if(n.ku>1)K.push('kumar');if(lv('cam')&&p.hp<p.max*.5)K.push('cam');
  if(o){if(lv('cok'))K.push('cok');if(lv('sabit')&&p.still>.35)K.push('sabit');if(lv('hirs')&&G.st>=10)K.push('hirs')}
  for(const k of K)sayac(k);if(K.some(altin))kivilcim(e.x,e.y,3)}
 // Altın olanın öldürdüğünden saçılan altın kıvılcımlar (yalnızca görüntü)
@@ -989,7 +991,7 @@ function hit(e,d,src,proc=true){
  if(e.boss){if(!e.visit)G.raw+=d/des;const v=vs(G.w,G.rv.w);d*=(1-resist())*(v>0?EDGE.up:v<0?EDGE.down:1);if(src==='silah'||src==='ikiz')d*={civi:1.05,sacma:1,testere:1.35,dalga:1.35,mayin:1.2}[G.w];if(e.shield>0)d*=.3}
  d=Math.min(d,e.hp);e.hp=Math.max(e.hp-d,e.alt||0);if(e===G.boss)e.al=(e.al||0)+d;if(e.boss&&src!=='zehir'&&rl('ayna'))e.ay=1;if(e.boss&&rl('diken')){e.dk=(e.dk||0)+d;if(e.dk>e.max*.09){e.dk=0;const n=8+2*rl('diken');for(let i=0;i<n;i++)foeShot(e.x,e.y,i*TAU/n,200,9,1.7,1,0,5)}}e.fl=.08;G.dmg[src]=(G.dmg[src]||0)+d;omur().d+=d;pay(src,d,cam,ku,kr);
  if(proc){
-  if(lv('zehir')){if(!(e.po>0)){sfx('zehir',.3);e.bl=0}e.po=Math.min(6*lv('zehir'),(e.po||0)+lv('zehir'));e.pt=3}
+  if(lv('zehir')){if(!(e.po>0)){sfx('zehir',.3);e.zs=0}e.po=Math.min(6*lv('zehir'),(e.po||0)+lv('zehir'));e.pt=3}
   if(lv('buz')&&!(e.fz>0)){e.ch=(e.ch||0)+lv('buz');e.ct=2;if(e.ch>=(e.boss?26:6)){e.ch=0;e.fz=e.boss?.8:1.6;sfx('buz',.1)}}
   if(lv('zincir')&&++G.hits%5===0){let a=e;const done=new Set([e]);
    for(let i=0;i<1+lv('zincir');i++){let b=null,bd=170;for(const q of G.E){if(q.dead||done.has(q))continue;const s=dist(a,q);if(s<bd){bd=s;b=q}}
@@ -1011,7 +1013,7 @@ function kill(e,src,n={}){
  if(lv('suru')&&src!=='suru'&&++G.sk>=SURU.her[lv('suru')]&&G.dost.length<SURU.en[lv('suru')]){G.sk=0;G.dost.push({x:e.x,y:e.y,k:e.k,r:Math.min(e.r,17),t:SURU.t,id:e.id,a:0});burst(e.x,e.y,'#f6fbf4',8);snd(280,.2,'sine',.04,560)}
  if(lv('vampir'))doldur('vampir',.35*lv('vampir'));
  if(lv('patlama'))G.boom.push({x:e.x,y:e.y,r:46+14*lv('patlama'),d:9+7*lv('patlama'),t:.07});
- if(lv('salgin')&&e.po>0)for(const q of G.E)if(!q.dead&&dist(q,e)<70+20*lv('salgin')){q.po=Math.min(24,(q.po||0)+Math.ceil(e.po*(.3+.2*lv('salgin'))));q.pt=3;q.bl=1}
+ if(lv('salgin')&&e.po>0)for(const q of G.E)if(!q.dead&&dist(q,e)<70+20*lv('salgin')){q.po=Math.min(24,(q.po||0)+Math.ceil(e.po*(.3+.2*lv('salgin'))));q.pt=3;q.zs=1}
 }
 function hurt(d,who,boss){
  const p=G.p;if(p.inv>0||G.over)return;
@@ -1199,7 +1201,7 @@ function tip(k){if(S.tips[k]||!TIPS[k])return;S.tips[k]=1;G.tq=G.tq||[];if(k==='
 function tipTick(dt){const p=G.p;if(G.t>.4)tip('yuru');if(!S.tips.damla&&G.t>4&&G.gems.length>1)tip('damla');if(p.hp<p.max-1&&G.t>1)tip('can');if(G.mag&&!G.boss)tip('halka');if(G.vis)tip('yokla');if(G.boss)tip('final');
  G.tt=(G.tt||0)-dt;if(G.tt<=0){const k=!G.goz&&G.tq&&G.tq.shift(),t=k?TIPS[k]:'';if(k){G.tip=L(typeof t==='function'?t():t);G.tt=4.2;save()}else G.tip='';G.tk=k}}
 function step(dt){
- const p=G.p;G.t+=dt;p.inv-=dt;p.slow-=dt;G.shake-=dt;G.banT-=dt;tipTick(dt);destek(dt);sozTick(dt);if((G.omT=(G.omT??OMUR_ARA)-dt)<=0){G.omT=OMUR_ARA;save()}
+ const p=G.p;G.t+=dt;p.inv-=dt;p.slow-=dt;G.shake-=dt;G.banT-=dt;tipTick(dt);destek(dt);sozTick(dt);G.omK=1;if((G.omT=(G.omT??OMUR_ARA)-dt)<=0){G.omT=OMUR_ARA;omurSakla()}
  // oyuncu
  const il=Math.hypot(inp.x,inp.y),mv=il>.15,sp=178*(p.slow>0?.62:1)*mud(p);
  if(mv){const s=Math.min(1,il)/il;p.x=clamp(p.x+inp.x*s*sp*dt,p.r,W-p.r);p.y=clamp(p.y+inp.y*s*sp*dt,p.r,W-p.r);p.fx=inp.x/il;p.fy=inp.y/il;p.still=0}else p.still+=dt;
@@ -1370,7 +1372,7 @@ function autoTake(){const k=best(G.offer);if(!G.got)G.gotL=[];if(k==='can')G.got
 function setAuto(v){S.auto=v;save();autoUI();if(!v&&G){if(G.tq)G.tq=G.tq.filter(q=>q!=='oto');if(G.tk==='oto')G.tt=0}if(v&&mode==='level')autoTake()}
 const autoUI=()=>{for(const e of document.querySelectorAll('[data-auto]'))e.checked=!!S.auto};
 for(const e of document.querySelectorAll('[data-auto]'))e.onchange=()=>{if(mode==='level'&&performance.now()-G.lvAt<=250)autoUI();else setAuto(e.checked)}; // ekran açılır açılmaz gelen dokunuş sayılmaz
-function take(k,oto){if(k==='can')doldur('nefes',30);else{G.b[k]=lv(k)+1;omur().u[k]=(omur().u[k]||0)+1;if(k==='vampir'){G.p.max-=10;G.p.hp=Math.min(G.p.hp,G.p.max)}}chips();$('level').hidden=true;mode='play';if(G.b[k]===3)for(const q of birlesen(G.b))if(BIR[q].es.includes(k)&&!(oto&&gizli(q))){bulundu(q);chips();snd(330,.35,'triangle',.06,990);G.parts.push({x:G.p.x,y:G.p.y,ring:120,t:.4,vx:0,vy:0,c:'#ffe066'})}}
+function take(k,oto){if(k==='can')doldur('nefes',30);else{G.b[k]=lv(k)+1;if(G.b[k]===1)omur().u[k]=(omur().u[k]||0)+1;if(k==='vampir'){G.p.max-=10;G.p.hp=Math.min(G.p.hp,G.p.max)}}chips();$('level').hidden=true;mode='play';if(G.b[k]===3)for(const q of birlesen(G.b))if(BIR[q].es.includes(k)&&!(oto&&gizli(q))){bulundu(q);chips();snd(330,.35,'triangle',.06,990);G.parts.push({x:G.p.x,y:G.p.y,ring:120,t:.4,vx:0,vy:0,c:'#ffe066'})}}
 // Birleşim açıldı (gizli olanı otomatik seçim kurduysa çalışır ama ele verilmez, oyuncu kendi seçince bulunur): ilk kez kurulduysa kaydedilir; gizliyse adı ve ne yaptığı yazılır, artık her ekranda görünür
 function bulundu(q){const g=gizli(q);if(!S.bul?.includes(q)){S.bul=[...(S.bul||[]),q];save()}
  if(g){G.tip=L('Gizli bir birleşim buldun: {0}! {1}',L(BIR[q].n),L(BIR[q].d));G.tk='bul';G.tt=5.5}else banner(L('{0} açıldı',L(BIR[q].n)))}
@@ -1380,7 +1382,7 @@ function levelUp(){
  mode='level';G.yasA=false;snd(440,.2,'triangle',.06,880);
  const o=offer();if(!o.length)o.push('can');G.offer=o;if(window.__bot)return;if(S.auto)return autoTake();
  $('picks').innerHTML=o.map((k,i)=>k==='can'?`<button data-k="can"><b>${L('Nefes al')}</b><small>${L('30 can kazan.')}</small></button>`:
-  `<button data-k="${k}"${altin(k)?' class="altk"':''}><b>${UP[k].n} ${lv(k)+1} ${altE(k)}</b><small>${UP[k].d}</small>${neYapti(k)}${birYaz(k)}<small>${L('Rakip olursan: {0}.',UP[k].r)}</small>${dup(k)?'<span class="tag">'+L('Rakibinde de var, ona karşı %8 az hasar')+'</span>':''}</button>`).join('');
+  `<button data-k="${k}"${altin(k)?' class="altk"':''}><b>${UP[k].n} ${lv(k)+1}${altE(k)}</b><small>${UP[k].d}</small>${neYapti(k)}${birYaz(k)}<small>${L('Rakip olursan: {0}.',UP[k].r)}</small>${dup(k)?'<span class="tag">'+L('Rakibinde de var, ona karşı %8 az hasar')+'</span>':''}</button>`).join('');
  $('reroll').textContent=L('Yeniden çek ({0})',G.rer);yasUI();
  $('own').textContent=G.L===2&&S.hist.length<2?L('Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.'):L('Sende: {0}. En fazla 6 farklı yükseltme.',names(G.b));
  $('lvI').innerHTML=istYaz();$('level').hidden=false;$('level').firstElementChild.scrollTop=0;G.lvAt=performance.now();autoUI();
@@ -1392,7 +1394,7 @@ $('yasB').onclick=()=>{if(mode!=='level'||!G.yas||performance.now()-G.lvAt<=250)
 $('picks').onclick=e=>{const b=e.target.closest('button');if(b)sec(b.dataset.k)};
 $('reroll').onclick=()=>{if(G.rer>0){G.rer--;levelUp()}};
 // Altın etiketi ve kartın altın kenarı
-const altE=k=>altin(k)?`<span class="alt alte">${L('Altın')}</span>`:'',altK=k=>altin(k)?' altk':'';
+const altE=k=>altin(k)?` <span class="alt alte">${L('Altın')}</span>`:'',altK=k=>altin(k)?' altk':'';
 const chips=()=>{$('chips').innerHTML=(G.got?`<span class="got">${G.got}</span>`:'')+[[G.w,WEP[G.w].n],...Object.keys(G.b).map(k=>[k,UP[k].n+' '+G.b[k]])].map(([k,s])=>`<span${altin(k)?' class="alt"':''}>${s}</span>`).join('')+birlesen(G.b).filter(k=>!gizli(k)).map(k=>`<span class="bir">${L(BIR[k].n)}</span>`).join('')};
 
 // ---------- İstatistik paneli: her run küçülmüş başlar, düğmesine basınca büyür ----------
@@ -1467,7 +1469,7 @@ const EN_AZ=3;
 function omurYaz(){const o=omur(),en=(a,f)=>a.reduce((m,k)=>f(k)>(m?f(m):0)?k:m,''),oran=k=>o.w[k]?.[0]>=EN_AZ?o.w[k][1]/o.w[k][0]+o.w[k][0]*1e-6:0;
  const sil=en(WK,k=>o.w[k]?.[0]||0),guc=en(UK,k=>o.u[k]||0),iyi=en(WK,k=>o.w[k]?.[1]?oran(k):0),kut=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,sat=(a,b,c)=>`<p class="en">${a}<b>${b||L('Henüz belli değil')}</b>${c}</p>`;
  $('omurD').innerHTML=`<b>${L('Bütün run\'ların toplamı')}</b><dl>${kut(L('Toplam hasar'),sayi(o.d))}${kut(L('Öldürme'),sayi(o.k))}${kut(L('Ölüm'),sayi(o.o))}${kut(L('Galibiyet'),L('{0} / {1} run',sayi(o.z),sayi(o.r)))}</dl>`+
-  sat(L('En çok seçtiğin silah'),sil&&WEP[sil].n,sil?L('{0} run',sayi(o.w[sil][0])):'')+sat(L('En çok aldığın güç'),guc&&UP[guc].n,guc?L('{0} kez',sayi(o.u[guc])):'')+
+  sat(L('En çok seçtiğin silah'),sil&&WEP[sil].n,sil?L('{0} run',sayi(o.w[sil][0])):'')+sat(L('En çok aldığın güç'),guc&&UP[guc].n,guc?L('{0} run',sayi(o.u[guc])):'')+
   sat(L('En başarılı silahın'),iyi&&WEP[iyi].n,iyi?L('{0} run\'da {1} galibiyet, %{2}',sayi(o.w[iyi][0]),sayi(o.w[iyi][1]),Math.round(100*o.w[iyi][1]/o.w[iyi][0])):L('Bir silahla en az {0} run bitirip birini kazanınca çıkar.',EN_AZ));
  const sira=a=>[...a].sort((p,q)=>acik(q)-acik(p)||(o.s[q]||0)/HEDEF[q]-(o.s[p]||0)/HEDEF[p]),sr=k=>{const v=Math.floor(o.s[k]||0),a=altin(k);return`<div class="oms${a?' alt':''}${acik(k)?'':' kapali'}" data-k="${k}"><b>${(WEP[k]||UP[k]).n}</b><span>${a?L('Altın')+' · '+sayi(v):sayi(v)+' / '+sayi(HEDEF[k])}</span>${!acik(k)?`<small>${L('{0}. nesilde açılır',ACIL[k])}</small>`:SAYIM[k]?`<small>${L(SAYIM[k])}</small>`:''}${a?'':`<i style="--y:${Math.min(100,100*v/HEDEF[k]).toFixed(1)}%"></i>`}</div>`};
  const n=Object.keys(HEDEF).filter(altin).length;$('altinD').innerHTML=`<b>${L('Altın: {0} / {1}',n,Object.keys(HEDEF).length)}</b><p>${L('Hedefe ulaşan silah ya da güç altın olup parıldar. Yalnızca görünüşü değişir, gücü aynı kalır.')}</p><h3>${L('Silahlar')}</h3>${sira(WK).map(sr).join('')}<h3>${L('Güçler')}</h3>${sira(UK).map(sr).join('')}`}
@@ -1484,7 +1486,7 @@ function menu(k=ek){
  const fl=Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6);
  $('foes').innerHTML=fl.length?'<small>'+L('Rakiplerin, skor senden yana')+'</small>'+fl.map(([k,f])=>`<div class="foe">${/-f[0-9A-Za-z_~]{192}z/.test(f.last)?'<canvas data-px="'+/-f([0-9A-Za-z_~]{192})z/.exec(f.last)[1]+'" width="144" height="144" style="position:static;width:44px;height:44px;flex:none"></canvas>':''}<span>${esc(f.n||L('Arkadaşın'))}<br><b>${f.me} - ${f.them}</b></span><button data-f="${k}">${L("Son build'ine dövüş")}</button></div>`).join(''):'';
  for(const c of $('foes').querySelectorAll('[data-px]'))tile(c.getContext('2d'),pixels(c.dataset.px),72,72,66,'#ff6552');
- $('weps').innerHTML=Object.keys(WEP).sort((a,b)=>vs(b,r.w)-vs(a,r.w)).map(k=>{const v=vs(k,r.w);return`<button data-w="${k}"${altin(k)?' class="altk"':''}><b>${WEP[k].n} ${altE(k)}</b><small>${WEP[k].d}</small>${v?`<span class="tag${v>0?' up':''}">${L(v>0?'Bu rakibe karşı güçlü':'Bu rakibe karşı zayıf')}</span>`:''}</button>`}).join('');
+ $('weps').innerHTML=Object.keys(WEP).sort((a,b)=>vs(b,r.w)-vs(a,r.w)).map(k=>{const v=vs(k,r.w);return`<button data-w="${k}"${altin(k)?' class="altk"':''}><b>${WEP[k].n}${altE(k)}</b><small>${WEP[k].d}</small>${v?`<span class="tag${v>0?' up':''}">${L(v>0?'Bu rakibe karşı güçlü':'Bu rakibe karşı zayıf')}</span>`:''}</button>`}).join('');
  omurYaz();const h=S.hist.slice(0,10),wins=h.filter(x=>x.win).length;
  $('hist').innerHTML=h.length?`<b>${L('Son {0} run: {1} galibiyet',h.length,wins)}</b>`+h.map(x=>`<span><b>${x.win?L('Kazandı'):L('Öldü {0}',fmt(x.t))}</b> ${WEP[x.w].n} · ${names(x.b)}${x.vs?L(' · düello: {0}',esc(x.vs)):''}</span>`).join(''):'<small>'+L('Henüz biten run yok.')+'</small>';
  $('copyB').hidden=!h.length;$('copyB').textContent=L('Sonuçları kopyala');labels();autoUI();$('resetB').textContent=L('Rakibi sıfırla');sure=false;topMsg='';cikSor=false;topYaz();git(k);
@@ -1549,7 +1551,6 @@ $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'
  copy(s,$('copyB'),L('Kopyalandı'))};
 const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=[WEP[G.w].n,names(G.b),...birlesen(G.b).filter(k=>!gizli(k)).map(k=>L(BIR[k].n))].join(' · ');$('pI').innerHTML=istYaz();$('pO').innerHTML=istYaz([0,0,0]);autoUI();pAyar(false);$('pause').hidden=false;$('pAna').scrollTop=0}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
 // Duraklatmanın ayarları run'ı bozmadan aynı pencerede açılır. Run'ı bitiren iki tuş ikinci dokunuş ister; hemen ardından gelen dokunuş sayılmaz. Ana menüye dönerken yenilgi sesi çalmaz (G.sus): menü müziğinin üstüne binerdi
-const omurSakla=()=>{if(G&&!G.over)save()}; // run sürüyorsa: menüde açık kalmış başka bir sekme yeninin kaydını ezmesin
 const BITIR={pMenu:'Ana menü',quit:"Run'ı bırak"};let bitK='',bitS=0;const bitSor=k=>{bitK=k;bitS=performance.now();for(const i in BITIR){$(i).textContent=L(i===k?'Emin misin? Run biter':BITIR[i]);$(i).classList.toggle('emin',i===k)}};
 const pAyar=v=>{$('pAyar').hidden=!v;$('pAna').hidden=v;bitSor('')},birak=()=>{G.quit=true;G.killer='bırakıldı';$('pause').hidden=true;finish(false)};
 $('pAyB').onclick=()=>{labels();pAyar(true);$('pGeri').focus({preventScroll:true})};$('pGeri').onclick=()=>{pAyar(false);$('pAyB').focus({preventScroll:true})};
@@ -2013,7 +2014,7 @@ function resim(c,k,zemin={}){const es=[x,vw,vh,dpr,G,gr,gc,spl];
  finally{[x,vw,vh,dpr,G,gr,gc,spl]=es}}
 let ansS=0;
 function ansYaz(n){ansS=n;$('ansT').innerHTML=BOLUM.map((b,i)=>`<button data-i="${i}" aria-pressed="${i===n}">${L(b[0])}</button>`).join('');$('ansN').textContent=L(BOLUM[n][1]);
- const kart=(k,ad,ic,en)=>`<div class="ak${en?' en':''}${k==='gizli'?' gizli':acik(k)?'':' kapali'}${altK(k)}"><canvas data-k="${k}" width="${en?640:232}" height="${en?320:232}" aria-hidden="true"></canvas><div><b>${ad} ${altE(k)}</b>${acik(k)?ic:sp(L('{0}. nesilde açılır. Rakibini her yendiğinde bir nesil ilerlersin.',ACIL[k]))}</div></div>`,sp=t=>`<span>${t}</span>`,rk=t=>`<small><b>${L('Rakibinde varsa:')}</b> ${t.replace(/\.$/,'')}.</small>`;
+ const kart=(k,ad,ic,en)=>`<div class="ak${en?' en':''}${k==='gizli'?' gizli':acik(k)?'':' kapali'}${altK(k)}"><canvas data-k="${k}" width="${en?640:232}" height="${en?320:232}" aria-hidden="true"></canvas><div><b>${ad}${altE(k)}</b>${acik(k)?ic:sp(L('{0}. nesilde açılır. Rakibini her yendiğinde bir nesil ilerlersin.',ACIL[k]))}</div></div>`,sp=t=>`<span>${t}</span>`,rk=t=>`<small><b>${L('Rakibinde varsa:')}</b> ${t.replace(/\.$/,'')}.</small>`;
  const enb=a=>Math.max(...Object.values(FOE).map(f=>f[a])),cub=(ad,a,f)=>`${L(ad)}<i style="--y:${Math.max(6,f[a]/enb(a)*100|0)}%"></i>`;
  $('ansL').innerHTML=[
   ()=>Object.keys(FOE).map(k=>kart(k,FOE[k].n,sp(L(ANS[k]))+`<div class="akg">${cub('Can','hp',FOE[k])}${cub('Hız','sp',FOE[k])}${cub('Vuruş','d',FOE[k])}</div>`)).join('')+kart('rakip',L('Dünkü sen'),sp(L(ANS.rakip))),

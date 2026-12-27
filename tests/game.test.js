@@ -868,7 +868,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   G=kur('civi');for(const k of ['iz','patlama','zincir','diken','girdap','ikiz','suru','ayna','sekme','zehir'])vur(G,k);ok(Object.keys(t.omur().s).sort().join()==='ayna,diken,girdap,ikiz,iz,patlama,sekme,suru,zehir,zincir'&&Object.values(t.omur().s).every(v=>v===1),'gücün kendi vuruşu o güce yazılır, silaha yazılmaz');
   G=kur('civi');vur(G,'cevre');ok(say()==='{}'&&t.omur().k===1,'arenanın öldürdüğü yalnızca toplama girer');
   G=kur('civi',{buz:1});vur(G,'silah');const b0=t.omur().s.buz||0;vur(G,'silah',{ch:1});ok(b0===0&&t.omur().s.buz===1,'Buz: yalnızca zaten yavaşlamışken ölen sayılır');
-  G=kur('civi',{zehir:1,salgin:1});vur(G,'zehir',{po:3,pt:3});const s0=t.omur().s.salgin||0;vur(G,'zehir',{po:3,pt:3,bl:1});ok(s0===0&&t.omur().s.salgin===1&&t.omur().s.zehir===2,'Salgın: yalnızca sıçrayan zehir sayılır');
+  G=kur('civi',{zehir:1,salgin:1});vur(G,'zehir',{po:3,pt:3});const s0=t.omur().s.salgin||0;vur(G,'zehir',{po:3,pt:3,zs:1});ok(s0===0&&t.omur().s.salgin===1&&t.omur().s.zehir===2,'Salgın: yalnızca sıçrayan zehir sayılır');
   G=kur('civi',{cok:1,sabit:1,hirs:1,cam:1});vur(G,'silah');let q=t.omur().s;ok(q.cok===1&&!q.sabit&&!q.hirs&&!q.cam,'Siper, Hırs ve Son Nefes koşulu yokken saymaz');
   G.p.still=1;G.st=12;G.p.hp=G.p.max*.3;vur(G,'silah');q=t.omur().s;ok(q.sabit===1&&q.hirs===1&&q.cam===1&&q.cok===2,'koşul varken sayar');
   G=kur('civi',{kalkan:1,vampir:1});G.sh=true;G.p.inv=0;t.hurt(12,'yuru');ok(t.omur().s.kalkan>0&&!t.omur().s.vampir,'Kalkan tuttuğu hasarı sayar');
@@ -876,6 +876,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // Kayıt: run sürerken aralıklarla, uygulama kapanınca hemen
   G=kur('mayin');vur(G,'silah');for(let i=0;i<13*60;i++){G.spawn=1e9;t.step(1/60)}ok(kayitli(w).omur.s.mayin===1,'run sürerken sayaç kaydedilir');
   vur(G,'silah');w.dispatchEvent(new w.Event('pagehide'));ok(kayitli(w).omur.s.mayin===2,'sayfa kapanırken kaydedilir');const w2=open(null,'tr-TR',false,{eski:w});ok(w2.__t.omur().s.mayin===2,'yeniden açılınca kaldığı yerden sayar');
+  // İki sekme: duraklamış eski sekme kapanırken öbüründe ilerleyen kaydı ezmez, oynanmışsa yalnızca sayaçlarını yazar
+  {const o=kayitli(w);w.localStorage.setItem('dunkuben1',JSON.stringify({...o,enGen:8,omur:{...o.omur,k:999}}));w.dispatchEvent(new w.Event('pagehide'));ok(kayitli(w).omur.k===999,'oynanmamış sekme kapanırken yazmaz');G.spawn=1e9;G.tt=9;G.tq=[];t.step(1/60);w.dispatchEvent(new w.Event('pagehide'));ok(kayitli(w).enGen===8&&kayitli(w).omur.k===t.omur().k,'oynanan sekme yalnızca sayaçları yazar')}
   // Hedef: o anda altın olur, bir kez duyurulur
   G=kur('mayin');t.omur().s.mayin=t.HEDEF.mayin-1;ok(!t.altin('mayin'),'hedefin bir eksiği altın değildir');vur(G,'silah');ok(t.altin('mayin')&&G.altin.join()==='mayin'&&G.ban==='Mayın altın oldu!'&&w.document.querySelector('#chips .alt').textContent==='Mayın','hedefte altın olur ve duyurulur');
   vur(G,'silah');ok(G.altin.length===1,'ikinci kez duyurulmaz');for(let i=0;i<9;i++)t.draw();
@@ -886,16 +888,20 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // İstatistik bölümü
   const dolu={enGen:4,hist:[],omur:{d:1284210.4,k:38412,o:9,r:21,z:12,w:{mayin:[8,6],civi:[10,3],dalga:[1,1]},u:{zehir:9,cok:14},s:{mayin:t.HEDEF.mayin+12,civi:240,vampir:812.6}}};
   w=ac('tr-TR',dolu);t=w.__t;let y=txt(w,'omurD'),g=w.document.getElementById('altinD');
-  ok(/1\.284\.210/.test(y)&&/38\.412/.test(y)&&/12 \/ 21 run/.test(y),'toplamlar yazar');ok(/En çok seçtiğin silahÇivi10 run/.test(y)&&/En çok aldığın güçÇoğalma14 kez/.test(y),'en çok seçilenler yazar');
+  ok(/1\.284\.210/.test(y)&&/38\.412/.test(y)&&/12 \/ 21 run/.test(y),'toplamlar yazar');ok(/En çok seçtiğin silahÇivi10 run/.test(y)&&/En çok aldığın güçÇoğalma14 run/.test(y),'en çok seçilenler yazar');
   ok(/En başarılı silahınMayın8 run'da 6 galibiyet, %75/.test(y),'tek run kazanmış silah en başarılı sayılmaz');
   ok(g.querySelectorAll('.oms').length===25&&g.querySelectorAll('.oms.alt').length===1&&/Altın: 1 \/ 25/.test(g.textContent)&&/Vampir812 \/ /.test(g.textContent)&&g.querySelector('[data-k=suru]').classList.contains('kapali')&&!g.querySelector('[data-k=ayna]').classList.contains('kapali'),'altın listesi: sayılar, altın olan ve henüz açılmayan');
   ok(w.document.querySelector('#weps [data-w=mayin]').classList.contains('altk')&&!w.document.querySelector('#weps [data-w=civi]').classList.contains('altk'),'silah seçiminde altın olan belli');
   ok(!Object.keys(t.BIR).some(k=>g.textContent.includes(t.BIR[k].n)||y.includes(t.BIR[k].n)),'sayaçlar birleşimlerin adını vermez');
   w.document.getElementById('resetB').click();w.document.getElementById('resetB').click();ok(t.omur().s.civi===240&&t.omur().k===38412,'rakibi sıfırlamak sayaçlara dokunmaz');
-  const e=ac('en-US',dolu);ok(!TRCH.test(txt(e,'omurD')+txt(e,'altinD'))&&/1,284,210/.test(txt(e,'omurD'))&&/6 wins in 8 runs, 75%/.test(txt(e,'omurD')),'istatistikler İngilizce de var '+(txt(e,'omurD')+txt(e,'altinD')).match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g));
+  const e=ac('en-US',dolu);ok(!TRCH.test(txt(e,'omurD')+txt(e,'altinD'))&&/1,284,210/.test(txt(e,'omurD'))&&/Won 6 of 8, 75%/.test(txt(e,'omurD')),'istatistikler İngilizce de var '+(txt(e,'omurD')+txt(e,'altinD')).match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g));
   const bos=ac('en-US',{});ok(!TRCH.test(txt(bos,'omurD'))&&/Not known yet/.test(txt(bos,'omurD')),'hiç run yokken de düzgün');
   // Çizim: altın olan mayın altın geçişle boyanır, olmayan boyanmaz
   {const boya=v=>{t.S.omur=undefined;if(v)t.omur().s.mayin=t.HEDEF.mayin;const r=[],c=new Proxy({},{get:(_,k)=>k==='createLinearGradient'?()=>({addColorStop:(a,b)=>r.push(b)}):k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});t.SAHNE.deneme=()=>({mines:[{x:750,y:750,t:1,f:0,r:11}]});t.resim({width:232,height:232,getContext:()=>c},'deneme');delete t.SAHNE.deneme;return r.includes('#f2b632')};ok(!boya(0)&&boya(1),'yalnızca hedefe gelen mayın altın çizilir')}
+  // Rakip ve attıkları hiçbir zaman altın çizilmez: oyuncunun sahnede bir şeyi yokken çizim altına başvurmaz
+  {let kac='';for(const s of t.WK){t.D=null;t.S.rival={w:s,b:Object.fromEntries(t.UK.map(k=>[k,3])),gen:3,hp:9000};t.S.omur=undefined;for(const k in t.HEDEF)t.omur().s[k]=t.HEDEF[k];t.start('dalga');const G=t.G;G.visDone=true;G.magN=99;G.t=G.run;for(let i=0;i<1200;i++){G.p.hp=G.p.max;G.cd=1e9;G.xp=-1e9;t.step(1/60);G.rings=[];if(i%6)continue;
+     const H={...t.HEDEF},gor=[];for(const k in H)Object.defineProperty(t.HEDEF,k,{configurable:true,enumerable:true,get(){gor.push(k);return H[k]}});t.draw();for(const k in H)Object.defineProperty(t.HEDEF,k,{configurable:true,enumerable:true,writable:true,value:H[k]});if(gor.length)kac+=s+':'+[...new Set(gor)]+' ';if(G.parts.some(p=>p.al||p.yil))kac+=s+':parça '}ok(G.boss,'rakip '+s+' sahnede')}
+   ok(!kac,'rakibin silahı ve güçleri altın çizilmez '+kac.slice(0,200))}
   // Bütün güçler altınken her silahla çizim hatasız
   let kotu='';for(const s of t.WK){t.S.omur=undefined;for(const k in t.HEDEF)t.omur().s[k]=t.HEDEF[k];t.S.enGen=9;t.start(s);for(const k of t.UK)t.G.b[k]=3;for(let i=0;i<900;i++){t.G.p.hp=t.G.p.max;if(t.mode==='level')t.take(t.G.offer[0]);t.step(1/60);if(i%5===0)try{t.draw()}catch(h){kotu+=s+':'+h.message;break}}}
   ok(!kotu&&!w.errors.length,'hepsi altınken çizim hatasız '+kotu+w.errors.join())}
