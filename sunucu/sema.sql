@@ -47,3 +47,27 @@ CREATE VIEW IF NOT EXISTS bakilacak AS
   SELECT 'ad' AS ne, kimlik, ad, '' AS neden, 1 AS adet FROM oyuncu WHERE ad_durum = 1
   UNION ALL
   SELECT 'galibiyet', g.kimlik, o.ad, g.neden, count(*) FROM galibiyet g JOIN oyuncu o ON o.kimlik = g.kimlik WHERE g.durum = 0 GROUP BY g.kimlik, g.neden;
+
+-- Skor listesi: kişinin en iyi skoru. durum: 1 sayıldı, 0 bakılacak; her birinden en çok bir satır. puan = sunucunun hesapladığı toplam, öbür sütunlar hangi sayılardan çıktığı
+CREATE TABLE IF NOT EXISTS skor (
+  kimlik TEXT NOT NULL,
+  durum INTEGER NOT NULL,
+  puan INTEGER NOT NULL,
+  duello INTEGER NOT NULL,
+  kazandi INTEGER NOT NULL,
+  vur INTEGER NOT NULL,
+  koru INTEGER NOT NULL,
+  can INTEGER NOT NULL,
+  sure INTEGER NOT NULL,
+  gun TEXT NOT NULL,
+  zaman INTEGER NOT NULL,
+  PRIMARY KEY (kimlik, durum)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS skor_sira ON skor (puan DESC, zaman, kimlik) WHERE durum = 1;
+
+-- Listeden çıkanın da yasaklananın da skoru silinir
+CREATE TRIGGER IF NOT EXISTS oyuncu_sil AFTER DELETE ON oyuncu BEGIN DELETE FROM skor WHERE kimlik = OLD.kimlik; END;
+
+CREATE VIEW IF NOT EXISTS bakilacak_skor AS
+  SELECT b.kimlik, o.ad, b.puan, s.puan AS sayilan, b.duello, b.kazandi, b.vur, b.koru, b.can, b.sure, b.gun FROM skor b JOIN oyuncu o ON o.kimlik = b.kimlik LEFT JOIN skor s ON s.kimlik = b.kimlik AND s.durum = 1 WHERE b.durum = 0;

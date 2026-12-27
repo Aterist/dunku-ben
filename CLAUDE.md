@@ -31,6 +31,7 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 | `node sim/secim.js 4` | "Bir daha sorma, en iyiyi seç" seçimini rastgele ve bot seçimleriyle karşılaştırır, ekrana yazar | ~30 dk (4 çekirdek) |
 | `node sim/birlesim.js` | Birleşim arayan oyuncu eşi son boş yerde buluyor mu, finale kadar 3. düzeye yetişiyor mu (eski sürüm için: `node sim/birlesim.js 30 baska.html`) | ~2 dk |
 | `node sim/guc.js 40` | Birleşimlerin gücünü ölçer: aynı run'lar birleşim açık ve kapalı oynanır, gizlenecekler (`GIZLI`) buna göre seçilir (tek birleşim için: `node sim/guc.js 40 ham.json anahtar`) | ~20 dk (4 çekirdek) |
+| `node sim/skor.js` | Skor listesinin katsayıları (`SKOR`) ne veriyor: kazanan ve kaybeden run ile düellonun tipik skoru, hasarın payı, en yüksek sayılar (sunucudaki `TAVAN` bunlara göre) | ~4 dk |
 | `node sim/omur.js 20` | Bir run'da hangi silah ve güç kaç sayar, altın hedefine kaç run'da varılır (`HEDEF` buna göre seçilir) | ~3 dk |
 | `node sim/omur.js hafta 3` | Sıfırdan başlayan biri 25 altının hepsini kaç run'da toplar: planlı ve plansız oyuncu (amaç 14-21 run) | ~5 dk |
 | `npm run sim:kapi` | Rakibin atışlarında kaçış kalıyor mu, silah silah ölçer (`-- --dosya baska.html` ile eski sürüm) | ~10 sn |
@@ -91,7 +92,7 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `tests/kapi.test.js`, `sim/kapi.js`: rakibin atışlarında kaçış boşluğu testi ve ölçümü.
 - `sim/cekirdek.js`: oyunu jsdom'da açar, tek run oynatır. `sim/botlar.js`: botlar. `sim/senaryolar.js`: hangi run'lar oynanır. `sim/calistir.js`: komut. `sim/ozet.js`: rapor. `sim/secim.js`: otomatik seçim ölçümü. `sim/birlesim.js`: birleşim eşini bulma ölçümü. `sim/guc.js`: birleşimlerin gücü. `sim/omur.js`: ömür sayaçlarının hızı. `sim/esik.js`, `sim/fark.js`: denetim ve karşılaştırma.
 - `sim/esikler.json`: denge eşikleri ve gerekçeleri. `sim/rapor.*`: kısa rapor. `sim/uzun/rapor.*`: uzun rapor.
-- `sunucu/`: düello sıralamasının Cloudflare sunucusu (`worker.mjs`), veritabanı (`sema.sql`), kurulum ve temizlik (`README.md`). Oyunla birlikte yayınlanmaz, ayrı yayınlanır.
+- `sunucu/`: sıralamanın (düello galibiyetleri ve en yüksek skorlar) Cloudflare sunucusu (`worker.mjs`), veritabanı (`sema.sql`), kurulum ve temizlik (`README.md`). Oyunla birlikte yayınlanmaz, ayrı yayınlanır. `SKOR` katsayıları ve `RUN` değişirse sunucudaki `KATSAYI` ve `TAVAN` da değişir (test karşılaştırır): önce sunucu, sonra oyun.
 - `tests/sunucu.test.js`: sunucu testleri (sayma, hile ve ad süzgeci, gizlilik, oyunla uyum) ve oyunun sunucuyla birlikte denendiği testler (katılma, bağlantı, sonuç gönderme, panel).
 - `android/`: Android uygulaması (`src/Ana.java`), uygulama içi güncelleme (`src/Guncelle.java`, tuşu `assets/guncelle.js`), derleme (`derle.sh`), sanal telefon denemesi (`deneme.mjs`), açıklama (`README.md`). `tests/android.test.js`: uygulamanın oyunla uyumu.
 - `.github/workflows/apk.yml`: PR'da sanal telefon denemesi, `main`'de imzalı APK'yı Releases'e koyma.
