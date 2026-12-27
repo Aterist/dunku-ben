@@ -75,7 +75,7 @@ if (process.argv[2] === '--isci') {
     const { r, gen, ad } = RAKIP[rk](oyun);
     console.log(`\n${ad}\n\n| Seçim | Finalden önce birleşim | Son yere birleşimsiz gelen | Bir ekranda eş çıkma | Eşi gören | Eşi alan | Alanlardan yetişen | Alma saniyesi | Altı güç de 3 |\n|---|---|---|---|---|---|---|---|---|`);
     for (const sec of Object.keys(SEC)) {
-      t.D = null; t.S = { ...JSON.parse(P.kayit), rival: JSON.parse(JSON.stringify(r)), enGen: gen, auto: sec === 'oto', mute: true, lang: 'tr' };
+      t.D = null; t.S = { ...JSON.parse(P.kayit), rival: JSON.parse(JSON.stringify(r)), enGen: gen, oto: sec === 'oto', auto: sec === 'oto', mute: true, lang: 'tr' };
       P.rnd.kur(7); const rnd = uretec(11), a = [];
       for (let i = 0; i < TEKRAR; i++) {
         const o = Z[i % Z.length];

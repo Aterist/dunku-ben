@@ -231,6 +231,11 @@
       "kural": "Gelişmiş rakip: rakip silahları arası fark",
       "olcum": "kısa, tohum 1: 55 puan (silah başına 20 run); daha büyük ölçümde silah başına 80 run ile önceki oyunda 41, Mayın düzeltmesiyle 45 puan",
       "not": "PR #60'ta bulundu, 26 Aralık 2026'da kullanıcı onayıyla yazıldı. Çivi taşıyan rakip zor, Saçma taşıyan kolay. Düzelince bu kayıt silinir."
+    },
+    {
+      "kural": "İlk rakip: rakip silahları arası fark",
+      "olcum": "kısa, tohum 1: 47 puan (silah başına 30 run); en uçtaki iki silah silah başına 150 run ile ölçülünce rakip Çivi iken %67, rakip Mayın iken %71 (önceki oyunda %66 ve %71)",
+      "not": "PR #70'te bulundu, 27 Aralık 2026'da kullanıcı onayıyla yazıldı. Büyük ölçümde fark görülmedi, kısa ölçümün gürültüsü sayıldı; uzun simülasyonla bakılmadı. Uzun simülasyonda da tamam çıkarsa bu kayıt silinir."
     }
   ]
 }
