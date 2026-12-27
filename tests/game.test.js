@@ -579,6 +579,34 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(tr==='Gözler,Çene'&&en==='Eyes,Chin'&&k.querySelector('canvas#crop')&&!k.querySelector('#crop svg'),'kırpma ekranında göz ve çene kılavuzu var ('+tr+' / '+en+')')}
  N.document.getElementById('dropB').click();ok(N.localStorage.getItem('dunkuben_yuz')===null,'fotoğrafı kaldır düğmesi siler');
  ok(N.errors.length===0,'yeni içerikte sayfa hatası yok '+N.errors.join(';'));
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ // Portre düzenleyicisi: gerçek dosya kullanmadan iki parmağı, iptali ve yerel kaydı sınar.
+ {const Q=open(null,'tr-TR'),d=Q.document,t=Q.__t,$=k=>d.getElementById(k),ls=Q.localStorage;
+  const taban='data:image/jpeg;base64,ESKI',kare=d.createElement('canvas');kare.width=kare.height=192;
+  const ctx=kare.getContext('2d'),iz=[];
+  Q.HTMLCanvasElement.prototype.getContext=function(){
+   const data=(w,h)=>({data:new Q.Uint8ClampedArray(w*h*4).fill(128)});
+   return new Proxy(ctx,{get:(c,k)=>k==='getImageData'?(_,y,w,h)=>data(w,h):k==='createImageData'?data:
+    this.id==='crop'&&['rotate','scale','drawImage'].includes(k)?(...a)=>iz.push([k,...a]):c[k]})};
+  Q.HTMLCanvasElement.prototype.toDataURL=function(){return 'data:image/'+(this.width===192?'jpeg':'png')+';base64,'+this.width};
+  t.face={me:{},rv:{},px,kare};ls.setItem('dunkuben_yuz',taban);
+  d.querySelector('[data-ac=yuz]').click();$('editB').click();
+  const alan=$('crop'),dokun=(id,x,y)=>({button:0,pointerId:id,clientX:x,clientY:y});
+  alan.onpointerdown(dokun(1,80,160));alan.onpointerdown(dokun(2,240,160));alan.onpointermove(dokun(2,320,160));
+  ok(+$('zoom').value===1.5&&iz.at(-1)[2]===-80,'iki parmakla büyütürken orta nokta da taşınır');
+  alan.onpointercancel(dokun(1));alan.onlostpointercapture(dokun(2));
+  $('mirB').click();$('rotB').click();ok(iz.at(-3)[1]<0&&Math.abs(iz.at(-2)[1]-1.5*Math.PI)<1e-6,'aynalı portre ekranda sağa döner');
+  $('resB').click();ok(+$('zoom').value===1&&$('mirB').getAttribute('aria-pressed')==='false'&&iz.at(-2)[1]===0,'ilk hizaya döner');
+  $('realB').click();await wait(60);
+  ok(['pvMe','pvRv'].every(k=>$(k).getAttribute('href')?.endsWith('320'))&&!$('cvMe').hasAttribute('href'),'iki kapüşonun önizlemesi menüye dokunmaz');
+  $('faceNo').click();ok($('face').hidden&&!$('menu').inert&&ls.getItem('dunkuben_yuz')===taban&&!ls.getItem('dunkuben_yuz_dogal')&&!$('pvMe').hasAttribute('href'),'vazgeçince kırpma ve görünüm kaydedilmez');
+  $('editB').click();$('realB').click();$('faceOk').click();
+  ok(ls.getItem('dunkuben_yuz')===taban&&ls.getItem('dunkuben_yuz_dogal')==='1','yalnızca görünüm değiştiğinde JPEG yeniden sıkıştırılmaz');
+  $('editB').click();ok($('realB').getAttribute('aria-pressed')==='true','son görünüm korunur');
+  $('zoom').value=2;$('zoom').oninput();$('faceOk').click();
+  ok(ls.getItem('dunkuben_yuz')==='data:image/jpeg;base64,192'&&!JSON.stringify(t.S).includes('data:image'),'yalnızca küçük kare cihazda tutulur');
+  $('dropB').click();ok(!ls.getItem('dunkuben_yuz')&&!ls.getItem('dunkuben_yuz_dogal')&&$('editB').hidden&&!$('cvMe').hasAttribute('href')&&!Q.errors.length,'kaldırma portreyi, biçimi ve düzenleme seçeneğini temizler '+Q.errors.join(';'));
+  Q.close()}
  console.log('Hikâye ve altyazı');
  {const Q=open(null,'tr-TR',true);await wait(30);const t=Q.__t,d=Q.document,TUM={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1};
   const sozler=Object.entries(t.SOZ).flatMap(([k,v])=>k==='silah'?v:Object.values(v).flat());
