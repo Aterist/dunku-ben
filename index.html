@@ -208,7 +208,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <linearGradient id="hGece" x2="0" y2="1"><stop stop-color="#071a2e"/><stop offset=".4" stop-color="#1d696c"/><stop offset=".66" stop-color="#a6ddbc"/><stop offset="1" stop-color="#0b2733"/></linearGradient>
  <linearGradient id="hSabah" x2="0" y2="1"><stop stop-color="#16565d"/><stop offset=".34" stop-color="#94cdb3"/><stop offset=".66" stop-color="#ffc37c"/><stop offset="1" stop-color="#17444d"/></linearGradient>
- <g id="hGökyüzü">
+ <g id="hGok">
   <path fill="#fff9d6" d="M54 28l1 5 4 1-4 1-1 4-1-4-4-1 4-1zm268 18 1 6 5 1-5 1-1 5-1-5-5-1 5-1zM149 33l1 4 3 1-3 1-1 3-1-3-3-1 3-1z"/>
   <path stroke="#eaffd7" stroke-linecap="round" stroke-width="1.7" d="M24 62h.1M130 13h.1M79 57h.1M178 64h.1M297 29h.1M353 68h.1M229 16h.1M370 29h.1M262 55h.1M109 38h.1"/>
  </g>
@@ -224,17 +224,17 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
  <g id="hAy"><circle r="84" fill="url(#isSari)" opacity=".58"/><circle r="46" fill="url(#ay)"/><circle r="52" stroke="#fff6bf" opacity=".75" stroke-dasharray="63 6 2 6" fill="none"/></g>
  <path id="hBulut" fill="#fff5d1" opacity=".43" d="M-35 66l110-7 17-4 61 2-31 4 44 3-91 5zm283 11 64-11 95 6-78 1-24 5zm-183 8 65-10 42 7 41 1-100 4z"/>
  <path id="hToz" stroke="#ffe498" stroke-width="2.6" stroke-linecap="round" d="M16 170h.1M34 228h.1M126 184h.1M247 211h.1M368 157h.1M338 236h.1M84 128h.1M275 138h.1M224 87h.1M171 231h.1"/>
- <g id="hKapı">
+ <g id="hKapi">
   <path fill="#0c2d33" stroke="#081a24" stroke-width="4" d="M-58 0v-91a58 58 0 1 1 116 0V0Z"/>
   <path fill="url(#ay)" stroke="#cb965e" stroke-width="3" d="M-42 0v-91a42 42 0 1 1 84 0V0Z"/>
   <path fill="none" stroke="#ffe6aa" stroke-dasharray="16 6 3 6" d="M-51 0v-91a51 51 0 1 1 102 0V0"/>
   <path fill="#fff2b4" d="M0-147l6 7-6 7-6-7zM-42 0h84l23 14-134-2z"/>
  </g>
- <g id="hYabancı">
+ <g id="hYabanci">
   <path fill="#0a1c20" filter="url(#ink)" d="M0-65Q44-66 46 2Q48 53 60 70L40 65 24 82 5 66-13 78-28 62-50 69Q-40 51-43 4Q-47-62 0-65Z"/>
   <path fill="#ff6552" d="M-32-26q8-31 38-32-23 4-38 32z"/>
  </g>
- <path id="hBakış" fill="#ff6552" d="M-33-12l28 15-3 10q-19-4-25-25zm66 0L5 3l3 10q19-4 25-25z"/>
+ <path id="hBakis" fill="#ff6552" d="M-33-12l28 15-3 10q-19-4-25-25zm66 0L5 3l3 10q19-4 25-25z"/>
  <g id="hVur"><circle r="20" fill="url(#isKor)"/><path fill="#ff6552" d="M29-2L0 5V-6Z"/><circle r="6" fill="#fff7cc" stroke="#ff6552" stroke-width="3"/></g>
 </defs></svg>
 <div id="menu" class="ov">
@@ -327,11 +327,11 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
  <button id="hikB" class="go">
   <svg viewBox="0 0 400 204" aria-hidden="true">
    <rect width="400" height="204" fill="url(#hGece)"/>
-   <use href="#hGökyüzü"/><use href="#hAy" x="200" y="78"/>
+   <use href="#hGok"/><use href="#hAy" x="200" y="78"/>
    <use class="hSis" href="#hBulut"/><use href="#hUfuk"/>
-   <g class="hSüz"><use href="#cvF" transform="translate(9 3) scale(.88)"/></g>
+   <g class="hSuz"><use href="#cvF" transform="translate(9 3) scale(.88)"/></g>
    <g class="hRakip"><use href="#cvG" transform="translate(-57 16) scale(.8)"/></g>
-   <use class="hKöz" href="#hToz"/>
+   <use class="hKoz" href="#hToz"/>
   </svg>
   <span data-t>Hikâyeyi izle</span>
  </button>
@@ -368,95 +368,94 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
  #hikA{grid-row:1/5;max-height:86vh}#hikT{min-height:0}#hikI,#hikG{padding:6px}
 }
 @keyframes hSahne{from{opacity:.3;transform:translateY(5px)}}
-.hSüz{animation:hSüz 3s ease-in-out infinite}
-.hRakip{animation:hSüz 3.6s ease-in-out -1.9s infinite}
-.hSis{animation:hAkış 12s ease-in-out infinite alternate}
-.hKöz{animation:hKöz 4.2s linear infinite}
-.hIşık{animation:hIşık 2.2s ease-in-out infinite}
+.hSuz{animation:hSuz 3s ease-in-out infinite}
+.hRakip{animation:hSuz 3.6s ease-in-out -1.9s infinite}
+.hSis{animation:hAkis 12s ease-in-out infinite alternate}
+.hKoz{animation:hKoz 4.2s linear infinite}
+.hIsik{animation:hIsik 2.2s ease-in-out infinite}
 .hKol{transform-origin:152px 163px;animation:hKol 3s ease-in-out infinite}
-@keyframes hSüz{50%{transform:translateY(-7px)}}
-@keyframes hAkış{from{transform:translateX(-25px)}to{transform:translateX(25px)}}
-@keyframes hKöz{0%{opacity:0;transform:translate(-9px,12px)}25%,65%{opacity:.88}100%{opacity:0;transform:translate(15px,-58px)}}
-@keyframes hIşık{50%{opacity:.48}}
+@keyframes hSuz{50%{transform:translateY(-7px)}}
+@keyframes hAkis{from{transform:translateX(-25px)}to{transform:translateX(25px)}}
+@keyframes hKoz{0%{opacity:0;transform:translate(-9px,12px)}25%,65%{opacity:.88}100%{opacity:0;transform:translate(15px,-58px)}}
+@keyframes hIsik{50%{opacity:.48}}
 @keyframes hKol{50%{transform:rotate(9deg)}}
 /* Kapının önünde mürekkepten yükselen gölge. */
-.hGiriş{animation:hGiriş 1.65s cubic-bezier(.15,.65,.3,1)}
+.hGiris{animation:hGiris 1.65s cubic-bezier(.15,.65,.3,1)}
 .hUyan{transform-origin:265px 188px;animation:hUyan 1.3s .28s both}
-.hGöz{transform-origin:0 0;animation:hGöz .4s 1.18s both}
-@keyframes hGiriş{from{transform:translate(-100px,8px) rotate(-4deg)}}
+.hGoz{transform-origin:0 0;animation:hGoz .4s 1.18s both}
+@keyframes hGiris{from{transform:translate(-100px,8px) rotate(-4deg)}}
 @keyframes hUyan{0%{transform:scale(1.45,.05);opacity:.2}72%{transform:scale(.95,1.06)}}
-@keyframes hGöz{from{transform:scaleY(.05);opacity:0}65%{transform:scaleY(1.3)}}
+@keyframes hGoz{from{transform:scaleY(.05);opacity:0}65%{transform:scaleY(1.3)}}
 /* Yabancı silinir, çıkışta oyuncunun silahı gölgesinde kalır. */
 .hUnut{transform-origin:200px 191px;animation:hUnut 1.65s both}
 .hKalan{animation:hKalan 1.05s 2.04s both}
-.hÇık{transform-origin:99px 201px;animation:hÇık 2.45s both}
+.hCik{transform-origin:99px 201px;animation:hCik 2.45s both}
 @keyframes hUnut{0%,58%{opacity:1}100%{transform:translateY(-48px) scale(.68);opacity:0}}
 @keyframes hKalan{from{opacity:0;transform:translate(-105px,30px)}}
-@keyframes hÇık{0%,52%{opacity:1;transform:none}83%{opacity:1}100%{transform:translate(102px,-31px) scale(.32);opacity:0}}
+@keyframes hCik{0%,52%{opacity:1;transform:none}83%{opacity:1}100%{transform:translate(102px,-31px) scale(.32);opacity:0}}
 /* Aynı anda ateş eden iki fener. */
 .hDarbe{transform-origin:200px 116px;animation:hDarbe 3s ease-out infinite}
-.hAtış{animation:hAtış 3s ease-in infinite}
+.hAtis{animation:hAtis 3s ease-in infinite}
 .hGeri{animation:hGeri 3s ease-out infinite}
-@keyframes hAtış{0%,15%{opacity:0;transform:translateX(-45px)}20%{opacity:1;transform:translateX(-45px)}46%{opacity:1;transform:translateX(0)}48%,100%{opacity:0}}
+@keyframes hAtis{0%,15%{opacity:0;transform:translateX(-45px)}20%{opacity:1;transform:translateX(-45px)}46%{opacity:1;transform:translateX(0)}48%,100%{opacity:0}}
 @keyframes hDarbe{0%,45%{opacity:0;transform:scale(.1)}47%{opacity:1}55%{opacity:1;transform:scale(1)}72%,100%{opacity:0;transform:scale(1.6)}}
 @keyframes hGeri{0%,46%,84%,100%{transform:none}53%{transform:translateX(var(--it))}}
 /* Son sahnede aynı atışın üzerinden sıçrar. */
-.hSıçra{animation:hSıçra 4.2s ease-in-out infinite;transform-origin:174px 125px}
-.hKaç{animation:hKaç 4.2s linear infinite}
+.hSicra{animation:hSicra 4.2s ease-in-out infinite;transform-origin:174px 125px}
+.hKac{animation:hKac 4.2s linear infinite}
 .hYay{animation:hYay 4.2s ease-out infinite}
-@keyframes hSıçra{0%,18%,100%{transform:translate(-100px,14px)}25%{transform:translate(-97px,17px) rotate(6deg)}40%{transform:translate(-36px,-43px) rotate(-10deg)}54%,78%{transform:none}}
-@keyframes hKaç{0%,20%,59%,100%{opacity:0}21%{opacity:1;transform:translate(90px,-47px)}58%{opacity:1;transform:translate(-210px,43px)}}
+@keyframes hSicra{0%,18%,100%{transform:translate(-100px,14px)}25%{transform:translate(-97px,17px) rotate(6deg)}40%{transform:translate(-36px,-43px) rotate(-10deg)}54%,78%{transform:none}}
+@keyframes hKac{0%,20%,59%,100%{opacity:0}21%{opacity:1;transform:translate(106px,-47px)}58%{opacity:1;transform:translate(-210px,43px)}}
 @keyframes hYay{0%,28%,65%,100%{opacity:0}37%,48%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.hSıçra{transform:translate(-36px,-43px) rotate(-10deg)}.hKaç{transform:translate(-58px,7px)}}
+@media(prefers-reduced-motion:reduce){.hSicra{transform:translate(-36px,-43px) rotate(-10deg)}.hKac{transform:translate(-58px,7px)}}
 </style>
 <div id="hik" class="ov" role="dialog" aria-modal="true" aria-label="Hikâye" data-ta hidden><div class="in">
  <svg id="hikA" viewBox="0 0 400 248" aria-hidden="true">
   <rect width="400" height="248" fill="url(#hGece)"/>
-  <use href="#hGökyüzü"/>
+  <use href="#hGok"/>
   <g class="h0">
    <use href="#hAy" x="86" y="70"/><use class="hSis" href="#hBulut"/><use href="#hUfuk"/>
-   <use href="#hKapı" x="265" y="185"/>
-   <path fill="#0a1c20" d="M73 208l175-40 79 8-40 27-71-5Z"/>
-   <g class="hUyan"><g class="hRakip"><use href="#hYabancı" transform="translate(265 117) scale(.95)"/>
-    <g transform="translate(265 102)"><use class="hGöz" href="#hBakış"/></g></g></g>
-   <g class="hGiriş"><g class="hSüz"><g transform="translate(19 55) scale(.73)">
+   <use href="#hKapi" x="265" y="185"/>
+   <g class="hUyan"><g class="hRakip"><use href="#hYabanci" transform="translate(265 117) scale(.95)"/>
+    <g transform="translate(265 102)"><use class="hGoz" href="#hBakis"/></g></g></g>
+   <g class="hGiris"><g class="hSuz"><g transform="translate(19 55) scale(.73)">
     <use href="#cvP"/><use href="#cvKol" class="hKol"/>
    </g></g></g>
   </g>
   <g class="h1">
-   <use href="#hUfuk"/><use href="#hKapı" x="200" y="175"/>
-   <g class="hUnut" opacity="0"><use href="#hYabancı" transform="translate(200 103) scale(1.17)"/>
-    <use href="#hBakış" x="200" y="78"/>
+   <use href="#hUfuk"/><use href="#hKapi" x="200" y="175"/>
+   <g class="hUnut" opacity="0"><use href="#hYabanci" transform="translate(200 103) scale(1.17)"/>
+    <use href="#hBakis" x="200" y="78"/>
     <text x="200" y="151" text-anchor="middle" fill="#ffefce" font-size="60" font-weight="800" font-family="Unbounded,sans-serif">?</text>
    </g>
-   <g class="hÇık"><use href="#cvF" transform="translate(8 53) scale(.74)"/></g>
+   <g class="hCik"><use href="#cvF" transform="translate(8 53) scale(.74)"/></g>
    <g class="hKalan"><g class="hRakip"><use href="#cvG" transform="translate(-81 25) scale(.83)"/></g></g>
   </g>
   <g class="h2">
    <rect width="400" height="248" fill="url(#hSabah)" opacity=".68"/>
    <use href="#hAy" x="200" y="105"/><use class="hSis" href="#hBulut"/><use href="#hUfuk"/>
-   <g class="hGeri" style="--it:-19px"><g class="hSüz"><use href="#cvF" transform="translate(-8 26) scale(.84)"/></g></g>
+   <g class="hGeri" style="--it:-19px"><g class="hSuz"><use href="#cvF" transform="translate(-8 26) scale(.84)"/></g></g>
    <g class="hGeri" style="--it:19px"><g class="hRakip"><use href="#cvG" transform="translate(-22 40) scale(.77)"/></g></g>
-   <g transform="translate(200 116) scale(-1 1)"><use href="#hVur" class="hAtış"/></g>
-   <g transform="translate(200 116)"><g class="hAtış"><circle r="25" fill="url(#isSari)"/><path fill="#ffd166" d="M-29-2L0 5V-6Z"/><circle r="6" fill="white" stroke="#ffd166" stroke-width="3"/></g></g>
+   <g transform="translate(200 116) scale(-1 1)"><use href="#hVur" class="hAtis"/></g>
+   <g transform="translate(200 116)"><g class="hAtis"><circle r="25" fill="url(#isSari)"/><path fill="#ffd166" d="M-29-2L0 5V-6Z"/><circle r="6" fill="white" stroke="#ffd166" stroke-width="3"/></g></g>
    <g class="hDarbe"><circle cx="200" cy="116" r="44" stroke="#fff8c2" stroke-width="2" fill="url(#isSari)"/>
     <path fill="#fffde2" d="M200 48l5 55 33-24-27 32 39 5-39 6 22 35-28-28-5 55-6-55-32 24 26-32-38-5 40-5-25-30 29 22z"/></g>
   </g>
   <g class="h3">
    <rect width="400" height="248" fill="url(#hSabah)"/>
    <use href="#hAy" transform="translate(167 112) scale(1.6)"/><use class="hSis" href="#hBulut"/><use href="#hUfuk"/>
-   <g class="hRakip"><use href="#cvG" transform="translate(50 58) scale(.63)"/></g>
+   <g class="hRakip"><use href="#cvG" transform="translate(66 58) scale(.63)"/></g>
    <path class="hYay" d="M50 196Q120 3 212 123" stroke="#fff4ba" stroke-width="3" stroke-dasharray="23 6 3 4" fill="none"/>
-   <g class="hSıçra">
+   <g class="hSicra">
     <g transform="translate(79 21) scale(.84)"><use href="#cvP"/><use class="hKol" href="#cvKol"/></g>
-    <g class="hIşık" transform="translate(-7 4)" stroke="#10343a" stroke-width="2">
+    <g class="hIsik" transform="translate(-7 4)" stroke="#10343a" stroke-width="2">
      <path fill="#d5f26b" d="M251 63l5 10 10 5-10 4-5 12-4-12-11-4 11-5Z"/>
      <circle cx="277" cy="66" r="5" fill="#28b8c9"/><circle cx="272" cy="92" r="4" fill="#ff6552"/>
     </g>
    </g>
-   <g transform="translate(180 168)"><use href="#hVur" class="hKaç"/></g>
+   <g transform="translate(180 168)"><use href="#hVur" class="hKac"/></g>
   </g>
-  <use class="hKöz" href="#hToz"/>
+  <use class="hKoz" href="#hToz"/>
  </svg>
  <p id="hikT" aria-live="polite"></p><div id="hikN" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <button id="hikI" class="go"></button><button id="hikG" data-t>Geç</button></div></div>
@@ -522,12 +521,15 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 @keyframes belir{from{opacity:0;transform:translateY(16px)}}
 #eArt{display:block;width:100%;height:clamp(96px,18vh,160px)}#eArt>g{display:none}
 #end[data-son=kazan]:not([data-dans]) .kz,#end[data-dans] .dn,#end[data-son=rakip] .rk,#end[data-son=suru] .sr{display:inline}#end[data-son=birak] #eArt{display:none}
-/* Fenerci'nin arada bir çıkan zafer dansı: sırtı dönük, zafer müziğinin vuruşunda (124) altı saniyeye yakın sallanır, sonra durur */
-.dn g,.dn circle{--v:.484s}.dKalca{transform-origin:106px 150px;animation:kalca calc(var(--v)*2) ease-in-out 6}.dY{animation:yanak var(--v) ease-in-out 12}.dY.iki{animation-direction:reverse;animation-delay:calc(var(--v)/-2)}
-.dUst{transform-origin:106px 150px;animation:kalca calc(var(--v)*2) ease-in-out calc(var(--v)*-1) 6;--k:.5}.dKol{transform-origin:152px 163px;animation:kol calc(var(--v)*2) ease-in-out 6}.dFnr{animation:fnrS calc(var(--v)*2) ease-in-out calc(var(--v)*-.3) 6}
-@keyframes kalca{0%,100%{transform:none}25%{transform:translateX(calc(11px*var(--k,1))) rotate(calc(-7deg*var(--k,1)))}75%{transform:translateX(calc(-11px*var(--k,1))) rotate(calc(7deg*var(--k,1)))}}
-@keyframes yanak{0%,100%{transform:none}30%{transform:translateY(-9px)}70%{transform:translateY(4px)}}
-@keyframes kol{25%{transform:rotate(5deg)}75%{transform:rotate(-6deg)}}@keyframes fnrS{0%,100%{transform:none}25%{transform:rotate(24deg)}75%{transform:rotate(-24deg)}}
+/* Fenerci'nin arada bir çıkan zafer sevinci: yüzü bize dönük, zafer müziğinin vuruşunda (124) altı saniyeye yakın sallanıp fenerini kaldırır, sonra feneri havada durur */
+.dSal{transform-origin:104px 208px;animation:dSal .968s ease-in-out 6}.dPel{transform-origin:104px 100px;animation:dPel .968s ease-in-out -.12s 6}.dAtk{transform-origin:64px 164px;animation:dAtk .968s ease-in-out -.2s 6}
+.dKol{transform-origin:140px 160px;animation:dKol .968s ease-in-out 6}.dEl{transform-origin:68px 160px;animation:dEl .968s ease-in-out 6}.dFnr{animation:dFnr .968s ease-in-out -.15s 6}
+@keyframes dSal{0%,50%,100%{transform:none}25%{transform:translate(9px,-9px) rotate(6deg)}75%{transform:translate(-9px,-9px) rotate(-6deg)}}
+@keyframes dPel{0%,50%,100%{transform:none}25%{transform:skewX(5deg)}75%{transform:skewX(-5deg)}}
+@keyframes dAtk{0%,50%,100%{transform:none}25%{transform:rotate(-13deg)}75%{transform:rotate(15deg)}}
+@keyframes dKol{0%,50%,100%{transform:none}25%{transform:rotate(-7deg)}75%{transform:rotate(12deg)}}
+@keyframes dEl{0%,50%,100%{transform:none}25%{transform:rotate(-14deg)}75%{transform:rotate(9deg)}}
+@keyframes dFnr{0%,50%,100%{transform:none}25%{transform:rotate(16deg)}75%{transform:rotate(-16deg)}}
 @media (max-height:520px){#eArt{display:none}}
 #eT{font-size:clamp(27px,8vw,40px);text-wrap:balance;text-shadow:0 2px 0 #0a1c2099}
 #eT::after{content:'';display:block;width:min(46%,170px);height:7px;margin:10px auto 0;background:var(--son);border-radius:60% 40% 55% 45%/90% 60% 100% 70%;transform:rotate(-1deg)}
@@ -547,10 +549,12 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
  <svg id="eArt" viewBox="0 0 400 176" aria-hidden="true">
   <path filter="url(#ink)" fill="#0a1c20" d="M52 156C130 142 262 160 338 148L366 156Q284 174 190 169Q104 172 52 156Z"/>
   <g class="kz"><use href="#cvG" transform="translate(-68 126) scale(.76 .19)"/><use href="#cvF" transform="translate(94 2) scale(.74)"/></g>
-  <g class="dn"><use href="#cvG" transform="translate(-68 126) scale(.76 .19)"/><g transform="translate(94 2) scale(.74)" stroke="#0a1c20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-   <g class="dKalca"><path fill="#fffef8" d="M66 140C48 158 44 184 48 206L66 212 80 201 95 215 110 202 126 215 140 201 160 208C166 184 160 158 146 140Z"/><path fill="#a5d5d0" stroke="none" d="M67 146C54 162 49 184 52 202L63 206C60 184 62 164 74 148Z"/><g class="dY"><circle cx="82" cy="176" r="26" fill="#fffef8"/><path fill="none" stroke="#a5d5d0" stroke-width="5" d="M66 184q6 10 17 10"/></g><g class="dY iki"><circle cx="131" cy="176" r="26" fill="#fffef8"/><path fill="none" stroke="#a5d5d0" stroke-width="5" d="M115 184q6 10 17 10"/></g></g>
-   <g class="dUst"><path fill="#fffef8" d="M104 66C136 64 150 92 148 134L150 156Q104 176 60 156L59 134C57 92 74 67 104 66Z"/><path fill="#a5d5d0" stroke="none" d="M64 134q-4-46 32-63-21 21-18 57l3 32-16-6z"/><path fill="none" stroke-width="4" d="M106 70q12 34 1 70"/><path fill="#28b8c9" stroke-width="5" d="M60 142Q104 168 150 142L151 160Q104 186 58 160ZM64 158L40 190 56 189 62 203 84 164Z"/></g>
-   <g class="dKol"><circle cx="190" cy="110" r="54" fill="url(#isSari)" stroke="none"/><path d="M146 176L190 82" stroke-width="9"/><circle cx="152" cy="163" r="10" fill="#fffef8" stroke-width="5"/><g transform="translate(190 82)"><g class="dFnr"><use href="#fnr" fill="#ffd166"/></g></g></g></g></g>
+  <g class="dn"><use href="#cvG" transform="translate(-68 126) scale(.76 .19)"/><g transform="translate(118 19) scale(.66)"><g class="dSal" stroke="#0a1c20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+   <g class="dEl"><path fill="#fffef8" d="M78 136L36 104 24 124 66 172Z"/><path fill="none" stroke="#a5d5d0" d="M36 122l24 24"/></g>
+   <g class="dKol"><circle cx="190" cy="40" r="54" fill="url(#isSari)" stroke="none"/><path d="M176 128L190 12" stroke-width="9"/><g transform="translate(190 12)"><g class="dFnr"><use href="#fnr" fill="#ffd166"/></g></g><path fill="#fffef8" d="M130 138L166 88 190 104 146 172Z"/></g>
+   <g class="dPel"><path fill="#fffef8" d="M104 66C136 64 150 92 148 134C150 168 156 186 164 206L144 198 130 214 112 200 96 215 80 200 64 212 48 204C56 180 57 160 59 134C57 92 74 67 104 66Z"/><path fill="#a5d5d0" stroke="none" d="M64 130q-4-43 32-59-21 21-18 54l6 54-18 27-12-4q11-27 10-72zm35 51 30-3 4 28-7 3-14-15-12 14z"/></g>
+   <g stroke="none"><use href="#cvB1"/><use href="#cvMe"/><path id="dGoz" fill="none" stroke="#9ff3ff" stroke-width="6" d="M90 118q7-11 14 0M118 118q7-11 14 0"/></g>
+   <g class="dAtk"><path fill="#28b8c9" stroke-width="5" d="M68 154Q44 146 18 160L26 168 14 180Q42 172 68 178Z"/></g><path fill="#28b8c9" stroke-width="5" d="M60 150Q104 176 150 150L151 168Q104 196 58 168Z"/></g></g></g>
   <g class="rk"><use href="#cvG" transform="translate(-134 -10) scale(.76)"/><use href="#cvP" transform="translate(150 80) rotate(84) scale(.5)"/><g transform="translate(142 168) scale(0.62)"><circle cx="24" cy="-8" r="46" fill="url(#isSari)" opacity=".7"/><use href="#fnr" fill="#ffd166" transform="translate(0 -14) rotate(-82)"/></g></g>
   <g class="sr"><use href="#cvP" transform="translate(290 50) rotate(84) scale(.64)"/><g transform="translate(276 166) scale(0.72)"><circle cx="24" cy="-8" r="46" fill="url(#isSari)" opacity=".7"/><use href="#fnr" fill="#ffd166" transform="translate(0 -14) rotate(-82)"/></g>
    <g filter="url(#ink)" fill="#0a1c20"><circle cx="78" cy="136" r="20"/><circle cx="122" cy="108" r="15"/><circle cx="322" cy="132" r="21"/><circle cx="286" cy="98" r="14"/><circle cx="204" cy="66" r="16"/></g>
@@ -695,6 +699,8 @@ const EN={
  'Hayatta kal':'Survive','Dünkü sen':'Yesterday you','Yabancı':'Stranger',
  'Yaraladın! Finale eksik canla gelecek':'You wounded it! It will start the final hurt',
  '{0} geldi':'{0} has arrived','İmza hamlesi: {0}':'Signature move: {0}','Yıldırım yolu':'Lightning road','Bomba yağmuru':'Bomb rain','Zehir gölü':'Poison pool','Kara delik':'Black hole','Ateş yolu':'Fire road','Seken çember':'Ricochet ring','Diken fırtınası':'Thorn storm','İki gölge':'Two shadows','Kalkan darbesi':'Shield slam','Çift halka':'Double ring','Sürü geliyor':'Swarm incoming','{0} seni yokluyor · {1}':'{0} is testing you · {1}','{0} seni yokluyor':'{0} is testing you','Finalde görüşürüz':'See you in the final',
+ 'Altın koşucu! Kaçmadan vur':'Golden runner! Shoot it before it gets away','Altın koşucuyu yakaladın!':'You caught the golden runner!','Altın koşucu kaçtı':'The golden runner got away','Koşucu akını! Hepsini bitir':'Runner rush! Finish them all','Akını durdurdun!':'You stopped the rush!','Hazine çemberi açıldı! İçinde dur':'Treasure circle opened! Stand inside','Hazine senin!':'The treasure is yours!','Hazine çemberi kapandı':'Treasure circle closed',
+ 'Sürpriz olaylar':'Surprise events','Altın koşucu':'Golden runner','Sana vurmaz, senden kaçar. Arada soluklanır: kaçıp gitmeden vurursan XP ve can bırakır.':'It does not hurt you, it runs from you. It stops to catch its breath: shoot it before it leaves and it drops XP and health.','Koşucu akını':'Runner rush','Koşucular üç dalga hâlinde gelir. Kırmızı oklar sıradaki dalganın yönünü gösterir. Hepsini zamanında bitirirsen ödül düşer.':'Runners come in three waves. Red arrows show where the next wave comes from. Finish them all in time and a reward drops.','Hazine çemberi':'Treasure circle','Altın çemberin içinde durdukça XP yağar. Kısa süre açık kalır.':'XP rains while you stand inside the golden circle. It stays open for a short time.',
  'Çekim noktası açıldı':'Magnet zone opened','Hepsi senin!':'All yours!','Çekim noktası kapandı':'Magnet zone closed',
  'Rakibin zehri':"Rival's poison",'Rakibin bıçağı':"Rival's blade",'Rakibin gövdesi':"Rival's body",'Rakibin mermisi':"Rival's bullet",'Rakibin dalgası':"Rival's wave",
  'Rakibin bombası':"Rival's bomb",'Rakibin yıldırımı':"Rival's lightning",'Rakibin ateş izi':"Rival's fire trail",'Rakibin birikintisi':"Rival's pool",'bırakıldı':'abandoned',
@@ -1290,6 +1296,7 @@ function kill(e,src,n={}){
  if(e.visit){burst(e.x,e.y,'#ff6552',18);G.wound=true;endVisit();doldur('yara',30);G.gems.push({x:e.x,y:e.y,v:Math.ceil(G.need*.8)});soyle('yara',.6);banner(L('Yaraladın! Finale eksik canla gelecek'));snd(500,.4,'triangle',.08,1000);return}
  if(e.boss){burst(e.x,e.y,'#ff6552',24);return finish(true)}
  G.gems.push({x:clamp(e.x,0,W),y:clamp(e.y,0,W),v:e.xp,h:R()<.012*(1+KOL.damla*G.kol)});G.st=Math.min(30,G.st+1);
+ if(e.kacan){odul(e,OLAY.altin.pay,8);G.olay=null;banner(L('Altın koşucuyu yakaladın!'));kivilcim(e.x,e.y,16)}
  if(e.k==='bolu')for(let i=0;i<3;i++)spawn('yavru',false,{x:e.x+Math.cos(i*2.1)*14,y:e.y+Math.sin(i*2.1)*14});
  if(e.k==='fitil')G.boom.push({x:e.x,y:e.y,r:72,d:30/(1+.05*(G.L-1)),t:.07,src:'cevre',foe:e.fu>0?e.d:0});
  if(lv('girdap')&&++G.vk>=24-5*lv('girdap')){G.vk=0;G.vor.push({x:e.x,y:e.y,r:150,t:1.1,ates:bir('hortum')});sfx('girdap',.4)}
@@ -1499,7 +1506,7 @@ function step(dt){
  push(p);p.gT-=dt;if(gec(p)){p.gT=GEC.ara;p.inv=Math.max(p.inv,GEC.inv);snd(300,.22,'sine',.05,640)}
  if(p.po>0){p.po-=dt;p.hp-=ZEH*dt*(G.vis?VIS.dmg:1)*(G.yum||1);if(p.hp<=0){G.killer='Rakibin zehri';return finish(false)}}
  if(lv('iz')&&mv&&(G.trail-=dt)<=0){G.trail=.14;G.fire.push({x:p.x,y:p.y,r:17+3*lv('iz'),t:1.4+.5*lv('iz')})}
- goz(dt);visit(dt);magnet(dt);sky(dt);if(G.over)return;extras(dt);if(G.over)return;
+ goz(dt);visit(dt);magnet(dt);olay(dt);sky(dt);if(G.over)return;extras(dt);if(G.over)return;
  // sürü
  if(!G.boss&&G.t>=G.run){for(const e of G.E){e.dead=true;burst(e.x,e.y,INK,3)}G.F=[];
   const a=R()*TAU;G.boss={boss:1,k:'boss',x:clamp(p.x+Math.cos(a)*300,60,W-60),y:clamp(p.y+Math.sin(a)*300,60,W-60),r:22,hp:G.rv.hp*(G.wound?1-VIS.wound:1),max:G.rv.hp,cd:1.5,id:++G.id};
@@ -1515,9 +1522,10 @@ function step(dt){
   if(e.po>0){e.pt-=dt;hit(e,e.po*2.1*dt,'zehir',false);if(e.pt<=0)e.po=0;if(e.dead)continue}
   if(e.boss){bossAI(e,dt);if(G.over)return;continue}
   if(e.uy>0){e.uy-=dt;continue}
+  if(e.kacan){altinKac(e,dt);continue}
   const a=Math.atan2(p.y-e.y,p.x-e.x),d=dist(p,e);let s=e.fz>0?0:e.sp*(e.ch>0?.65:1)*mud(e);
   if(e.k==='tukur'){if(d<230)s*=d<170?-.6:0;e.cd-=dt;if(e.cd<=0&&d<420&&!(e.fz>0)){e.cd=2.6;foeShot(e.x,e.y,a,190,e.d,3,0)}}
-  if(e.k==='sifa'){if(d<250)s*=d<190?-.8:0;e.cd-=dt;if(e.cd<=0&&!(e.fz>0)){e.cd=2.4;e.heal=.35;for(const q of G.E)if(q!==e&&!q.dead&&!q.boss&&dist(q,e)<135)q.hp=Math.min(q.max,q.hp+q.max*.2)}e.heal-=dt}
+  if(e.k==='sifa'){if(d<250)s*=d<190?-.8:0;e.cd-=dt;if(e.cd<=0&&!(e.fz>0)){e.cd=2.4;e.heal=.35;for(const q of G.E)if(q!==e&&!q.dead&&!q.boss&&!q.kacan&&dist(q,e)<135)q.hp=Math.min(q.max,q.hp+q.max*.2)}e.heal-=dt}
   if(e.k==='fitil'){if(!(e.fu>0)&&d<62&&!(e.fz>0))e.fu=.75;if(e.fu>0){s=0;e.fu-=dt;if(e.fu<=0){e.fu=.001;kill(e);continue}}}
   const h=s>0?hedef(e,GEC.bos):p,y=h===p?a:Math.atan2(h.y-e.y,h.x-e.x);e.x+=Math.cos(y)*s*dt;e.y+=Math.sin(y)*s*dt;push(e);if(s>0)gec(e,GEC.bos);
   if(d<e.r+p.r-2&&!(e.fz>0)&&e.k!=='fitil')hurt(e.d,FOE[e.k].n);if(G.over)return}
@@ -1633,16 +1641,64 @@ function destek(dt){if(G.boss)return;G.yara*=Math.pow(.5,dt/KOL.omur);
 
 // ---------- Çekim noktası: içinde dayanırsan yerdeki bütün XP sana akar ----------
 const MAG={at:[55,120,195,255],duel:[35,80],life:16,hold:2.5,r:62,val:.6}; // çıkış saniyeleri, kalma süresi, içinde durma süresi, yarıçap, XP değeri
+// Oyuncunun 250-340 px uzağında, sütunun ve kuyunun üstüne gelmeyen bir yer
+function yer(r){const p=G.p;let a,x,y,i=0;do{a=R()*TAU;const s=250+R()*90;x=p.x+Math.cos(a)*s;y=p.y+Math.sin(a)*s}while((x<90||x>W-90||y<90||y>W-90||pil().some(q=>Math.hypot(q.x-x,q.y-y)<q.r+50)||kuyu().some(q=>Math.hypot(q.x-x,q.y-y)<q.r+r+8))&&++i<40);
+ return{x:clamp(x,90,W-90),y:clamp(y,90,W-90)}}
 function magnet(dt){
  const p=G.p,m=G.mag,LS=G.duel?MAG.duel:MAG.at;
  if(!m){G.magN=G.magN||0;if(G.boss||G.magN>=LS.length||G.t<LS[G.magN])return;G.magN++;
-  let a,x,y,i=0;do{a=R()*TAU;const s=250+R()*90;x=p.x+Math.cos(a)*s;y=p.y+Math.sin(a)*s}while((x<90||x>W-90||y<90||y>W-90||pil().some(q=>Math.hypot(q.x-x,q.y-y)<q.r+50)||kuyu().some(q=>Math.hypot(q.x-x,q.y-y)<q.r+MAG.r+8))&&++i<40);
-  G.mag={x:clamp(x,90,W-90),y:clamp(y,90,W-90),r:MAG.r,left:MAG.life,c:0};banner(L('Çekim noktası açıldı'));snd(600,.3,'sine',.06,900);return}
+  G.mag={...yer(MAG.r),r:MAG.r,left:MAG.life,c:0};banner(L('Çekim noktası açıldı'));snd(600,.3,'sine',.06,900);return}
  if(G.boss){G.mag=null;return}
  m.left-=dt;const inn=dist(m,p)<m.r;m.c=clamp(m.c+(inn?dt:-dt*.7),0,MAG.hold);
  if(m.c>=MAG.hold){G.mag=null;for(const g of G.gems)if(!g.m){g.m=1;g.far=1}banner(L('Hepsi senin!'));sfx('cek',0);G.parts.push({x:m.x,y:m.y,ring:m.r*1.6,t:.4,vx:0,vy:0,c:'#d5f26b'})}
  else if(m.left<=0&&!inn){G.mag=null;banner(L('Çekim noktası kapandı'))}
 }
+
+// ---------- Sürpriz olaylar: her run'da bir ya da iki tane, hangisi ve ne zaman olduğu run'dan run'a değişir ----------
+// Yalnızca ekler: ödülleri seviyeyi hızlandırır, hiçbir şeyi kısmaz. Yerleri çekim noktasına, dakika başı sürüsüne, yoklamaya, göz ucuna ve finale değmeyecek aralıklardır (npm test denetler).
+// Yeni yaratık türü yoktur: altın koşucu, işaretli (kacan) bir Koşucu'dur; vurmaz. En erken aralıkta akın çıkmaz, oyuncu daha ısınıyor. Düelloda herkese aynı saniyede aynı olay çıkar: iki taraf eşit.
+const OLAY={yer:[[20,23],[78,98],[212,218],[274,278]],iki:.6,bekle:4,duel:[{k:'altin',at:20}], // başlangıç aralıkları (sn): ilk olay ilk ikisinden, ikincisi son ikisinden birinde; ikinci olayın olasılığı; ekrandaki ipucu ya da açık çekim noktası için en çok beklediği (sn)
+ altin:{sure:14,can:8,pay:.9,r:14,hiz:190,yavas:30,gez:70,kos:1.4,dur:.8,gor:260}, // kaldığı sn, Koşucu'nun kaç katı can, ödülü (o anki seviyenin payı), yarıçap; kaçarken, soluklanırken ve sen uzaktayken hızı; koşma ve soluklanma süresi (sn); seni gördüğü uzaklık
+ akin:{sure:17,dalga:3,ilk:1.6,ara:2.8,n:5,art:1.5,uz:440,en:360,pay:.5}, // toplam sn, dalga sayısı, ilk dalgaya ve iki dalga arasına giren sn, dalgadaki koşucu ve dakika başına artışı, geldikleri uzaklık ve kenarda en az ne kadarı, hepsini bitirme ödülü
+ hazine:{sure:13,r:72,n:10,ara:.5,pay:1}}; // açık kaldığı sn (içindeysen dolana kadar bekler), yarıçap, içine yağan damla sayısı, iki damla arası (içindeyken, sn), hepsinin toplamı (seviye payı)
+function olayPlan(){if(D)return OLAY.duel.map(o=>({...o}));
+ const sec=a=>a[R()*a.length|0],an=i=>{const [a,b]=OLAY.yer[i];return a+R()*(b-a)},K=['altin','akin','hazine'],i=R()<.5?0:1,k=sec(i?K:K.filter(q=>q!=='akin')),o=[{k,at:an(i)}];
+ if(R()<OLAY.iki)o.push({k:sec(K.filter(q=>q!==k)),at:an(R()<.5?2:3)});return o}
+// Ödül: seviye atlamak için gereken XP'nin payı, n damlaya bölünür ve çevreye dizilir; bir de can damlası
+const payi=(pay,n)=>G.need*pay/G.xm/n;
+function odul(o,pay,n){for(let i=0;i<=n;i++){const a=i*2.4,q=i?16+i*4:0;G.gems.push({x:clamp(o.x+Math.cos(a)*q,8,W-8),y:clamp(o.y+Math.sin(a)*q,8,W-8),v:i?payi(pay,n):0,h:!i,al:1})}
+ sfx('cek',0);G.parts.push({x:o.x,y:o.y,ring:90,t:.4,vx:0,vy:0,c:ALT})}
+// Dalga ancak haritanın o yanında yer varsa oradan gelir; oyuncu bu arada kenara yürüdüyse yön (ve ok) haritanın ortasına döner: dibinde belirmez
+const akinDon=o=>{const p=G.p,A=OLAY.akin;if(dist(p,{x:clamp(p.x+Math.cos(o.a)*A.uz,20,W-20),y:clamp(p.y+Math.sin(o.a)*A.uz,20,W-20)})<A.en)o.a=Math.atan2(W/2-p.y,W/2-p.x)};
+const akinYon=()=>{const p=G.p,a=Math.atan2(W/2-p.y,W/2-p.x);return dist(p,{x:W/2,y:W/2})<180?R()*TAU:a+R()*1.8-.9}; // hep haritanın içinden gelir
+function olay(dt){const p=G.p,o=G.olay;
+ if(G.boss||G.t>=G.run){G.olay=null;return}
+ if(!G.olP)G.olP=olayPlan(); // run gerçekten başlayınca seçilir; doğrudan finalde açılan sahnede zar atılmaz
+ if(!o){const q=G.olP[0];if(!q||G.t<q.at)return;const gec=G.t>q.at+OLAY.bekle;if(!gec&&!G.duel&&(G.tip||G.mag))return;G.olP.shift();if(G.t>q.at+OLAY.bekle+1||G.vis||G.mag)return;
+  const n={k:q.k,left:OLAY[q.k].sure};G.olay=n;
+  if(q.k==='altin'){spawn('kos',false,yer(20));const e=n.e=G.E[G.E.length-1],A=OLAY.altin;Object.assign(e,{kacan:1,d:0,r:A.r,hp:e.hp*A.can,max:e.max*A.can,a:Math.atan2(e.y-p.y,e.x-p.x),kt:0,sap:0});kivilcim(e.x,e.y,12);banner(L('Altın koşucu! Kaçmadan vur'));snd(780,.35,'triangle',.05,1560)}
+  else if(q.k==='akin'){n.s=OLAY.akin.ilk;n.no=0;n.a=akinYon();banner(L('Koşucu akını! Hepsini bitir'));snd(120,.6,'sawtooth',.06,240)}
+  else{Object.assign(n,yer(OLAY.hazine.r),{r:OLAY.hazine.r,c:0,s:0});banner(L('Hazine çemberi açıldı! İçinde dur'));snd(520,.35,'sine',.06,1040)}
+  return}
+ o.left-=dt;
+ if(o.k==='altin'){const e=o.e;if(o.left<=0&&!e.dead){e.dead=true;kivilcim(e.x,e.y,14);G.olay=null;banner(L('Altın koşucu kaçtı'));snd(900,.25,'sine',.04,450)}}
+ else if(o.k==='akin'){const A=OLAY.akin;
+  if(o.no<A.dalga){akinDon(o);o.s-=dt;if(o.s<=0){const n=Math.round(A.n+A.art*G.t/60);for(let i=0;i<n;i++){const u=(i-(n-1)/2)*44,b=A.uz+(i%2)*34;spawn('kos',false,{x:clamp(p.x+Math.cos(o.a)*b-Math.sin(o.a)*u,20,W-20),y:clamp(p.y+Math.sin(o.a)*b+Math.cos(o.a)*u,20,W-20)});G.E[G.E.length-1].ak=1}
+   o.no++;o.s=A.ara;o.a=akinYon()}}
+  else{const k=G.E.find(e=>e.ak&&!e.dead);if(k)o.son={x:k.x,y:k.y};else{G.olay=null;odul(o.son||p,A.pay,6);banner(L('Akını durdurdun!'))}}
+  if(o.left<=0)G.olay=null}
+ else{const A=OLAY.hazine;
+  if(dist(o,p)<o.r&&(o.s-=dt)<=0){o.s=A.ara;const a=o.c*2.4,q=o.r*(.35+.4*(o.c%3)/2);G.gems.push({x:o.x+Math.cos(a)*q,y:o.y+Math.sin(a)*q,v:payi(A.pay,A.n),h:o.c===A.n-1,al:1});kivilcim(o.x+Math.cos(a)*q,o.y+Math.sin(a)*q,3);o.c++}
+  if(o.c>=A.n){G.olay=null;banner(L('Hazine senin!'));sfx('cek',0);G.parts.push({x:o.x,y:o.y,ring:o.r*1.6,t:.4,vx:0,vy:0,c:ALT})}
+  else if(o.left<=0&&dist(o,p)>=o.r){G.olay=null;banner(L('Hazine çemberi kapandı'))}}
+}
+// Altın koşucu: seni görünce ters yöne koşar, arada soluklanır; duvara yaklaşınca ortaya kıvrılır. Donar, yavaşlar, itilir; kimseye değmez.
+function altinKac(e,dt){const A=OLAY.altin,p=G.p,d=dist(p,e);if(e.fz>0)return;e.kt-=dt;
+ if(e.kt<=-A.dur){e.kt=A.kos;e.sap=(R()-.5)*1.6}
+ const u=d<A.gor?Math.atan2(e.y-p.y,e.x-p.x)+e.sap:e.a+e.sap*dt;let x=Math.cos(u),y=Math.sin(u);const m=130;
+ x+=Math.max(0,1-e.x/m)*2.2-Math.max(0,1-(W-e.x)/m)*2.2;y+=Math.max(0,1-e.y/m)*2.2-Math.max(0,1-(W-e.y)/m)*2.2;
+ const h=Math.atan2(y,x);e.a+=Math.atan2(Math.sin(h-e.a),Math.cos(h-e.a))*Math.min(1,dt*9);
+ const s=(e.kt<=0?A.yavas:d<A.gor?A.hiz:A.gez)*(e.ch>0?.65:1)*mud(e);e.x+=Math.cos(e.a)*s*dt;e.y+=Math.sin(e.a)*s*dt;push(e)}
 
 // ---------- Seviye ----------
 // Kırmızı uyarı: rakibinde olan bir gücü ilk kez almak ona vurduğun hasarı düşürür (resist). Güç sende zaten varsa ceza da işlemiştir, büyütmek artırmaz.
@@ -2184,7 +2240,7 @@ function fuse(img,drip){if(FUSE.has(img))return FUSE.get(img);
 function tile(c,im,a,b,rad,line){c.save();c.beginPath();c.roundRect(a-rad,b-rad,rad*2,rad*2,rad*.5);c.clip();c.drawImage(im,a-rad,b-rad,rad*2,rad*2);c.restore();c.beginPath();c.roundRect(a-rad,b-rad,rad*2,rad*2,rad*.5);c.strokeStyle=line;c.lineWidth=rad*.14;c.stroke()}
 const rivalPic=(d,own)=>own?face&&face.rv:d&&d.img; // rakibin yüzü: kendi build'inse senin mürekkebin, arkadaşınsa bağlantıyla gelen 8-bit yüz
 function faceUI(){const rp=D?rivalPic(D,D.own):face&&face.rv,set=(k,im,drip,...ey)=>{const e=$(k);im?e.removeAttribute('hidden'):e.setAttribute('hidden','');e.style.display=im?'':'none';for(const q of ey)$(q).style.display=im?'none':'';if(im)try{e.setAttribute('href',kafa(null,320,.36,im,drip?'rakip':'sen').toDataURL())}catch{}};
- set('cvMe',face&&face.me,false,'cvE1','cvB1');set('cvRv',rp,true,'cvE2');$('meC').hidden=$('dropB').hidden=$('pxRow').hidden=!face;$('faceMsg').textContent=L(faceMsg||'Karakterin sen ol. Fotoğrafın aslı hep bu cihazda kalır.');
+ set('cvMe',face&&face.me,false,'cvE1','cvB1','dGoz');set('cvRv',rp,true,'cvE2');$('meC').hidden=$('dropB').hidden=$('pxRow').hidden=!face;$('faceMsg').textContent=L(faceMsg||'Karakterin sen ol. Fotoğrafın aslı hep bu cihazda kalır.');
  $('eFace').hidden=!face||$('eSend').hidden;for(const k of ['pxB','eFace'])$(k).textContent=L(S.sendFace?'8-bit yüzün bağlantıyla gidiyor':'8-bit yüzün gitmiyor, eklemek için dokun');for(const k of ['pxB','eFace'])$(k).setAttribute('aria-pressed',!!S.sendFace);
  if(face){const c=$('meC').getContext('2d');kafa(c,128,.375,face.me,'sen',true);const p=$('pxC').getContext('2d');p.clearRect(0,0,144,144);tile(p,pixels(face.px),72,72,66,'#ff6552')}}
 function loadFace(){let u=null;try{u=localStorage.getItem(FKEY)}catch{}if(!u||!u.startsWith('data:image/'))return;const im=new Image();im.onload=()=>{try{face=tones(im);faceUI()}catch{}};im.src=u}
@@ -2246,7 +2302,17 @@ const patlak=al=>hazir(al?'patlakA':'patlak',120,120,c=>{const R4=al?['#8f5209',
  c.strokeStyle='#ffe9a0';c.lineWidth=2.4;c.lineCap='round';c.beginPath();for(let i=0;i<9;i++){const a=(i+hs(i,5)*.7)/9*TAU,q=44+hs(i,6)*5;c.moveTo(Math.cos(a)*q,Math.sin(a)*q);c.lineTo(Math.cos(a)*(q+8),Math.sin(a)*(q+8))}c.stroke()});
 
 // Tehlike işaretleri renk olmadan da ayırt edilir: mayın çentikli çember, yıldırım zikzak, patlama daralan halka, zehir kabarcık, ateş mürekkep çerçeveli alev (seninkinin çizgisi yok)
-function warn(){const two=(c,w,fn)=>{x.lineJoin=x.lineCap='round';x.beginPath();fn();x.strokeStyle=INK;x.lineWidth=w+3.5;x.stroke();x.strokeStyle=c;x.lineWidth=w;x.stroke()};
+function ok(p,a,u,c){x.save();x.translate(p.x+Math.cos(a)*u,p.y+Math.sin(a)*u);x.rotate(a);x.fillStyle=c;x.strokeStyle=INK;x.lineWidth=2.5;x.lineJoin='round';x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.closePath();x.stroke();x.fill();x.restore()}
+// Sürpriz olayların çizimi. Altın renk ödüldür; akının yön okları tehlike olduğu için kırmızıdır (bkz. warn)
+function olayCiz(vis){const o=G.olay,p=G.p;if(!o)return;const q=o.k==='altin'?o.e:o.k==='hazine'?o:null;if(!q)return;
+ if(q===o){const bit=o.left<4&&!calm&&(o.left*4|0)%2;parla(ALT,o.x,o.y,o.r*1.7,.5);x.fillStyle=ALT;x.globalAlpha=.16;circ(o.x,o.y,o.r);x.fill();x.globalAlpha=bit?.45:1;
+  x.strokeStyle=INK;x.lineWidth=8;circ(o.x,o.y,o.r);x.stroke();x.strokeStyle=altinB(x,o.y,o.r);x.lineWidth=4.5;x.stroke();
+  x.strokeStyle='#fff3c4';x.lineWidth=6;x.beginPath();x.arc(o.x,o.y,o.r-11,-1.57,-1.57+TAU*(1-o.c/OLAY.hazine.n));x.stroke();x.globalAlpha=1;parilda(o,o.r*.9,7,3,13)}
+ if(!vis(q)||dist(q,p)>210)ok(p,Math.atan2(q.y-p.y,q.x-p.x),52,ALT)}
+function altinCiz(e){const q=e.r/20*88,son=(G.olay?.left??9)<3&&!calm&&(G.t*8|0)%2;parla(ALT,e.x,e.y,e.r*2.9,.75);x.globalAlpha=son?.5:1;x.save();x.translate(e.x,e.y);x.rotate(e.a);x.drawImage(sprite('kos',e.fl>0?'fl':e.fz>0?'fz':'dostA',frame(e)),-q/2,-q/2,q,q);x.restore();x.globalAlpha=1;parilda(e,e.r*1.7,3,e.id%97,11);
+ if(e.hp<e.max){const u=clamp(e.hp/e.max,0,1);x.lineCap='round';for(const [c,w,k] of [[INK,6,1],[ALT,3.5,u]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(e.x-14,e.y+e.r+9);x.lineTo(e.x-14+28*k,e.y+e.r+9);x.stroke()}x.lineCap='butt'}}
+function warn(){const O=G.olay;if(O&&O.k==='akin'&&O.no<OLAY.akin.dalga&&O.s<1.6)for(let i=0;i<3;i++){x.globalAlpha=calm?.9:.35+.65*Math.max(0,Math.sin(G.t*9-i*1.1));ok(G.p,O.a,58+i*17,'#ff6552');x.globalAlpha=1}
+ const two=(c,w,fn)=>{x.lineJoin=x.lineCap='round';x.beginPath();fn();x.strokeStyle=INK;x.lineWidth=w+3.5;x.stroke();x.strokeStyle=c;x.lineWidth=w;x.stroke()};
  const shrink=(o,rad,u,c)=>{const q=rad*(1+Math.max(0,u)*1.1);two(c,3,()=>x.arc(o.x,o.y,q,0,TAU))};
  const zig=(o,c)=>two(c,3.5,()=>{x.moveTo(o.x+6,o.y-19);x.lineTo(o.x-7,o.y+1);x.lineTo(o.x+6,o.y-1);x.lineTo(o.x-5,o.y+19)});
  for(const q of G.sky)if(q.t>0)zig(q,'#ffe066');
@@ -2269,7 +2335,7 @@ function gece(kam,z,sx,sy,vis){const p=G.p,o=GECE.kucuk,w=Math.max(1,Math.ceil(v
  if(gck.width!==w||gck.height!==h){gck.width=w;gck.height=h}const c=gcx;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,w,h);c.fillStyle=`rgba(5,12,24,${GECE.koyu})`;c.fillRect(0,0,w,h);
  c.globalCompositeOperation='destination-out';c.setTransform(z/o,0,0,z/o,(vw/2+sx-kam.x*z)/o,(vh/2+sy-kam.y*z)/o);
  const yak=(q,r,a=1)=>{if(vis(q)){c.globalAlpha=a;c.drawImage(isik,q.x-r,q.y-r,r*2,r*2)}},hepsi=(d,r,a,en=60)=>{for(let i=0,n=Math.min(d.length,en);i<n;i++)yak(d[i],typeof r==='function'?r(d[i]):r,a)};
- yak(p,L0*(1+(calm?0:.015*Math.sin(G.t*9))));const b=G.boss||G.vis;if(b)yak(b,130);if(G.goz)yak(G.goz,90,.7);if(G.mag)yak(G.mag,G.mag.r*1.5,.9);
+ yak(p,L0*(1+(calm?0:.015*Math.sin(G.t*9))));const b=G.boss||G.vis;if(b)yak(b,130);if(G.goz)yak(G.goz,90,.7);if(G.mag)yak(G.mag,G.mag.r*1.5,.9);if(G.olay)yak(G.olay.e||G.olay,G.olay.e?95:(G.olay.r||0)*1.6,.9);
  hepsi(G.B,58,.8);hepsi(G.F,58,.8,80);hepsi(G.fire,62,.8);hepsi(G.mines,44,.7);hepsi(G.vor,q=>q.r,.8);hepsi(G.zone,q=>q.r+34,.8);hepsi(G.dost,60,.8);hepsi(G.saws||[],60,.8);hepsi(G.gems,15,.6,120);
  for(const q of G.bolts){yak(q.a,130);yak(q.b,170)}for(const q of G.parts)if(q.ring)yak(q,q.ring*1.7,Math.min(1,q.t*4));for(const q of G.rings)if(q.r>0)yak(q.o||p,q.r+70,.8);for(const q of [G.twin,G.twin2])if(q&&lv('ikiz'))yak(q,80,.8);
  c.globalCompositeOperation='source-over';c.globalAlpha=1;x.save();x.setTransform(dpr,0,0,dpr,0,0);x.drawImage(gck,0,0,vw,vh);x.restore();
@@ -2305,14 +2371,15 @@ function sahne(){
  x.globalAlpha=1;
  if(G.mag){const m=G.mag;x.fillStyle=x.strokeStyle='#d5f26b';x.globalAlpha=.16;circ(m.x,m.y,m.r);x.fill();x.globalAlpha=m.left<4&&(m.left*4|0)%2?.35:1;x.lineWidth=3;x.stroke();x.lineWidth=9;x.beginPath();x.arc(m.x,m.y,m.r-9,-1.57,-1.57+TAU*m.c/MAG.hold);x.stroke();x.globalAlpha=1;
   if(!vis(m)||dist(m,p)>210){const a=Math.atan2(m.y-p.y,m.x-p.x);x.save();x.translate(p.x+Math.cos(a)*52,p.y+Math.sin(a)*52);x.rotate(a);x.beginPath();x.moveTo(12,0);x.lineTo(-8,-9);x.lineTo(-8,9);x.fill();x.restore()}}
- for(const g of G.gems)if(vis(g)){const s=g.h?6:g.v>8?6:g.v>1?4.5:3;x.drawImage(damla(g.h?'#ffd0c9':'#d5f26b',s),g.x-s*4,g.y-s*4,s*8,s*8)}
+ olayCiz(vis);
+ for(const g of G.gems)if(vis(g)){const s=g.h?6:g.v>8?6:g.v>1?4.5:3;x.drawImage(damla(g.h?'#ffd0c9':g.al?ALT:'#d5f26b',s),g.x-s*4,g.y-s*4,s*8,s*8)}
  gibDraw();gozCiz();
  x.fillStyle='rgba(10,28,32,.3)';x.beginPath();for(const e of G.E)if(!e.boss&&!(e.uy>0)&&vis(e)){x.moveTo(e.x+e.r*1.05,e.y+e.r*1.05);x.ellipse(e.x,e.y+e.r*1.05,e.r*1.05,e.r*.36,0,0,TAU)}x.fill(); // yaratıkların gölgesi, tek seferde
  for(const e of G.E)if(!e.boss&&vis(e)){const sk=skin(e);
   if(e.k==='fitil'&&e.fu>0){x.globalAlpha=.28;x.fillStyle='#ff6552';circ(e.x,e.y,72);x.fill();x.globalAlpha=1}
   if(e.k==='sifa'&&e.heal>0){x.strokeStyle='#8df0a0';x.lineWidth=4;x.globalAlpha=e.heal*2.5;circ(e.x,e.y,135*(1-e.heal));x.stroke();x.globalAlpha=1}
   if(e.uy>0)x.globalAlpha=.25+.55*(1-e.uy/SURU.r.uy);
-  if(e.k==='kos'){const a=Math.atan2(p.y-e.y,p.x-e.x),q=e.r/20*88;x.save();x.translate(e.x,e.y);x.rotate(a);x.drawImage(sprite('kos',sk,frame(e)),-q/2,-q/2,q,q);x.restore()}else stamp(e.k,sk,e,e.r*1.08);x.globalAlpha=1;
+  if(e.kacan)altinCiz(e);else if(e.k==='kos'){const a=Math.atan2(p.y-e.y,p.x-e.x),q=e.r/20*88;x.save();x.translate(e.x,e.y);x.rotate(a);x.drawImage(sprite('kos',sk,frame(e)),-q/2,-q/2,q,q);x.restore()}else stamp(e.k,sk,e,e.r*1.08);x.globalAlpha=1;
   if(e.k==='fitil'){const on=e.fu>0;x.strokeStyle='#ffa53d';x.lineWidth=3;x.beginPath();x.moveTo(e.x,e.y-e.r);x.quadraticCurveTo(e.x-3,e.y-e.r-6,e.x+5,e.y-e.r-8);x.stroke();x.fillStyle=on&&(G.t*16|0)%2?'#fff':'#ffa53d';circ(e.x+5,e.y-e.r-9,on?6:3.5);x.fill()}
   fxDraw(e)}
  for(const e of G.dost)if(vis(e)){const al=altin('suru'),sk=al?'dostA':'dost';if(al)parla(ALT,e.x,e.y,e.r*2.1,.45);x.globalAlpha=e.t<1.2&&!calm&&(e.t*9|0)%2?.45:.9;const q=e.r/20*88;if(e.k==='kos'){x.save();x.translate(e.x,e.y);x.rotate(e.a);x.drawImage(sprite('kos',sk,frame(e)),-q/2,-q/2,q,q);x.restore()}else stamp(e.k,sk,e,e.r*1.08);x.globalAlpha=1;if(al)parilda(e,e.r,1,e.id||0,9,.3)}
@@ -2377,6 +2444,7 @@ const ANS={yuru:'Sürünün çoğu bunlardan oluşur. Dosdoğru üstüne gelir, 
  fitil:'Dibine gelince durur, fitili yanar ve patlar. Kırmızı halkadan çık: patlaması sürüyü de vurur.',sifa:'Uzakta durur ve yakınındaki yaratıkları iyileştirir. Önce onu öldürmek iyi olur.',
  rakip:'Sonda dövüştüğün asıl rakip. İlki bir Yabancı. Onu yendikten sonra karşına kendi son kazanan hâlin gelir: aynı silah, aynı güçler. Yarı yolda da bir kez seni yoklar. Finalde canı yarıya inince en iyi gücünden bir imza hamlesi çıkarır.'};
 const YERDE={damla:['XP damlası','Ölen yaratıklardan düşer. Topladıkça seviye atlar, yeni bir güç seçersin.'],can:['Can damlası','Pembe damla canını biraz doldurur. Ara sıra düşer.'],halka:['Yeşil halka','Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.'],kirmizi:['Kırmızı işaret','Kırmızı olan her şey sana zarar verir.']};
+const OLAYLAR={altin:['Altın koşucu','Sana vurmaz, senden kaçar. Arada soluklanır: kaçıp gitmeden vurursan XP ve can bırakır.'],akin:['Koşucu akını','Koşucular üç dalga hâlinde gelir. Kırmızı oklar sıradaki dalganın yönünü gösterir. Hepsini zamanında bitirirsen ödül düşer.'],hazine:['Hazine çemberi','Altın çemberin içinde durdukça XP yağar. Kısa süre açık kalır.']};
 const BOLUM=[['Yaratıklar','Öldürdüğün her yaratık yere XP damlası bırakır.'],['Silahlar','Bir silahla başlarsın, ateş otomatiktir. Rakiple dövüşürken her silah iki silaha karşı güçlü, ikisine karşı zayıftır.'],['Güçler','Seviye atladıkça birini seçersin. Aynı gücü üç kez alıp büyütebilirsin.'],['Arena','Arena her oyundan sonra değişir. Düello hep boş Meydan\'da oynanır.']];
 // Resimler: s(cx,cy) sahnenin ortası. y: yaratık, o: oyuncu, m: mermi, q: kopan parça. Alan adları G'deki gibidir.
 const SAHNE=(()=>{const C=W/2,at=(a,b,e)=>({x:C+a,y:C+b,...e}),y=(k,a,b,e)=>at(a,b,{k,r:FOE[k].r,id:a*3+b|0,...e}),o=(a,b,e)=>at(a,b,{r:13,hp:100,max:100,inv:0,still:1,fx:1,fy:0,...e}),
@@ -2432,6 +2500,9 @@ const SAHNE=(()=>{const C=W/2,at=(a,b,e)=>({x:C+a,y:C+b,...e}),y=(k,a,b,e)=>at(a
  damla:()=>({z:1.7,gems:[at(-14,-12,{v:1}),at(14,-16,{v:2}),at(18,14,{v:9}),at(-12,14,{v:1}),at(0,0,{v:2})]}),
  can:()=>({z:2.6,gems:[at(0,0,{v:1,h:1})]}),
  halka:()=>({z:.7,mag:at(0,0,{r:62,left:9,c:1.6}),p:o(4,4),gems:[at(-34,-20,{v:1}),at(32,-26,{v:2}),at(-22,36,{v:1})]}),
+ altin:()=>{const e=y('kos',6,-4,{kacan:1,a:-.5,r:14,hp:1,max:1});return{z:1.5,E:[e],p:o(-70,40,{hp:0})}},
+ akin:()=>({z:.85,p:o(-34,10),olay:{k:'akin',no:0,s:1,a:-.25},E:[y('kos',62,-44),y('kos',66,-8),y('kos',60,28)]}),
+ hazine:()=>({z:.66,olay:at(0,0,{k:'hazine',r:72,left:9,c:3,s:0}),p:o(4,6),gems:[at(-34,-22,{v:9,al:1}),at(32,-28,{v:9,al:1}),at(-20,38,{v:9,al:1})]}),
  kirmizi:()=>({z:.72,zone:[at(-26,-16,{k:'bomba',r:34,t:.5}),at(38,28,{k:'yildirim',r:30,t:.4})],F:[at(44,-34,{r:6}),at(-42,48,{r:6})]})}})();
 // Tek resim çizer. Oyunun çizim durumu ödünç alınır, sonunda aynen geri konur; R kullanmaz.
 function resim(c,k,zemin={}){const es=[x,vw,vh,dpr,G,gr,gc,spl];
@@ -2448,7 +2519,7 @@ function ansYaz(n){ansS=n;$('ansT').innerHTML=BOLUM.map((b,i)=>`<button data-i="
   ()=>Object.keys(FOE).map(k=>kart(k,FOE[k].n,sp(L(ANS[k]))+`<div class="akg">${cub('Can','hp',FOE[k])}${cub('Hız','sp',FOE[k])}${cub('Vuruş','d',FOE[k])}</div>`)).join('')+kart('rakip',L('Dünkü sen'),sp(L(ANS.rakip))),
   ()=>Object.keys(WEP).map(k=>kart(k,WEP[k].n,sp(WEP[k].d)+`<div><span class="tag up">${L('Güçlü: {0}',wn(BEATS[k]))}</span><span class="tag">${L('Zayıf: {0}',wn(beatenBy(k)))}</span></div>`+rk(WEP[k].r))).join(''),
   ()=>Object.keys(UP).map(k=>kart(k,UP[k].n,sp(UP[k].d)+(UP[k].need?`<small>${L('Çıkması için önce {0} gerekir.',UP[UP[k].need].n)}</small>`:'')+rk(UP[k].r)+Object.keys(BIR).filter(q=>!gizli(q)&&BIR[q].es.includes(k)).map(q=>`<small class="bir">${esli(q)}: ${L(BIR[q].n)}</small>`).join(''))).join('')+`<h3>${L('Birleşimler')}</h3><p>${L('İki eş güç de 3. düzeye gelince yeni bir davranış açılır.')}</p>`+Object.keys(BIR).filter(k=>!gizli(k)).map(k=>kart(k,L(BIR[k].n),`<small class="bir">${esli(k)}</small>`+sp(L(BIR[k].d))+rk(L(BIR[k].r)))).join('')+GIZLI.filter(gizli).map(()=>kart('gizli',L('Gizli birleşim'),sp(L('En güçlü birleşimlerden biri. Hangi iki güçten doğduğunu kendin bul; kendin seçip kurunca burada açılır.')))).join(''),
-  ()=>Object.keys(ARENA).map(k=>kart(k,ARENA[k].n,sp(ARENA[k].d),true)).join('')+`<h3>${L('Yerde gördüklerin')}</h3>`+Object.entries(YERDE).map(([k,[a,d]])=>kart(k,L(a),sp(L(d)))).join('')][n]();
+  ()=>Object.keys(ARENA).map(k=>kart(k,ARENA[k].n,sp(ARENA[k].d),true)).join('')+`<h3>${L('Yerde gördüklerin')}</h3>`+Object.entries(YERDE).map(([k,[a,d]])=>kart(k,L(a),sp(L(d)))).join('')+`<h3>${L('Sürpriz olaylar')}</h3>`+Object.entries(OLAYLAR).map(([k,[a,d]])=>kart(k,L(a),sp(L(d)))).join('')][n]();
  const zemin={};for(const c of $('ansL').querySelectorAll('canvas'))try{resim(c,c.dataset.k,zemin)}catch(e){console.error(e)}} // tek resim çizilemezse ekran yine açılır
 $('ansT').onclick=e=>{const b=e.target.closest('button');if(b){ansYaz(+b.dataset.i);$('menu').scrollTop=0;$('ansT').children[ansS].focus()}};
 
@@ -2463,6 +2534,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
