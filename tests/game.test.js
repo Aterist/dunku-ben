@@ -168,6 +168,29 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   chk('menu');w.__t.start('testere');const g=w.__t.G;while(w.__t.mode!=='level'){g.p.hp=g.p.max;w.__t.step(1/60)}
   w.document.getElementById('level').hidden||chk('level');
   ok(seen.length===0,'İngilizce ekranlarda Türkçe metin kalmadı '+seen.join(' | '))}
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ console.log('Silahları dinleme, seçim ve göstergeler');
+ {const P=open(null,'tr-TR',true,{zarSay:true}),d=P.document,t=P.__t,$=id=>d.getElementById(id),tuslar=()=>[...d.querySelectorAll('[data-dinle]')];
+  const basla=P.AudioContext.prototype.createBufferSource,duyulan=[];
+  P.AudioContext.prototype.createBufferSource=function(){const s=basla.call(this);s.stop=()=>s.durdu=true;duyulan.push(s);return s};
+  $('oynaB').click();const once=P.__zar,b=tuslar();
+  ok(b.length===t.WK.length&&t.WK.every(k=>b.some(e=>e.dataset.dinle===k&&e.parentNode.querySelector('[data-w="'+k+'"] svg.isaret')&&e.getAttribute('aria-label').includes(t.WEP[k].n))),'her silahın simgesi ve kendi dinleme tuşu var');
+  for(const e of b)e.querySelector('svg').dispatchEvent(new P.MouseEvent('click',{bubbles:true}));
+  ok(duyulan.length===b.length&&duyulan.slice(0,-1).every(s=>s.durdu)&&!duyulan.at(-1).durdu&&d.querySelectorAll('.duy').length===1,'dinlerken önceki ses ve vurgusu kalkar');
+  ok(P.__zar===once&&t.mode==='menu'&&$('hik').hidden&&!t.S.hik,'dinlemek oynanış zarını tüketmez, hikâyeyi ya da oyunu başlatmaz');
+  duyulan.at(-1).onended();ok(!d.querySelector('.duy'),'örnek bitince işareti kalkar');
+  $('muteB').click();const adet=duyulan.length;tuslar()[0].click();
+  ok(tuslar().every(e=>e.disabled)&&duyulan.length===adet&&$('sesBilgi').textContent.includes('kapalı'),'kapalı ses önizlemeyle açılmaz');
+  $('langB').click();ok(tuslar().every(e=>/^Preview /.test(e.getAttribute('aria-label')))&&/Sound is off/.test(txt(P,'sesBilgi')),'dinleme etiketleri ve ses uyarısı çevrilir');
+  $('muteB').click();tuslar()[0].click();t.S.hik=1;d.querySelector('#weps [data-w="civi"]').click();
+  ok(t.mode==='play'&&t.G.w==='civi'&&duyulan.at(-1).durdu&&!d.querySelector('.duy'),'oyuna girerken önizleme kesilir');
+  const g=t.G;g.p.hp=24.4;g.xp=g.need/2;t.draw();
+  ok(txt(P,'hpS')==='25 / 100'&&$('hp').classList.contains('az')&&$('hp').getAttribute('aria-label')==='Health 25 / 100'&&+$('xp').getAttribute('aria-valuenow')===50,'can ve XP güncel, düşük can işaretli');
+  g.p.hp=100;g.xp=g.need;t.step(1/60);t.draw();
+  const kartlar=[...$('picks').querySelectorAll('button')];
+  ok(!d.querySelector('#hp.az')&&t.mode==='level'&&kartlar.length===3&&kartlar.every((e,i)=>e.querySelector('.isaret')&&e.querySelectorAll('.derece i').length===3&&e.querySelector('.yeni')&&+e.querySelector('kbd').textContent===i+1),'iyileşince uyarı kalkar, kartların simgesi, düzeyi ve kısayolu var');
+  t.take(g.offer[0]);ok($('chips').querySelectorAll('.isaret').length===2,'seçilen güç ve silah ekranda simgeleriyle kalır');
+  ok(!P.errors.length,'önizleme ve göstergelerde sayfa hatası yok '+P.errors.join(';'));P.close()}
  console.log('Müzik, ses efektleri ve hasar görselleri');
  const C=open(null,'tr-TR',true);await wait(30);
  // Bir run oynatır; sahte saat oyun saatiyle ilerler, müzik zamanlayıcısı ve çizim de çalışır
