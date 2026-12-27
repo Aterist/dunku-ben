@@ -25,6 +25,8 @@ const SENARYO = {
   hortum: { ad: 'En üst atış ve Ateş Hortumu', b: { ...EN_UST, girdap: 3, iz: 3 }, gen: 8, can: 0.15 },
   ucuz: { ad: 'En üst atış ve Üçüz', b: { ...EN_UST, ikiz: 3 }, gen: 8, can: 0.15 },
   paraton: { ad: 'En üst atış ve Paratoner', b: { ...EN_UST, zincir: 3 }, gen: 8, can: 0.15 },
+  ordu: { ad: 'En üst atış ve Gölge Ordusu', b: { ...EN_UST, suru: 3 }, gen: 8, can: 0.15 },
+  gok: { ad: 'En üst atış ve dörtlü birleşim', b: { ...EN_UST, kalkan: 3, diken: 3, zincir: 3 }, gen: 8, can: 0.15 },
   kis: { ad: 'En üst atış ve beşinci birleşim', b: { ...EN_UST, buz: 3, cam: 3 }, gen: 8, can: 0.15 },
 };
 

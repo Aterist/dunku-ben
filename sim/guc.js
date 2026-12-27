@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Birleşimlerin gücü: hangisi en güçlü? Her birleşim için aynı run'lar iki kez oynanır: birleşim açıkken ve kapalıyken (iki eş güç ikisinde de 3. düzeye çıkar). Fark yalnızca birleşimin kendi katkısıdır.
-// Eşler her iki seviyeden birinde sırayla verilir, gerisini bot seçer. "durur": iyi botun aynısı, ama yakınında tehlike yokken durur (Siper'le oynayan insan gibi); öbür botlar neredeyse hiç durmaz.
+// Eşler her iki seviyeden birinde sırayla verilir, gerisini bot seçer. İki birleşimden doğan (BIR'de "bir") dört güç ister: dört seviyenin üçünde verilir, onu doğuran ikisi iki kolda da açıktır. "durur": iyi botun aynısı, ama yakınında tehlike yokken durur (Siper'le oynayan insan gibi); öbür botlar neredeyse hiç durmaz.
 // Kullanım: node sim/guc.js [hücre başına run=40] [ham.json] [birleşim anahtarı]. Ekrana yazar; sim/rapor.* dosyalarına dokunmaz.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { fork } = require('child_process');
@@ -19,7 +19,7 @@ const BOT = { orta: BOTLAR.orta, iyi: BOTLAR.iyi, durur: DURUR };
 
 // Oyunun kendisi değişmez: yalnızca bu ölçümde, oyuncunun birleşimleri dışarıdan açılıp kapatılır
 function ac(html) {
-  const eski = 'bir=k=>birles(k,G.b)', yeni = html.replace(eski, eski + '&&window.__ac===k');
+  const eski = 'bir=k=>birles(k,G.b)', yeni = html.replace(eski, eski + '&&window.__ac.includes(k)');
   if (yeni === html) throw new Error('bir() bulunamadı; sim/guc.js oyunla uyuşmuyor.');
   return pencere(yeni);
 }
@@ -29,11 +29,11 @@ if (process.argv[2] === '--isci') {
   process.on('message', (m) => {
     if (m.bitti) { P.kapat(); process.exit(0); }
     const o = m.is, es = P.t.BIR[o.k].es, bot = BOT[o.bot];
-    let acildi = null; P.w.__ac = o.acik ? o.k : null;
+    let acildi = null; P.w.__ac = [...(P.t.BIR[o.k].bir || []), ...(o.acik ? [o.k] : [])];
     const r = oyna(P, o, { ...bot, sec: (G, teklif, ...a) => {
       const s = es.filter((q) => (G.b[q] || 0) < 3).sort((x, y) => (G.b[x] || 0) - (G.b[y] || 0))[0];
-      if (s && G.L % 2 === 0) { if (es.reduce((x, q) => x + (G.b[q] || 0), 0) === 5) acildi = +G.t.toFixed(1); return s; }
-      const kalan = teklif.filter((q) => !es.includes(q) && (G.b[q] || Object.keys(G.b).filter((z) => !es.includes(z)).length < 4));
+      if (s && (es.length > 2 ? G.L % 4 : G.L % 2 === 0)) { if (es.reduce((x, q) => x + (G.b[q] || 0), 0) === es.length * 3 - 1) acildi = +G.t.toFixed(1); return s; }
+      const kalan = teklif.filter((q) => !es.includes(q) && (G.b[q] || Object.keys(G.b).filter((z) => !es.includes(z)).length < 6 - es.length));
       return kalan.length ? bot.sec(G, kalan, ...a) : teklif[0];
     } });
     process.send({ i: m.i, r: { ...r, acildi } });
