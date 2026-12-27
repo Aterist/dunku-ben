@@ -190,6 +190,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const kartlar=[...$('picks').querySelectorAll('button')];
   ok(!d.querySelector('#hp.az')&&t.mode==='level'&&kartlar.length===3&&kartlar.every((e,i)=>e.querySelector('.isaret')&&e.querySelectorAll('.derece i').length===3&&e.querySelector('.yeni')&&+e.querySelector('kbd').textContent===i+1),'iyileşince uyarı kalkar, kartların simgesi, düzeyi ve kısayolu var');
   t.take(g.offer[0]);ok($('chips').querySelectorAll('.isaret').length===2,'seçilen güç ve silah ekranda simgeleriyle kalır');
+  $('langB').click();t.start('civi');t.draw();
+  ok($('hp').getAttribute('aria-label')==='Can 100 / 100','can aynı kalsa bile ekran okuyucu yeni turda seçilen dili kullanır');
   ok(!P.errors.length,'önizleme ve göstergelerde sayfa hatası yok '+P.errors.join(';'));P.close()}
  console.log('Müzik, ses efektleri ve hasar görselleri');
  const C=open(null,'tr-TR',true);await wait(30);

@@ -2126,7 +2126,7 @@ function sahne(){
 function draw(){
  sahne();const b=G.boss||G.vis;
  const p=G.p,hp=$('hpS'),can=Math.ceil(clamp(p.hp,0,p.max))+' / '+p.max;
- if(hp.textContent!==can){hp.textContent=can;$('hp').setAttribute('aria-label',L('Can')+' '+can)}
+ if(hp.textContent!==can||hp.lang!==LANG){hp.lang=LANG;hp.textContent=can;$('hp').setAttribute('aria-label',L('Can')+' '+can)}
  $('hp').classList.toggle('az',p.hp<p.max*KAN.esik);
  const xp=$('xp'),yuzde=clamp(G.xp/G.need*100,0,100).toFixed(1);
  if(xp.getAttribute('aria-valuenow')!==yuzde){xp.firstElementChild.style.width=yuzde+'%';xp.setAttribute('aria-valuenow',yuzde)}
