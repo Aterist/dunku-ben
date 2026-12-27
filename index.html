@@ -325,7 +325,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 <div class="ek in" data-ek="nasil" hidden><div class="duo"><ul id="how"><li data-t>Telefonda ekrana basıp sürükle, bilgisayarda WASD veya oklar. Ateş otomatik.</li><li data-t>Damla topla, seviye atla, her seviyede bir güç seç. En fazla 6 farklı güç taşırsın.</li><li data-t>Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.</li><li data-t>Yarı yolda rakibin seni yoklar. O an yaralarsan finale eksik canla gelir.</li><li data-t>Kırmızı olan her şey sana zarar verir.</li></ul><button id="tipB" data-t>İpuçlarını oyunda tekrar göster</button></div></div>
 <div class="ek in" data-ek="hikaye" hidden><div class="duo" id="loreD">
  <button id="hikB" class="go">
-  <svg viewBox="0 0 400 204" aria-hidden="true">
+  <svg viewBox="0 0 400 204" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
    <rect width="400" height="204" fill="url(#hGece)"/>
    <use href="#hGok"/><use href="#hAy" x="200" y="78"/>
    <use class="hSis" href="#hBulut"/><use href="#hUfuk"/>
@@ -348,7 +348,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 #hik{display:flex;padding:16px;background:radial-gradient(ellipse at 50% 32%,#1a5554,#09272c 76%) border-box;cursor:pointer}
 #hik .in{margin:auto;width:100%;max-width:480px;text-align:center;gap:14px}
 #hikA,#hikB svg{display:block;width:100%}
-#hikA{border-radius:20px;box-shadow:0 14px 30px #03191f59;max-height:46vh}
+#hikA{border-radius:20px;box-shadow:0 14px 30px #03191f59;width:min(100%,74vh);margin:auto}
 #hikA>g:not([hidden]){animation:hSahne .38s ease-out}
 /* display:none bir SVG grubunun altındaki animasyon saatini her tarayıcıda durdurmuyor. */
 #hikA>g[hidden] *{animation:none}
@@ -365,7 +365,7 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 @media(max-height:650px){#hik .in{gap:9px}#hikT{font-size:16px}#hikI{min-height:44px}}
 @media(max-height:520px) and (min-width:550px){
  #hik{padding:10px}#hik .in{max-width:980px;grid-template-columns:1fr 1fr;align-items:center;gap:6px 18px}
- #hikA{grid-row:1/5;max-height:86vh}#hikT{min-height:0}#hikI,#hikG{padding:6px}
+ #hikA{grid-row:1/5;width:min(100%,138vh)}#hikB svg{max-height:52vh}#hikT{min-height:0}#hikI,#hikG{padding:6px}
 }
 @keyframes hSahne{from{opacity:.3;transform:translateY(5px)}}
 .hSuz{animation:hSuz 3s ease-in-out infinite}
