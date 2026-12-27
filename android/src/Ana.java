@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
-import android.graphics.Insets;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
@@ -51,6 +50,7 @@ public class Ana extends Activity {
  private long durdu;
  private Guncelle guncelle;
  boolean onde;
+ private int ust, yan, alt; // kamera deliğinin kapattığı kenarlar, telefonun pikseli
 
  @Override protected void onCreate(Bundle b) {
   super.onCreate(b);
@@ -108,7 +108,8 @@ public class Ana extends Activity {
    if ("dunku".equals(u.getScheme())) { guncelle.bas(); return true; }
    return !(SITE.equals(u.getHost()) && YOL.equals(u.getPath()));
   }
-  @Override public void onPageFinished(WebView w, String adres) { hazir = true; guncelle.isaretle(); }
+  @Override public void onPageCommitVisible(WebView w, String adres) { kenarYaz(); }
+  @Override public void onPageFinished(WebView w, String adres) { hazir = true; kenarYaz(); guncelle.isaretle(); }
   @Override public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail d) {
    // Android bellek açmak için sayfayı kapatabilir: uygulama çökmesin, oyun menüden açılsın
    if (w != web) return true;
@@ -271,28 +272,40 @@ public class Ana extends Activity {
    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
  }
 
- // Kamera deliği ve klavye oyunun üstünü kapatmasın
+ // Oyun alanı kamera deliğinin altından ekranın en ucuna uzanır; sayfa yazılarını ve düğmelerini kenardan kendisi çeker (kenarYaz).
+ // Klavye ise sayfayı kısaltır: altında kalan yazı kutusu görünmezdi.
  private void kenarlar() {
   if (Build.VERSION.SDK_INT >= 28) {
    WindowManager.LayoutParams p = getWindow().getAttributes();
-   p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+   p.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30 ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
    getWindow().setAttributes(p);
   }
   if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
   kap.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
    @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets w) {
-    if (Build.VERSION.SDK_INT >= 30) {
-     Insets i = w.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-     v.setPadding(i.left, i.top, i.right, i.bottom);
-     return WindowInsets.CONSUMED;
-    }
     DisplayCutout d = Build.VERSION.SDK_INT >= 28 ? w.getDisplayCutout() : null;
-    int alt = w.getSystemWindowInsetBottom();
-    if (d == null) v.setPadding(0, 0, 0, alt);
-    else v.setPadding(d.getSafeInsetLeft(), d.getSafeInsetTop(), d.getSafeInsetRight(), Math.max(d.getSafeInsetBottom(), alt));
-    return w.consumeSystemWindowInsets();
+    int klavye = Build.VERSION.SDK_INT >= 30 ? w.getInsets(WindowInsets.Type.ime()).bottom : w.getSystemWindowInsetBottom();
+    v.setPadding(0, 0, 0, klavye);
+    ust = d == null ? 0 : d.getSafeInsetTop();
+    yan = d == null ? 0 : Math.max(d.getSafeInsetLeft(), d.getSafeInsetRight()); // iki yandan eşit: saat ortada, karakterin üstünde kalır
+    alt = d == null || klavye > 0 ? 0 : d.getSafeInsetBottom();
+    kenarYaz();
+    return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : w.consumeSystemWindowInsets();
    }
   });
+  // Katlanınca ekran yoğunluğu (devicePixelRatio) kenarlardan sonra değişebilir: her yeni boyutta yeniden yazılır
+  kap.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+   @Override public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+    if (r - l != or - ol || b - t != ob - ot) v.postDelayed(new Runnable() { @Override public void run() { kenarYaz(); } }, 300);
+   }
+  });
+ }
+
+ /** Kapalı kenarları sayfaya yazar (index.html, :root). Sayfa her açılışta, kenarlar telefon dönünce ya da katlanınca değişir. */
+ private void kenarYaz() {
+  if (web != null && !isDestroyed()) web.evaluateJavascript("(function(s,o){s.setProperty('--ku'," + ust + "/o+'px');s.setProperty('--ky'," + yan + "/o+'px');s.setProperty('--ka'," + alt
+   + "/o+'px')})(document.documentElement.style,devicePixelRatio)", null);
  }
 
  @Override protected void onDestroy() {

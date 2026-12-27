@@ -46,6 +46,10 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana+yeni)||[])[1];
  console.log('İzinler');
  ok([...man.matchAll(/uses-permission android:name="([^"]*)"/g)].map(m=>m[1]).join()==='android.permission.INTERNET,android.permission.REQUEST_INSTALL_PACKAGES','izinler: internet ve kurulum ekranı');
  ok(man.includes('android:allowBackup="false"'),'yüz fotoğrafı bulut yedeğine gitmiyor');
+ console.log('Kamera deliği');
+ {const kok=/:root\{[^}]*\}/.exec(html)[0],ad=[...new Set([...html.matchAll(/var\((--k[uya])\)/g)].map(m=>m[1]))].sort().join();
+  ok(ad==='--ka,--ku,--ky'&&ad.split(',').every(k=>kok.includes(k+':0px')&&ana.includes(`setProperty('${k}'`)),"kapalı kenarları uygulama yazar, web'de hepsi 0");
+  ok(/v\.setPadding\(0, 0, 0, klavye\)/.test(ana)&&!/setPadding\([^)]*(ust|yan|SafeInset)/.test(ana),'oyun alanı kameranın altına uzanır, üstte boş bant kalmaz')}
  console.log('Geri düğmesi');
  const w=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:`https://${site}${yol}`,virtualConsole:new VirtualConsole(),beforeParse(w){
   w.TextEncoder=util.TextEncoder;w.TextDecoder=util.TextDecoder;if(!w.crypto||!w.crypto.getRandomValues)w.crypto={getRandomValues:a=>nodeCrypto.randomFillSync(a)};w.fetch=async()=>{throw new Error('ağ yok')};
