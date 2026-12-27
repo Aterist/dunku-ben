@@ -162,7 +162,11 @@ try {
   ac(); await baglan();
   ok(await bekle(() => js('window.__t&&__t.mode==="menu"')), 'oyun menüsü açıldı');
   ok(await js('location.href') === ADRES, 'adres oyunun kendi adresi');
-  ok(await js('document.fonts.ready.then(()=>[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family.replace(/"/g,"")).join())').then(y => /Rubik/.test(y) && /Unbounded/.test(y)), 'oyunun yazı tipleri internetsiz yüklendi');
+  // Yazı tipleri ilk çizimle yüklenir; kamera deliği yeni açılmış sanal telefonda ilk çizim 10 saniyeyi geçebiliyor
+  const yaziTipi = () => js('[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family.replace(/"/g,"")).join()'), t0 = Date.now();
+  ok(await bekle(async () => { const y = await yaziTipi(); return /Rubik/.test(y) && /Unbounded/.test(y); }, 45), 'oyunun yazı tipleri internetsiz yüklendi (' + ((Date.now() - t0) / 1000).toFixed(1) + ' sn)');
+  console.log('     yazı tipleri: ' + await js('document.readyState+" "+document.fonts.status+" "+[...document.fonts].map(f=>f.family+f.weight+":"+f.status).join()'));
+  ok(await bekle(() => js('new Promise(r=>{let n=0;const s=performance.now(),f=()=>++n<30?requestAnimationFrame(f):r(performance.now()-s<5000);f();setTimeout(()=>r(false),6000)})'), 45), 'ekran akıcı çiziliyor');
   console.log('     tarayıcı: ' + await js('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]') + ', ekran ' + await js('innerWidth+"x"+innerHeight+" (telefon "+screen.width+"x"+screen.height+")"'));
   await wait(1000); cek('1-menu');
   await kesik('dik ekran, menü', ['langB', 'oynaB'], 'ku');
