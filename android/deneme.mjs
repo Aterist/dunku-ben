@@ -155,16 +155,17 @@ try {
   }
   console.log('İnternetsiz ilk açılış');
   adb('install', '-r', APK);
-  sh('cmd overlay enable com.android.internal.display.cutout.emulation.tall'); await wait(3000); // denemenin tamamı üst ortası kamerayla kapalı bir ekranda geçer
+  sh('cmd overlay enable com.android.internal.display.cutout.emulation.tall'); await wait(12000); // telefon ayar değişince uygulamalarını yeniden başlatır, durulması beklenir; denemenin tamamı üst ortası kamerayla kapalı bir ekranda geçer
   sh('settings put global window_animation_scale 0; settings put secure immersive_mode_confirmations confirmed');
   sh('svc wifi disable; svc data disable'); await wait(3000);
   ok(/Unreachable|unreachable|100% packet loss|bad address/i.test(sh('ping -c 1 -W 2 8.8.8.8 2>&1 || true')), 'telefonda internet yok');
   ac(); await baglan();
   ok(await bekle(() => js('window.__t&&__t.mode==="menu"')), 'oyun menüsü açıldı');
+  const t0 = Date.now(), cizim = await bekle(() => js('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))'), 60); // yeni açılmış sanal telefonda ilk çizim sayfayı 10 saniyeyi aşkın meşgul edebiliyor
+  ok(cizim, 'ilk ekran çizildi (' + ((Date.now() - t0) / 1000).toFixed(1) + ' sn)');
   ok(await js('location.href') === ADRES, 'adres oyunun kendi adresi');
-  // Yazı tipleri ilk çizimle yüklenir; kamera deliği yeni açılmış sanal telefonda ilk çizim 10 saniyeyi geçebiliyor
-  const yaziTipi = () => js('[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family.replace(/"/g,"")).join()'), t0 = Date.now();
-  ok(await bekle(async () => { const y = await yaziTipi(); return /Rubik/.test(y) && /Unbounded/.test(y); }, 45), 'oyunun yazı tipleri internetsiz yüklendi (' + ((Date.now() - t0) / 1000).toFixed(1) + ' sn)');
+  const yaziTipi = () => js('[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family.replace(/"/g,"")).join()');
+  ok(await bekle(async () => { const y = await yaziTipi(); return /Rubik/.test(y) && /Unbounded/.test(y); }, 45), 'oyunun yazı tipleri internetsiz yüklendi');
   console.log('     yazı tipleri: ' + await js('document.readyState+" "+document.fonts.status+" "+[...document.fonts].map(f=>f.family+f.weight+":"+f.status).join()'));
   ok(await bekle(() => js('new Promise(r=>{let n=0;const s=performance.now(),f=()=>++n<30?requestAnimationFrame(f):r(performance.now()-s<5000);f();setTimeout(()=>r(false),6000)})'), 45), 'ekran akıcı çiziliyor');
   console.log('     tarayıcı: ' + await js('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]') + ', ekran ' + await js('innerWidth+"x"+innerHeight+" (telefon "+screen.width+"x"+screen.height+")"'));
