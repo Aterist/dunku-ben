@@ -42,7 +42,7 @@ function alan(G, d, A) {
   const kac = (KACIS[G.w] || VARSAYILAN.kacis) * A.kacis;
   let yakin = 0;
   for (const e of G.E) {
-    if (e.dead || e.boss) continue;
+    if (e.dead || e.boss || e.kacan) continue; // altın koşucu vurmaz, ondan kaçılmaz
     const bos = uz(p, e) - e.r - p.r;
     const alanR = kac * (e.k === 'dev' ? 1.25 : 1);
     if (bos < alanR) { const k = 1 - Math.max(0, bos) / alanR; it(e, k * k * 2.2); yakin++; }
@@ -102,8 +102,10 @@ function alan(G, d, A) {
     x += -uy * (d.don || 1) * A.donus; y += ux * (d.don || 1) * A.donus;
   } else {
     // Sürü evresi: çekim noktası, sonra XP
-    const m = G.mag;
+    // Sürpriz olaylar: hazine çemberine çekim noktası gibi girer, altın koşucunun peşinden silahının menziline kadar gider. Akın sürü gibidir, ayrıca davranmaz.
+    const o = G.olay, av = o && o.e && !o.e.dead ? o.e : null, m = G.mag || (o && o.k === 'hazine' ? o : null);
     if (m && A.cekim) { const l = uz(p, m) || 1; const k = l < m.r * 0.5 ? 0.3 : A.cekim; x += ((m.x - p.x) / l) * k; y += ((m.y - p.y) / l) * k; }
+    else if (av && A.cekim && yakin < 4) { const l = uz(p, av) || 1; if (l > (KACIS[G.w] || VARSAYILAN.kacis) * 0.75) { x += ((av.x - p.x) / l) * A.cekim; y += ((av.y - p.y) / l) * A.cekim; } }
     else if (A.xp && yakin < 3) {
       let en = null, ed = A.xpR;
       for (const g of G.gems) { if (g.m) continue; const l = uz(p, g); if (l < ed) { ed = l; en = g; } }
@@ -124,7 +126,7 @@ const acemi = {
     if (G.t > d.yonT) { d.yon = rnd() * 6.283; d.dur = rnd() < 0.18; d.yonT = G.t + 0.6 + rnd() * 1.6; }
     let x = d.dur ? 0 : Math.cos(d.yon), y = d.dur ? 0 : Math.sin(d.yon);
     let en = null, ed = 70;
-    for (const e of G.E) { if (e.dead || e.boss) continue; const l = uz(p, e) - e.r; if (l < ed) { ed = l; en = e; } }
+    for (const e of G.E) { if (e.dead || e.boss || e.kacan) continue; const l = uz(p, e) - e.r; if (l < ed) { ed = l; en = e; } }
     if (en) { const l = uz(p, en) || 1; x += ((p.x - en.x) / l) * 1.6; y += ((p.y - en.y) / l) * 1.6; }
     const b = G.boss || G.vis;
     if (b && !b.dead) { const l = uz(p, b) || 1, ist = mesafeOrta(G); const k = l > ist + 80 ? 0.9 : l < ist - 60 ? -0.6 : 0; x += ((b.x - p.x) / l) * k; y += ((b.y - p.y) / l) * k; }
