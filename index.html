@@ -1607,8 +1607,8 @@ function yaziUI(){const y=YAZI[S.yazi]?S.yazi:'beyaz';for(const e of document.qu
 for(const e of document.querySelectorAll('[data-yazi]'))e.onclick=q=>{const k=q.target.dataset.y;if(k){S.yazi=k;save();yaziUI();e.querySelector(`[data-y=${k}]`).focus()}};
 
 // ---------- Bitiş ----------
-// Mayın'la biten finalde kim kimi patlattı satırı. Adları oyuncular yazar: HTML olarak değil, düz yazı olarak konur
-function olumYaz(win){const v=!G.quit&&(win?G.w==='mayin'&&(G.son==='silah'||G.son==='ikiz'):G.killer==='Rakibin mayını'),d=G.duel&&!G.rv.own;
+// Mayın'la biten run'da kim kimi patlattı satırı (rakibin mayını yoklamada öldürürse de çıkar). Çıkınca ipucu ve duyuru kalkar, üst üste gelmesinler. Adları oyuncular yazar: HTML olarak değil, düz yazı olarak konur
+function olumYaz(win){const v=!G.quit&&(win?G.w==='mayin'&&(G.son==='silah'||G.son==='ikiz'):G.killer==='Rakibin mayını'),d=G.duel&&!G.rv.own;if(v)G.tip='',G.banT=0;
  const ad=[['sen',d&&(S.name||'').trim()||L('Ben')],['o',d?G.rv.ad||L('Rakip'):G.rv.gen||G.duel?L('Dünkü Ben'):L('Yabancı')]];if(!win)ad.reverse();
  for(const e of document.querySelectorAll('.olum')){e.hidden=!v;e.innerHTML=v?'<bdi></bdi>'+simge('mayin')+'<bdi></bdi>':'';if(v){e.setAttribute('aria-label',ad[0][1]+' · '+WEP.mayin.n+' · '+ad[1][1]);[...e.querySelectorAll('bdi')].forEach((b,i)=>{b.className=ad[i][0];b.textContent=ad[i][1]})}}}
 function finish(win){

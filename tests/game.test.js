@@ -581,6 +581,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   G=final(kur('civi'));t.hit(G.boss,1e7,'silah');ok(iki(satir(),''),'başka silah bitirirse çıkmaz');
   G=final(kur('mayin',{gen:0}));t.hit(G.boss,1e7,'silah');ok(iki(satir(),'sen:Ben o:Yabancı'),'ilk rakip Yabancı diye yazılır');
   G=final(kur('civi',{w:'mayin'}));G.p.inv=0;t.hurt(1e5,'Rakibin mayını',true);ok(G.over&&iki(satir(),'o:Dünkü Ben sen:Ben'),'rakip Mayın\'la öldürürse ters döner ('+satir()[0]+')');
+  G=kur('civi',{w:'mayin'});G.tip='x';G.ban='y';G.banT=2;G.p.inv=0;t.hurt(1e5,'Rakibin mayını');t.draw();ok(iki(satir(),'o:Dünkü Ben sen:Ben')&&!txt(Q,'tip')&&!txt(Q,'banner'),'yoklamada mayınıyla öldürünce de çıkar, ipucu ve duyuru yerini ona bırakır');
   G=final(kur('civi',{w:'mayin'}));G.p.inv=0;t.hurt(1e5,'Rakibin mermisi',true);ok(iki(satir(),''),'rakibin başka atışında çıkmaz');
   birakIki((kur('mayin'),Q));ok(iki(satir(),''),'bırakılan run\'da çıkmaz');
   const du=(name,b)=>({w:'mayin',b:{},gen:3,hp:3000,name:name||'Arkadaşın',ad:name,id:'abcdef',...b});
