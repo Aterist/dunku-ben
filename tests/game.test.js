@@ -115,11 +115,14 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const eski=(w,f)=>{const once=w.localStorage.getItem('dunkuben1'),s=JSON.parse(once);delete s.sonD;for(const x of Object.values(s.foes))delete x.rem;f?.(s);w.localStorage.setItem('dunkuben1',JSON.stringify(s));const y=ac(w);w.localStorage.setItem('dunkuben1',once);return y};
   let K=eski(E,s=>{s.foes[id].n='Yeni ad';s.foes.fffff1={me:0,them:0,n:'Fırat',last:'d-3010000000000-2-1ul-43616e-fffff1',at:1}}),r=K.__t.S.foes[id].rem;
   ok(r&&r.w==='testere'&&JSON.stringify(r.b)===JSON.stringify(b1)&&r.gen===4&&r.hp===3000&&r.t>=1&&r.t<=60&&!K.__t.S.foes.fffff1.rem&&K.__t.S.sonD?.n==='Fırat','eski sürümde kazanılan düello geçmişten geri gelir; rakip adını değiştirse de, aynı adlı başka rakip olsa da doğru kişiye bağlanır');
-  {const x=F.__t.dec(kod(await bas(K,ron(K))));ok(x.w==='testere'&&x.to===id&&x.sme===1&&JSON.stringify(x.b)===JSON.stringify(d.b),'geri gelen build rövanş olarak gönderilir')}
+  {const x=F.__t.dec(kod(await bas(K,ron(K))));ok(x.w==='testere'&&x.to===id&&x.sme===1&&JSON.stringify(x.b)===JSON.stringify(d.b),'geri gelen build rövanş olarak gönderilir');
+   K.__t.S.foes[id].rem.hp=d.hp+111;const y=kod(await bas(K,ron(K)));oyna(F,y,true);ok(F.__t.dec(y).hp!==d.hp&&F.__t.S.foes[eid].me===1,'rövanşını eskiden göndermiş olan geri gelen build\'i de gönderirse galibiyet ikinci kez sayılmaz')}
+  K=eski(E,s=>{const f=s.foes[id],k=(b,hp,no)=>'d-3'+b+'0000000-4-'+hp+'--'+no,h=s.hist.find(h=>h.win);f.won=[k('10000','1ul',id),k('20000','2bc',id)];s.foes={[id]:f,fffff2:{me:1,them:0,n:'',won:[k('30000','34i','fffff2')],last:'d-3010000000000-2-1ul--fffff2',at:1}};s.hist=[{...h,w:'dalga',gen:4,vs:'Arkadaşın'},{...h,w:'mayin',gen:4,vs:'Arkadaşın'}]});
+  ok(K.__t.S.foes[id].rem.hp===3000&&K.__t.S.foes[id].rem.w==='dalga','aynı nesilden iki build\'i yenilen rakipte son yenilen esas alınır');
   K=eski(E,s=>{s.foes={}});ok(K.__t.S.sonD?.w==='testere'&&K.__t.S.sonD.hp===2400&&gor(K,'sendD')&&!ron(K),'rakip kaydı silinmişse build yine başka birine gönderilebilir');
   K=eski(E,s=>{s.hist=s.hist.filter(h=>!h.win)});ok(!K.__t.S.sonD&&!ron(K)&&gor(K,'noMine')&&K.__t.S.foes[id].me===1,'galibiyet geçmişte de yoksa skor durur, düğme çıkmaz');
   K=eski(E,s=>{s.hist.forEach(h=>h.vs='kendisi')});ok(!K.__t.S.sonD,'kendi build\'ini yenmek düello galibiyeti sayılmaz');
-  K=eski(E,s=>{s.sonD={w:'yok',b:{}};s.foes[id].rem={w:'civi',b:{olmayan:3}};s.hist=[]});ok(!K.__t.S.sonD&&!ron(K)&&!K.errors.length,'bozuk kayıt oyunu durdurmaz');
+  K=eski(E,s=>{s.sonD={w:'civi',b:{}};s.foes[id].rem={w:'civi',b:{olmayan:3}};s.foes[id].won='bozuk';s.hist=[]});ok(!K.__t.S.sonD&&!ron(K)&&!K.errors.length,'bozuk kayıt oyunu durdurmaz');
   // Hem run hem düello galibiyeti olan ikisini de gönderebilir
   E.__t.S.rival={w:'dalga',b:{buz:2},gen:2,hp:3000};E.localStorage.setItem('dunkuben1',JSON.stringify(E.__t.S));E=ac(E,'en-US');E.document.documentElement.lang==='en'||el(E,'langB').click();
   ok(gor(E,'sendB')&&gor(E,'sendD')&&gor(E,'selfB')&&/last run win/.test(txt(E,'asilS'))&&/last duel win/.test(txt(E,'duelS'))&&!TRCH.test((txt(E,'mine')+txt(E,'noMine')+ron(E).textContent).replace(/Fırat/g,'')),'iki build ayrı düğmelerle gider, yazılar İngilizcede çevrili');

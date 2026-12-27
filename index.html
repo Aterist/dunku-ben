@@ -152,7 +152,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .foe span{flex:1 1 140px}.foe b{font-size:18px}.foe button{flex:0 0 auto;background:var(--ink);color:var(--deep);text-align:center}
 .score{font:800 20px Unbounded,sans-serif;margin-top:6px}
 .duo{background:var(--deep);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
-.duo button{background:var(--bg)}.duo .go,.duo .foe button{background:var(--ink)}.duo .foe [data-r]{background:var(--gem)}.gon{display:block;margin-top:12px}.gon:empty{display:none}
+.duo button{background:var(--bg)}.duo .go,.duo .foe button{background:var(--ink)}.duo .foe [data-r]{background:var(--gem)}.iki span{flex-basis:calc(100% - 60px)}.iki button{flex:1 1 40%}.gon{display:block;margin-top:12px}.gon:empty{display:none}
 input{font:16px Rubik,sans-serif;width:100%;min-height:44px;border:0;border-radius:10px;padding:10px 12px;background:var(--ink);color:var(--deep);user-select:text;-webkit-user-select:text}
 textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:110px;border:0;border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--ink);color:var(--deep);text-align:start;user-select:text;-webkit-user-select:text}
 #how{margin:0;padding-left:18px;display:grid;gap:8px}#copyB,#tipB{text-align:center}
@@ -832,11 +832,11 @@ function pixels(t){const c=document.createElement('canvas');c.width=c.height=PX*
 // Gelen bağlantıyı al: rakibi kaydet, rövanşsa skoru eşitle (iki taraftan büyük olan geçerli, aynı bağlantı iki kez sayılmaz)
 // Düelloda kazanılan build Düello ekranından sonradan da gönderilir. f.rem: o rakibi en son yenen build'in, S.sonD: en son düello galibiyetin (n: yenilenin adı). Asıl rakip (S.rival) bunlardan etkilenmez
 // Bunlar saklanmadan önce kazanılanlar geçmişten (son 30 run) bulunur. Geçmişte can ve dövüş süresi yok: can yenilen build'inki, süre 2 dakikadan sonrası sayılır
-const duBuild=b=>!!(b&&WEP[b.w]&&b.b&&typeof b.b==='object'&&Object.keys(b.b).every(k=>UP[k]));
+const duBuild=b=>!!(b&&WEP[b.w]&&b.b&&typeof b.b==='object'&&Object.keys(b.b).every(k=>UP[k])),duRem=b=>duBuild(b)&&b.hp>0&&b.t>0&&b.gen>0;
 function kurtar(){const gal=(S.hist||[]).filter(h=>h.win&&h.vs&&h.vs!=='kendisi'&&duBuild(h)),yap=(h,hp)=>({w:h.w,b:{...h.b},gen:(h.gen|0)+1,hp,t:clamp((h.t|0)-120,1,600)}),can=new Map();
- for(const f of Object.values(S.foes)){if(!duBuild(f.rem))delete f.rem;const yen=(f.won||[f.beat]).map(c=>c&&dec(c)).filter(Boolean);
-  for(const h of gal){const d=yen.find(d=>d.gen===h.gen&&(d.ad?d.name===h.vs:['Arkadaşın',EN['Arkadaşın']].includes(h.vs)));if(!d)continue;can.set(h,d.hp);if(!duBuild(f.rem))f.rem=yap(h,d.hp)}}
- if(!duBuild(S.sonD)){delete S.sonD;if(gal[0])S.sonD={...yap(gal[0],can.get(gal[0])||FIRST.hp),n:gal[0].vs}}save()}
+ for(const f of Object.values(S.foes)){if(!duRem(f.rem))delete f.rem;const yen=(Array.isArray(f.won)?f.won:[f.beat]).map(c=>c&&dec(c)).filter(Boolean).reverse();
+  for(const h of gal){if(can.has(h))continue;const d=yen.find(d=>d.gen===h.gen&&(d.ad?d.name===h.vs:['Arkadaşın',EN['Arkadaşın']].includes(h.vs)));if(!d)continue;can.set(h,d.hp);if(!f.rem)f.rem=yap(h,d.hp)}}
+ if(!duRem(S.sonD)){delete S.sonD;if(gal[0])S.sonD={...yap(gal[0],can.get(gal[0])||FIRST.hp),n:gal[0].vs}}save()}
 kurtar();
 // Düello bu sekmede saklanır, sayfa yenilenince sürer. Saklanabildiyse true döner. mine: bağlantı oyuncunun kendisininki
 function adopt(d){
@@ -857,7 +857,8 @@ async function copy(t,btn,ok){
  if(!done){btn.after(a);a.focus();a.select();a.setSelectionRange(0,t.length);try{done=document.execCommand('copy')}catch{}if(done)a.remove()}
  btn.textContent=done?ok:L('Alttaki metne uzun basıp kopyala')}
 // Bağlantıdaki build'in kendisi: silah, güçler, nesil ve can. Gönderenin adı, skor ve yüz değişse de aynı kalır
-const ozet=c=>c.split('-').slice(0,4).join('-');
+// ayni: can da dışarıda. Geçmişten geri getirilen build'in canı yaklaşıktır, asıl hâli daha önce gönderildiyse ikinci kez sayılmasın
+const ozet=(c,n=4)=>c.split('-').slice(0,n).join('-'),ayni=(a,b)=>ozet(a,3)===ozet(b,3);
 const send=(btn,v=S.rival)=>{copy(L('Dünkü Ben: build\'imi yenebilir misin? ')+URL0+'#'+enc(v),btn,L('Kopyalandı, arkadaşına yapıştır'))};
 const sendRem=(btn,r,o)=>{const f=o.id&&S.foes[o.id];
  copy(L("Dünkü Ben: {0}, build'ini yendim (süre {1}).",o.name,fmt(r.t))+(f?L(' Skor {0}-{1}.',f.me,f.them):'')+L(' Rövanş? ')+URL0+'#'+enc(r,f?{to:o.id,t:r.t,me:f.me,them:f.them}:null),btn,L('Kopyalandı, arkadaşına yapıştır'))};
@@ -1887,7 +1888,7 @@ function finish(win){
  if(!G.duel){if(win)S.dene=deneme0();else if(!G.quit||G.t>20){const d=S.dene;d.n++;d.t=Math.max(d.t,Math.min(RUN-1,Math.round(G.t)));if(G.boss)d.can=Math.min(d.can||100,Math.max(1,Math.ceil(G.boss.hp/G.boss.max*100)))}}
  G.rem=null;const fo=G.duel&&!old.own&&old.id?S.foes[old.id]:null;
  if(win&&G.duel&&!old.own){const dps=G.raw/Math.max(8,ft);G.rem={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),t:ft,imza:enCok()};S.sonD={...G.rem,n:old.name};
-  if(fo){fo.rem={...G.rem};const won=fo.won||(fo.won=fo.beat?[fo.beat]:[]);if(!won.some(c=>ozet(c)===ozet(old.code))){fo.me++;won.push(old.code);fo.won=won.slice(-60)}delete fo.beat}} // aynı build araya başkası girse de, başka skorla ya da başka adla yeniden gönderilse de bir kez sayılır
+  if(fo){fo.rem={...G.rem};const won=fo.won||(fo.won=fo.beat?[fo.beat]:[]);if(!won.some(c=>ayni(c,old.code))){fo.me++;won.push(old.code);fo.won=won.slice(-60)}delete fo.beat}} // aynı build araya başkası girse de, başka skorla ya da başka adla yeniden gönderilse de bir kez sayılır
  if(!G.duel){const a=Object.keys(ARENA).filter(k=>k!==G.ar&&acik(k));S.ar=a[R()*a.length|0];acildi(yeni)} // yeni açılan arena hemen sıradaki run'a gelir
  save();if(window.__bot)return;if(!win&&G.duel&&G.boss&&!G.quit)yenildim(old);if(win&&(!G.duel||old.own))kendiniYendin(old);
  const sk=skor(),rekor=!G.quit&&skorYaz(sk);
@@ -1947,7 +1948,7 @@ function menu(k=ek){
   <details><summary>${L("Rakibin build'i ve silah tablosu")}</summary><ul><li><b>${WEP[r.w].n}:</b> ${WEP[r.w].r}</li>${Object.keys(r.b).map(k=>`<li><b>${UP[k].n} ${r.b[k]}:</b> ${UP[k].r}.</li>`).join('')}${birlesen(r.b).filter(k=>!gizli(k)).map(k=>`<li><b>${L(BIR[k].n)}:</b> ${L(BIR[k].r)}.</li>`).join('')}</ul><small>${L('Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.',wn(BEATS[r.w]))}</small><small>${L('Kim kimi yener: {0}',CYC.map(k=>WEP[k].n+' > '+wn(BEATS[k])).join(' · '))}</small></details>${D?'<button id="leave" style="margin-top:10px;width:100%;color:var(--ink)">'+L('Düellodan çık, normal oyna')+'</button>':''}`;
  const ak=D?'meydan':S.ar;$('arena').textContent=L('Arena: {0}. {1}',ARENA[ak].n,ARENA[ak].d);$('yeni').textContent=D?'':yeniYaz();$('yeni').hidden=!$('yeni').textContent;
  const fl=Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6);
- $('foes').innerHTML=fl.length?'<small>'+L('Rakiplerin, skor senden yana')+'</small>'+fl.map(([k,f])=>`<div class="foe">${/-f[0-9A-Za-z_~]{192}z/.test(f.last)?'<canvas data-px="'+/-f([0-9A-Za-z_~]{192})z/.exec(f.last)[1]+'" width="144" height="144" style="position:static;width:44px;height:44px;flex:none"></canvas>':''}<span>${esc(f.n||L('Arkadaşın'))}<br><b>${f.me} - ${f.them}</b></span><button data-f="${k}">${L("Son build'ine dövüş")}</button>${f.rem?`<button data-r="${k}"></button>`:''}</div>`).join(''):'';
+ $('foes').innerHTML=fl.length?'<small>'+L('Rakiplerin, skor senden yana')+'</small>'+fl.map(([k,f])=>`<div class="foe${f.rem?' iki':''}">${/-f[0-9A-Za-z_~]{192}z/.test(f.last)?'<canvas data-px="'+/-f([0-9A-Za-z_~]{192})z/.exec(f.last)[1]+'" width="144" height="144" style="position:static;width:44px;height:44px;flex:none"></canvas>':''}<span>${esc(f.n||L('Arkadaşın'))}<br><b>${f.me} - ${f.them}</b></span><button data-f="${k}">${L("Son build'ine dövüş")}</button>${f.rem?`<button data-r="${k}"></button>`:''}</div>`).join(''):'';
  for(const c of $('foes').querySelectorAll('[data-px]'))tile(c.getContext('2d'),pixels(c.dataset.px),72,72,66,'#ff6552');gonderYaz();
  $('weps').innerHTML=Object.keys(WEP).sort((a,b)=>vs(b,r.w)-vs(a,r.w)).map(k=>silahKart(k,r)).join('');
  omurYaz();const h=S.hist.slice(0,10),wins=h.filter(x=>x.win).length;
