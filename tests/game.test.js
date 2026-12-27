@@ -856,16 +856,16 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  console.log('Sürpriz olaylar');
  {const Q=open(null,'tr-TR',false,{zarSay:true}),t=Q.__t,O=t.OLAY,ban=()=>t.G.ban,xp=()=>t.G.gems.reduce((a,g)=>a+g.v,0);t.S.mute=true;
   const kur=(k,o={})=>{t.D=null;t.S.ar='meydan';t.S.rival={w:'civi',b:{},hp:2400,gen:0};t.start('civi');const G=t.G;Object.assign(G,{spawn:1e9,magN:99,visDone:true,cd:1e9,min:99,t:25,olP:[{k,at:25}]},o);t.S.tips={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1,goz:1};t.inp.x=t.inp.y=0;return G},
-   adim=(G,sn,fn)=>{for(let i=0;i<sn*60&&!G.over;i++){G.spawn=1e9;G.cd=1e9;if(fn)fn(G);t.step(1/60)}},son=o=>o.at+O[o.k].sure;
+   adim=(G,sn,fn)=>{for(let i=0;i<sn*60&&!G.over;i++){G.spawn=1e9;G.cd=1e9;if(fn)fn(G);t.step(1/60)}},son=(o,b=O.bekle)=>o.at+b+Math.max(O[o.k].sure,o.k==='hazine'?O.hazine.sure+O.hazine.n*O.hazine.ara:0);
   // Plan
   t.D=null;t.start('civi');const P=Array.from({length:4000},()=>t.olayPlan()),iki=P.filter(p=>p.length===2).length/4000,tur={};for(const p of P)for(const o of p)tur[o.k]=(tur[o.k]||0)+1;
   ok(P.every(p=>p.length===1||p.length===2&&p[0].k!==p[1].k&&p[0].at<p[1].at)&&iki>.5&&iki<.7,'her run\'da bir ya da iki, birbirinden farklı olay var (iki olay %'+Math.round(iki*100)+')');
   ok(['altin','akin','hazine'].every(k=>tur[k]>1000)&&new Set(P.map(p=>p.map(o=>o.k).join())).size===9,'üç olay da çıkar, bütün dizilişler görülür');
   ok(P.every(p=>p[0].at<100&&(p[0].at>30||p[0].k!=='akin')),'ilki ilk 100 saniyede gelir, en erken aralıkta akın çıkmaz');
   const dolu=[...t.MAG.at.map(a=>[a,a+t.MAG.life]),[t.VIS.at,t.VIS.at+t.VIS.len],[t.GOZ.at,t.GOZ.at+t.GOZ.len],...[60,120,180,240,300].map(a=>[a,a+3]),[t.RUN,1e9]];
-  ok(P.every(p=>p.every(o=>dolu.every(([a,b])=>son(o)<=a||o.at>=b))),'çekim noktasına, yoklamaya, göz ucuna, dakika sürüsüne ve finale değmez');
+  ok(P.every(p=>p.every(o=>dolu.every(([a,b])=>son(o)<=a||o.at>=b))),'ipucunu bekleyip en geç başlasa da çekim noktasına, yoklamaya, göz ucuna, dakika sürüsüne ve finale değmez');
   t.D={w:'civi',b:{},hp:2400,gen:0,name:'X',id:'',to:'',code:''};t.start('civi');{const z=Q.__zar,p=JSON.stringify(t.G.olP);ok(Array.from({length:20},()=>JSON.stringify(t.olayPlan())).every(q=>q===p)&&Q.__zar===z,'düelloda herkese aynı saniyede aynı olay çıkar');
-   ok(O.duel.every(o=>t.MAG.duel.every(a=>son(o)<=a||o.at>=a+t.MAG.life)&&(son(o)<=60||o.at>=63)&&son(o)<120),'düellodaki olay da başka anlara değmez')}
+   ok(O.duel.every(o=>t.MAG.duel.every(a=>son(o,0)<=a||o.at>=a+t.MAG.life)&&(son(o,0)<=60||o.at>=63)&&son(o,0)<120),'düellodaki olay da başka anlara değmez')}
   // Altın koşucu
   let G=kur('altin');G.b.kalkan=1;G.sh=true;G.st=9;adim(G,.1);let e=G.olay&&G.olay.e;ok(e&&e.kacan&&/Altın koşucu/.test(ban())&&Math.hypot(e.x-G.p.x,e.y-G.p.y)>200,'altın koşucu uzakta belirir, duyurulur');
   adim(G,3,()=>{G.p.x=e.x;G.p.y=e.y;G.E=G.E.filter(q=>q===e)});ok(G.p.hp===G.p.max&&G.sh&&G.st===9,'değince can almaz, kalkanı ve seriyi bozmaz');
@@ -875,11 +875,15 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // Koşucu akını
   G=kur('akin');let dal=0,uz=1e9,ilk=0,once=0;G.p.x=80;G.p.y=80;adim(G,9,()=>{G.p.inv=9;const a=G.E.filter(q=>q.ak);if(a.length>once){if(!dal)ilk=a.length;dal++;for(const q of a.slice(once))uz=Math.min(uz,Math.hypot(q.x-80,q.y-80))}once=a.length});
   ok(dal===O.akin.dalga&&ilk>=5&&uz>250&&G.E.every(q=>q.k==='kos'),'akın üç dalga koşucudur, köşedeki oyuncunun da dibinde belirmez ('+[dal,ilk,Math.round(uz)]+')');
+  G=kur('akin');G.p.x=1000;adim(G,.1);G.olay.a=0;{let en=1e9,bas=G.E.length;adim(G,9,()=>{G.p.inv=9;G.p.x=Math.min(1485,G.p.x+4);const a=G.E.filter(q=>q.ak);for(const q of a.slice(bas))en=Math.min(en,Math.hypot(q.x-G.p.x,q.y-G.p.y));bas=Math.max(bas,a.length)});ok(en>250,'gelecekleri yöne doğru kenara yürüyen oyuncunun da dibinde belirmez ('+Math.round(en)+' px)')}
+  G=kur('akin');G.p.x=80;G.p.y=80;adim(G,9,()=>{G.p.inv=9});
   G.gems=[];const nd=G.need;for(const q of [...G.E])t.hit(q,1e6,'silah',false);const kosXp=xp();G.p.x=G.p.y=1400;adim(G,.1,()=>{G.xp=-1e9});ok(!G.olay&&/durdurdun/.test(ban())&&kosXp>0&&xp()-kosXp>=nd*O.akin.pay*.7,'hepsi bitince ödül düşer');
   G=kur('akin');adim(G,O.akin.sure+.3,()=>{G.p.inv=9;for(const q of G.E)q.fz=9});ok(!G.olay&&G.E.length>10&&!/durdurdun/.test(ban()),'zamanında bitmezse ödül yok, koşucular kalır');
   // Hazine çemberi
   G=kur('hazine');adim(G,.1);{const o=G.olay,ic=Math.min(o.x,o.y,1500-o.x,1500-o.y);let top=0;const gor=new Set();adim(G,8,()=>{G.p.x=o.x;G.p.y=o.y;G.xp=0;for(const g of G.gems)if(!gor.has(g)){gor.add(g);top+=g.v}});ok(ic>=90&&!G.olay&&gor.size===O.hazine.n&&top>=G.need*O.hazine.pay&&/senin/.test(ban()),'içinde durdukça XP yağar, dolunca kapanır')}
   G=kur('hazine');adim(G,O.hazine.sure+.3);ok(!G.olay&&!G.gems.length&&/kapandı/.test(ban()),'girilmezse sessizce kapanır');
+  G=kur('hazine');adim(G,O.hazine.sure-1.5);{const o=G.olay;adim(G,9,()=>{G.p.x=o.x;G.p.y=o.y});ok(!G.olay&&/senin/.test(ban()),'süre biterken içindeysen dolana kadar kapanmaz')}
+  {let kotu='';t.D={w:'civi',b:{},hp:2400,gen:0,name:'X',id:'',to:'',code:''};t.start('civi');for(let L=1;L<9;L++){t.G.gems=[];t.G.need=Math.round(5+L*3.8+L*L*.8);t.odul(t.G.p,O.altin.pay,8);const p=xp()*t.G.xm/t.G.need;if(Math.abs(p-O.altin.pay)>.02)kotu+=L+':'+p.toFixed(2)+' '}t.D=null;ok(!kotu,'ödül düelloda da her seviyede aynı paydadır '+kotu)}
   // Ortak
   for(const k of ['altin','akin','hazine']){G=kur(k);adim(G,2);G.t=G.run;adim(G,.1);ok(G.boss&&!G.olay&&!G.E.some(q=>q.kacan||q.ak),k+': rakip inince olay biter')}
   G=kur('altin',{tip:'x',tt:3});adim(G,2);const bek=!G.olay;adim(G,2);ok(bek&&G.olay,'ekrandaki ipucunun bitmesini bekler');

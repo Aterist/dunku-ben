@@ -1510,18 +1510,20 @@ function magnet(dt){
 // ---------- Sürpriz olaylar: her run'da bir ya da iki tane, hangisi ve ne zaman olduğu run'dan run'a değişir ----------
 // Yalnızca ekler: ödülleri seviyeyi hızlandırır, hiçbir şeyi kısmaz. Yerleri çekim noktasına, dakika başı sürüsüne, yoklamaya, göz ucuna ve finale değmeyecek aralıklardır (npm test denetler).
 // Yeni yaratık türü yoktur: altın koşucu, işaretli (kacan) bir Koşucu'dur; vurmaz. En erken aralıkta akın çıkmaz, oyuncu daha ısınıyor. Düelloda herkese aynı saniyede aynı olay çıkar: iki taraf eşit.
-const OLAY={yer:[[24,30],[78,96],[212,222],[274,282]],iki:.6,bekle:5,duel:[{k:'altin',at:20}], // başlangıç aralıkları (sn): ilk olay ilk ikisinden, ikincisi son ikisinden birinde; ikinci olayın olasılığı; ekrandaki ipucu ya da açık çekim noktası için en çok beklediği (sn)
+const OLAY={yer:[[20,23],[78,98],[212,218],[274,278]],iki:.6,bekle:4,duel:[{k:'altin',at:20}], // başlangıç aralıkları (sn): ilk olay ilk ikisinden, ikincisi son ikisinden birinde; ikinci olayın olasılığı; ekrandaki ipucu ya da açık çekim noktası için en çok beklediği (sn)
  altin:{sure:14,can:8,pay:.9,r:14,hiz:190,yavas:30,gez:70,kos:1.4,dur:.8,gor:260}, // kaldığı sn, Koşucu'nun kaç katı can, ödülü (o anki seviyenin payı), yarıçap; kaçarken, soluklanırken ve sen uzaktayken hızı; koşma ve soluklanma süresi (sn); seni gördüğü uzaklık
- akin:{sure:17,dalga:3,ilk:1.6,ara:2.8,n:5,art:1.5,uz:440,pay:.5}, // toplam sn, dalga sayısı, ilk dalgaya ve iki dalga arasına giren sn, dalgadaki koşucu ve dakika başına artışı, geldikleri uzaklık, hepsini bitirme ödülü
- hazine:{sure:13,r:72,n:10,ara:.5,pay:1}}; // açık kaldığı sn, yarıçap, içine yağan damla sayısı, iki damla arası (içindeyken, sn), hepsinin toplamı (seviye payı)
+ akin:{sure:17,dalga:3,ilk:1.6,ara:2.8,n:5,art:1.5,uz:440,en:360,pay:.5}, // toplam sn, dalga sayısı, ilk dalgaya ve iki dalga arasına giren sn, dalgadaki koşucu ve dakika başına artışı, geldikleri uzaklık ve kenarda en az ne kadarı, hepsini bitirme ödülü
+ hazine:{sure:13,r:72,n:10,ara:.5,pay:1}}; // açık kaldığı sn (içindeysen dolana kadar bekler), yarıçap, içine yağan damla sayısı, iki damla arası (içindeyken, sn), hepsinin toplamı (seviye payı)
 function olayPlan(){if(D)return OLAY.duel.map(o=>({...o}));
  const sec=a=>a[R()*a.length|0],an=i=>{const [a,b]=OLAY.yer[i];return a+R()*(b-a)},K=['altin','akin','hazine'],i=R()<.5?0:1,k=sec(i?K:K.filter(q=>q!=='akin')),o=[{k,at:an(i)}];
  if(R()<OLAY.iki)o.push({k:sec(K.filter(q=>q!==k)),at:an(R()<.5?2:3)});return o}
 // Ödül: seviye atlamak için gereken XP'nin payı, n damlaya bölünür ve çevreye dizilir; bir de can damlası
-const payi=(pay,n)=>Math.ceil(G.need*pay/G.xm/n);
+const payi=(pay,n)=>G.need*pay/G.xm/n;
 function odul(o,pay,n){for(let i=0;i<=n;i++){const a=i*2.4,q=i?16+i*4:0;G.gems.push({x:clamp(o.x+Math.cos(a)*q,8,W-8),y:clamp(o.y+Math.sin(a)*q,8,W-8),v:i?payi(pay,n):0,h:!i,al:1})}
  sfx('cek',0);G.parts.push({x:o.x,y:o.y,ring:90,t:.4,vx:0,vy:0,c:ALT})}
-const akinYon=()=>{const p=G.p,a=Math.atan2(W/2-p.y,W/2-p.x);return dist(p,{x:W/2,y:W/2})<180?R()*TAU:a+R()*1.8-.9}; // hep haritanın içinden gelir, kenardaki oyuncunun dibinde belirmez
+// Dalga ancak haritanın o yanında yer varsa oradan gelir; oyuncu bu arada kenara yürüdüyse yön (ve ok) karşıya döner: dibinde belirmez
+const akinDon=o=>{const p=G.p,A=OLAY.akin;if(dist(p,{x:clamp(p.x+Math.cos(o.a)*A.uz,20,W-20),y:clamp(p.y+Math.sin(o.a)*A.uz,20,W-20)})<A.en)o.a+=Math.PI};
+const akinYon=()=>{const p=G.p,a=Math.atan2(W/2-p.y,W/2-p.x);return dist(p,{x:W/2,y:W/2})<180?R()*TAU:a+R()*1.8-.9}; // hep haritanın içinden gelir
 function olay(dt){const p=G.p,o=G.olay;
  if(G.boss){G.olay=null;return}
  if(!o){const q=G.olP[0];if(!q||G.t<q.at)return;const gec=G.t>q.at+OLAY.bekle;if(!gec&&!G.duel&&(G.tip||G.mag))return;G.olP.shift();if(G.t>q.at+OLAY.bekle+1||G.vis||G.mag)return;
@@ -1533,14 +1535,14 @@ function olay(dt){const p=G.p,o=G.olay;
  o.left-=dt;
  if(o.k==='altin'){const e=o.e;if(o.left<=0&&!e.dead){e.dead=true;kivilcim(e.x,e.y,14);G.olay=null;banner(L('Altın koşucu kaçtı'));snd(900,.25,'sine',.04,450)}}
  else if(o.k==='akin'){const A=OLAY.akin;
-  if(o.no<A.dalga){o.s-=dt;if(o.s<=0){const n=Math.round(A.n+A.art*G.t/60);for(let i=0;i<n;i++){const u=(i-(n-1)/2)*44,b=A.uz+(i%2)*34;spawn('kos',false,{x:clamp(p.x+Math.cos(o.a)*b-Math.sin(o.a)*u,20,W-20),y:clamp(p.y+Math.sin(o.a)*b+Math.cos(o.a)*u,20,W-20)});G.E[G.E.length-1].ak=1}
+  if(o.no<A.dalga){akinDon(o);o.s-=dt;if(o.s<=0){const n=Math.round(A.n+A.art*G.t/60);for(let i=0;i<n;i++){const u=(i-(n-1)/2)*44,b=A.uz+(i%2)*34;spawn('kos',false,{x:clamp(p.x+Math.cos(o.a)*b-Math.sin(o.a)*u,20,W-20),y:clamp(p.y+Math.sin(o.a)*b+Math.cos(o.a)*u,20,W-20)});G.E[G.E.length-1].ak=1}
    o.no++;o.s=A.ara;o.a=akinYon()}}
   else{const k=G.E.find(e=>e.ak&&!e.dead);if(k)o.son={x:k.x,y:k.y};else{G.olay=null;odul(o.son||p,A.pay,6);banner(L('Akını durdurdun!'))}}
   if(o.left<=0)G.olay=null}
  else{const A=OLAY.hazine;
   if(dist(o,p)<o.r&&(o.s-=dt)<=0){o.s=A.ara;const a=o.c*2.4,q=o.r*(.35+.4*(o.c%3)/2);G.gems.push({x:o.x+Math.cos(a)*q,y:o.y+Math.sin(a)*q,v:payi(A.pay,A.n),h:o.c===A.n-1,al:1});kivilcim(o.x+Math.cos(a)*q,o.y+Math.sin(a)*q,3);o.c++}
   if(o.c>=A.n){G.olay=null;banner(L('Hazine senin!'));sfx('cek',0);G.parts.push({x:o.x,y:o.y,ring:o.r*1.6,t:.4,vx:0,vy:0,c:ALT})}
-  else if(o.left<=0){G.olay=null;banner(L('Hazine çemberi kapandı'))}}
+  else if(o.left<=0&&dist(o,p)>=o.r){G.olay=null;banner(L('Hazine çemberi kapandı'))}}
 }
 // Altın koşucu: seni görünce ters yöne koşar, arada soluklanır; duvara yaklaşınca ortaya kıvrılır. Donar, yavaşlar, itilir; kimseye değmez.
 function altinKac(e,dt){const A=OLAY.altin,p=G.p,d=dist(p,e);if(e.fz>0)return;e.kt-=dt;
@@ -2383,6 +2385,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();
-window.__t={NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
