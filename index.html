@@ -1525,7 +1525,7 @@ function odul(o,pay,n){for(let i=0;i<=n;i++){const a=i*2.4,q=i?16+i*4:0;G.gems.p
 const akinDon=o=>{const p=G.p,A=OLAY.akin;if(dist(p,{x:clamp(p.x+Math.cos(o.a)*A.uz,20,W-20),y:clamp(p.y+Math.sin(o.a)*A.uz,20,W-20)})<A.en)o.a+=Math.PI};
 const akinYon=()=>{const p=G.p,a=Math.atan2(W/2-p.y,W/2-p.x);return dist(p,{x:W/2,y:W/2})<180?R()*TAU:a+R()*1.8-.9}; // hep haritanın içinden gelir
 function olay(dt){const p=G.p,o=G.olay;
- if(G.boss){G.olay=null;return}
+ if(G.boss||G.t>=G.run){G.olay=null;return}
  if(!G.olP)G.olP=olayPlan(); // run gerçekten başlayınca seçilir; doğrudan finalde açılan sahnede zar atılmaz
  if(!o){const q=G.olP[0];if(!q||G.t<q.at)return;const gec=G.t>q.at+OLAY.bekle;if(!gec&&!G.duel&&(G.tip||G.mag))return;G.olP.shift();if(G.t>q.at+OLAY.bekle+1||G.vis||G.mag)return;
   const n={k:q.k,left:OLAY[q.k].sure};G.olay=n;
