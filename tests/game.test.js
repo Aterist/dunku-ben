@@ -592,7 +592,10 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // Dans: Yabancı'da yok, sonra üç galibiyette bir
   const dans=()=>d.getElementById('end').hasAttribute('data-dans'),yen=rv=>{const G=final(kur('civi',rv));t.hit(G.boss,1e7,'zehir');return dans()};
   t.S.soz={};ok(![1,2,3,4].some(()=>yen({gen:0})),'Yabancı\'nın vedasında dans yok');const dl=[1,2,3,4,5,6,7].map(()=>+yen({})).join('');ok(dl==='1001001','dans üç galibiyette bir: '+dl);
-  G=kur('civi');t.S.soz['~dans']=0;t.hurt(1e5,'Yürüyen');ok(G.over&&!dans()&&t.S.soz['~dans']===0,'yenilgide dans yok');ok(d.querySelectorAll('#eArt .dn .dY').length===2,'dansın çizimi yerinde');
+  G=kur('civi');t.S.soz['~dans']=0;t.hurt(1e5,'Yürüyen');ok(G.over&&!dans()&&t.S.soz['~dans']===0,'yenilgide dans yok');{const dn=d.querySelector('#eArt .dn'),kul=[...dn.querySelectorAll('use')].map(u=>u.getAttribute('href')),cem=[...dn.querySelectorAll('circle')];
+   ok(kul.includes('#cvB1')&&kul.includes('#cvMe')&&kul.includes('#fnr')&&d.getElementById('dGoz').closest('.dn'),'zafer sevincinde yüz bize dönük, fener elinde');
+   ok(cem.length===1&&cem[0].closest('.dKol')&&!/dKalca|\.dY\b|@keyframes (kalca|yanak)\b/.test(html),'gövdede yuvarlak çizim yok, tek daire fenerin ışığı');
+   const kl=['dSal','dPel','dAtk','dKol','dEl','dFnr'];ok(kl.every(k=>dn.querySelector('.'+k)&&html.includes('@keyframes '+k+'{')),'sallanan her parçanın hareketi tanımlı')}
   // Gülünç ölüm: üçte bir
   const son=()=>txt(Q,'eQ'),komik=()=>t.NADIR.komik.findIndex(m=>son().endsWith(m)),ol=(who,ek=()=>{},rv={})=>{const G=kur('civi',rv);ek(G);G.p.inv=0;t.hurt(1e5,who);return komik()};
   t.S.soz={};const kl=[1,2,3,4,5,6,7].map(()=>ol('Fitilli')).join();ok(kl==='0,-1,-1,1,-1,-1,0','Fitilli\'ye yakalanınca üçte bir, sırayla: '+kl);
@@ -612,6 +615,21 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const F=open(null,'en-US');await wait(30);const f=F.__t;f.S.soz={};G=final(kur('mayin',{},null,f),f);f.hit(G.boss,1e7,'silah');ok(iki(satir(F),"sen:Me o:Yesterday's Me"),'öldürme satırı İngilizce de var: '+satir(F)[0]);
   G=kur('civi',{},null,f);G.p.inv=0;f.hurt(1e5,'Fitilli');ok(/clip material/.test(txt(F,'eQ')),'gülünç ölüm sözü İngilizce de var')}
  console.log('Giriş hikâyesi');
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ {const W=open(null,'tr-TR',false,{zarSay:true});await wait(30);
+  const d=W.document,$=i=>d.getElementById(i),kareler=[...d.querySelectorAll('#hikA>g')];
+  d.querySelector('[data-ac="hikaye"]').click();const zar=W.__zar;
+  ok($('hikB').querySelector('svg')&&/Hikâyeyi izle/.test(txt(W,'hikB')),'hikâyenin hareketli kapağı ve izleme düğmesi birlikte');
+  ok([...d.querySelectorAll('#hikA use,#hikB use')].every(u=>$(u.getAttribute('href').slice(1))),'sahnelere bağlı çizimler mevcut');
+  ok(![...d.querySelectorAll('#hikA *,#hikB *,svg defs *')].some(e=>/[^\x00-\x7f]/.test(e.id+e.getAttribute('class')+e.getAttribute('href'))),'çizim adlarında Türkçe harf yok, eski WebView de bulur');
+  $('hikB').click();
+  const tek=i=>kareler.length===4&&kareler.every((g,j)=>g.hasAttribute('hidden')===(j!==i));
+  for(let i=0;i<4;i++){
+   ok(tek(i)&&$('hikN').children[i].classList.contains('on'),'yalnız '+(i+1)+'. sahne ve adımı açık');
+   $('hikA').dispatchEvent(new W.MouseEvent('click',{bubbles:true}))}
+  $('hikB').click();ok(tek(0)&&$('hikT').textContent===$('loreD').querySelector('p').textContent,'yeniden izleme ilk sahneden başlar');
+  $('hikG').click();ok(W.__zar===zar&&!W.__t.S.hik&&W.__t.mode==='menu'&&!W.errors.length,'izleme ve geçme ilk girişi, oyunu veya oynanış zarını değiştirmez');
+  W.close()}
  {const W=open(null,'tr-TR');await wait(30);const d=W.document,$=i=>d.getElementById(i),t=W.__t,bas=()=>d.querySelector('#weps button').click(),acik=()=>!$('hik').hidden,m=()=>[...$('loreD').querySelectorAll('p')].map(p=>p.textContent);
   $('oynaB').click();ok(!acik(),'menüde kendiliğinden açılmaz');bas();ok(acik()&&t.mode==='menu','ilk silah seçiminde önce hikâye gelir, run henüz başlamaz');
   ok(m().length===4&&$('hikT').textContent===m()[0]&&$('hikA').dataset.k==='0'&&!$('hikG').hidden,'dört kare, ilki metni ve resmiyle');
