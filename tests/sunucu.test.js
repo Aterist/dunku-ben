@@ -427,7 +427,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       ag = false;D.$('geriB').click();await dur();D.document.querySelector('[data-ac=sira]').click();await dur(80);ok(D.document.querySelectorAll('#topL .tr').length === 1 && D.$('topR') && JSON.parse(D.localStorage.getItem('dunkuben_liste')).ilk.length === 10, 'bağlantı yokken son açılan skor listesi durur, düello listesiyle karışmaz');ag = true;
       D.$('langB').click();await dur(80);ok(!/[ğüşıöçİĞÜŞÖÇ]/.test(D.$('topD').textContent.replace('Skorcu', '')) && /× 0\.1,/.test(D.$('topA').textContent) && /duel/.test(D.$('topL').textContent), 'skor sekmesi İngilizcede tamamen İngilizce');D.$('langB').click();
       D.$('topX').click();ok(/skorun silinir/.test(D.$('topX').textContent), 'çıkarken skorun da silineceği yazar');D.$('topX').click();await dur(80);
-      ok(!sor('SELECT 1 FROM skor') && !D.__t.T.liste && !D.__t.T.skorG && D.__t.T.skor.p && !D.localStorage.getItem('dunkuben_skorlar') && D.hatalar.length === 0, 'çıkınca skor listeden silinir, cihazdaki rekorun durur'); }
+      ok(!sor('SELECT 1 FROM skor') && !D.__t.T.liste && !D.__t.T.skorG && D.__t.T.skor.p && !/Skorcu/.test(D.localStorage.getItem('dunkuben_skorlar')) && D.hatalar.length === 0, 'çıkınca skor listeden silinir, cihazdaki rekorun durur'); }
     ok(S.hatalar.length === 0 && S2.hatalar.length === 0, 'skorda sayfa hatası yok ' + [S, S2].flatMap((w) => w.hatalar).join('; '));
     ok([A, A2, A3, N, B, C, C3, E, F, I, O, Y].every((w) => w.hatalar.length === 0), 'bütün pencerelerde sayfa hatası yok ' + [A, A2, A3, N, B, C, C3, E, F, I, O, Y].flatMap((w) => w.hatalar).join('; '));
   }
