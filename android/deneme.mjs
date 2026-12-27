@@ -134,7 +134,7 @@ async function kesik(ad, kimler, kenar) {
 async function siralama() {
   console.log('İnternet varken sıralama');
   sh('svc wifi enable; svc data enable');
-  ok(await bekle(() => js('fetch("https://dunku-ben-liste.pages.dev/liste",{signal:AbortSignal.timeout(8000)}).then(y=>y.status===200)'), 90), 'uygulama sıralama sunucusuna ulaştı');
+  for (const a of ['liste.dunku-ben.workers.dev', 'dunku-ben-liste.pages.dev']) ok(await bekle(() => js(`fetch("https://${a}/liste",{signal:AbortSignal.timeout(8000)}).then(y=>y.status===200)`), 90), 'uygulama sıralama sunucusuna ulaştı: ' + a);
   const durum = () => js('document.getElementById("topMe").textContent+" | "+document.getElementById("topMsg").textContent');
   try {
     await js('document.getElementById("ekB").hidden||document.getElementById("geriB").click()'); await wait(600); await dokun('[data-ac=sira]'); await js('document.getElementById("topN").value="Deneme"'); await wait(1500);

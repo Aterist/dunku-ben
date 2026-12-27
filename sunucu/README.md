@@ -2,7 +2,12 @@
 
 Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
 
-Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Cloudflare Pages projesinin adı `dunku-ben-liste`, veritabanı bağının adı `DB`.
+Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Veritabanı bağının adı `DB`. Aynı kod aynı veritabanıyla iki adreste çalışır:
+
+- **Asıl:** Workers betiği `liste`, adresi `https://liste.dunku-ben.workers.dev` (oyunda `SIRA`).
+- **Yedek:** Pages projesi `dunku-ben-liste`, adresi `https://dunku-ben-liste.pages.dev` (oyunda `YEDEK`). `pages.dev` Türkiye'de engelli olduğu için artık asıl değildir. Eski sürümü kullananlar hâlâ buraya gelir, silme.
+
+Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev adı (`dunku-ben`) değişirse oyundaki adres kırılır.
 
 ## Ne sayılır
 
@@ -27,8 +32,10 @@ Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Cloudflare Pages
 ## Kurulum
 
 1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 4 vermeli.
-2. Pages projesinin üretim ayarında veritabanını `DB` adıyla bağla.
-3. `worker.mjs` dosyasını `_worker.js` adıyla yükle.
+2. Workers'ta `liste` betiğini `worker.mjs` ile aç, veritabanını `DB` adıyla bağla, workers.dev adresini aç.
+3. Yedek için Pages projesinin üretim ayarında veritabanını `DB` adıyla bağla, aynı dosyayı `_worker.js` adıyla yükle.
+
+`worker.mjs` değişince ikisine de yükle.
 
 Yayından önce `npm test`.
 

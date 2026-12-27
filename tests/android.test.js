@@ -9,14 +9,14 @@ const html=oku('index.html'),ana=oku('android','src','Ana.java'),yeni=oku('andro
 const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana+yeni)||[])[1];
 (async()=>{
  console.log('Adresler');
- const site=sabit('SITE'),yol=sabit('YOL'),sira=sabit('SIRA'),yazi=sabit('YAZI');
+ const site=sabit('SITE'),yol=sabit('YOL'),sira=sabit('SIRA'),yedek=sabit('YEDEK'),yazi=sabit('YAZI');
  ok(html.includes(`:'https://${site}${yol}',WK=`),'uygulama oyunu, bağlantılarda yazan adresle açıyor');
- ok(html.includes(`const SIRA='https://${sira}'`),'sıralama sunucusunun adresi oyundakiyle aynı');
+ ok(html.includes(`const SIRA='https://${sira}',YEDEK='https://${yedek}'`)&&/SIRA\.equals\(site\) \|\| YEDEK\.equals\(site\)\) return null/.test(ana),'sıralama sunucusunun iki adresi de oyundakiyle aynı ve açık');
  ok(oku('sunucu','worker.mjs').includes(`const OYUN = 'https://${site}'`),'sunucu uygulamanın adresini kabul ediyor');
  ok(man.includes(`android:host="${site}"`)&&man.includes(`android:pathPrefix="${yol.slice(0,-1)}"`),'düello bağlantısının adresi uygulamaya tanıtılmış');
  const dis=[...new Set([...html.matchAll(/https?:\/\/([a-z0-9.-]+)/g)].map(m=>m[1]))].filter(h=>h!=='www.w3.org');
  const APK='https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk';
- ok(dis.filter(h=>h!=='github.com').every(h=>[site,sira,yazi].includes(h)),'oyun uygulamanın tanımadığı bir adrese gitmiyor: '+dis.join(', '));
+ ok(dis.filter(h=>h!=='github.com').every(h=>[site,sira,yedek,yazi].includes(h)),'oyun uygulamanın tanımadığı bir adrese gitmiyor: '+dis.join(', '));
  ok((html.match(/github\.com/g)||[]).length===1&&html.includes(`<a id="apkB" class="tus yuvar" href="${APK}"`),"tek GitHub adresi menüdeki APK tuşunda ve son sürümü gösteriyor");
  ok(oku('.github','workflows','apk.yml').includes('android/cikti/'+APK.split('/').pop()),'tuşun indirdiği dosya yayınlananla aynı adda');
  ok(/get ac\(\)\{return ac\}/.test(html),'uygulama arka planda sesi durdurabiliyor (__t.ac)');

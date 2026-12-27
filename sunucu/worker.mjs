@@ -1,4 +1,4 @@
-// Dünkü Ben düello sıralaması: Cloudflare Pages üzerinde çalışan küçük sunucu, veriyi D1'de (env.DB, sema.sql) tutar.
+// Dünkü Ben düello sıralaması: Cloudflare Workers üzerinde çalışan küçük sunucu (yedek adresi Pages), veriyi D1'de (env.DB, sema.sql) tutar.
 // Oyundan ayrı yayınlanır; kurulum, yayın ve temizlik sunucu/README.md içinde. Dış paket kullanmaz.
 //   POST /katil  {gizli, ad}         listeye katıl ya da ad değiştir
 //   POST /ayril  {gizli}             adı ve galibiyetleri sil
