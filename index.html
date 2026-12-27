@@ -851,7 +851,7 @@ const sendRem=btn=>{const r=G.rem,o=G.rv,f=o.id&&S.foes[o.id];
 // İki adres aynı sunucu ve aynı kayıttır. pages.dev Türkiye'de engelli olduğu için yalnızca yedektir
 const SIRA='https://liste.dunku-ben.workers.dev',YEDEK='https://dunku-ben-liste.pages.dev';let siraA=[SIRA,YEDEK]; // çalışan başa geçer
 // T.liste: {g: yalnızca bu cihazda duran gizli kod, k: listedeki kimlik, ad, b: katılma yanıtı gelmedi}. T.cihaz: yenilince gönderilen rastgele kod. T.bekle: gönderilememiş sonuçlar
-// T.skor: bu cihazdaki en iyi skor ve çıktığı sayılar. T.skorG: sunucunun yanıtladığı son skor. T.liste.s: kişi skorunun da görüneceğini gördü (katılırken ya da skor listesini açınca)
+// T.skor: bu cihazdaki en iyi skor ve çıktığı sayılar. T.skorY: gönderilecek skor. T.skorG: listeye yazılmış en iyi skor; geri çevrilen ya da incelenen skor bunu değiştirmez, sonraki skorların önünü kesmez. T.liste.s: kişi skorunun da görüneceğini gördü (katılırken ya da skor listesini açınca)
 // S'den ayrı saklanır ve her değişiklikten önce yeniden okunur: açık kalmış ikinci bir sekme gizli kodu silerse kişi listeden çıkamaz
 const TKEY='dunkuben_sira';let T={bekle:[]};
 function sira(){try{const t=localStorage.getItem(TKEY);if(t)T=JSON.parse(t)||{}}catch{}
@@ -878,17 +878,19 @@ function kendiniYendin(d){const l=sira().liste;if(l?.k&&d.gen>0)sonucYaz(l.k,l.g
 
 // ---------- Skor: run'ın istatistikleri katsayıyla çarpılıp toplanır. Yalnızca okur; zar atmaz, dengeyi değiştirmez ----------
 // Katsayılar deneme run'larından (node sim/skor.js): kazanılan run da düello da ortanca 46-47 bin eder, hasar çoğunu verir, önlenen ve dolan can aradaki farkı açar. Sunucudaki KATSAYI ile aynı kalmalı.
-const SKOR={kosu:[.1,10,5],duello:[1.5,50,25],kazanan:1.5,final:120}; // [verdiğin, önlenen, dolan can]; finalde bu saniyeden sonrası sayılmaz, dövüşü uzatmak skor getirmesin
+const SKOR={kosu:[.1,10,5],duello:[1.5,50,25],kazanan:1.5,final:120}; // [verdiğin, önlenen, dolan can]; finalde bu saniyeden sonrası sayılmaz, dövüşü uzattıkça skor artmasın
 const istTop=()=>['vur','koru','can'].map(t=>Math.round(Object.values(G.ist[t]).reduce((a,b)=>a+b,0)));
 const puan=v=>Math.round([v.vur,v.koru,v.can].reduce((t,n,i)=>t+n*SKOR[v.duello?'duello':'kosu'][i],0)*(v.kazandi?SKOR.kazanan:1));
 const skor=()=>{const[vur,koru,can]=G.skS||istTop();return{duello:G.duel,kazandi:!!G.win,vur,koru,can,sure:Math.floor(G.t)}};
-// Run bitti: cihazdaki en iyiyse saklanır, listedeyse gönderilir. Yeni rekorsa true
-function skorYaz(v){const p=puan(v),en=sira().skor?.p||0;if(p<=en)return false;siraYaz(t=>{t.skor={...v,p}});skorYolla();return en>0}
+// Run bitti: cihazdaki en iyiyse saklanır; listedeyse ve listedeki skorunu geçiyorsa gönderilir. Yeni rekorsa true
+function skorYaz(v){const p=puan(v),{skor:en,skorY:y,skorG:g,liste:l}=sira(),rekor=p>(en?.p||0);
+ if(rekor||l?.k&&p>Math.max(g||0,y?.p||0))siraYaz(t=>{if(rekor)t.skor={...v,p};if(l?.k&&p>Math.max(g||0,y?.p||0))t.skorY={...v,p}});
+ skorYolla();return rekor&&!!en}
 let skorYol=false;
-async function skorYolla(){const l=sira().liste,v=T.skor;if(skorYol||!l?.k||!l.s||!(v?.p>(T.skorG||0)))return false;skorYol=true;
- try{const{p,...g}=v,y=await sor('/skor',{gizli:l.g,...g});if(!y.durum||y.durum===429||y.durum>=500)return false; // sonraki açılışta yeniden denenir
-  siraYaz(t=>{if(t.liste?.g===l.g)t.skorG=p})}finally{skorYol=false}
- if(sira().skor?.p>v.p)skorYolla();return true}
+async function skorYolla(){const l=sira().liste,v=T.skorY;if(skorYol||!l?.k||!l.s||!v)return false;skorYol=true;
+ try{const{p,...g}=v,y=await sor('/skor',{gizli:l.g,...g});if(!y.durum||y.durum===404||y.durum===429||y.durum>=500)return false; // sonraki açılışta yeniden denenir
+  siraYaz(t=>{if(t.liste?.g!==l.g)return;if(t.skorY?.p===p)delete t.skorY;if(y.sayildi||y.neden==='dusuk')t.skorG=Math.max(t.skorG||0,p)})}finally{skorYol=false}
+ if(sira().skorY)skorYolla();return true}
 
 // ---------- Ses: müzik ve efektlerin hepsi burada üretilir, ses dosyası yok ----------
 // Silah, isabet ve davul sesleri bir kez hesaplanıp örnek (ORN) olarak saklanır, çalarken tek düğüm yeter: hem dolgun hem telefona hafif.
@@ -1876,9 +1878,9 @@ function finish(win){
  const kut=win?[[L('Dövüş süresi'),L('{0} sn',Math.round(ft))]]:[[L('Süre'),fmt(G.t)]];kut.push([L('Seviye'),G.L]);
  if(win&&fo)kut.push([L('{0} ile skor',esc(old.name)),fo.me+' - '+fo.them]);if(!win&&!G.quit){kut.push([L('Seni öldüren'),L(G.killer)]);if(G.boss)kut.push([L('Rakibin kalan canı'),yuz(Math.ceil(G.boss.hp/G.boss.max*100))])}
  $('end').dataset.son=win?'kazan':G.quit?'birak':G.boss?'rakip':'suru';$('end').toggleAttribute('data-dans',win&&kim()!=='yab'&&arada('dans',3)); // üç galibiyette bir; Yabancı'nın vedası ciddi kalır
- $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=(G.quit?'':`<div class="skr"><small>${L('Skor')}</small><b>${sayi(puan(sk))}</b></div>`)+kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+ $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=(G.quit?'':`<div class="skr"><small>${L('Skor')}</small><b>${sayi(puan(sk))}</b>${rekor?`<small>${L('Yeni rekorun!')}</small>`:''}</div>`)+kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
  $('eS').textContent=win?(G.duel?L(old.own?'Bir de başka silahla dene.':'Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.'):L('Sıradaki rakibin bu halin. ')+L("Şimdi bu build'i yenecek başka bir şey kur.")):G.quit?L('Rakibin seni bekliyor.'):L('Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',wn(beatenBy(old.w))):'');
- $('eY').textContent=[rekor&&L('Yeni rekorun!'),G.altin&&L('Altın oldu: {0}.',G.altin.map(k=>(WEP[k]||UP[k]).n).join(', ')),yeni.length&&yeniYaz()].filter(Boolean).join(' ');$('eY').hidden=!$('eY').textContent;
+ $('eY').textContent=[G.altin&&L('Altın oldu: {0}.',G.altin.map(k=>(WEP[k]||UP[k]).n).join(', ')),yeni.length&&yeniYaz()].filter(Boolean).join(' ');$('eY').hidden=!$('eY').textContent;
  $('eD').innerHTML=`<b>${WEP[G.w].n}</b><small>${names(G.b)}</small>`+(top.length?`<small style="margin-top:10px">${L('Hasarın nereden geldi')}</small><div class="hsr">`+top.map(([k,v])=>{const y=Math.round(v/tot*100);return`<span>${k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L('Çevre')}</span><i style="--y:${Math.max(3,y)}%"></i><b>${yuz(y)}</b>`}).join('')+'</div>':'');
  $('eSend').hidden=!win||(G.duel&&!G.rem);$('eSend').textContent=L(G.rem?'Rövanş gönder':'Arkadaşına meydan oku');faceUI();setTimeout(()=>{if(mode==='end'){$('hud').hidden=true;$('end').hidden=false;$('end').scrollTop=0}},G.quit?250:1100);
 }
@@ -1962,9 +1964,9 @@ $('topJ').onclick=()=>topIs(async()=>{
  const y=await sor('/katil',{gizli:T.liste.g,ad:$('topN').value}); // yanıt yolda kaybolursa aynı kodla yeniden denenir, ikinci kayıt oluşmaz
  if(y.durum!==200||!/^[0-9a-f]{16}$/.test(y.kimlik)){if(!y.durum||y.durum>=500)siraYaz(t=>{if(t.liste)t.liste.b=1}); // kayıt oluşmuş olabilir, çıkma düğmesi görünsün
   return{ad_kisa:'En az 2 harflik bir ad yaz.',ad_uygunsuz:'Bu ad listeye alınamaz, başka bir ad dene.',yasakli:'Listeye katılman engellendi.',cok_istek:'Bugün çok istek geldi, yarın yeniden dene.'}[y.hata]||sorHata(y)}
- siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;t.liste.s=1;delete t.liste.b}delete t.skorG});skorYolla().then(g=>g&&mode==='menu'&&ek==='sira'&&topAl());$('topN').value=y.ad;$('sendB').textContent=L('Meydan okumayı kopyala');topAl();return''});
+ siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;t.liste.s=1;delete t.liste.b}delete t.skorG;if(t.skor)t.skorY=t.skor});skorYolla().then(g=>g&&mode==='menu'&&ek==='sira'&&topAl());$('topN').value=y.ad;$('sendB').textContent=L('Meydan okumayı kopyala');topAl();return''});
 $('topX').onclick=()=>{if(!cikSor){cikSor=true;return topYaz()}
- topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;delete t.skorG;t.bekle=t.bekle.filter(e=>e.rakip!==g)});for(const u of Object.values(TUR)){u.son=null;try{localStorage.removeItem(u.yer)}catch{}}topAl();return'Listeden çıktın.'})};
+ topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;delete t.skorG;delete t.skorY;t.bekle=t.bekle.filter(e=>e.rakip!==g)});for(const u of Object.values(TUR)){u.son=null;try{localStorage.removeItem(u.yer)}catch{}}topAl();return'Listeden çıktın.'})};
 let sure=false;
 $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradaki run\'da görünecek')};
 $('selfB').onclick=()=>{D={...S.rival,own:true};menu('silah')};

@@ -222,7 +222,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok(gerek.length > 0 && src.includes('GEREK = ' + JSON.stringify(gerek).replace(/,/g, ', ')), 'birbirine bağlı yükseltmeler oyunla aynı');
     const S = /const SKOR=\{kosu:(\[[^\]]*\]),duello:(\[[^\]]*\]),kazanan:([\d.]+),/.exec(html);
     ok(S && src.includes(`KATSAYI = { kosu: ${S[1].replace(/,/g, ', ')}, duello: ${S[2].replace(/,/g, ', ')} }, KAZANAN = ${S[3]};`), 'skor katsayıları oyunla aynı');
-    ok(src.includes(`kosu: { sure: ${/\bRUN=(\d+)/.exec(html)[1]},`) && src.includes('duello: { sure: 120,') && /dur:D\?120:RUN,/.test(html), 'finalin başladığı saniye oyunla aynı');
+    ok(src.includes(`kosu: { sure: ${/\bRUN=(\d+)/.exec(html)[1]},`) && src.includes('duello: { sure: 120,') && /\brun:D\?120:RUN,/.test(html), 'finalin başladığı saniye oyunla aynı');
     ok(/const FIRST=\{[^}]*\},hp:2400,gen:0\}/.test(html) && (html.match(/old\.hp\*1\.35\)/g) || []).length === 2 && src.includes('ILK_CAN = 2400, ARTIS = 1.35, CAN = [1500, 20000]') && html.includes('clamp(Math.round(v.hp),1500,20000)'), 'rakip canının başlangıcı ve artışı oyunla aynı');
   }
 
@@ -398,10 +398,10 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     console.log('Oyunda skor');
     const skorlar = () => giden.slice(once).filter((x) => /\/skor$/.test(x.u)).map((x) => JSON.parse(x.o.body)), satir = (ad) => sor('SELECT s.* FROM skor s JOIN oyuncu o ON o.kimlik = s.kimlik WHERE o.ad = ? AND s.durum = 1', ad);
     const sekme = async (w, t) => { if (w.$('ekB').hidden) w.document.querySelector('[data-ac=sira]').click();await dur();w.document.querySelector(`[data-tur=${t}]`).click();await dur(80); };
-    const S = await ac(null, {});once = giden.length;await oyna(S, 'suru');const s0 = S.__t.T.skor;
-    ok(s0.p > 0 && s0.p === S.__t.puan(s0) && !s0.kazandi && !s0.duello && s0.sure === Math.floor(S.__t.G.t) && S.$('eK').textContent.includes('Skor' + s0.p.toLocaleString('tr')) && S.$('eY').hidden, 'run bitince skor görünür ve cihazda saklanır, ilk skora rekor denmez');
+    const S = await ac(null, {});once = giden.length;S.__t.start('civi');for (let i = 0; i < 1800; i++) { const G = S.__t.G;G.p.hp = G.p.max;if (S.__t.mode === 'level') S.__t.take(G.offer[0]);else S.__t.step(1 / 60); }S.__t.G.p.inv = 0;S.__t.G.sh = false;while (!S.__t.G.over) { S.__t.G.p.inv = 0;S.__t.hurt(1e6, 'Yürüyen'); }const s0 = S.__t.T.skor;
+    ok(s0.p > 0 && s0.p === S.__t.puan(s0) && !s0.kazandi && !s0.duello && s0.sure === Math.floor(S.__t.G.t) && S.$('eK').textContent.includes('Skor' + s0.p.toLocaleString('tr')) && !/rekorun/.test(S.$('eK').textContent), 'run bitince skor görünür ve cihazda saklanır, ilk skora rekor denmez');
     const topla = (o) => Math.round(Object.values(o).reduce((x, y) => x + y, 0)), g1 = await oyna(S, true), s1 = S.__t.T.skor;
-    ok(s1.kazandi && s1.p > s0.p && s1.vur === topla(g1.ist.vur) && s1.koru === topla(g1.ist.koru) && s1.can === topla(g1.ist.can) && /Yeni rekorun!/.test(S.$('eY').textContent), 'skor istatistik ekranındaki toplamlardan çıkar, geçince rekor yazar');
+    ok(s1.kazandi && s1.p > s0.p && s1.vur === topla(g1.ist.vur) && s1.koru === topla(g1.ist.koru) && s1.can === topla(g1.ist.can) && /Yeni rekorun!/.test(S.$('eK').textContent), 'skor istatistik ekranındaki toplamlardan çıkar, geçince rekor yazar');
     ok(!skorlar().length, 'listede olmayanın skoru hiçbir yere gitmez');
     S.__t.start('civi');S.__t.G.ist.vur.silah = 9e5;S.$('quit').click();await new Promise((r) => setTimeout(r, 400));S.$('quit').click();await dur();ok(S.__t.G.quit && S.__t.T.skor.p === s1.p && !/Skor/.test(S.$('eK').textContent), 'bırakılan run skor sayılmaz');
     { const t = S.__t;t.start('civi');const G = t.G;while (!G.boss) { G.p.hp = G.p.max;if (t.mode === 'level') t.take(G.offer[0]);else t.step(1 / 60); }
@@ -415,13 +415,14 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok(/× 0,1,.*× 10,.*× 5\. .*1,5, 50 ve 25 .*1,5 katına.*ilk 2 dakikası/.test(S.$('topA').textContent) && S.$('topMe').textContent.includes('en iyi skorun: ' + en.p.toLocaleString('tr')), 'hesap ve cihazdaki en iyi skor yazar');
     await sekme(S, 'duello');ok(/Bağlantını açan/.test(S.$('topA').textContent) && S.document.querySelectorAll('#topL .tr').length === 10 && !/düello/.test(S.$('topL').textContent), 'düello sekmesi eskisi gibi');
     once = giden.length;ok(!S.__t.skorYaz({ ...en, vur: 5 }) && (await dur(60), !skorlar().length), 'düşük skor gönderilmez');
-    const yeni = { duello: true, kazandi: true, vur: 25000, koru: 60, can: 40, sure: 175 };ag = false;S.__t.skorYaz(yeni);await dur(60);ok(S.__t.T.skorG === en.p && satir('Skorcu').puan === en.p, 'ağ yokken skor cihazda bekler');ag = true;
+    const yeni = { duello: true, kazandi: true, vur: 44000, koru: 60, can: 40, sure: 175 };ag = false;S.__t.skorYaz(yeni);await dur(60);ok(S.__t.T.skorG === en.p && satir('Skorcu').puan === en.p, 'ağ yokken skor cihazda bekler');ag = true;
     const S2 = await ac(null, { eski: S });await dur(80);ok(satir('Skorcu').puan === S.__t.puan(yeni) && S2.__t.T.skorG === S.__t.puan(yeni), 'sonraki açılışta gider');
     await sekme(S2, 'skor');ok(S2.document.querySelector('#topL .tr.me').textContent === '1Skorcudüello' + S.__t.puan(yeni).toLocaleString('tr'), 'düelloda yapılan skor işaretli');
-    cevap = () => new Response('{"hata":"skor"}', { status: 400 });once = giden.length;S2.__t.skorYaz({ ...yeni, vur: 44000 });await dur(60);cevap = null;const S3 = await ac(null, { eski: S2 });await dur(60);ok(skorlar().length === 1 && S3.hatalar.length === 0, 'geri çevrilen skor yeniden denenmez');
+    cevap = () => new Response('{"hata":"skor"}', { status: 400 });once = giden.length;S2.__t.skorYaz({ ...yeni, vur: 44900 });await dur(60);cevap = null;const S3 = await ac(null, { eski: S2 });await dur(60);ok(skorlar().length === 1 && S3.hatalar.length === 0, 'geri çevrilen skor yeniden denenmez');
+    S3.__t.skorYaz({ ...yeni, vur: 44300 });await dur(60);ok(satir('Skorcu').vur === 44300 && S3.__t.T.skor.vur === 44900, 'geri çevrilen skor, listedekini geçen sonraki skorun önünü kesmez');
     // Daha önce yalnızca düello için katılmış kişi: skoru, skor listesini açıp okumadan gitmez
-    { const t = S3.__t.T;delete t.liste.s;delete t.skorG;t.skor = { ...yeni, p: S.__t.puan(yeni) };S3.localStorage.setItem('dunkuben_sira', JSON.stringify(t));yaz('DELETE FROM skor');once = giden.length;
-      const D = await ac(null, { eski: S3 });await dur(60);D.__t.skorYaz({ ...yeni, vur: 26000 });await sekme(D, 'duello');ok(!skorlar().length && !sor('SELECT 1 FROM skor'), 'eski üyenin skoru haberi olmadan listeye çıkmaz');
+    { const t = S3.__t.T;delete t.liste.s;delete t.skorG;t.skor = t.skorY = { ...yeni, p: S.__t.puan(yeni) };S3.localStorage.setItem('dunkuben_sira', JSON.stringify(t));yaz('DELETE FROM skor');once = giden.length;
+      const D = await ac(null, { eski: S3 });await dur(60);D.__t.skorYaz({ ...yeni, vur: 44500 });await sekme(D, 'duello');ok(!skorlar().length && !sor('SELECT 1 FROM skor'), 'eski üyenin skoru haberi olmadan listeye çıkmaz');
       await sekme(D, 'skor');ok(skorlar().length === 1 && D.document.querySelector('#topL .tr.me') && D.__t.T.liste.s === 1, 'skor listesini açınca gider ve görünür');
       ag = false;D.$('geriB').click();await dur();D.document.querySelector('[data-ac=sira]').click();await dur(80);ok(D.document.querySelectorAll('#topL .tr').length === 1 && D.$('topR') && JSON.parse(D.localStorage.getItem('dunkuben_liste')).ilk.length === 10, 'bağlantı yokken son açılan skor listesi durur, düello listesiyle karışmaz');ag = true;
       D.$('langB').click();await dur(80);ok(!/[ğüşıöçİĞÜŞÖÇ]/.test(D.$('topD').textContent.replace('Skorcu', '')) && /× 0\.1,/.test(D.$('topA').textContent) && /duel/.test(D.$('topL').textContent), 'skor sekmesi İngilizcede tamamen İngilizce');D.$('langB').click();

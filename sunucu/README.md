@@ -65,7 +65,8 @@ UPDATE oyuncu SET durum = 1 WHERE kimlik = 'KIMLIK';
 -- Bakılacak skorlar, hangi sayılardan çıktıklarıyla
 SELECT * FROM bakilacak_skor;
 -- Bekleyen skoru onayla (ikisi birlikte) ya da yalnızca son satırla reddet
-INSERT OR REPLACE INTO skor SELECT kimlik, 1, puan, duello, kazandi, vur, koru, can, sure, gun, zaman FROM skor WHERE kimlik = 'KIMLIK' AND durum = 0;
+INSERT OR REPLACE INTO skor SELECT kimlik, 1, puan, duello, kazandi, vur, koru, can, sure, gun, zaman FROM skor b WHERE kimlik = 'KIMLIK' AND durum = 0
+  AND puan > coalesce((SELECT puan FROM skor WHERE kimlik = b.kimlik AND durum = 1), 0); -- bu arada daha yükseği sayıldıysa ona dokunmaz
 DELETE FROM skor WHERE kimlik = 'KIMLIK' AND durum = 0;
 -- Sayılmış skoru sil (oyuncu listede kalır)
 DELETE FROM skor WHERE kimlik = 'KIMLIK' AND durum = 1;
