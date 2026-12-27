@@ -95,6 +95,36 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const zc=Z.document.getElementById('code');zc.value=ARK2;zc.oninput();play(Z,'civi',false);Z.document.getElementById('toMenu').click();await wait(30);ok(Z.__t.D.name==='Can','sekme kaydı kapalıyken adreste kalan eski bağlantı, sonradan seçilen düellonun yerine geçmez');
   Z.document.getElementById('leave').click();ok(!Z.__t.D&&!Z.location.hash,'sekme kaydı kapalıyken de çıkmak adresi temizler');
   const hata=[P,Y,Z].flatMap(w=>w.errors);ok(!hata.length,'bağlantı akışında sayfa hatası yok '+hata.join(';'))}
+ console.log('Düelloda kazanılan build sonradan gönderilir');
+ {const ac=(w,l)=>open(null,l||'tr-TR',false,{eski:w}),el=(w,i)=>w.document.getElementById(i),gor=(w,i)=>!el(w,i).closest('[hidden]:not(.ek):not(#menu)'),ron=w=>w.document.querySelector('#foes [data-r]'),
+   bas=async(w,b)=>{w.document.querySelectorAll('.out').forEach(e=>e.remove());b.click();await wait(30);return w.document.querySelector('textarea.out').value},kod=m=>m.split('#')[1],oyna=(w,c,win)=>{el(w,'code').value=c;el(w,'code').oninput();return play(w,'testere',win)};
+  const F=open(null,'tr-TR'),id=F.__t.S.id;setName(F,'Fırat');F.__t.S.rival={w:'sacma',b:{zehir:2,buz:1},gen:3,hp:3000};const c1=F.__t.enc(F.__t.S.rival);
+  let E=open(null,'tr-TR');ok(!gor(E,'mine')&&gor(E,'noMine')&&/henüz yok/.test(txt(E,'noMine'))&&!E.__t.S.sonD,'hiç galibiyeti olmayana ne yapacağı yazar, gönderme düğmesi yok');
+  oyna(E,c1,false);ok(!E.__t.S.sonD&&!E.__t.S.foes[id].rem,'düelloyu kaybeden build saklamaz');
+  const G1=oyna(E,c1,true),b1={...G1.b};ok(E.__t.S.foes[id].me===1&&!E.__t.S.rival.gen,'düello galibiyeti skoru yazar, asıl rakibi değiştirmez');
+  // Bitiş ekranında göndermeden çıktı, sayfa da yenilendi
+  E=ac(E);el(E,'leave')?.click();ok(gor(E,'mine')&&!gor(E,'noMine')&&gor(E,'sendD')&&!gor(E,'sendB')&&!gor(E,'selfB')&&gor(E,'nick'),'sayfa yenilense de Düello ekranında gönderme düğmesi var; asıl run kazanılmadıysa yalnız düello build\'i gider');
+  ok(/Fırat/.test(txt(E,'duelS'))&&/Testere/.test(txt(E,'duelS'))&&!txt(E,'asilS'),'hangi build\'in gideceği yazar: '+txt(E,'duelS'));setName(E,'Eş');
+  const m=await bas(E,ron(E)),d=F.__t.dec(kod(m));ok(/Fırat, build'ini yendim/.test(m)&&/Skor 1-0/.test(m)&&d.w==='testere'&&JSON.stringify(d.b)===JSON.stringify(F.__t.dec(F.__t.enc({...G1.rem,b:b1})).b)&&d.gen===4&&d.hp===G1.rem.hp&&d.to===id&&d.sme===1,'rövanş rakip kartından gider: kazanan build, skor ve alıcı doğru');
+  const g=await bas(E,el(E,'sendD')),dg=F.__t.dec(kod(g));ok(dg.w==='testere'&&!dg.to&&dg.code.split('-').slice(0,4).join()===d.code.split('-').slice(0,4).join(),'aynı build başka birine de gönderilebilir');
+  // Aynı build kaç kez, hangi yoldan, hangi ad ve skorla gelirse gelsin bir galibiyettir
+  F.location.hash=kod(m);await wait(60);const eid=E.__t.S.id;ok(F.__t.S.foes[eid].them===1&&/yendi/.test(txt(F,'rival')),'karşı taraf rövanşı görür, skor 0-1');play(F,'dalga',true);
+  setName(E,'Eşim');E.__t.S.foes[id].them=1;for(const x of [kod(m),kod(g),kod(await bas(E,ron(E))),kod(await bas(E,el(E,'sendD')))])oyna(F,x,true);
+  ok(F.__t.S.foes[eid].me===1&&F.__t.S.foes[eid].them===1,'aynı build yeniden gönderilip yeniden yenilse de skor 1-1 kalır');
+  // Bu özellikten önce kazananlar: galibiyet geçmişten bulunur
+  const eski=(w,f)=>{const once=w.localStorage.getItem('dunkuben1'),s=JSON.parse(once);delete s.sonD;for(const x of Object.values(s.foes))delete x.rem;f?.(s);w.localStorage.setItem('dunkuben1',JSON.stringify(s));const y=ac(w);w.localStorage.setItem('dunkuben1',once);return y};
+  let K=eski(E,s=>{s.foes[id].n='Yeni ad';s.foes.fffff1={me:0,them:0,n:'Fırat',last:'d-3010000000000-2-1ul-43616e-fffff1',at:1}}),r=K.__t.S.foes[id].rem;
+  ok(r&&r.w==='testere'&&JSON.stringify(r.b)===JSON.stringify(b1)&&r.gen===4&&r.hp===3000&&r.t>=1&&r.t<=60&&!K.__t.S.foes.fffff1.rem&&K.__t.S.sonD?.n==='Fırat','eski sürümde kazanılan düello geçmişten geri gelir; rakip adını değiştirse de, aynı adlı başka rakip olsa da doğru kişiye bağlanır');
+  {const x=F.__t.dec(kod(await bas(K,ron(K))));ok(x.w==='testere'&&x.to===id&&x.sme===1&&JSON.stringify(x.b)===JSON.stringify(d.b),'geri gelen build rövanş olarak gönderilir')}
+  K=eski(E,s=>{s.foes={}});ok(K.__t.S.sonD?.w==='testere'&&K.__t.S.sonD.hp===2400&&gor(K,'sendD')&&!ron(K),'rakip kaydı silinmişse build yine başka birine gönderilebilir');
+  K=eski(E,s=>{s.hist=s.hist.filter(h=>!h.win)});ok(!K.__t.S.sonD&&!ron(K)&&gor(K,'noMine')&&K.__t.S.foes[id].me===1,'galibiyet geçmişte de yoksa skor durur, düğme çıkmaz');
+  K=eski(E,s=>{s.hist.forEach(h=>h.vs='kendisi')});ok(!K.__t.S.sonD,'kendi build\'ini yenmek düello galibiyeti sayılmaz');
+  K=eski(E,s=>{s.sonD={w:'yok',b:{}};s.foes[id].rem={w:'civi',b:{olmayan:3}};s.hist=[]});ok(!K.__t.S.sonD&&!ron(K)&&!K.errors.length,'bozuk kayıt oyunu durdurmaz');
+  // Hem run hem düello galibiyeti olan ikisini de gönderebilir
+  E.__t.S.rival={w:'dalga',b:{buz:2},gen:2,hp:3000};E.localStorage.setItem('dunkuben1',JSON.stringify(E.__t.S));E=ac(E,'en-US');E.document.documentElement.lang==='en'||el(E,'langB').click();
+  ok(gor(E,'sendB')&&gor(E,'sendD')&&gor(E,'selfB')&&/last run win/.test(txt(E,'asilS'))&&/last duel win/.test(txt(E,'duelS'))&&!TRCH.test((txt(E,'mine')+txt(E,'noMine')+ron(E).textContent).replace(/Fırat/g,'')),'iki build ayrı düğmelerle gider, yazılar İngilizcede çevrili');
+  ok(F.__t.dec(kod(await bas(E,el(E,'sendB')))).w==='dalga'&&F.__t.dec(kod(await bas(E,el(E,'sendD')))).w==='testere','her düğme kendi build\'ini gönderir');
+  const h=[E,F,K].flatMap(w=>w.errors);ok(!h.length,'sayfa hatası yok '+h.join(';'))}
  console.log('Ana ekran ve alt ekranlar');
  {const M=open(null,'tr-TR'),d=M.document,acik=()=>[...d.querySelectorAll('.ek')].filter(e=>!e.hidden).map(e=>e.dataset.ek).join(),bas=k=>d.querySelector(`[data-ac="${k}"]`).click();
   ok(acik()===''&&!d.querySelector('.ana').hidden&&d.getElementById('ekB').hidden,'oyun ana ekranla açılır');
