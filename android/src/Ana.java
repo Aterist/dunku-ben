@@ -40,7 +40,7 @@ import org.json.JSONObject;
  */
 public class Ana extends Activity {
  static final String SITE = "aterist.github.io", YOL = "/dunku-ben/", ADRES = "https://" + SITE + YOL;
- static final String SIRA = "dunku-ben-liste.pages.dev", YAZI = "fonts.googleapis.com";
+ static final String SIRA = "liste.dunku-ben.workers.dev", YEDEK = "dunku-ben-liste.pages.dev", YAZI = "fonts.googleapis.com";
  static final int RESIM = 1;
 
  private FrameLayout kap;
@@ -95,7 +95,7 @@ public class Ana extends Activity {
    Uri u = r.getUrl();
    if (!"https".equals(u.getScheme()) && !"http".equals(u.getScheme())) return null; // data:, blob:
    String site = u.getHost(), yol = u.getPath() == null ? "" : u.getPath();
-   if (SIRA.equals(site)) return null; // oyunun internete çıktığı tek yer
+   if (SIRA.equals(site) || YEDEK.equals(site)) return null; // oyunun internete çıktığı tek yer: sıralama sunucusunun iki adresi
    if (YAZI.equals(site)) return dosya("yazi/yazi.css", "text/css");
    if (SITE.equals(site)) {
     if (yol.equals(YOL) || yol.equals(YOL + "index.html")) return dosya("index.html", "text/html");

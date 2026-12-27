@@ -186,6 +186,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
   console.log('Oyun ve sunucu birlikte');
   {
     const { JSDOM, VirtualConsole } = require('jsdom'), util = require('util'), { webcrypto } = require('crypto');
+    const [, YENI, ESKI] = /const SIRA='https:\/\/([^']*)',YEDEK='https:\/\/([^']*)'/.exec(html);
     const { DB, sor, yaz } = kur(), giden = [];let ag = true, ip = 0, cevap = null;
     const dur = (n = 30) => new Promise((r) => setTimeout(r, n));
     const olana = async (f) => { for (let i = 0; i < 200 && !f(); i++) await dur(20); };
@@ -305,10 +306,30 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     // Yeniden deneme ve son açılan liste
     ok(I.document.querySelectorAll('#topL .tr').length === 10 && /last list that opened/.test(I.$('topL').textContent) && I.$('topR'), 'bağlantı yokken son açılan liste, nedeni ve yeniden dene düğmesi görünür');
     let n1 = giden.length;I.$('topR').click();await dur(80);ok(giden.length - n1 === 1 && !/last list that opened/.test(I.$('topL').textContent) && !I.$('topR'), 'ağ gelince düğme listeyi yeniler, uyarı kalkar');
-    ag = false;n1 = giden.length;I.$('geriB').click();await dur();I.document.querySelector('[data-ac=sira]').click();await dur(80);ok(giden.length - n1 === 3, 'ulaşılamayınca iki kez daha kendiliğinden denenir');ag = true;
-    let kac = 0;cevap = (u) => ++kac < 2 ? Promise.reject(new TypeError('koptu')) : sunucu.fetch(new Request(u, { headers: { origin: OYUN, 'cf-connecting-ip': '10.9.9.9' } }), { DB });
-    I.$('topR').click();await dur(80);ok(kac === 2 && I.document.querySelectorAll('#topL .tr').length === 10 && !I.$('topR'), 'ilk deneme koparsa ikincisi listeyi kendiliğinden getirir');
+    ag = false;n1 = giden.length;I.$('geriB').click();await dur();I.document.querySelector('[data-ac=sira]').click();await dur(80);{ const g = giden.slice(n1).map((x) => new URL(x.u).host);ok(g.length === 6 && g.filter((x) => x === YENI).length === 3 && g.filter((x) => x === ESKI).length === 3, 'ulaşılamayınca iki kez daha kendiliğinden denenir, her seferinde iki adres de'); }ag = true;
+    let kac = 0;cevap = (u) => ++kac < 3 ? Promise.reject(new TypeError('koptu')) : sunucu.fetch(new Request(u, { headers: { origin: OYUN, 'cf-connecting-ip': '10.9.9.9' } }), { DB });
+    I.$('topR').click();await dur(80);ok(kac === 3 && I.document.querySelectorAll('#topL .tr').length === 10 && !I.$('topR'), 'ilk deneme koparsa ikincisi listeyi kendiliğinden getirir');
     kac = 0;cevap = () => { kac++;return new Response('{"hata":"cok_istek"}', { status: 429 }); };I.$('geriB').click();await dur();I.document.querySelector('[data-ac=sira]').click();await dur(80);ok(kac === 1 && /could not be opened/.test(I.$('topL').textContent), 'sunucunun geri çevirdiği istek yinelenmez');cevap = null;
+    // Yedek adres: iki adres de aynı kayda bakar
+    { const Z = await ac(bag), gercek = (u) => { const o = giden.at(-1).o;return sunucu.fetch(new Request(u, { method: o.method || 'GET', body: o.body, headers: { origin: OYUN, 'cf-connecting-ip': '10.7.7.7' } }), { DB }); }, yol = (n) => giden.slice(n).map((x) => new URL(x.u).host);
+      const ac2 = async () => { Z.$('geriB').click();await dur();Z.document.querySelector('[data-ac=sira]').click();await dur(80); };
+      let n = giden.length;await ac2();ok(yol(n).join() === YENI, 'yeni adres yanıt verince eskisine gidilmez');
+      cevap = (u) => u.includes(YENI) ? Promise.reject(new TypeError('koptu')) : gercek(u);
+      n = giden.length;await ac2();ok(yol(n).join() === [YENI, ESKI].join() && Z.document.querySelectorAll('#topL .tr').length === 10 && !Z.$('topR'), 'yeni adrese ulaşılamazsa liste eski adresten gelir');
+      n = giden.length;await ac2();ok(yol(n).join() === ESKI, 'yanıt veren adres sonraki istekte öne geçer');
+      cevap = (u) => u.includes(ESKI) ? Promise.reject(new TypeError('koptu')) : gercek(u);
+      n = giden.length;await ac2();ok(yol(n).join() === [ESKI, YENI].join(), 'o da kapanırsa öbürüne dönülür');
+      cevap = (u) => u.includes(YENI) ? Promise.reject(new TypeError('koptu')) : new Response('{"hata":"sunucu"}', { status: 500 });
+      n = giden.length;await ac2();ok(yol(n).join() === [YENI, ESKI, YENI, ESKI, YENI, ESKI].join(), 'bozuk yanıt veren yedek öne geçmez');
+      { let bitti = 0;n = giden.length;const u0 = Date.now();
+        cevap = () => new Promise((_, r) => giden.at(-1).o.signal.addEventListener('abort', () => { if (giden.length - n === 2) { bitti = Date.now();cevap = null; }r(new TypeError('süre doldu')); }));
+        await ac2();for (let i = 0; i < 600 && !bitti; i++) await dur(20);const s = bitti - u0;
+        ok(yol(n).slice(0, 2).join() === [YENI, ESKI].join() && s > 7000 && s < 9500, 'iki adres de yanıt vermezse toplam 8 saniyede bırakılır');await dur(120); }
+      // İlk adres sonucu yazıp yanıt vermez: 5 saniye sonra yedeğe geçilir, galibiyet iki kez sayılmaz
+      const once = say();cevap = (u) => u.includes(YENI) ? gercek(u).then(() => new Promise((_, r) => giden.at(-1).o.signal.addEventListener('abort', () => r(new TypeError('süre doldu'))))) : gercek(u);
+      n = giden.length;const t0 = Date.now();await oyna(Z, false);for (let i = 0; i < 400 && Z.__t.T.bekle.length; i++) await dur(20);
+      ok(yol(n).join() === [YENI, ESKI].join() && say() === once + 1 && !Z.__t.T.bekle.length && Date.now() - t0 < 9000, 'yanıtı kaybolan sonuç yedekten yinelenince tek galibiyet sayılır');
+      const o = JSON.parse(giden.at(-1).o.body);cevap = null;ok(Z.hatalar.length === 0, 'adres değişirken sayfa hatası yok');yaz('DELETE FROM galibiyet WHERE kimlik = ? AND zaman = (SELECT max(zaman) FROM galibiyet WHERE kimlik = ?)', o.kimlik, o.kimlik); }
     const Kap = await ac(null, { eski: I });ag = false;Kap.document.querySelector('[data-ac=sira]').click();await dur(80);ok(Kap.document.querySelectorAll('#topL .tr').length === 10 && Kap.$('topR'), 'son açılan liste oyun kapanıp açılınca da durur');ag = true;
     const Bos = await ac();ag = false;Bos.document.querySelector('[data-ac=sira]').click();await dur(80);ok(!Bos.document.querySelector('#topL .tr') && /ulaşılamadı/.test(Bos.$('topL').textContent) && Bos.$('topR'), 'hiç liste açılmamışsa neden ve düğme görünür');ag = true;
     Bos.$('topR').click();await dur(80);ok(Bos.document.querySelectorAll('#topL .tr').length === 10, 'düğme ilk listeyi de getirir');
