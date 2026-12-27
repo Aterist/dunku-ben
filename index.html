@@ -506,9 +506,9 @@ let S={rival:FIRST,hist:[],mute:false};
 // ---------- Ömür sayaçları (S.omur): bütün run'ların toplamı. Yalnızca sayar ve gösterir: zar atmaz, güçleri ve dengeyi değiştirmez ----------
 // d hasar, k öldürme, o ölüm, r biten run, z zafer, s silah ya da güç başına sayı (HEDEF'e gelince altın olur), w silah başına [run, zafer], u güç başına kaç run'da alındığı
 // "Rakibi sıfırla" bunlara dokunmaz. Run sürerken de aralıklarla kaydedilir: uygulama yarıda kapansa en çok OMUR_ARA saniyelik sayım gider
-// HEDEF: node sim/omur.js ile seçildi, o silah ya da güçle ortalama 5-10 run (botlar run başına ~2000 öldürür). Sayıyı düşürmek zararsız, yükseltmek oyuncunun altınını geri alır
+// HEDEF: node sim/omur.js ile seçildi, o silah ya da güçle ortalama 5-10 run (botlar run başına ~2000 öldürür; Siper'inki duran oyuncuya göre, tek run'da 1000'i geçebiliyor). Sayıyı düşürmek zararsız, yükseltmek oyuncunun altınını geri alır
 const OMUR_ARA=12,HEDEF={civi:2000,sacma:3000,testere:4000,dalga:5000,mayin:5000,
- zehir:3000,salgin:5000,buz:4000,kirilma:500,zincir:2500,patlama:10000,cok:5000,sekme:1500,cam:1000,vampir:3000,sabit:800,iz:2000,kalkan:800,ikiz:1200,kumar:1500,hirs:4000,diken:1500,girdap:2000,ayna:300,suru:3500};
+ zehir:3000,salgin:5000,buz:4000,kirilma:500,zincir:2500,patlama:10000,cok:5000,sekme:1500,cam:1000,vampir:3000,sabit:2000,iz:2000,kalkan:800,ikiz:1200,kumar:1500,hirs:4000,diken:1500,girdap:2000,ayna:300,suru:3500};
 // Kendisi vurmayan güçler neyi sayar (burada olmayanlar: kendi vuruşuyla öldürdüğü)
 const SAYIM={buz:'Yavaşlamış ya da donmuşken öldürdüğün',kirilma:'Donmuşken öldürdüğün',salgin:'Sıçrayan zehirle öldürdüğün',cok:'Çoğalma varken silahınla öldürdüğün',cam:'Canın yarının altındayken öldürdüğün',kumar:'Üç kat vuruşla öldürdüğün',
  sabit:'Dururken silahınla öldürdüğün',hirs:'Hasar almadan 10 öldürmeyi geçince silahınla öldürdüğün',vampir:'Doldurduğu can',kalkan:'Tuttuğu hasar'};

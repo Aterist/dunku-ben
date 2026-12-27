@@ -780,7 +780,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const Q=open(null,'en-US'),q=Q.__t;q.S.mute=true;const kalan=[];for(const k in q.IMZA){q.S.rival={w:'civi',b:{[k]:1},gen:1,hp:2000};q.start('civi');q.G.visDone=true;q.G.t=q.G.run-.01;q.step(1/60);q.step(1/60);q.G.boss.hp=q.G.boss.max*.4;q.step(1/60);if(!/^Signature move: /.test(q.G.ban)||TRCH.test(q.G.ban)||q.G.ban.endsWith(q.IMZA[k].n))kalan.push(q.G.ban)}
   ok(!kalan.length,'hamle adları İngilizce de var '+kalan.join())}
  console.log('Nesille açılan içerik');
- {const P=open(null,'tr-TR',false,{zarSay:true}),t=P.__t,A=t.ACIL,kayit=JSON.stringify(t.S),yeni=o=>{const s=JSON.parse(kayit);delete s.enGen;return {...s,mute:true,...o}};
+ {const P=open(null,'tr-TR',false,{zarSay:true}),t=P.__t,A=t.ACIL,kayit=JSON.stringify(t.S),yeni=o=>{const s=JSON.parse(kayit);delete s.enGen;return {...s,mute:true,omur:{...s.omur,s:{...t.HEDEF}},...o}}; // her şey önceden altın: bitiş ekranındaki satır yalnızca açılan içeriği söyler
   ok(JSON.stringify(A)==='{"gece":1,"ayna":3,"gecit":5,"suru":7}'&&Object.keys(A).every(k=>t.ARENA[k]||t.UP[k]),'dört içerik var, her birinin nesli belli');
   ok(['zehir','girdap','meydan','sutun','camur','firtina'].every(k=>t.acik(k))&&Object.keys(A).every(k=>!t.acik(k)),'yeni başlayanda eskiler açık, yeniler kapalı');
   // Eski kayıt (enGen yok): rakibin nesli ve geçmiş. Sayfa yenilenir gibi açılır
