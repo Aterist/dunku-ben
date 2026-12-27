@@ -993,7 +993,6 @@ function start(w){
  G={w,b:{},duel:!!D,run:D?120:RUN,xm:D?2.6:1,rv:D||S.rival,t:0,L:1,xp:0,need:5,p:{x:W/2,y:W/2,r:13,hp:100,max:100,inv:0,po:0,slow:0,still:0,fx:1,fy:0,gT:0},
   E:[],B:[],F:[],gems:[],fire:[],zone:[],rings:[],fr:[],parts:[],bolts:[],boom:[],cd:.4,ang:0,spawn:1,hits:0,rer:4,yas:1,yasak:[],kills:0,
   ar:D?'meydan':S.ar||'meydan',dost:[],sk:0,mines:[],vor:[],sky:[],path:[],st:0,shT:0,vk:0,gibs:[],dmg:{},ist:{vur:{},koru:{},can:{},son:[]},boss:null,bossT:0,raw:0,yara:0,kol:0,shake:0,trail:0,ban:'',banT:0,over:false,id:0};
- 
  if(!D&&S.yeni){delete S.yeni;save()}
  for(const s of ['menu','end','level','pause'])$(s).hidden=true;for(const e of document.querySelectorAll('.olum'))e.hidden=true;
  $('hud').hidden=false;$('bossbar').hidden=true;mode='play';layout();banner(G.ar==='meydan'?L('Hayatta kal'):ARENA[G.ar].n);chips();istAc(false);
@@ -1521,8 +1520,8 @@ function olayPlan(){if(D)return OLAY.duel.map(o=>({...o}));
 const payi=(pay,n)=>G.need*pay/G.xm/n;
 function odul(o,pay,n){for(let i=0;i<=n;i++){const a=i*2.4,q=i?16+i*4:0;G.gems.push({x:clamp(o.x+Math.cos(a)*q,8,W-8),y:clamp(o.y+Math.sin(a)*q,8,W-8),v:i?payi(pay,n):0,h:!i,al:1})}
  sfx('cek',0);G.parts.push({x:o.x,y:o.y,ring:90,t:.4,vx:0,vy:0,c:ALT})}
-// Dalga ancak haritanın o yanında yer varsa oradan gelir; oyuncu bu arada kenara yürüdüyse yön (ve ok) karşıya döner: dibinde belirmez
-const akinDon=o=>{const p=G.p,A=OLAY.akin;if(dist(p,{x:clamp(p.x+Math.cos(o.a)*A.uz,20,W-20),y:clamp(p.y+Math.sin(o.a)*A.uz,20,W-20)})<A.en)o.a+=Math.PI};
+// Dalga ancak haritanın o yanında yer varsa oradan gelir; oyuncu bu arada kenara yürüdüyse yön (ve ok) haritanın ortasına döner: dibinde belirmez
+const akinDon=o=>{const p=G.p,A=OLAY.akin;if(dist(p,{x:clamp(p.x+Math.cos(o.a)*A.uz,20,W-20),y:clamp(p.y+Math.sin(o.a)*A.uz,20,W-20)})<A.en)o.a=Math.atan2(W/2-p.y,W/2-p.x)};
 const akinYon=()=>{const p=G.p,a=Math.atan2(W/2-p.y,W/2-p.x);return dist(p,{x:W/2,y:W/2})<180?R()*TAU:a+R()*1.8-.9}; // hep haritanın içinden gelir
 function olay(dt){const p=G.p,o=G.olay;
  if(G.boss||G.t>=G.run){G.olay=null;return}
