@@ -32,8 +32,7 @@ const js = async (k, dokunusla = false) => {
 };
 async function dokun(sec) { // gerçek parmak dokunuşu
   const [x, y] = await js(`(()=>{const e=document.querySelector(${JSON.stringify(sec)});const b=e.closest('.ek[hidden]');if(b){document.getElementById('ekB').hidden||document.getElementById('geriB').click();b.dataset.ek&&document.querySelector('[data-ac="'+b.dataset.ek+'"]').click()}e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[(r.x+r.width/2)*devicePixelRatio,(r.y+r.height/2)*devicePixelRatio]})()`);
-  const kenar = await js('Math.round(screen.height*devicePixelRatio-innerHeight*devicePixelRatio)'); // üstte kamera deliği varsa sayfa aşağıdan başlar
-  await wait(300); sh(`input tap ${Math.round(x)} ${Math.round(y + kenar)}`); await wait(500);
+  await wait(300); sh(`input tap ${Math.round(x)} ${Math.round(y)}`); await wait(500);
 }
 const geri = () => sh('input keyevent BACK');
 const onde = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"');
@@ -123,6 +122,14 @@ async function guncelleme() {
   } finally { sunucu.close(); sunucu.closeAllConnections(); sh('svc wifi enable; svc data enable'); }
 }
 
+// Oyun alanı ekranın ucundan ucuna, yazılar ve düğmeler kameranın kapattığı kenarın dışında. kenar: kapanan kenarın değişkeni (ku üst, ky yan)
+async function kesik(ad, kimler, kenar) {
+  const y = JSON.parse(await js(`(()=>{const k=n=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--'+n)),u=k('ku'),y=k('ky');return JSON.stringify({ku:u,ky:y,sayfa:[innerWidth,innerHeight],telefon:[screen.width,screen.height],
+    altinda:${JSON.stringify(kimler)}.filter(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.width&&(r.top<u||r.left<y||r.right>innerWidth-y)})})})()`));
+  console.log('     ' + ad + ' ' + JSON.stringify(y));
+  ok(y[kenar] > 10 && [0, 1].every(i => Math.abs(y.sayfa[i] - y.telefon[i]) <= 1) && !y.altinda.length, ad + ': sayfa kameranın altından ekranın ucuna uzanıyor, düğmeler kameranın dışında');
+}
+
 // Sıralamaya gerçekten katılır ve çıkar. Oyunun kullandığı gerçek sunucuda dener, kendi kaydını siler
 async function siralama() {
   console.log('İnternet varken sıralama');
@@ -148,15 +155,22 @@ try {
   }
   console.log('İnternetsiz ilk açılış');
   adb('install', '-r', APK);
+  sh('cmd overlay enable com.android.internal.display.cutout.emulation.tall'); await wait(12000); // telefon ayar değişince uygulamalarını yeniden başlatır, durulması beklenir; denemenin tamamı üst ortası kamerayla kapalı bir ekranda geçer
   sh('settings put global window_animation_scale 0; settings put secure immersive_mode_confirmations confirmed');
   sh('svc wifi disable; svc data disable'); await wait(3000);
   ok(/Unreachable|unreachable|100% packet loss|bad address/i.test(sh('ping -c 1 -W 2 8.8.8.8 2>&1 || true')), 'telefonda internet yok');
   ac(); await baglan();
   ok(await bekle(() => js('window.__t&&__t.mode==="menu"')), 'oyun menüsü açıldı');
+  const t0 = Date.now(), cizim = await bekle(() => js('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))'), 60); // yeni açılmış sanal telefonda ilk çizim sayfayı 10 saniyeyi aşkın meşgul edebiliyor
+  ok(cizim, 'ilk ekran çizildi (' + ((Date.now() - t0) / 1000).toFixed(1) + ' sn)');
   ok(await js('location.href') === ADRES, 'adres oyunun kendi adresi');
-  ok(await js('document.fonts.ready.then(()=>[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family.replace(/"/g,"")).join())').then(y => /Rubik/.test(y) && /Unbounded/.test(y)), 'oyunun yazı tipleri internetsiz yüklendi');
+  const yaziTipi = () => js('[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family.replace(/"/g,"")).join()');
+  ok(await bekle(async () => { const y = await yaziTipi(); return /Rubik/.test(y) && /Unbounded/.test(y); }, 45), 'oyunun yazı tipleri internetsiz yüklendi');
+  console.log('     yazı tipleri: ' + await js('document.readyState+" "+document.fonts.status+" "+[...document.fonts].map(f=>f.family+f.weight+":"+f.status).join()'));
+  ok(await bekle(() => js('new Promise(r=>{let n=0;const s=performance.now(),f=()=>++n<30?requestAnimationFrame(f):r(performance.now()-s<5000);f();setTimeout(()=>r(false),6000)})'), 45), 'ekran akıcı çiziliyor');
   console.log('     tarayıcı: ' + await js('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]') + ', ekran ' + await js('innerWidth+"x"+innerHeight+" (telefon "+screen.width+"x"+screen.height+")"'));
   await wait(1000); cek('1-menu');
+  await kesik('dik ekran, menü', ['langB', 'oynaB'], 'ku');
   ok(await js('getComputedStyle(document.getElementById("apkB")).display') === 'none', 'APK indirme tuşu uygulamada gizli');
 
   console.log('Oynama ve geri düğmesi');
@@ -176,7 +190,7 @@ try {
   const z0 = await js('__t.G.t'); await wait(3000); console.log('     3 saniyede oyun saati ' + (await js('__t.G.t') - z0).toFixed(2) + ' sn ilerledi'); cek('2-oyun');
   if (await js('__t.mode') === 'level') await js('document.querySelector("#picks button").click()');
   // İstatistik paneli: gerçek dokunuşla açılır, üstünden sürükleyince oyuncu yürür
-  await js('(()=>{const G=__t.G;G.p.max=G.p.hp=1e4;G.need=1e9;Object.assign(G.b,{zehir:1,zincir:2,patlama:1,kalkan:1,vampir:1})})()');
+  await js('(()=>{const G=__t.G;G.p.max=G.p.hp=9999;G.need=1e9;Object.assign(G.b,{zehir:1,zincir:2,patlama:1,kalkan:1,vampir:1})})()');
   ok(await js('document.getElementById("istL").hidden'), 'istatistik paneli küçülmüş geldi'); cek('2a-panel-kucuk');
   await dokun('#istB'); ok(await js('!document.getElementById("istL").hidden'), 'dokununca panel büyüdü');
   // En kalabalık an: liste dolu, rakip çubuğu, afiş, altı güç ve iki satır altyazı birlikte. Panel hiçbirine değmemeli
@@ -192,13 +206,14 @@ try {
     console.log('     panel ' + JSON.stringify(y)); ok(!y.degen.length && !y.orta && !y.altta && !y.kesik.length, ad + ': dolu panel düğmelere, çubuğa, afişe, altyazıya ve güçlere değmiyor, karakteri örtmüyor');
   };
   await yer('dik ekran');
+  await kesik('dik ekran, oyun', ['clock', 'pauseB', 'istB'], 'ku');
   await wait(12000); cek('2b-panel-acik');
-  const pr = await js('(()=>{const r=document.getElementById("istL").getBoundingClientRect(),k=screen.height-innerHeight;return[r.x+r.width/2,r.y+r.height/2+k].map(v=>Math.round(v*devicePixelRatio))})()'), px = await js('__t.G.p.x');
+  const pr = await js('(()=>{const r=document.getElementById("istL").getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2].map(v=>Math.round(v*devicePixelRatio))})()'), px = await js('__t.G.p.x');
   sh(`input swipe ${pr[0]} ${pr[1]} ${pr[0] + 400} ${pr[1]} 1200`); ok(Math.abs(await js('__t.G.p.x') - px) > 20 && await js('!document.getElementById("istL").hidden'), 'panelin üstünden sürükleyince oyuncu yürüdü, panel açık kaldı');
   await js('__t.G.t=Math.max(__t.G.t,150)'); await wait(900); cek('2c-panel-rakip');
   await js('document.querySelector("#pause [data-y=sari]").click()'); await wait(2500); cek('2d-panel-sari');
   await js('document.querySelector("#pause [data-y=kont]").click()'); await wait(400); cek('2e-panel-kontrast');
-  sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); cek('2f-panel-yatay'); await yer('yatay ekran');
+  sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); cek('2f-panel-yatay'); await yer('yatay ekran'); await kesik('yatay ekran, oyun', ['clock', 'pauseB', 'istB'], 'ky');
   sh('wm size 945x1680'); await wait(2500); await yer('küçük telefon, yatay'); sh('settings put system user_rotation 0'); await wait(2500); await yer('küçük telefon, dik'); cek('2h-panel-kucuk-telefon');
   sh('wm size reset'); await wait(2500); await js('document.querySelector("#pause [data-y=beyaz]").click()');
   await js('(()=>{const G=__t.G;G.xp=G.need=1})()'); ok(await bekle(() => js('__t.mode==="level"'), 5), 'seviye ekranı açıldı'); await wait(500); cek('2g-seviye');

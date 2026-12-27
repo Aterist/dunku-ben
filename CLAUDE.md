@@ -32,6 +32,7 @@ Komutlar: `/ozellik <fikir>` hattın tamamını yürütür, `/denge` denge sorun
 | `node sim/birlesim.js` | Birleşim arayan oyuncu eşi son boş yerde buluyor mu, finale kadar 3. düzeye yetişiyor mu (eski sürüm için: `node sim/birlesim.js 30 baska.html`) | ~2 dk |
 | `node sim/guc.js 40` | Birleşimlerin gücünü ölçer: aynı run'lar birleşim açık ve kapalı oynanır, gizlenecekler (`GIZLI`) buna göre seçilir (tek birleşim için: `node sim/guc.js 40 ham.json anahtar`) | ~20 dk (4 çekirdek) |
 | `node sim/omur.js 20` | Bir run'da hangi silah ve güç kaç sayar, altın hedefine kaç run'da varılır (`HEDEF` buna göre seçilir) | ~3 dk |
+| `node sim/omur.js hafta 3` | Sıfırdan başlayan biri 25 altının hepsini kaç run'da toplar: planlı ve plansız oyuncu (amaç 14-21 run) | ~5 dk |
 | `npm run sim:kapi` | Rakibin atışlarında kaçış kalıyor mu, silah silah ölçer (`-- --dosya baska.html` ile eski sürüm) | ~10 sn |
 | `npm run sim:fark -- eski.json yeni.json` | İki raporu karşılaştırır | anında |
 
@@ -63,7 +64,9 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - Aynı tohum, aynı `index.html` ve aynı Node sürümü her zaman aynı raporu verir. Vermiyorsa oynanışa tohumsuz rastgelelik girmiştir: oynanışın zarı yalnızca `R` (`Math.random`) olmalı; `V`, `Date.now()` ve `crypto` oynanışı etkilememeli.
 - Simülasyon oyuna yalnızca `window.__t`, `window.__bot` ve `Math.random` üzerinden dokunur. Oyunda bunlardan birini değiştirirsen `sim/cekirdek.js` ve testleri de güncelle.
 - Silah, yükseltme ve arena listeleri oyundan okunur (`WK`, `UK`, `ARENA`, `BEATS`, `FIRST`). **Yeni silah ya da yükseltme ekleyince `sim/botlar.js` içindeki tablolara da ekle** (`MESAFE_ORTA`, `MESAFE_IYI`, `KACIS`, `ONCELIK_SILAH`, `ONCELIK_GENEL`); eklemezsen `npm test` hata verir. Oyundaki otomatik seçimin sırasına da ekle (`index.html` içinde `AUTO`) ve birlikte işe yaradığı güçlerle `UYUM` listesine de yaz. Aynı şekilde `sunucu/worker.mjs` başındaki `SILAH`, `YUKSELTME`, `GEREK` ve can sayıları da oyunla aynı kalmalı. Yeni bir tehlike türü (yerde alan, engel) eklediysen botların onu görüp görmediğine bak (`alan` işlevi).
-- **Yeni silahın sesi de olur**: `index.html` içinde `TARIF`'e örnek, `SFX`'e silahın anahtarıyla aynı adda atış sesi ve `r_` ile başlayan rakip sesi eklenir; `npm test` üçünü de denetler. Ses 300 Hz üstünde de duyulmalı (telefon hoparlörü altını vermez).
+- **Yeni silahın sesi de olur**: `index.html` içinde `TARIF`'e örnek, `SFX`'e silahın anahtarıyla aynı adda atış sesi ve `r_` ile başlayan rakip sesi eklenir; `npm test` üçünü de denetler. Ses 300 Hz üstünde de duyulmalı (telefon hoparlörü altını vermez). Silah sesi müziği bastırmaz: düzeyi `tests/game.test.js` içindeki `TAVAN`'ı geçmez.
+- **Yeni silah ve gücün simgesi de olur**: `SIMGE` tablosuna rengi ve çizgisi yazılır (`simge(k)`); silah ekranı, seviye kartı ve oyundaki güç listesi onu kullanır.
+- **Ekranın kenarına yazı ya da düğme koyarken** `--ku` (üst), `--ky` (yan) ve `--ka` (alt) payını ekle: uygulamada kameranın kapattığı yerdir, `Ana.java` yazar, web'de 0'dır. `.ov` ekranlarında pay kendiliğinden vardır.
 - **Efektler müziği bastırmaz**: müziğin altında kalır, müziği kısmaz ve onunla aynı notaya basar. Perdeli kısım `nota` katmanıyla La ve oktavlarında yazılır, çalarken `ton(t)` ile çalan akora taşınır; perdesi kayan pes gövde (`govde`) kullanılmaz, akortsuz davul gibi duyulur.
 - **Ansiklopedi oyunun kendi verisinden ve çiziminden oluşur.** Yeni silah, yükseltme, yaratık ya da arena ekleyince `index.html` içindeki `SAHNE`'ye resmini de ekle (yaratığın metni `ANS`'ta); `npm test` eksikleri söyler. Dünyayı `sahne()` çizer, göstergeleri `draw()` ekler.
 - Silah matrisi Meydan arenasında oynanır; arenaların etkisi raporun "Arenalar" bölümündedir.

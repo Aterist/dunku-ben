@@ -168,6 +168,30 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   chk('menu');w.__t.start('testere');const g=w.__t.G;while(w.__t.mode!=='level'){g.p.hp=g.p.max;w.__t.step(1/60)}
   w.document.getElementById('level').hidden||chk('level');
   ok(seen.length===0,'İngilizce ekranlarda Türkçe metin kalmadı '+seen.join(' | '))}
+ console.log('Silahları dinleme, seçim ve göstergeler');
+ {const P=open(null,'tr-TR',true,{zarSay:true}),d=P.document,t=P.__t,$=id=>d.getElementById(id),tuslar=()=>[...d.querySelectorAll('[data-dinle]')];
+  const basla=P.AudioContext.prototype.createBufferSource,duyulan=[];
+  P.AudioContext.prototype.createBufferSource=function(){const s=basla.call(this);s.stop=()=>s.durdu=true;duyulan.push(s);return s};
+  $('oynaB').click();const once=P.__zar,b=tuslar();
+  ok(b.length===t.WK.length&&t.WK.every(k=>b.some(e=>e.dataset.dinle===k&&e.parentNode.querySelector('[data-w="'+k+'"] svg.isaret')&&e.getAttribute('aria-label').includes(t.WEP[k].n))),'her silahın simgesi ve kendi dinleme tuşu var');
+  for(const e of b)e.querySelector('svg').dispatchEvent(new P.MouseEvent('click',{bubbles:true}));
+  ok(duyulan.length===b.length&&duyulan.slice(0,-1).every(s=>s.durdu)&&!duyulan.at(-1).durdu&&d.querySelectorAll('.duy').length===1,'dinlerken önceki ses ve vurgusu kalkar');
+  ok(P.__zar===once&&t.mode==='menu'&&$('hik').hidden&&!t.S.hik,'dinlemek oynanış zarını tüketmez, hikâyeyi ya da oyunu başlatmaz');
+  duyulan.at(-1).onended();ok(!d.querySelector('.duy'),'örnek bitince işareti kalkar');
+  $('muteB').click();const adet=duyulan.length;tuslar()[0].click();
+  ok(tuslar().every(e=>e.disabled)&&duyulan.length===adet&&$('sesBilgi').textContent.includes('kapalı'),'kapalı ses önizlemeyle açılmaz');
+  $('langB').click();ok(tuslar().every(e=>/^Preview /.test(e.getAttribute('aria-label')))&&/Sound is off/.test(txt(P,'sesBilgi')),'dinleme etiketleri ve ses uyarısı çevrilir');
+  $('muteB').click();tuslar()[0].click();t.S.hik=1;d.querySelector('#weps [data-w="civi"]').click();
+  ok(t.mode==='play'&&t.G.w==='civi'&&duyulan.at(-1).durdu&&!d.querySelector('.duy'),'oyuna girerken önizleme kesilir');
+  const g=t.G;g.p.hp=24.4;g.xp=g.need/2;t.draw();
+  ok(txt(P,'hpS')==='25 / 100'&&$('hp').classList.contains('az')&&$('hp').getAttribute('aria-label')==='Health 25 / 100'&&+$('xp').getAttribute('aria-valuenow')===50,'can ve XP güncel, düşük can işaretli');
+  g.p.hp=100;g.xp=g.need;t.step(1/60);t.draw();
+  const kartlar=[...$('picks').querySelectorAll('button')];
+  ok(!d.querySelector('#hp.az')&&t.mode==='level'&&kartlar.length===3&&kartlar.every((e,i)=>e.querySelector('.isaret')&&e.querySelectorAll('.derece i').length===3&&e.querySelector('.yeni')&&+e.querySelector('kbd').textContent===i+1),'iyileşince uyarı kalkar, kartların simgesi, düzeyi ve kısayolu var');
+  t.take(g.offer[0]);ok($('chips').querySelectorAll('.isaret').length===2,'seçilen güç ve silah ekranda simgeleriyle kalır');
+  $('langB').click();t.start('civi');t.draw();
+  ok($('hp').getAttribute('aria-label')==='Can 100 / 100','can aynı kalsa bile ekran okuyucu yeni turda seçilen dili kullanır');
+  ok(!P.errors.length,'önizleme ve göstergelerde sayfa hatası yok '+P.errors.join(';'));P.close()}
  console.log('Müzik, ses efektleri ve hasar görselleri');
  const C=open(null,'tr-TR',true);await wait(30);
  // Bir run oynatır; sahte saat oyun saatiyle ilerler, müzik zamanlayıcısı ve çizim de çalışır
@@ -195,6 +219,10 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  {const t=C.__t,yok=[];for(const b of [{sekme:1},{}])for(const w of Object.keys(t.WEP)){const k=w==='testere'&&!b.sekme?'r_don':'r_'+w,n=t.AUD.fx[k]||0;t.start('civi');t.G.rv={...t.G.rv,w,b};t.G.t=t.G.run-.1;for(let i=0;i<900&&!t.G.over;i++){t.G.p.hp=t.G.p.max;if(t.G.boss)t.G.boss.hp=t.G.boss.max;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);C.__now+=1/60}if(!((t.AUD.fx[k]||0)>n))yok.push(k)}
   ok(yok.length===0,'rakibin her silahı duyuluyor '+yok.join(', '))}
  // Örnekler: sayılar geçerli, tepe 1'i aşmaz, sonu tıklamadan biter; silah sesleri telefon hoparlöründe (300 Hz üstü) de duyulur
+ // Silah sesleri değişse de düzeyi v1.0.242'dekini geçmez (enerji x ses ayarı, dB): "Sesler müziği bastırmasın"
+ {const TAVAN={civi:-48.8,sacma:-43.3,dalga:-39.2,mayin:-43.4,testere:-41.2,r_civi:-50.9,r_sacma:-45.2,r_dalga:-41.1,r_mayin:-45.1,r_testere:-43.3},t=C.__t,duz={};
+  for(const k in TAVAN){const o=k.replace('r_',''),v=+new RegExp(`\\b${k}:t=>cal\\(fBus,t,'${o}',([.\\d]+),`).exec(html)[1],n=t.TARIF[o][0];let e=0;for(let i=0;i<n;i++)e+=10*Math.log10(t.ham(o,i).reduce((a,x)=>a+x*x,0)/32000);duz[k]=+(e/n+20*Math.log10(v)).toFixed(1)}
+  const as=Object.keys(TAVAN).filter(k=>!(duz[k]<=TAVAN[k]+.3));ok(!as.length,'silah sesleri eski düzeyinde, müziği bastırmaz '+(as.map(k=>k+' '+duz[k]).join(', ')||JSON.stringify(duz)))}
  {const t=C.__t,bozuk=[],pes=[];for(const k of Object.keys(t.TARIF))for(let i=0;i<t.TARIF[k][0];i++){const d=t.ham(k,i);let mx=0,top=0,ust=0,a=0,b=0;const c=1-Math.exp(-2*Math.PI*300/32000);
    for(const x of d){mx=Math.max(mx,Math.abs(x));if(!isFinite(x))mx=9;a+=(x-a)*c;const y=x-a;b+=(y-b)*c;const z=y-b;top+=x*x;ust+=z*z}
    if(!(mx>.5&&mx<=1.001)||Math.abs(d[d.length-1])>.01)bozuk.push(k+i);if((t.WEP[k]||['kes','del','boom'].includes(k))&&Math.sqrt(ust/top)<.3)pes.push(k+i)}
@@ -891,7 +919,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(/1\.284\.210/.test(y)&&/38\.412/.test(y)&&/12 \/ 21 run/.test(y),'toplamlar yazar');ok(/En çok seçtiğin silahÇivi10 run/.test(y)&&/En çok aldığın güçÇoğalma14 run/.test(y),'en çok seçilenler yazar');
   ok(/En başarılı silahınMayın8 run'da 6 galibiyet, %75/.test(y),'tek run kazanmış silah en başarılı sayılmaz');
   ok(g.querySelectorAll('.oms').length===25&&g.querySelectorAll('.oms.alt').length===1&&/Altın: 1 \/ 25/.test(g.textContent)&&/Vampir812 \/ /.test(g.textContent)&&g.querySelector('[data-k=suru]').classList.contains('kapali')&&!g.querySelector('[data-k=ayna]').classList.contains('kapali'),'altın listesi: sayılar, altın olan ve henüz açılmayan');
-  ok(w.document.querySelector('#weps [data-w=mayin]').classList.contains('altk')&&!w.document.querySelector('#weps [data-w=civi]').classList.contains('altk'),'silah seçiminde altın olan belli');
+  ok(w.document.querySelector('#weps .altk [data-w=mayin] .alte')&&!w.document.querySelector('#weps .altk [data-w=civi]'),'silah seçiminde altın olan belli');
   ok(!Object.keys(t.BIR).some(k=>g.textContent.includes(t.BIR[k].n)||y.includes(t.BIR[k].n)),'sayaçlar birleşimlerin adını vermez');
   w.document.getElementById('resetB').click();w.document.getElementById('resetB').click();ok(t.omur().s.civi===240&&t.omur().k===38412,'rakibi sıfırlamak sayaçlara dokunmaz');
   const e=ac('en-US',dolu);ok(!TRCH.test(txt(e,'omurD')+txt(e,'altinD'))&&/1,284,210/.test(txt(e,'omurD'))&&/Won 6 of 8, 75%/.test(txt(e,'omurD')),'istatistikler İngilizce de var '+(txt(e,'omurD')+txt(e,'altinD')).match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g));
