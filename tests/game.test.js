@@ -565,6 +565,51 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const k=w=>w.document.getElementById('eQ').dataset.kim;ok(k(F)==='dost'&&k(Q)==='yab','söz konuşanın renginde: '+k(F)+', '+k(Q))}
   F.document.getElementById('toMenu').click();ok(!TRCH.test(txt(F,'loreD')),'hikâye İngilizcede çevrili');
   ok(Q.errors.length===0&&F.errors.length===0&&!t.AUD.err&&!f.AUD.err,'hikâyede sayfa hatası yok '+Q.errors.concat(F.errors).join(';'))}
+ console.log('Göndermeler');
+ {const Q=open(null,'tr-TR');await wait(30);const t=Q.__t,d=Q.document,kayit=JSON.stringify(t.S),TUM={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1,goz:1};
+  const cumle=[...Object.values(t.NADIR.yokla),t.NADIR.klon,...t.NADIR.komik];
+  ok(cumle.length===5&&cumle.every(m=>m.length<=70&&html.split(m).length===3),'her göndermenin İngilizcesi var, kısa');
+  ok(!cumle.some(m=>Object.values(t.BIR).some(b=>m.includes(b.n))),'göndermeler birleşim adı vermez');
+  // rakip: {w,b,gen} ya da D; run'ı finale getirir
+  const kur=(w,rv,D=null,tw=t)=>{tw.S={...JSON.parse(kayit),mute:true,tips:{...TUM},soz:tw.S.soz,name:tw.S.name,rival:{w:'dalga',b:{},gen:2,hp:9000,...rv}};tw.D=D;tw.start(w);const G=tw.G;G.magN=99;G.visDone=true;G.spawn=1e9;G.cd=1e9;return G},
+   final=(G,tw=t)=>{G.t=G.run;tw.step(1/60);tw.step(1/60);G.boss.alt=0;return G},
+   satir=(w=Q)=>[...w.document.querySelectorAll('.olum')].map(e=>e.hidden?'':[...e.querySelectorAll('bdi')].map(b=>b.className+':'+b.textContent).join(' ')),iki=(s,x)=>s.length===2&&s.every(q=>q===x);
+  let G=final(kur('mayin'));ok(iki(satir(),''),'final sürerken öldürme satırı yok');t.hit(G.boss,1e7,'silah');ok(G.over&&iki(satir(),'sen:Ben o:Dünkü Ben'),'Mayın bitirince: mavi Ben, kırmızı Dünkü Ben ('+satir().join('|')+')');
+  ok([...d.querySelectorAll('.olum')].every(e=>e.children.length===3&&e.children[1].tagName.toLowerCase()==='svg'&&e.getAttribute('aria-label')==='Ben · Mayın · Dünkü Ben'),'ortada mayın simgesi, ekran okuyucuya da söylenir');
+  t.start('mayin');ok(iki(satir(),''),'yeni run\'da satır kalkar');
+  G=final(kur('mayin'));t.hit(G.boss,1e7,'zehir');ok(G.over&&iki(satir(),''),'Mayın seçiliyken başka güç bitirirse çıkmaz');
+  G=final(kur('civi'));t.hit(G.boss,1e7,'silah');ok(iki(satir(),''),'başka silah bitirirse çıkmaz');
+  G=final(kur('mayin',{gen:0}));t.hit(G.boss,1e7,'silah');ok(iki(satir(),'sen:Ben o:Yabancı'),'ilk rakip Yabancı diye yazılır');
+  G=final(kur('civi',{w:'mayin'}));G.p.inv=0;t.hurt(1e5,'Rakibin mayını',true);ok(G.over&&iki(satir(),'o:Dünkü Ben sen:Ben'),'rakip Mayın\'la öldürürse ters döner ('+satir()[0]+')');
+  G=final(kur('civi',{w:'mayin'}));G.p.inv=0;t.hurt(1e5,'Rakibin mermisi',true);ok(iki(satir(),''),'rakibin başka atışında çıkmaz');
+  birakIki((kur('mayin'),Q));ok(iki(satir(),''),'bırakılan run\'da çıkmaz');
+  const du=(name,b)=>({w:'mayin',b:{},gen:3,hp:3000,name:name||'Arkadaşın',ad:name,id:'abcdef',...b});
+  t.S.name='<b>Fırfır</b>';G=final(kur('mayin',{},du('<img src=x>')));t.hit(G.boss,1e7,'silah');ok(iki(satir(),'sen:<b>Fırfır</b> o:<img src=x>')&&!d.querySelector('.olum img,.olum b'),'düelloda iki ad düz yazı olarak yazılır, HTML çalışmaz');
+  t.S.name='';G=final(kur('civi',{},du('')));G.p.inv=0;t.hurt(1e5,'Rakibin mayını',true);ok(iki(satir(),'o:Rakip sen:Ben'),'adsız düelloda Rakip ve Ben yazar ('+satir()[0]+')');
+  G=final(kur('mayin',{},du('Ali',{own:true})));t.hit(G.boss,1e7,'silah');ok(iki(satir(),'sen:Ben o:Dünkü Ben'),'kendi build\'ine karşı düello normal yazılır');
+  {const c=t.enc({w:'civi',b:{},gen:3,hp:3000});t.S.name='Ali';ok(t.dec(c).ad===''&&t.dec(t.enc({w:'civi',b:{},gen:3,hp:3000})).ad==='Ali','bağlantıdaki ad yoksa boş kalır');t.S.name=''}
+  // Dans: Yabancı'da yok, sonra üç galibiyette bir
+  const dans=()=>d.getElementById('end').hasAttribute('data-dans'),yen=rv=>{const G=final(kur('civi',rv));t.hit(G.boss,1e7,'zehir');return dans()};
+  t.S.soz={};ok(![1,2,3,4].some(()=>yen({gen:0})),'Yabancı\'nın vedasında dans yok');const dl=[1,2,3,4,5,6,7].map(()=>+yen({})).join('');ok(dl==='1001001','dans üç galibiyette bir: '+dl);
+  G=kur('civi');t.S.soz['~dans']=0;t.hurt(1e5,'Yürüyen');ok(G.over&&!dans()&&t.S.soz['~dans']===0,'yenilgide dans yok');ok(d.querySelectorAll('#eArt .dn .dY').length===2,'dansın çizimi yerinde');
+  // Gülünç ölüm: üçte bir
+  const son=()=>txt(Q,'eQ'),komik=()=>t.NADIR.komik.findIndex(m=>son().endsWith(m)),ol=(who,ek=()=>{},rv={})=>{const G=kur('civi',rv);ek(G);G.p.inv=0;t.hurt(1e5,who);return komik()};
+  t.S.soz={};const kl=[1,2,3,4,5,6,7].map(()=>ol('Fitilli')).join();ok(kl==='0,-1,-1,1,-1,-1,0','Fitilli\'ye yakalanınca üçte bir, sırayla: '+kl);
+  t.S.soz={};ok(ol('Yürüyen')===-1,'sıradan ölümde çıkmaz');ok(ol('Yürüyen',G=>G.p.still=6)===0,'kıpırdamadan ölünce çıkar');t.S.soz={};ok(ol('Yürüyen',G=>{G.p.still=6;G.b.sabit=1})===-1,'Siper varken durmak gülünç sayılmaz');
+  t.S.soz={};G=final(kur('civi'));G.p.still=6;G.p.inv=0;t.hurt(1e5,'Rakibin mermisi',true);ok(komik()===-1&&!t.S.soz['~komik'],'finalde gülünç ölüm sözü yok');
+  // Yoklama sözü: ilki üçüncü yoklamada, sonra beşte bir
+  const alt=()=>d.getElementById('soz').hidden?'':txt(Q,'soz').trim(),yokla=gen=>{const G=kur('civi',{gen});G.visDone=false;G.t=150;for(let i=0;i<120;i++){G.p.hp=G.p.max;G.p.inv=9;t.step(1/60)}t.draw();return +alt().endsWith(t.NADIR.yokla[gen?'ben':'yab'])};
+  for(const [g,ad] of [[2,'dünkü ben'],[0,'Yabancı']]){t.S.soz={};const l=[1,2,3,4,5,6,7,8].map(()=>yokla(g)).join('');ok(l==='00100001',ad+' göndermeyi yoklamada arada bir söyler: '+l)}
+  // İkiz ile Gölge Sürüsü buluşunca
+  const klon=(ilk,iki,boss)=>{const G=kur('civi');if(boss)final(G);G.soz=null;G.b[ilk]=1;t.take(iki);for(let i=0;i<70;i++){G.p.hp=G.p.max;G.p.inv=9;t.step(1/60)}t.draw();return +alt().endsWith(t.NADIR.klon)};
+  t.S.soz={};ok(klon('ikiz','suru',true)===0,'klon sözü finalde yok');const cl=[klon('ikiz','suru'),klon('suru','ikiz'),klon('ikiz','suru'),klon('suru','ikiz')].join('');ok(cl==='1001','iki gölge gücü buluşunca üçte bir: '+cl);
+  t.S.soz={};ok(klon('ikiz','buz')===0&&klon('suru','suru')===0,'başka güçte ve düzey artınca söylenmez');
+  // Geçit renkleri
+  {let c=null;const E=open(null,'tr-TR',false,{kayit:(k,v)=>{if(k==='strokeStyle'&&c)c.push(v)}}),e=E.__t,ciz=ar=>{e.S.enGen=9;e.S.ar=ar;c=[];e.start('civi');const [q]=e.G.obs;if(q){e.G.p.x=q.x+60;e.G.p.y=q.y}for(let i=0;i<3;i++){e.step(1/60);e.draw()}const r=e.KUYU.filter(k=>c.includes(k)).length;c=null;return r};
+   ok(e.KUYU.length===2&&e.KUYU[0]!==e.KUYU[1]&&ciz('gecit')===2&&ciz('meydan')===0&&!E.errors.length,'Geçitler\'de kuyuların biri mavi, biri turuncu çizilir')}
+  ok(!Q.errors.length,'göndermelerde sayfa hatası yok '+Q.errors.join());
+  const F=open(null,'en-US');await wait(30);const f=F.__t;f.S.soz={};G=final(kur('mayin',{},null,f),f);f.hit(G.boss,1e7,'silah');ok(iki(satir(F),"sen:Me o:Yesterday's Me"),'öldürme satırı İngilizce de var: '+satir(F)[0]);
+  G=kur('civi',{},null,f);G.p.inv=0;f.hurt(1e5,'Fitilli');ok(/clip material/.test(txt(F,'eQ')),'gülünç ölüm sözü İngilizce de var')}
  console.log('Giriş hikâyesi');
  {const W=open(null,'tr-TR');await wait(30);const d=W.document,$=i=>d.getElementById(i),t=W.__t,bas=()=>d.querySelector('#weps button').click(),acik=()=>!$('hik').hidden,m=()=>[...$('loreD').querySelectorAll('p')].map(p=>p.textContent);
   $('oynaB').click();ok(!acik(),'menüde kendiliğinden açılmaz');bas();ok(acik()&&t.mode==='menu','ilk silah seçiminde önce hikâye gelir, run henüz başlamaz');
