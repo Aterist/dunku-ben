@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uygulamanın kendi sitesi. Tarayıcı, sayfaya uygulamanın yüklü olduğunu yalnızca burada yazan site için söyler. -->
+<resources><string name="site" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://aterist.github.io\"}}]</string></resources>

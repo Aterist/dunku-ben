@@ -12,7 +12,7 @@
 - **APK tuşu:** Menünün sağ üstündeki indirme tuşu yalnız web'de görünür, uygulamada `assets/yazi/yazi.css` onu gizler.
 - **Kayıtlar** uygulamanın kendi alanındadır; tarayıcıdaki kayıtla ortak değildir. Uygulama silinirse kayıtlar da silinir, üzerine güncelleme kurulursa kalır.
 - **Geri düğmesi:** Run sırasında duraklatır, bitiş ekranında menüye döner, menüde uygulamayı arka plana alır (`assets/geri.js`).
-- **Düello bağlantısı:** Android 12 ve sonrası bağlantıları kendiliğinden tarayıcıda açar. Uygulamada açılması için: Ayarlar > Uygulamalar > Dünkü Ben > Varsayılan olarak aç > Desteklenen bağlantıları ekle. Bağlantı menüdeki kutuya yapıştırılınca da çalışır.
+- **Düello bağlantısı:** Android 12 ve sonrası, onay verilmemiş uygulamanın bağlantılarını tarayıcıda açar. Uygulama yüklüyse oradaki sayfa "Uygulamada aç" tuşunu gösterir (`index.html`, `uygYaz()`), dokununca düello uygulamaya geçer. Yüklü olup olmadığını tarayıcı söyler; bunun için uygulama sitesini `res/values/site.xml`'de tanıtır. Chrome ve onun ailesinde çalışır, soruyu bilmeyen tarayıcıda (Firefox gibi) tuş çıkmaz. Hiç dokunmadan açılması için: Ayarlar > Uygulamalar > Dünkü Ben > Varsayılan olarak aç > Desteklenen bağlantıları ekle. Bağlantı menüdeki kutuya yapıştırılınca da çalışır.
 - **Fotoğraf:** Kamera izni istemez, telefonun kendi kamera uygulamasını açar. Çekilen dosya kısa süre sonra silinir; oyun yalnızca kendi küçük kopyasını saklar.
 
 ## Yayın
@@ -23,4 +23,4 @@ Gereken iki gizli değer (Settings > Secrets and variables > Actions), TPIC Maa�
 
 ## Deneme
 
-Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu, güncelleme (izin, kopan indirme, dolu telefon, yabancı imza, vazgeçme, gerçek kurulum). Android 16'da yalnız sıralama ve güncelleme denenir. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.
+Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu, güncelleme (izin, kopan indirme, dolu telefon, yabancı imza, vazgeçme, gerçek kurulum). Android 16'da yalnız sıralama ve güncelleme denenir. Tarayıcıdan uygulamaya geçiş ikisinde de, sanal telefonun kendi Chrome'unda denenir. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.

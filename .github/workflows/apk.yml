@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ['34', '36'] # 36'da yalnızca sıralama ve güncelleme denenir: telefonlardaki daha yeni tarayıcıya yakın
+        api: ['34', '36'] # 36'da yalnızca sıralama, güncelleme ve tarayıcıdan geçiş denenir: telefonlardaki daha yeni tarayıcıya yakın
     env:
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
