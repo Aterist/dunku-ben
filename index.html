@@ -110,7 +110,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .tus:active{transform:translateY(4px);box-shadow:0 1px 0 #0a1c20,inset 0 2px 0 #ffffff2e}
 .tus svg{display:block;flex:none;stroke:#0a1c20;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .yuvar{width:52px;height:52px;padding:0;flex:none;display:grid;place-items:center;font:800 24px Unbounded,sans-serif}.yuvar svg{width:28px;height:28px;stroke:var(--ink)}#apkB{align-content:center;gap:1px;color:var(--ink);text-decoration:none;font:600 11.5px/1 Rubik,sans-serif}#apkB svg{width:30px;height:30px}#apkB:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
-.uyg{flex:1 0 100%;min-height:50px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600}.uyg svg{width:26px;height:26px}.uyg:focus-visible{outline:3px solid var(--gem);outline-offset:2px}.ust:has(.uyg){flex-wrap:wrap}.rival .uyg{margin-top:12px}
+.uyg{flex:1 0 100%;min-height:50px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600}.uyg svg{width:26px;height:26px}.uyg:focus-visible{outline:3px solid var(--gem);outline-offset:2px}.rival .uyg{margin-top:12px}
 .ana{max-width:460px;min-height:100%;margin:0 auto;padding:12px 0 22px;display:flex;flex-direction:column;gap:14px}
 #surum{grid-column:1/-1;text-align:center;font-size:12px;color:var(--soft);margin-top:-4px}#surum:empty{display:none}
 .ana .ust{display:flex;gap:10px;align-items:center}#langB{margin-right:auto;min-height:52px;padding:8px 16px}
@@ -2200,7 +2200,7 @@ function menu(k=ek){
 // Tarayıcı adına bakılmaz: büyük tabletlerde Chrome kendini masaüstü diye tanıtır
 const UYG='io.github.aterist.dunkuben';let uyg=false;
 const uygKod=()=>D&&!D.gun&&D.raw?'#'+D.raw:'',uygAdres=()=>{const k=uygKod();return`intent://aterist.github.io/dunku-ben/${k}#Intent;scheme=https;package=${UYG};S.browser_fallback_url=${encodeURIComponent(URL0+k)};end`}; // uygulama açılamazsa tarayıcı aynı sayfaya döner
-function uygYaz(){if(!uyg)return;document.querySelectorAll('.uyg').forEach(e=>e.remove());$('apkB').hidden=true;
+function uygYaz(){if(!uyg)return;document.querySelectorAll('.uyg').forEach(e=>e.remove());$('apkB').hidden=true;$('apkB').parentNode.style.flexWrap='wrap';
  for(const e of [$('apkB').parentNode,uygKod()&&$('rival')])if(e){const a=document.createElement('a');a.className='tus uyg';a.href=uygAdres();a.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="3" width="25" height="42" rx="6" fill="#fffef8"/><path fill="#d5f26b" d="M20 19h12v-8l13 13-13 13v-8H20z"/></svg>'+L('Uygulamada aç');e.insertBefore(a,e.querySelector('#leave'))}}
 if(navigator.getInstalledRelatedApps&&navigator.maxTouchPoints){const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({related_applications:[{platform:'play',id:UYG}]}));document.head.append(l);
  navigator.getInstalledRelatedApps().then(a=>{uyg=a.some(x=>x.id===UYG);uygYaz()}).catch(()=>{})}

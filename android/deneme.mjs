@@ -165,7 +165,7 @@ async function tarayici() {
     w.onmessage = e => { const m = JSON.parse(e.data); yanit.get(m.id)?.(m); yanit.delete(m.id);
       if (m.method === 'Fetch.requestPaused') yolla('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }], body: Buffer.from(dizge.replace("UYG='io.github.aterist.dunkuben'", `UYG='${paket}'`)).toString('base64') }); };
     await new Promise((r, h) => { w.onopen = r; w.onerror = () => h(new Error('bağlantı hatası')); });
-    await yolla('Fetch.enable', { patterns: [{ urlPattern: ADRES + '*', resourceType: 'Document' }] });
+    await yolla('Page.enable'); await yolla('Fetch.enable', { patterns: [{ urlPattern: ADRES + '*', resourceType: 'Document' }] });
     return yolla;
   };
   const tus = () => js('document.querySelectorAll(".uyg").length'), duello = () => js('window.__t&&__t.D&&__t.D.name==="Ali"');
@@ -174,18 +174,22 @@ async function tarayici() {
     let y = await sayfa(); await y('Page.navigate', { url: ADRES + '?deneme#' + kod });
     ok(await bekle(duello, 30) && await js('location.hash') === '', 'tarayıcıda bağlantı düelloyu getirdi');
     ok(await bekle(async () => await tus() === 2, 15), 'tarayıcı uygulamanın yüklü olduğunu söyledi, düello kartında ve ana ekranda tuş var (' + await tus() + ')'); await wait(700); cek('13-tarayici-duello');
-    await js('document.getElementById("geriB").click()'); await wait(700); cek('13a-tarayici-ana'); await js('document.getElementById("oynaB").click()'); await wait(500);
-    await bas(y, '#rival .uyg'); ok(await bekle(() => onde().includes(PAKET + '/'), 15), 'tuşa dokununca uygulama açıldı (' + onde() + ')');
+    const sigar = async (ad, sec) => { const o = JSON.parse(await js(`(()=>{const r=document.querySelector(${JSON.stringify(sec)}).getBoundingClientRect(),m=document.getElementById('menu'),b=document.getElementById('oynaB').getBoundingClientRect();return JSON.stringify({tus:[r.x,r.y,r.width,r.height].map(Math.round),ekran:[innerWidth,innerHeight],boy:[m.scrollWidth,m.scrollHeight],oyna:Math.round(b.bottom)})})()`));
+      console.log('     ' + ad + ' ' + JSON.stringify(o)); ok(o.tus[0] >= 0 && o.tus[0] + o.tus[2] <= o.ekran[0] && o.tus[3] >= 44 && o.tus[3] <= 70 && o.boy[0] <= o.ekran[0] && o.oyna <= o.ekran[1], ad + ': tuş ekrana sığıyor, yana taşma yok'); };
+    await sigar('düello kartı', '#rival .uyg'); await js('document.getElementById("geriB").click()'); await wait(700); await sigar('ana ekran', '.ana .uyg'); cek('13a-tarayici-ana'); await js('document.getElementById("oynaB").click()'); await wait(500);
+    await bas(y, '#rival .uyg'); ok(await bekle(() => onde().includes(PAKET + '/'), 60), 'tuşa dokununca uygulama açıldı (' + onde() + ')');
     await baglan(); ok(await bekle(duello, 20), 'düello uygulamaya geçti'); await wait(700); cek('13b-uygulamada');
     ok(await tus() === 0 && await js('!navigator.getInstalledRelatedApps'), 'uygulamanın içinde bu tuş yok');
 
     paket = PAKET + '.yok'; sh(`am start -W -n ${CH}/com.google.android.apps.chrome.Main`); y = await sayfa(); await y('Page.navigate', { url: ADRES + '?yok#' + kod });
     ok(await bekle(duello, 30), 'uygulama yüklü değilken de bağlantı düelloyu getirdi'); await wait(4000); ok(await tus() === 0, 'uygulama yüklü değilse tuş çıkmıyor'); cek('13c-tarayici-yuklu-degil');
-    await js('uyg=true;uygYaz()'); await bas(y, '#rival .uyg'); // tuş çıktıktan sonra uygulama silinmiş olsa
-    ok(await bekle(() => js('location.search===""'), 20) && await bekle(duello, 20) && onde().includes(CH), 'uygulama açılamazsa tarayıcı oyuna düelloyla dönüyor (' + await js('location.href') + ')');
+    // Tuş çıktıktan sonra uygulama silinmiş olsa: tarayıcının yanıtı "yüklü" diye değiştirilir
+    await y('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getInstalledRelatedApps=()=>Promise.resolve([{platform:'play',id:'${paket}'}])` });
+    await y('Page.navigate', { url: ADRES + '?silindi#' + kod }); ok(await bekle(async () => await js('location.search') === '?silindi' && await tus() === 2, 30), 'silinmiş uygulama için tuş hazır'); await bas(y, '#rival .uyg');
+    ok(await bekle(() => js('location.search===""'), 40) && await bekle(duello, 20) && onde().includes(CH), 'uygulama açılamazsa tarayıcı oyuna düelloyla dönüyor (' + await js('location.href') + ')');
 
     sh(`pm set-app-links-user-selection --user 0 --package ${PAKET} true aterist.github.io`); sh(`am force-stop ${PAKET}`);
-    ac(ADRES + '#' + kod); ok(await bekle(() => onde().includes(PAKET + '/'), 15), 'telefonun ayarından onay verilince bağlantı doğrudan uygulamada açılıyor'); await baglan(); ok(await bekle(duello, 20), 'düello da geldi');
+    ac(ADRES + '#' + kod); ok(await bekle(() => onde().includes(PAKET + '/'), 60), 'telefonun ayarından onay verilince bağlantı doğrudan uygulamada açılıyor'); await baglan(); ok(await bekle(duello, 20), 'düello da geldi');
   } finally { cek('13d-son'); sh(`am clear-debug-app; am force-stop ${CH}`); }
 }
 

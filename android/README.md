@@ -23,4 +23,4 @@ Gereken iki gizli değer (Settings > Secrets and variables > Actions), TPIC Maa�
 
 ## Deneme
 
-Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu, güncelleme (izin, kopan indirme, dolu telefon, yabancı imza, vazgeçme, gerçek kurulum). Android 16'da yalnız sıralama ve güncelleme denenir. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.
+Bu klasörü değiştiren her PR'da sanal telefonda (Android 14) `deneme.mjs` çalışır: internetsiz ilk açılış, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, galeri, kamera, sıralama sunucusu, güncelleme (izin, kopan indirme, dolu telefon, yabancı imza, vazgeçme, gerçek kurulum). Android 16'da yalnız sıralama ve güncelleme denenir. Tarayıcıdan uygulamaya geçiş ikisinde de, sanal telefonun kendi Chrome'unda denenir. Orada üretilen `Dunku-Ben-Deneme.apk` ayrı bir uygulama olarak kurulur ve güncellenmez.
