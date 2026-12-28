@@ -679,7 +679,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const klon=(ilk,iki,boss)=>{const G=kur('civi');if(boss)final(G);G.soz=null;G.b[ilk]=1;t.take(iki);for(let i=0;i<70;i++){G.p.hp=G.p.max;G.p.inv=9;t.step(1/60)}t.draw();return +alt().endsWith(t.NADIR.klon)};
   t.S.soz={};ok(klon('ikiz','suru',true)===0,'klon sözü finalde yok');const cl=[klon('ikiz','suru'),klon('suru','ikiz'),klon('ikiz','suru'),klon('suru','ikiz')].join('');ok(cl==='1001','iki gölge gücü buluşunca üçte bir: '+cl);
   // Çıkış sözü: finalde canın azken rakip yarıya inmişse, iki seferde bir, oyuncunun ağzından
-  {const cik=(can,pay)=>{const G=kur('civi');final(G);G.soz=null;for(let i=0;i<70;i++){G.p.hp=can;G.p.inv=9;G.cd=G.boss.cd=1e9;G.boss.hp=G.boss.max*pay;G.yari=1;if(G.soz&&G.soz.k!=='cikis')G.soz=null;t.step(1/60)}t.draw();const a=alt();return +(a.endsWith(t.NADIR.cikis)&&a.startsWith('Sen:'))};
+  {const cik=(can,pay)=>{const G=kur('civi');final(G);G.soz=null;for(let i=0;i<70;i++){G.p.hp=can;G.p.inv=9;G.cd=G.boss.cd=1e9;G.boss.hp=G.boss.max*pay;G.yari=1;if(G.soz&&G.soz.k!=='cikis')G.soz=null;t.step(1/60)}t.draw();const a=alt();return +(a.endsWith(t.NADIR.cikis)&&a.startsWith('Sen:')&&d.getElementById('soz').dataset.kim==='sen')};
    t.S.soz={};const a=[cik(20,.4),cik(20,.4),cik(20,.4)].join('');t.S.soz={};ok(a==='101'&&!cik(90,.4)&&!cik(20,.8),'çıkış sözü yalnız canın azken ve rakip yarıdayken, iki seferde bir: '+a)}
   t.S.soz={};ok(klon('ikiz','buz')===0&&klon('suru','suru')===0,'başka güçte ve düzey artınca söylenmez');
   // Geçit renkleri
@@ -784,6 +784,10 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // İkramiye: tutan atış katlanır, rakipte en çok iki kat
   {const vur=(n,boss)=>{const G=kur({kumar:3,sekme:n},{},'civi',!!boss),e=boss?G.boss:dusman(G,200,{k:'yuru',hp:1e7});e.hp=e.max=1e7;let en=0,ilk=0;for(let i=0;i<600;i++){const h=e.hp;t.hit(e,10,'silah');const v=h-e.hp;if(!ilk||v<ilk)ilk=v;en=Math.max(en,v)}return Math.round(en/ilk*.94/3)};
    const a=[vur(3),vur(2),vur(3,1)];ok(a[0]===4&&a[1]===1&&a[2]===t.GUC.ikramiye.boss,'İkramiye: ×4\'e kadar katlanır, rakipte sınırlı '+a)}
+  {const G=kur({kumar:3,sekme:3},{},'civi'),e=dusman(G,200,{k:'yuru',hp:1e9});e.hp=e.max=1e9;for(let i=0;i<300;i++)t.hit(e,10,'silah');const v=G.ist.vur,n=300*10*(1+t.KOL.hasar*G.kol)*(1+.05*(G.L-1));ok(Math.abs(v.silah/n-1)<.01&&Math.abs(v.silah+v.kumar-(1e9-e.hp))<1,'İkramiye\'nin katladığı hasar Kumar\'ın satırına yazılır, silahınki şişmez '+[v.silah,v.kumar,n].map(Math.round))}
+  // Zehir her karede işler: düşman beyaz parlamaz, yeşil kalır; asıl vuruş yine parlatır
+  {const bak=(boss,al)=>{const G=kur({zehir:1},{},'civi',boss),e=boss?G.boss:dusman(G,200,{k:'yuru',hp:1e6});if(al)t.omur().s.zehir=t.HEDEF.zehir;e.fl=0;e.po=6;e.pt=9;let ak=0;const h=e.hp;git(G,.5,()=>{G.cd=1e9;if(boss)e.cd=1e9;if(e.fl>0)ak++});const sk=t.skin(e),v=h-e.hp;t.hit(e,1,'silah');const s=t.skin(e);t.draw();t.omur().s.zehir=0;return[ak,v>0,sk,s].join()};
+   const a=[bak(),bak(true),bak(false,true)];ok(a.every(q=>q==='0,true,po,fl'),'zehirli düşman beyazlamaz, yeşil görünür; vurulunca yine parlar '+JSON.stringify(a))}
   // Gölge Ordusu: gölgeler ikişer gelir, sürü kalabalıklaşır
   const ordu=n=>{const G=kur({suru:3,cok:n}),en=[];for(let i=0;i<60;i++){const o=dusman(G,200,{k:'yuru',hp:1}),v=G.dost.length;t.hit(o,9,'silah');en.push(G.dost.length-v)}git(G,.5);t.draw();return[Math.max(...en),G.dost.length,G.dmg.suru]};
   a=ordu(3);b=ordu(2);ok(a[0]===t.GUC.ordu.n&&a[1]===t.GUC.ordu.en&&b[0]===1&&b[1]===t.SURU.en[3],'Gölge Ordusu: gölgeler ikişer gelir, sürü kalabalıklaşır '+JSON.stringify([a,b]));

@@ -48,10 +48,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #bossbar.son div:after{content:'';position:absolute;inset:0 calc(50% - 1px);background:var(--ink)}
 #bossbar.yari i{background:repeating-linear-gradient(115deg,var(--red) 0 9px,#ffa53d 9px 14px)}
 #alt{position:absolute;left:calc(12px + var(--ky));right:calc(12px + var(--ky));bottom:calc(12px + var(--ka));display:flex;flex-direction:column;align-items:center;gap:8px}
-/* Altyazı kutu değil, mürekkep sürtmesi: ortası koyu, uçları dağılır. Rengi konuşan verir: dünkü sen mercan, Yabancı solmuş, arkadaşın gölgesi kehribar. */
+/* Altyazı kutu değil, mürekkep sürtmesi: ortası koyu, uçları dağılır. Rengi konuşan verir: dünkü sen mercan, Yabancı solmuş, arkadaşın gölgesi kehribar, sen sarı. */
 #soz{max-width:min(100%,460px);background:linear-gradient(90deg,#0a1c2000,#0a1c20e0 14%,#0a1c20e0 86%,#0a1c2000);padding:7px 30px;font-size:17px;line-height:1.3;text-align:center;text-shadow:0 1px 3px #0a1c20}
 #soz,#eQ{--ad:#ff9b80;color:#ffe9e1}#soz b,#eQ b{color:var(--ad);font-weight:600}
-#soz[data-kim=yab],#eQ[data-kim=yab]{--ad:#a9c9c4;color:#e3eeea}#soz[data-kim=dost],#eQ[data-kim=dost]{--ad:#ffc46b;color:#fff0d6}
+#soz[data-kim=yab],#eQ[data-kim=yab]{--ad:#a9c9c4;color:#e3eeea}#soz[data-kim=dost],#eQ[data-kim=dost]{--ad:#ffc46b;color:#fff0d6}#soz[data-kim=sen]{--ad:#ffe066;color:#fffef8}
 #chips{width:100%;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:13px}
 #chips span{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:#09232ce0;border-radius:8px;padding:4px 7px}
 #chips .isaret{width:16px;height:16px;stroke-width:2.7}
@@ -1416,13 +1416,14 @@ function sildi(f,src){const p=G.p,h=f.vx*f.vx+f.vy*f.vy,t=h?((p.x-f.x)*f.vx+(p.y
 function ikramiye(e){const Q=GUC.ikramiye,en=e.boss?Q.boss:4;let n=1;while(n<en&&R()<Q.p)n++;
  if(n>1){G.parts.push({x:e.x,y:e.y-e.r-6,vx:0,vy:-34,t:.7,yazi:'×'+n,boy:14+n*5});sfx('ikramiye',.25,n)}return n}
 function hit(e,d,src,proc=true){
- if(e.dead)return;const cam=1+lv('cam')*.55*(1-G.p.hp/G.p.max),so=e.ch>0||e.fz>0;let ku=1,kr=1;
+ if(e.dead)return;const cam=1+lv('cam')*.55*(1-G.p.hp/G.p.max),so=e.ch>0||e.fz>0;let ku=1,kr=1,ik=1;
  const des=1+KOL.hasar*G.kol;d*=des*(1+.05*(G.L-1))*cam;
- if(proc&&lv('kumar')){if(R()<.08+.06*lv('kumar')){ku=3;burst(e.x,e.y,'#ffe066',5);if(bir('ikramiye'))d*=ikramiye(e)}else ku=.94;d*=ku}
+ if(proc&&lv('kumar')){if(R()<.08+.06*lv('kumar')){ku=3;burst(e.x,e.y,'#ffe066',5);if(bir('ikramiye'))d*=ik=ikramiye(e)}else ku=.94;d*=ku;ku*=ik}
  if(e.fz>0&&lv('kirilma')){kr=1.4+.6*lv('kirilma');d*=kr;if(proc){burst(e.x,e.y,'#cdeeff',3);mark(e,'kir')}}
  if(src!=='zehir')mark(e,src==='silah'||src==='ikiz'?{civi:'del',sacma:'del',testere:'kes',dalga:'dalga',mayin:'yan'}[G.w]:{sekme:'kes',zincir:'sok',iz:'yan',patlama:'yan',cevre:'yan',diken:'del',girdap:'dalga',kalkan:'dalga',ayna:'del',suru:'kes',buz:'kir'}[src],(src==='silah'||src==='ikiz')&&G.w==='sacma'&&V()<.6);
  if(e.boss){if(!e.visit)G.raw+=d/des;const v=vs(G.w,G.rv.w);d*=(1-resist())*(v>0?EDGE.up:v<0?EDGE.down:1);if(src==='silah'||src==='ikiz')d*={civi:1.05,sacma:1,testere:1.35,dalga:1.35,mayin:1.2}[G.w];if(e.shield>0)d*=.3}
- d=Math.min(d,e.hp);e.hp=Math.max(e.hp-d,e.alt||0);if(e===G.boss)e.al=(e.al||0)+d;if(e.boss&&src!=='zehir'&&rl('ayna'))e.ay=1;if(e.boss&&rl('diken')){e.dk=(e.dk||0)+d;if(e.dk>e.max*.09){e.dk=0;const n=8+2*rl('diken');for(let i=0;i<n;i++)foeShot(e.x,e.y,i*TAU/n,200,9,1.7,1,0,5)}}e.fl=.08;G.dmg[src]=(G.dmg[src]||0)+d;omur().d+=d;pay(src,d,cam,ku,kr);
+ d=Math.min(d,e.hp);e.hp=Math.max(e.hp-d,e.alt||0);if(e===G.boss)e.al=(e.al||0)+d;if(e.boss&&src!=='zehir'&&rl('ayna'))e.ay=1;if(e.boss&&rl('diken')){e.dk=(e.dk||0)+d;if(e.dk>e.max*.09){e.dk=0;const n=8+2*rl('diken');for(let i=0;i<n;i++)foeShot(e.x,e.y,i*TAU/n,200,9,1.7,1,0,5)}}if(src!=='zehir')e.fl=.08; // zehir her karede işler; parlatsaydı zehirli yaratık hep beyaz kalırdı
+ G.dmg[src]=(G.dmg[src]||0)+d;omur().d+=d;pay(src,d,cam,ku,kr);
  if(proc){
   if(lv('zehir')){if(!(e.po>0)){sfx('zehir',.3);e.zs=0}e.po=Math.min(6*lv('zehir'),(e.po||0)+lv('zehir'));e.pt=3}
   if(lv('buz')&&!(e.fz>0)){e.ch=(e.ch||0)+lv('buz');e.ct=2;if(e.ch>=(e.boss?26:6)){e.ch=0;e.fz=e.boss?.8:1.6;sfx('buz',.1)}}
@@ -1637,8 +1638,9 @@ const NADIR={yokla:{ben:'Kafanın içindeki ses benim.',yab:'Hasır şapkalı bi
 function arada(k,kac,ilk=0){if(!S.soz||typeof S.soz!=='object')S.soz={};const a='~'+k,n=S.soz[a]>=0?S.soz[a]|0:0;S.soz[a]=(n+1)%60;save();return n%kac===ilk}
 // Gülünç ölüm: sürüye karşı uzun süre kıpırdamadan durmak (Siper bunu ister, sayılmaz) ya da Fitilli'nin patlamasına yakalanmak
 const komik=()=>!G.boss&&!G.vis&&(G.killer==='Fitilli'||G.p.still>4&&!lv('sabit'));
-let sozT='';const altyazi=()=>{const m=mode!=='end'&&G.soz?G.soz.m:'';if(m===sozT)return;sozT=m;const e=$('soz');e.hidden=!m;if(m){e.dataset.kim=kim();e.firstElementChild.textContent=(G.soz.k==='cikis'?L('Sen'):soyler())+':';e.lastElementChild.textContent=m}};
+let sozT='';const altyazi=()=>{const m=mode!=='end'&&G.soz?G.soz.m:'';if(m===sozT)return;sozT=m;const e=$('soz');e.hidden=!m;if(m){e.dataset.kim=soyleyen();e.firstElementChild.textContent=(soyleyen()==='sen'?L('Sen'):soyler())+':';e.lastElementChild.textContent=m}};
 const kim=()=>G.duel&&!G.rv.own?'dost':G.rv.gen?'ben':'yab';
+const soyleyen=()=>G.soz?.k==='cikis'?'sen':kim(); // o an konuşan; çıkış sözü oyuncunundur, rengi ve sesi rakibinki olmaz
 const soyler=()=>kim()==='dost'?L('{0} (gölge)',who()):who(); // konuşan arkadaşın kendisi değil, gölgesi
 function replik(k){if(!S.soz||typeof S.soz!=='object')S.soz={};const w=kim();if(k==='klon'||k==='cikis')return L(NADIR[k]);if(NADIR[k]?.[w]&&arada(k+'.'+w,5,2))return L(NADIR[k][w]);
  const a=k+'.'+w,l=SOZ[k][w],n=S.soz[a]>=0?S.soz[a]|0:0;S.soz[a]=(n+1)%60;save();
@@ -1652,10 +1654,10 @@ function sozTick(dt){const s=G.soz;if(!s)return;
  s.t+=dt;while(s.i<s.h.length&&s.h[s.i].t<=s.t)hece(s.h[s.i++]);
  if((s.left-=dt)<=0)G.soz=null}
 // Ses: kelime değil mırıltı. Sözdeki her ünlü, kendi ağız biçimiyle (iki süzgeç) kısa bir hece olur
-const UNLU={a:[750,1250],e:[500,1900],ı:[400,1400],i:[300,2300],o:[480,850],ö:[450,1500],u:[320,750],ü:[300,1800]},PES={ben:98,yab:72,dost:124};
+const UNLU={a:[750,1250],e:[500,1900],ı:[400,1400],i:[300,2300],o:[480,850],ö:[450,1500],u:[320,750],ü:[300,1800]},PES={ben:98,yab:72,dost:124,sen:110};
 function heceler(m){const o=[];let t=.05;for(const c of m.toLocaleLowerCase('tr')){if(UNLU[c]){o.push({u:c,t});t+=.115}else if(c===' ')t+=.03;else if('.,?!'.includes(c)){if(c==='?'&&o.length)o[o.length-1].s=1;t+=.17}}return o}
 function hece(h){if(!ac||S.mute||ac.currentTime-(lastS.hece??-9)<.06)return;lastS.hece=ac.currentTime;AUD.fx.hece=(AUD.fx.hece||0)+1;
- try{const t=ac.currentTime+.005,f=j(PES[kim()],.05)*(h.s?1.3:1),g=ac.createGain();g.bus=fBus;env(g,t,.018,.2,.15);g.connect(fBus);
+ try{const t=ac.currentTime+.005,f=j(PES[soyleyen()],.05)*(h.s?1.3:1),g=ac.createGain();g.bus=fBus;env(g,t,.018,.2,.15);g.connect(fBus);
   for(const [i,b] of UNLU[h.u].entries()){const o=ac.createOscillator(),q=ac.createBiquadFilter(),v=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*(1+i*.012),t);o.frequency.exponentialRampToValueAtTime(f*(h.s?1.15:.9),t+.15);
    q.type='bandpass';q.frequency.value=b;q.Q.value=5;v.gain.value=i?5:7;o.connect(q).connect(v).connect(g);o.start(t);o.stop(t+.18)}
   hiss(fBus,t,.1,.02,'bandpass',UNLU[h.u][1],2)}catch{AUD.err=(AUD.err||0)+1}}
@@ -2169,7 +2171,7 @@ for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(joy&&e
 let vw,vh,dpr,cap=2,slow=0,dur=0;const size=()=>{dur=0;dpr=Math.min(cap,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr};size();addEventListener('resize',size);$('c').addEventListener('contextrestored',()=>dur=0);
 const circ=(a,b,r)=>{x.beginPath();x.arc(a,b,Math.max(0,r),0,TAU)};
 // ---------- Mürekkep stili: lekeler bir kez çizilip saklanır (3 titreşim karesi), sahnede sadece resim basılır ----------
-const INK='#0a1c20',SKIN={n:INK,fl:'#ffffff',fz:'#cdeeff',po:'#3d6b1a',burn:'#7d3012',shock:'#e9ffb0',rk:INK,dost:'#f6fbf4',dostA:'#ffd45e'},SPR={};
+const INK='#0a1c20',SKIN={n:INK,fl:'#ffffff',fz:'#cdeeff',po:'#2f5f12',burn:'#7d3012',shock:'#e9ffb0',rk:INK,dost:'#f6fbf4',dostA:'#ffd45e'},SPR={};
 const skin=e=>e.fl>0?'fl':e.fz>0?'fz':e.shock>0&&!calm&&(G.t*30|0)%2?'shock':e.burn>0?'burn':e.po>0?'po':e.rk?'rk':'n'; // rk: rakibin çağırdığı, dost: senin için dövüşen
 const hs=(i,q)=>{const v=Math.sin(i*127.1+q*311.7)*43758.5;return v-Math.floor(v)},frame=o=>calm?0:(G.t*7+(o.id||0))%3|0;
 function blob(c,cx,cy,rad,rag,sd,sq){const n=20,P=[];for(let i=0;i<n;i++){const a=i/n*TAU,k=sq?1/Math.pow(Math.cos(a)**4+Math.sin(a)**4,.25):1,q=rad*k*(1+(hs(i,sd)-.5)*rag);P.push([cx+Math.cos(a)*q,cy+Math.sin(a)*q])}
@@ -2203,7 +2205,7 @@ function alevBas(k,a,b,s,h){const f=calm?h*KARE|0:(G.t*13+h*KARE)%KARE|0;x.drawI
 function alevOb(k,o,rad,q){const n=clamp(Math.round(rad/11),2,7);for(let i=0;i<n;i++){const h=hs(o.x,i+1),a=(i+h*.6)/n*TAU+o.y,d=rad*(.3+.42*hs(o.y,i+3));alevBas(k,o.x+Math.cos(a)*d,o.y+Math.sin(a)*d*.8+rad*.2,q*(.56+.36*hs(o.x+o.y,i)),h)}}
 // Her leke 20 yarıçaplı çizilir, sahnede düşmanın boyuna göre ölçeklenir
 function sprite(k,sk,fr){const key=k+sk+fr;if(SPR[key])return SPR[key];const dst=sk==='dost'||sk==='dostA';const cv2=document.createElement('canvas');cv2.width=cv2.height=144;const c=cv2.getContext('2d');c.scale(2,2);c.translate(36,36);
- const sd=k.length*7+k.charCodeAt(0)+fr*3.7,eye=sk==='fl'||dst?INK:'#ff6552';c.fillStyle=SKIN[sk];c.strokeStyle=sk==='rk'?'#ff6552':dst?INK:'rgba(214,240,232,.38)';c.lineWidth=sk==='rk'||dst?2.6:1.6;c.lineCap='round';
+ const sd=k.length*7+k.charCodeAt(0)+fr*3.7,eye=sk==='fl'||dst?INK:'#ff6552';c.fillStyle=SKIN[sk];c.strokeStyle=sk==='rk'?'#ff6552':dst?INK:sk==='po'?'#b6f06a':'rgba(214,240,232,.38)';c.lineWidth=sk==='rk'||dst?2.6:sk==='po'?2:1.6;c.lineCap='round';
  const isik=()=>{if(sk==='fl'||dst)return;c.save();c.clip();const g=c.createRadialGradient(-7,-10,1,-3,-4,25);g.addColorStop(0,'rgba(170,226,222,.36)');g.addColorStop(.5,'rgba(110,176,178,.13)');g.addColorStop(1,'rgba(0,0,0,.16)');c.fillStyle=g;c.fillRect(-36,-36,72,72);c.restore();c.fillStyle=SKIN[sk]}, // sol üstten vuran ışık
   goz=()=>{c.fillStyle=eye;if(eye!==INK){c.shadowColor='#ff6552';c.shadowBlur=9}},
   fin=()=>{c.fill();isik();c.stroke()},eyes=(y,w,h,g,tilt)=>{goz();for(const q of [-1,1]){c.save();c.translate(q*g,y);c.rotate(q*tilt);c.beginPath();c.ellipse(0,0,w,h,0,0,TAU);c.fill();c.restore()}};
@@ -2846,6 +2848,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();
-window.__t={SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
