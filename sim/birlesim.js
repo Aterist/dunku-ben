@@ -9,10 +9,10 @@ const { BOTLAR } = require('./botlar');
 
 // Seçim biçimleri. ister: birleşimin yarısını görünce alır, eşini kaçırmaz, sonra ikisini büyütür; son yeri boş tutmaz.
 // bekler: aynısı, ama eş gelene kadar son yere başka güç almaz, yeniden çekme hakkını da bunun için kullanır.
-// hedef: tek bir birleşimi kafasına koymuştur, yalnızca onun iki gücünü kovalar. dort: iki birleşimden doğan birleşimin (BIR'de "bir") dört gücünü kovalar; dortTitiz: aynısı, ama yerleri onlara saklar ve yeniden çekme hakkını onlar için kullanır.
+// hedef: tek bir birleşimi kafasına koymuştur, yalnızca onun iki gücünü kovalar. uc ve dort: başka birleşimin üstüne kurulan birleşimin (BIR'de "bir") üç ya da dört gücünü kovalar; Titiz: aynısı, ama yerleri onlara saklar ve yeniden çekme hakkını onlar için kullanır.
 // buyuten: birleşim aramaz, elindekini büyütür. oto: oyunun otomatik seçimi.
-const SEC = { ister: 'birleşim arar, son yeri bekletmez', bekler: 'birleşim arar, son yeri eşe saklar', hedef: 'tek bir birleşimi kovalar', dort: 'dört gücü birden kovalar', dortTitiz: 'dört gücü birden kovalar, yer ayırır', buyuten: 'birleşim aramaz, elindekini büyütür', oto: 'otomatik seçim' };
-const DORT = ['dort', 'dortTitiz'], HEDEFLI = ['hedef', ...DORT];
+const SEC = { ister: 'birleşim arar, son yeri bekletmez', bekler: 'birleşim arar, son yeri eşe saklar', hedef: 'tek bir birleşimi kovalar', uc: 'üç gücü birden kovalar', ucTitiz: 'üç gücü birden kovalar, yer ayırır', dort: 'dört gücü birden kovalar', dortTitiz: 'dört gücü birden kovalar, yer ayırır', buyuten: 'birleşim aramaz, elindekini büyütür', oto: 'otomatik seçim' };
+const BOY = { uc: 3, ucTitiz: 3, dort: 4, dortTitiz: 4 }, HEDEFLI = ['hedef', ...Object.keys(BOY)];
 const RAKIP = { ilk: (o) => ({ r: o.FIRST, gen: 0, ad: 'İlk rakip' }), gelismis: () => ({ r: { w: 'dalga', b: { cok: 3, zehir: 3, kalkan: 3, diken: 3, zincir: 3, patlama: 3 }, hp: 5000, gen: 7 }, gen: 7, ad: 'Gelişmiş rakip (Kalkan, Diken ve Zincir onda da var)' }) };
 const TEKRAR = 3000;
 
@@ -28,7 +28,7 @@ function dene(t, sec, zaman, rnd, hedef) {
     const bak = () => { if (beklet) { iz.ekran++; if (o.some((k) => es.includes(k))) iz.cikti++; } };
     bak();
     while (sec === 'bekler' && beklet && G.rer > 0 && !o.some((k) => es.includes(k))) { G.rer--; o = t.offer(); bak(); }
-    while (sec === 'dortTitiz' && G.rer > 0 && hedef.some((k) => lv(k) < 3) && !o.some((k) => hedef.includes(k))) { G.rer--; o = t.offer(); }
+    while (/Titiz$/.test(sec) && G.rer > 0 && hedef.some((k) => lv(k) < 3) && !o.some((k) => hedef.includes(k))) { G.rer--; o = t.offer(); }
     const c = cift().flat();
     const puan = {
       ister: (k) => (!lv(k) && es.includes(k) ? (c.length ? 60 : 100) : lv(k) && c.includes(k) ? 90 : !lv(k) ? (E.flat().includes(k) && !c.length ? 70 : 30 + rnd() * 20) : 40 + rnd() * 5),
@@ -37,13 +37,14 @@ function dene(t, sec, zaman, rnd, hedef) {
       dortTitiz: (k) => (hedef.includes(k) ? 100 - lv(k) : lv(k) ? 50 : 0),
       buyuten: (k) => (lv(k) ? 10 : 0) + rnd(),
     };
+    puan.uc = puan.dort; puan.ucTitiz = puan.dortTitiz;
     puan.bekler = (k) => (beklet && !lv(k) && !es.includes(k) ? 0 : puan.ister(k));
     const p = puan[sec], k = sec === 'oto' ? t.best(o) : o.map((q) => [p(q), q]).sort((a, b) => b[0] - a[0])[0][1];
     if (beklet && es.includes(k)) iz.al = z;
     G.b[k] = lv(k) + 1;
     if (!iz.hazir && E.some((e) => e.every((q) => lv(q) >= 3))) iz.hazir = z;
   }
-  iz.dort = Object.values(t.BIR).some((b) => b.bir && b.es.every((q) => lv(q) >= 3));
+  for (const n of [3, 4]) iz[n] = Object.values(t.BIR).some((b) => b.es.length === n && b.es.every((q) => lv(q) >= 3));
   iz.hedef = !!hedef && hedef.every((q) => lv(q) >= 3);
   iz.dolu = Object.keys(G.b).length === 6 && Object.values(G.b).every((v) => v >= 3);
   return iz;
@@ -79,18 +80,19 @@ if (process.argv[2] === '--isci') {
   console.log(`Finale ulaşan ${Z.length} run. Finalden önce alınan güç düzeyi: en az ${Math.min(...Z.map((o) => o.z.length))}, ortanca ${orta(Z.map((o) => o.z.length))} (hepsi dolu olması için 18). 10. seviye ortanca ${orta(Z.map((o) => o.z[9]).filter(Boolean))}. saniyede.`);
   for (const rk of Object.keys(RAKIP)) {
     const { r, gen, ad } = RAKIP[rk](oyun);
-    console.log(`\n${ad}\n\n| Seçim | Finalden önce birleşim | Son yere birleşimsiz gelen | Bir ekranda eş çıkma | Eşi gören | Eşi alan | Alanlardan yetişen | Alma saniyesi | Altı güç de 3 | Finalden önce dörtlü birleşim |\n|---|---|---|---|---|---|---|---|---|---|`);
+    console.log(`\n${ad}\n\n| Seçim | Finalden önce birleşim | Son yere birleşimsiz gelen | Bir ekranda eş çıkma | Eşi gören | Eşi alan | Alanlardan yetişen | Alma saniyesi | Altı güç de 3 | Finalden önce üçlü birleşim | Dörtlü |\n|---|---|---|---|---|---|---|---|---|---|---|`);
     for (const sec of Object.keys(SEC)) {
       t.D = null; t.S = { ...JSON.parse(P.kayit), rival: JSON.parse(JSON.stringify(r)), enGen: gen, oto: sec === 'oto', auto: sec === 'oto', mute: true, lang: 'tr' };
-      const ikili = Object.values(t.BIR).filter((b) => !b.bir && b.es.every((k) => !(t.ACIL[k] > gen))), dortlu = Object.values(t.BIR).filter((b) => b.bir);
+      const olur = (n) => Object.values(t.BIR).filter((b) => b.es.length === n && b.es.every((k) => !(t.ACIL[k] > gen))), H = olur(sec === 'hedef' ? 2 : BOY[sec]);
+      if (HEDEFLI.includes(sec) && !H.length) continue; // o boyda, bu nesilde açık birleşim yok
       P.rnd.kur(7); const rnd = uretec(11), a = [];
       for (let i = 0; i < TEKRAR; i++) {
         const o = Z[i % Z.length];
         t.start(oyun.WK[(i / Z.length | 0) % 5]);
-        a.push(dene(t, sec, o.z, rnd, sec === 'hedef' ? ikili[i % ikili.length].es : DORT.includes(sec) ? dortlu[i % dortlu.length].es : null));
+        a.push(dene(t, sec, o.z, rnd, HEDEFLI.includes(sec) ? H[i % H.length].es : null));
       }
       const x = a.filter((q) => q.ekran), al = x.filter((q) => q.al !== null), s = (l, f) => l.filter(f).length;
-      console.log(`| ${SEC[sec]} | ${pay(s(a, (q) => (HEDEFLI.includes(sec) ? q.hedef : q.hazir)), a.length)} | ${pay(x.length, a.length)} | ${pay(x.reduce((q, y) => q + y.cikti, 0), x.reduce((q, y) => q + y.ekran, 0))} | ${pay(s(x, (q) => q.cikti), x.length)} | ${pay(al.length, x.length)} | ${pay(s(al, (q) => q.hazir), al.length)} | ${orta(al.map((q) => q.al))} | ${pay(s(a, (q) => q.dolu), a.length)} | ${pay(s(a, (q) => q.dort), a.length)} |`);
+      console.log(`| ${SEC[sec]} | ${pay(s(a, (q) => (HEDEFLI.includes(sec) ? q.hedef : q.hazir)), a.length)} | ${pay(x.length, a.length)} | ${pay(x.reduce((q, y) => q + y.cikti, 0), x.reduce((q, y) => q + y.ekran, 0))} | ${pay(s(x, (q) => q.cikti), x.length)} | ${pay(al.length, x.length)} | ${pay(s(al, (q) => q.hazir), al.length)} | ${orta(al.map((q) => q.al))} | ${pay(s(a, (q) => q.dolu), a.length)} | ${pay(s(a, (q) => q[3]), a.length)} | ${pay(s(a, (q) => q[4]), a.length)} |`);
     }
   }
   P.kapat();
