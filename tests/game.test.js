@@ -166,6 +166,43 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   B.__t.D=null;B.__t.start('civi');B.document.getElementById('pauseB').click();birakIki(B);ok(e.dataset.son==='birak'&&!/Killed/.test(txt(B,'eK')),'bırakılan run ölüm nedeni göstermez');
   play(B,'dalga',true);ok(e.dataset.son==='kazan'&&txt(B,'eT')==='You won'&&/Fight time\d+ s/.test(txt(B,'eK'))&&!TRCH.test(e.textContent.replace(/Ali|Ben/g,'')),'kazanma ekranı: '+txt(B,'eK')+' '+txt(B,'eS'));
   for(const u of e.querySelectorAll('use'))ok(B.document.querySelector(u.getAttribute('href')),'bitiş resmindeki figür bulundu '+u.getAttribute('href'))}
+ console.log('Kazanınca yeni gölgen ve ona güçlü iki silah');
+ {const KUTU=['eArt','eT','eQ','eGK'],once=(a,b)=>!!(a.compareDocumentPosition(b)&4);
+  // Sayfa çizilmeden yükseklik tahmini: yazı boyu, satır aralığı ve boşluklar CSS'ten okunur, harfler gerçekte olduğundan geniş sayılır.
+  // Oynatan iki düğmenin alt kenarının ekranın neresine geldiğini söyler (gen, yuk: ekran)
+  const altKenar=(w,gen,yuk)=>{const d=w.document,el=i=>d.getElementById(i),cs=e=>w.getComputedStyle(e),num=(e,p)=>parseFloat(cs(e)[p])||0,miras=(e,p)=>{for(;e;e=e.parentElement){const v=cs(e)[p];if(v&&!/normal|inherit|clamp/.test(v))return parseFloat(v)}return p==='fontSize'?17:1.5};
+   const kenar=e=>num(e,'paddingTop')+num(e,'paddingBottom'),satir=(e,g,yazi=e.textContent)=>{const f=miras(e,'fontSize');let lh=miras(e,'lineHeight');if(lh<5)lh*=f;const sig=Math.floor(g/(f*.56));let n=1,x=0;for(const k of yazi.trim().split(/\s+/)){if(x&&x+1+k.length>sig){n++;x=k.length}else x+=(x?1:0)+k.length}return n*lh};
+   const g=gen-32,kut=el('eGK'),ic=g-num(kut,'paddingLeft')-num(kut,'paddingRight'),ara=num(kut,'rowGap')||num(kut,'gap'),ol=d.querySelector('#end .olum'),gk=kut.querySelector('.gk'),ad=gk.querySelector('b'),p=kut.querySelector('p'),not=kut.querySelector('#eGK>small'),b=[...kut.querySelectorAll('button')];
+   const [,enAz,oran,enCok]=html.match(yuk>700?/#eArt\{[^}]*height:clamp\((\d+)px,(\d+)vh,(\d+)px\)/:/max-height:700px\)\{#end:has\(#eG:not\(\[hidden\]\)\) #eArt\{height:clamp\((\d+)px,(\d+)vh,(\d+)px\)/).map(Number),resim=Math.min(enCok,Math.max(enAz,yuk*oran/100));
+   const baslik=Math.min(40,Math.max(27,gen*.08))*1.2+17,bos=14,dugme=Math.max(...b.map(x=>kenar(x)+satir(x,ic/2,x.querySelector('span').firstChild.textContent)+satir(x.querySelector('small'),(ic-num(x.parentElement,'gap'))/2-12-28-6)));
+   const y=20+(ol.hidden?0:satir(ol,g,'x')+kenar(ol)+bos)+resim+bos+baslik+bos+satir(el('eQ'),g)+bos+kenar(kut)+satir(kut.querySelector('b'),ic)+ara+satir(ad,ic-42)+satir(gk.querySelector('small'),ic-42)+ara+satir(p,ic)+ara+satir(not,ic)+ara+dugme;
+   if(!(y>300))throw new Error('yükseklik okunamadı '+y);return y};
+  for(const dil of ['tr-TR','en-US']){const w=open(null,dil),t=w.__t,d=w.document,el=i=>d.getElementById(i),en=dil==='en-US',g=i=>t.WEP[i].n;
+   // En uzun hâl: rakibin mayınıyla biten dövüş, en uzun adlı altı güç, en uzun galibiyet sözü
+   const uzun=Object.fromEntries(Object.keys(t.UP).sort((a,b)=>t.UP[b].n.length-t.UP[a].n.length).slice(0,6).map(k=>[k,3]));
+   t.S.rival={w:'sacma',b:{zehir:2,buz:1},gen:4,hp:2600};t.S.bul={};t.start('mayin');t.G.visDone=true;t.G.t=t.G.run-.01;for(let i=0;i<9&&!t.G.boss;i++){t.G.p.hp=t.G.p.max;t.step(1/60)}t.G.b=uzun;t.G.bossT=t.G.t-45;
+   for(let i=0;i<9e3&&!t.G.over;i++){const G=t.G;G.p.hp=G.p.max;G.boss.hp=Math.min(G.boss.hp,1);G.boss.alt=0;G.p.x=G.boss.x+45;G.p.y=G.boss.y;t.step(1/60)}
+   ok(t.G.win&&t.S.rival.w==='mayin'&&t.S.rival.gen===5,'run kazanıldı, build yeni gölge oldu '+dil);
+   const kutu=el('eGK').textContent,guclu=[...d.querySelectorAll('#eGK [data-gs]')],r=t.S.rival,hamle=t.IMZA[t.imza(r)].n;
+   ok(!el('eG').hidden&&kutu.includes(g('mayin'))&&Object.keys(uzun).every(k=>kutu.includes(t.UP[k].n))&&kutu.includes(en?'When its health drops to half':'Canı yarıya inince')&&(en||kutu.includes(hamle)),'yeni gölgenin silahı, güçleri ve hamlesi yazar: '+kutu);
+   ok(guclu.length===2&&guclu.every(b=>t.BEATS[b.dataset.gs].includes('mayin')&&b.textContent.includes(g(b.dataset.gs))&&b.textContent.includes(Math.round(t.EDGE.up*100-100)+(en?'%':''))&&b.classList.contains('go')),'ona güçlü iki silah doğru, fazla hasarı oyundaki sayıyla aynı');
+   ok(guclu.every(b=>[el('eK'),el('eD'),el('eSend'),el('again')].every(x=>once(b,x)))&&once(el('again'),el('eK'))&&once(el('eK'),el('eSend')),'oynatan düğmeler sonuçların ve paylaşmanın üstünde');
+   {const G=t.G,b=G.boss,vur=k=>{G.rv={...G.rv,w:k,b:{}};b.dead=false;b.shield=b.alt=0;b.hp=b.max=1e6;t.hit(b,100,'patlama',false);return 1e6-b.hp},ayni=vur('mayin'),notr=vur(t.BEATS.mayin[0])/t.EDGE.up,yazan=+/\d+/.exec(el('againC').textContent)[0];
+    ok(ayni>0&&Math.abs(100*(1-ayni/notr)-yazan)<.01,`yazan ceza oyunun hesabıyla aynı: ${yazan}`)}
+   ok(!el('again').classList.contains('go')&&!el('againC').hidden&&el('againC').textContent.includes('−'+(en?'20%':'%20')),'"Aynı silahla tekrar" ikincil ve cezasını söyler: '+el('again').textContent);
+   ok(!Object.keys(t.BIR).some(k=>kutu.includes(t.BIR[k].n))&&(!en||!TRCH.test(el('end').textContent)),'kutuda yalnız güçlerin adı var, İngilizcede Türkçe kalmaz '+dil);
+   el('eQ').lastElementChild.textContent=en?"Today you're better than me. Let's see if tomorrow you're better than yourself.":t.SOZ.kazan.ben.reduce((a,b)=>b.length>a.length?b:a);for(const e of d.querySelectorAll('.olum'))e.hidden=false;
+   for(const [gn,yk] of [[360,740],[390,844],[390,664],[360,640]]){const y=altKenar(w,gn,yk);ok(y<yk,`${gn}×${yk} ekranda oynatan düğmeler kaydırmadan görünür, alt kenar en uzun yazılarla ${Math.round(y)} (${dil})`)}
+   ok(w.errors.length===0,'hata yok '+w.errors.join(';'))}
+  const w=open(null,'tr-TR'),t=w.__t,d=w.document,el=i=>d.getElementById(i),gs=()=>[...d.querySelectorAll('#eGK [data-gs]')];
+  const sonda=m=>ok(el('eG').hidden&&!gs().length&&el('again').classList.contains('go')&&once(el('eK'),el('again'))&&once(el('eSend'),el('again'))&&once(el('eS'),el('eY'))&&once(el('eY'),el('eD')),m+': kutu yok, düğmeler eski yerinde');
+  play(w,'testere',true);await wait(1300);const a=gs()[1],k=a.dataset.gs;a.click();ok(t.mode==='end','sonuç ekranı açılır açılmaz gelen dokunuş run başlatmaz');el('again').click();ok(t.mode==='end','aynısı "Aynı silahla tekrar" için de geçerli');
+  await wait(450);a.click();ok(t.mode==='play'&&t.G.w===k&&t.G.rv.w==='testere'&&!t.G.duel&&el('end').hidden,'güçlü silaha dokununca o silahla yeni gölgeye karşı run başlar');
+  play(w,k,false);sonda('yenilgi');ok(el('againC').hidden,'başka silahla ceza yazmaz');play(w,'testere',false);ok(!el('againC').hidden,'rakiple aynı silahla yenilince de ceza yazar');
+  t.start('testere');el('pauseB').click();birakIki(w);sonda('bırakılan run');
+  t.D=t.gunD();play(w,t.D.w,true);sonda('günün gölgesi');ok(!el('againC').hidden&&!!txt(w,'eS'),'günün gölgesinde de aynı silahın cezası yazar');
+  t.D=t.dec('d-1200000000000-3-1ul-41796c61-abc123');play(w,'dalga',true);sonda('arkadaş düellosu');ok(/Dalga/.test(txt(w,'eD'))&&!el('eS').hidden,'düelloda build ve açıklama eskisi gibi');
+  t.D=null;play(w,'dalga',true);ok(!el('eG').hidden&&gs().length===2&&el('eS').hidden&&once(el('again'),el('eK')),'sonraki asıl galibiyette kutu geri gelir');ok(!w.errors.length,'hata yok '+w.errors.join(';'))}
  B.__t.D=null;G=play(B,'dalga',true);ok(G.run===330&&B.__t.S.rival.gen>=2,'normal run 5 buçuk dakika, kazanınca rakip olursun');
  console.log('Rakip kartında denemeler');
  {const N=open(null,'tr-TR'),t=N.__t,kart=w=>(w.document.querySelector('#rival .dene')||{textContent:''}).textContent,ac=(w,l)=>open(null,l||'tr-TR',false,{eski:w});
