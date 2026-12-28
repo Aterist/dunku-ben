@@ -94,8 +94,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
   <span id="clock"></span><button id="pauseB" aria-label="Duraklat" data-ta><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2h5v16H3zm9 0h5v16h-5z"/></svg></button>
  </div>
  <div id="bossbar" hidden><span id="bname"></span><div><i></i></div></div>
+ <div id="tip" role="status"></div>
  <div id="ist" class="ist"><button id="istB" aria-expanded="false" aria-controls="istL"><span data-t>İstatistik</span></button><div id="istL" hidden></div></div>
- <div id="banner"></div><div id="tip" role="status"></div><p class="olum" role="img" hidden></p>
+ <div id="banner"></div><p class="olum" role="img" hidden></p>
  <div id="alt"><div id="soz" role="status" hidden><b></b> <span></span></div><div id="chips"></div></div>
 </div>
 
@@ -190,8 +191,10 @@ textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:11
 }
 @media (min-width:960px){#menu[data-ekran=silah] :is(#ekB,.ek.in){max-width:980px}#weps{grid-template-columns:repeat(2,1fr)}.secenek:last-child:nth-child(odd){grid-column:1/-1}}
 #intro,#arena{color:var(--soft)}#yeni,#eY{color:var(--gem);font-weight:600;text-wrap:balance}
-#tip{position:absolute;top:calc(128px + var(--ku));left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%,420px);background:#0a1c20ee;color:var(--ink);border:2px solid var(--gem);border-radius:12px;padding:10px 14px;font-weight:600;text-align:center}
+/* İpucu İstatistik düğmesini örtmez: geniş ekranda düğmenin yanında kalır (her yanda 130px pay), dar ekranda düğmenin altına iner. Dar ekranda yeri akıştan gelir (#tip, #ist'ten hemen önce durur): rakibin can çubuğu düğmeyi itince ipucu da iner. 54px = düğmenin üst payı 2 + boyu 44 + ara 8 */
+#tip{position:absolute;top:calc(128px + var(--ku));left:50%;transform:translateX(-50%);width:max-content;max-width:min(420px,100% - 260px - 2*var(--ky));background:#0a1c20ee;color:var(--ink);border:2px solid var(--gem);border-radius:12px;padding:10px 14px;font-weight:600;text-align:center}
 #tip:empty{display:none}
+@media (max-width:559px){#tip{top:auto;margin-top:54px;max-width:min(92%,420px)}}
 /* Portre alanı: karşılaştırmayı kapüşonun gerçek çiziminde göster. */
 #faceD{padding:0;background:transparent;gap:14px}
 .portreSahne{background:radial-gradient(ellipse at 50% 74%,#4b9185 0,#155359 45%,#081f2b 91%);border:3px solid #081f23;border-radius:24px 18px 22px 15px;overflow:hidden}
@@ -805,7 +808,7 @@ const EN={
  'Rakibin zehri':"Rival's poison",'Rakibin bıçağı':"Rival's blade",'Rakibin gövdesi':"Rival's body",'Rakibin mermisi':"Rival's bullet",'Rakibin dalgası':"Rival's wave",
  'Rakibin bombası':"Rival's bomb",'Rakibin yıldırımı':"Rival's lightning",'Rakibin ateş izi':"Rival's fire trail",'Rakibin birikintisi':"Rival's pool",'bırakıldı':'abandoned',
  'Yürüyen':'Walker','Koşucu':'Runner','Dev':'Giant','Tükürücü':'Spitter','Bölünen':'Splitter','Yavru':'Spawnling','Fitilli':'Fuse','Şifacı':'Healer','Yıldırım':'Lightning','Rakibin mayını':"Rival's mine",'Çevre':'Surroundings','Arena: {0}. {1}':'Arena: {0}. {1}',
- 'Seviye {0}: birini seç':'Level {0}: pick one','Nefes al':'Catch your breath','30 can kazan.':'Gain 30 health.','Rakip olursan: {0}.':'As a rival: {0}.',
+ 'Seviye {0}: birini seç':'Level {0}: pick one','Nefes al':'Catch your breath','Rakip olursan: {0}.':'As a rival: {0}.',
  'Rakibinde de var, ona karşı %8 az hasar':'Your rival has it too, 8% less damage to it','Yeniden çek ({0})':'Reroll ({0})','Yasakla ({0})':'Banish ({0})','Yasakla: hangi güç bir daha çıkmasın?':'Banish: which power should not come back?','Sende: {0}. En fazla 6 farklı yükseltme.':'You have: {0}. Up to 6 different upgrades.',
  'Dünkü seni yendin.':'You beat yesterday you.','{0} yenildi.':'{0} is beaten.','Kazandın':'You won','Sıradaki rakibin bu halin. ':'Your next rival is this version of you. ',
  'Run bırakıldı':'Run abandoned','Rakibin kazandı':'Your rival won','Sürü seni yedi':'The swarm ate you',
@@ -1891,7 +1894,9 @@ const offer=()=>{const own=Object.keys(G.b),es=eksikEs(),a=Object.keys(UP).filte
 const AUTO={wep:{civi:['cok','sekme'],sacma:['cok','patlama'],testere:['cok','zincir'],dalga:['cok','zehir'],mayin:['cok','patlama']},
  all:['zincir','zehir','salgin','patlama','cok','kalkan','buz','cam','ikiz','girdap','suru','sekme','diken','hirs','kirilma','kumar','ayna','iz','vampir','sabit'],own:1.5};
 function best(o){const q=[...new Set([...(AUTO.wep[G.w]||[]),...AUTO.all])],pt=k=>{const i=q.indexOf(k);return(i<0?q.length/2:i)-(lv(k)?AUTO.own:0)},t=o.filter(k=>!dup(k));return(t.length?t:o).reduce((a,k)=>pt(k)<pt(a)?k:a)}
-function autoTake(){const k=best(G.offer);if(!G.got)G.gotL=[];if(k==='can')G.got=L('Nefes al');else{G.gotL=[...G.gotL,UP[k].n+' '+(lv(k)+1)].slice(-3);G.got=L('{0} alındı',G.gotL.join(', '))}G.gotT=G.t+2.5;tip('oto');take(k,1)}
+function autoTake(){const k=best(G.offer);if(!G.got)G.gotL=[];G.gotL=[...G.gotL,UP[k].n+' '+(lv(k)+1)].slice(-3);G.got=L('{0} alındı',G.gotL.join(', '));G.gotT=G.t+2.5;tip('oto');take(k,1)}
+// Alınacak güç kalmayınca seçim penceresi açılmaz: can eksikse "Nefes al" kendiliğinden işler ve yazısı çıkar, can doluysa seviye sessizce geçer. Yeniden çekme hakkı böylece boşa gitmez.
+function nefes(){const h=G.p.hp;take('can');if(G.p.hp-h<1)return;snd(440,.2,'triangle',.06,880);G.gotL=[];G.got=L('Nefes al');G.gotT=G.t+2.5;chips()}
 // Otomatik seçim iki yerde durur. G.kendi: yalnız bu run; seviye ve duraklatma ekranındaki kutucuk. S.oto: kalıcı tercih; menüdeki Ayarlar kutucuğu, her run onunla başlar.
 // Eskiden üçü de S.auto idi: oyun içinde işaretlenen sonraki run'larda da açık kalıyordu. Nerede işaretlendiği bilinmediği için eski kayıt silinir.
 function setAuto(v){if(!G)return;G.kendi=v;autoUI();if(!v){if(G.tq)G.tq=G.tq.filter(q=>q!=='oto');if(G.tk==='oto')G.tt=0}if(v&&mode==='level')autoTake()}
@@ -1929,8 +1934,7 @@ const SIMGE={
  diken:['#c1ed7c','M3 27L4 9l8 10L16 3l4 16 8-10 1 18z'],
  girdap:['#c1b0ff','M28 14Q21 1 10 7-1 14 7 24q10 11 17-1 5-10-5-12-9-1-8 7 2 6 7 2 3-4-2-4'],
  ayna:['#a8e4ff','M16 2l10 7v14l-10 7-10-7V9zM11 15l6-6m-5 13 9-9'],
- suru:['#c4baff','M9 26l1-11q6-10 12 0l1 11-7-3zM3 21l1-10q3-6 8-4m8 0q5-2 8 4l1 10M14 17v1m4-1v1'],
- can:['#b6f3df','M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8z']
+ suru:['#c4baff','M9 26l1-11q6-10 12 0l1 11-7-3zM3 21l1-10q3-6 8-4m8 0q5-2 8 4l1 10M14 17v1m4-1v1']
 };
 function simge(k){const [renk,d]=SIMGE[k];return `<svg class="isaret" viewBox="0 0 32 32" aria-hidden="true" style="color:${renk}"><path d="${d}"/></svg>`}
 const hoparlor=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 9q3 3 0 6m3-10q7 7 0 14"/></svg>`;
@@ -1940,21 +1944,22 @@ function silahKart(k,r){
   <button data-dinle="${k}" aria-label="${L('{0} sesini dinle',WEP[k].n)}">${hoparlor}</button></div>`
 }
 function gucBas(k,i){
- const n=lv(k)+1,bas=k==='can'?L('Nefes al'):UP[k].n+' '+n;
- const derece=k==='can'?'':`<span class="derece" aria-hidden="true">${[1,2,3].map(j=>`<i class="${j<n?'var':j===n?'yeni':''}"></i>`).join('')}</span>`;
+ const n=lv(k)+1,bas=UP[k].n+' '+n;
+ const derece=`<span class="derece" aria-hidden="true">${[1,2,3].map(j=>`<i class="${j<n?'var':j===n?'yeni':''}"></i>`).join('')}</span>`;
  return `<span class="satir">${simge(k)}<b>${bas}${altE(k)}</b>${derece}<kbd aria-hidden="true">${i+1}</kbd></span>`
 }
 function levelUp(){
- mode='level';G.yasA=false;snd(440,.2,'triangle',.06,880);
- const o=offer();if(!o.length)o.push('can');G.offer=o;if(window.__bot)return;if(G.kendi)return autoTake();
- $('picks').innerHTML=o.map((k,i)=>k==='can'?`<button data-k="can">${gucBas(k,i)}<small>${L('30 can kazan.')}</small></button>`:
+ mode='level';G.yasA=false;
+ const o=offer();if(!o.length)o.push('can');G.offer=o;if(window.__bot)return;if(o[0]==='can')return nefes();
+ snd(440,.2,'triangle',.06,880);if(G.kendi)return autoTake();
+ $('picks').innerHTML=o.map((k,i)=>
   `<button data-k="${k}"${altin(k)?' class="altk"':''}>${gucBas(k,i)}<small>${UP[k].d}</small>${neYapti(k)}${birYaz(k)}<small class="rakip">${L('Rakip olursan: {0}.',UP[k].r)}</small>${dup(k)?'<span class="tag">'+L('Rakibinde de var, ona karşı %8 az hasar')+'</span>':''}</button>`).join('');
  $('reroll').textContent=L('Yeniden çek ({0})',G.rer);yasUI();
  $('own').textContent=G.L===2&&S.hist.length<2?L('Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.'):L('Sende: {0}. En fazla 6 farklı yükseltme.',names(G.b));
  $('lvI').innerHTML=istYaz();$('level').hidden=false;$('level').firstElementChild.scrollTop=0;G.lvAt=performance.now();autoUI();
 }
 // Yasakla: run başına bir hak. İki adımlıdır, ilk basış yalnızca kipi açar (hakkı harcamaz, geri dönülür); sonra dokunulan güç o run'da bir daha teklif edilmez, elindeyse düzeyi kalır. Yerine yeni teklif gelir.
-function yasUI(){$('lvT').textContent=G.yasA?L('Yasakla: hangi güç bir daha çıkmasın?'):L('Seviye {0}: birini seç',G.L);const b=$('yasB');b.textContent=G.yasA?L('Vazgeç'):L('Yasakla ({0})',G.yas);b.hidden=!G.yas||G.offer[0]==='can';$('picks').classList.toggle('yasak',G.yasA);if(G.yasA)$('reroll').hidden=true;else $('reroll').hidden=!G.rer}
+function yasUI(){$('lvT').textContent=G.yasA?L('Yasakla: hangi güç bir daha çıkmasın?'):L('Seviye {0}: birini seç',G.L);const b=$('yasB');b.textContent=G.yasA?L('Vazgeç'):L('Yasakla ({0})',G.yas);b.hidden=!G.yas;$('picks').classList.toggle('yasak',G.yasA);if(G.yasA)$('reroll').hidden=true;else $('reroll').hidden=!G.rer}
 function sec(k){if(performance.now()-G.lvAt<=250)return;if(!G.yasA)return take(k);G.yas--;G.yasak.push(k);levelUp()}
 $('yasB').onclick=()=>{if(mode!=='level'||!G.yas||performance.now()-G.lvAt<=250)return;G.yasA=!G.yasA;G.lvAt=performance.now();yasUI()};
 $('picks').onclick=e=>{const b=e.target.closest('button');if(b)sec(b.dataset.k)};
