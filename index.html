@@ -1465,7 +1465,7 @@ function ayna(dt){const p=G.p;G.ayT=(G.ayT||0)-dt;if(G.ayT>0)return;
   sildi(f,'ayna');f.life=0;G.ayT=AYNA.ara[lv('ayna')];const e=f.boss&&(G.boss||G.vis)||near(f,430),a=e?Math.atan2(e.y-f.y,e.x-f.x):Math.atan2(-f.vy,-f.vx);
   G.B.push({x:f.x,y:f.y,vx:Math.cos(a)*520,vy:Math.sin(a)*520,d:AYNA.d+AYNA.up*lv('ayna'),life:.9,r:6,b:0,last:null,src:'ayna',pr:1});G.parts.push({x:f.x,y:f.y,ring:30,t:.2,vx:0,vy:0,c:'#cdeeff'});snd(1150,.1,'triangle',.05,1750);return}}
 // Kırık Ayna: geri yollanan mermi ilk vuruşunda kırılır, camları saçılır. Cam can götürmez; değdiğini uğursuz eder (ug: uğursuzluğun bittiği an, ugA: yeniden uğursuzlanabileceği an).
-// Uğursuz yaratık ıskalar: tükürüğü yana gider, dokunuşu vurmaz. Uğursuz rakibin silahı ve gövdesi, uğursuz oyuncunun da yalnız silahı ıskalar; güçler, gölgeler ve oyuncunun mermi silmesi işler. Zar atmaz.
+// Uğursuz yaratık ıskalar: tükürüğü yana gider, dokunuşu vurmaz. Uğursuz rakibin silahı, gövdesi ve nişan alarak yolladığı her mermi (Ayna, Kumar, Kirpi dahil) ıskalar, sekmez; gölgesi, yer tehlikeleri ve imza hamlesi işler. Uğursuz oyuncunun yalnız silahı ıskalar; güçleri, gölgesi ve mermi silmesi işler. Zar atmaz.
 const ugs=o=>o.ug>G.t;
 const SAP={tukur:.5,civi:.7,sacma:.95,mayin:.9,dev:.45,yol:70}; // ıskalayan atışın açı sapması (radyan); dev: Kumar'ın dev mermisi; yol: rakibin mayınlarının kaydığı uzaklık (px; bu mayınlar parça da saçmaz)
 function iska(o){if(o.isk>G.t)return;o.isk=G.t+.45;G.parts.push({x:o.x,y:o.y-o.r*(o.k&&!o.boss?1:2)-9,vx:0,vy:-30,t:.5,yazi:L('Iska!'),boy:15,c:'#cdeeff'})}
@@ -1636,7 +1636,7 @@ function kapi(b){const p=G.p,a=Math.atan2(p.y-b.y,p.x-b.x),h=Math.asin(Math.min(
  b.bk=k?0:(b.bk||0)+1;return sap(b,k)}
 const kapida=(k,a)=>{const q=a-k.g;return Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))<k.h};
 // Yelpaze atışı: ilk mermi ortaya, sonrakiler sırayla iki yana; kapıya düşen atılmaz. En çok Sekme düzeyi kadar mermi seker; saçma (ek>0) çok ve kısa ömürlü olduğundan iki katı seker, sekenler daha uzun yaşar. Oyuncu duvar dibindeyken saçma sekmez, yoksa dönen taneler kapıyı kapatır.
-function yelpaze(b,k,n,ara,sp,d,life,ek){const p=G.p,dip=Math.min(p.x,p.y,W-p.x,W-p.y)<70;let bn=ek&&dip?0:rl('sekme')*(ek?2:1);k=sap(b,k);if(k.u)iska(b);for(let i=0;i<n;i++){let a=k.a+((i+1)>>1)*(i&1?-1:1)*k.s*ara;if(kapida(k,a)){if(!k.u||i>1)continue;a=k.g+(i?1:-1)*k.s*(k.h+.04)}
+function yelpaze(b,k,n,ara,sp,d,life,ek){const p=G.p,dip=Math.min(p.x,p.y,W-p.x,W-p.y)<70;let bn=ek&&dip?0:rl('sekme')*(ek?2:1);k=sap(b,k);if(k.u){bn=0;iska(b)}for(let i=0;i<n;i++){let a=k.a+((i+1)>>1)*(i&1?-1:1)*k.s*ara;if(kapida(k,a)){if(!k.u||i>1)continue;a=k.g+(i?1:-1)*k.s*(k.h+.04)}
   const c=G.F.length,z=bn>0&&i?1:0;foeShot(b.x,b.y,a,sp+(ek?R()*ek:0),d,life+(ek&&z?1.2:0),1,z);bn-=z;if(ek&&G.F.length>c)G.F[c].hv=1}}
 
 // Rakibin gölgesi: oyuncunun öbür yanında durur, rakibin silahını küçük ve seyrek kullanır. Her saldırısında kaçacak yer kalır: tek çivi, dar ve önceden görünen saçma, tek testere, boşluğu geniş ve arenanın ortasına bakan halka, tek mayın.
@@ -1703,7 +1703,7 @@ function bossAI(b,dt){
  if(w==='testere'){const n=3+m,rad=80+38*Math.sin(b.ph*1.5);for(let i=0;i<n;i++){const q=b.ang+i*TAU/n,z={x:b.x+Math.cos(q)*rad,y:b.y+Math.sin(q)*rad,r:14};b.bl.push(z);if(dist(z,p)<z.r+p.r-3){if(ugs(b))iska(b);else hurt(14,'Rakibin bıçağı',1)}}
   if(b.ang%(TAU/3)<dt*2.3*rate)sfx('r_don',.3);
   if(bn&&b.cd<=0){const k=kapi(b);b.cd=k?2.4:.1;if(k){yelpaze(b,k,3+bn,.3,230,9,2.2);sfx('r_testere',.2)}}}
- if(w==='dalga'&&b.cd<=0){b.cd=2.5;sfx('r_dalga',.3);let g=a+(R()-.5)*2.2;if(ugs(b)){g=a;iska(b)}for(let i=0;i<=m;i++){G.fr.push({x:b.x,y:b.y,r:-i*75,g,hit:0});g+=(R()-.5)*2*KAPI.adim}const k=bn&&kapi(b);if(k)for(let i=0;i<2+bn;i++){const q=R()*TAU;if(!kapida(k,q))foeShot(b.x,b.y,q,220,9,2.6,1,i<bn?1:0)}}
+ if(w==='dalga'&&b.cd<=0){b.cd=2.5;sfx('r_dalga',.3);let g=a+(R()-.5)*2.2;if(ugs(b)){g=a;iska(b)}for(let i=0;i<=m;i++){G.fr.push({x:b.x,y:b.y,r:-i*75,g,hit:0});g+=(R()-.5)*2*(ugs(b)?0:KAPI.adim)}const k=bn&&kapi(b);if(k)for(let i=0;i<2+bn;i++){const q=R()*TAU;if(!kapida(k,q))foeShot(b.x,b.y,q,220,9,2.6,1,i<bn&&!k.u?1:0)}}
  if(w==='mayin'&&b.cd<=0){const k=kapi(b);b.cd=k?1.65:.1;if(k){let y=G.zone.filter(z=>z.k==='mayin').length;for(let i=0;i<2+m;i++){const q=Math.atan2(p.fy,p.fx)+(i?(R()-.5)*2.6:0),l=(i?45+R()*90:75)+(ugs(b)?SAP.yol:0);let x=p.x+Math.cos(q)*l,v=p.y+Math.sin(q)*l;if(Math.hypot(x-k.x,v-k.y)<27+p.r+KAPI.pay){x=2*p.x-x;v=2*p.y-v}x=clamp(x,15,W-15);v=clamp(v,15,W-15);if(Math.hypot(x-k.x,v-k.y)>=27+p.r+KAPI.pay&&y++<KAPI.mayin)G.zone.push({x,y:v,r:27,t:.7,life:2.8,k:'mayin',d:ugs(b)?15:0})}yelpaze(b,k,3+m,.2,245,11,2.6);sfx('r_mayin',.2);sfx('uyari',.2)}}
  b.sx=(b.sx??2.5)-(bek?0:dt*hiz*don);
  if(b.sx<=0){b.sx=3.4;
