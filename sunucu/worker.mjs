@@ -1,11 +1,13 @@
-// Dünkü Ben sıralaması (düello galibiyetleri ve en yüksek skorlar): Cloudflare Workers üzerinde çalışan küçük sunucu (yedek adresi Pages), veriyi D1'de (env.DB, sema.sql) tutar.
+// Dünkü Ben sıralaması (düello galibiyetleri, en yüksek skorlar ve günün gölgesi): Cloudflare Workers üzerinde çalışan küçük sunucu (yedek adresi Pages), veriyi D1'de (env.DB, sema.sql) tutar.
 // Oyundan ayrı yayınlanır; kurulum, yayın ve temizlik sunucu/README.md içinde. Dış paket kullanmaz.
 //   POST /katil  {gizli, ad}         listeye katıl ya da ad değiştir
-//   POST /ayril  {gizli}             adı, galibiyetleri ve skoru sil
+//   POST /ayril  {gizli}             adı, galibiyetleri, skoru ve günlük sonuçları sil
 //   POST /sonuc  {kimlik, rakip, kod} kimlik'in build'i, bağlantıyı açan rakip'i finalde yendi. rakip kimlik'in kendi gizli koduysa kişi dünkü halini yenmiştir
 //   POST /skor   {gizli, duello, kazandi, vur, koru, can, sure} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur
+//   POST /gunluk {gizli, hangi, vur, koru, can, sure} hangi (YYYY-AA-GG) gününün gölgesi yenildi; kişinin o günkü en iyisi durur
 //   GET  /liste?kimlik=              düello galibiyetleri: ilk 10 ve istenirse kendi sıran
 //   GET  /skorlar?kimlik=            en yüksek skorlar: aynısı
+//   GET  /gunun?kimlik=              bugünün listesi: aynısı, yanında sunucunun günü (gun), saati (zaman) ve dünün birincisi (dun)
 // Yanıtta "hata" varsa aynı istek yeniden denenmez; 429 ve 5xx sonra yeniden denenebilir.
 
 const OYUN = 'https://aterist.github.io';
@@ -192,6 +194,41 @@ async function skorlar(db, kimlik) {
   return cikti;
 }
 
+// ---------- Günün gölgesi: o gün herkesin dövüştüğü aynı build ----------
+// Hangi gün olduğuna sunucu karar verir (bugun, herkes için aynı an). Dünün sonucu da alınır: gece yarısını geçen dövüş ve bağlantısız oynayan için. Daha eskisi ve ileri tarih geri çevrilir.
+// Yalnızca galibiyet gelir, düello katsayılarıyla puanlanır. Bir günde kişi başına tek sayılan satır (durum 1) ve en çok bir bakılacak satır (durum 0)
+const dunku = (gun) => new Date(Date.parse(gun) - 864e5).toISOString().slice(0, 10);
+async function gunluk({ db, v, gun, zaman }) {
+  if (!gizliMi(v.gizli)) throw new Hata(400, 'istek');
+  if (v.hangi !== gun && v.hangi !== dunku(gun)) throw new Hata(400, 'gun');
+  const g = { duello: true, kazandi: true, vur: v.vur, koru: v.koru, can: v.can, sure: v.sure }, bak = skorBak(g), kimlik = await kimlikYap(v.gizli), p = puan(g);
+  if (bak === 'red' || !p) throw new Hata(400, 'skor');
+  if (!await db.prepare('SELECT 1 FROM oyuncu WHERE kimlik = ?').bind(kimlik).first()) return { sayildi: false, neden: 'kayitsiz' };
+  const r = await db.prepare(`INSERT INTO gunluk (gun, kimlik, durum, puan, vur, koru, can, sure, zaman)
+    SELECT ?2, kimlik, ?3, ?4, ?5, ?6, ?7, ?8, ?9 FROM oyuncu WHERE kimlik = ?1
+    ON CONFLICT (gun, kimlik, durum) DO UPDATE SET puan = excluded.puan, vur = excluded.vur, koru = excluded.koru, can = excluded.can, sure = excluded.sure, zaman = excluded.zaman WHERE excluded.puan > gunluk.puan
+    RETURNING puan`).bind(kimlik, v.hangi, bak ? 0 : 1, p, v.vur, v.koru, v.can, v.sure, zaman).first();
+  return bak ? { sayildi: false, neden: 'bakilacak', puan: p } : r ? { sayildi: true, puan: p } : { sayildi: false, neden: 'dusuk', puan: p };
+}
+
+async function gunun(db, kimlik, gun) {
+  const oku = async (g, n) => (await db.prepare(`SELECT s.kimlik, CASE WHEN o.ad_durum = 0 THEN o.ad ELSE '' END AS ad, s.puan FROM gunluk s JOIN oyuncu o ON o.kimlik = s.kimlik WHERE s.gun = ? AND s.durum = 1 AND o.durum = 0 ORDER BY s.puan DESC, s.zaman, s.kimlik LIMIT ${n}`).bind(g).all()).results;
+  const ilk = await oku(gun, LISTE), [d] = await oku(dunku(gun), 1);
+  const cikti = { gun, zaman: Date.now(), ilk: ilk.map((o, i) => ({ sira: i + 1, ad: o.ad, puan: o.puan, ben: o.kimlik === kimlik })), ben: null, dun: d ? { ad: d.ad, puan: d.puan, ben: d.kimlik === kimlik } : null };
+  if (!kimlikMi(kimlik)) return cikti;
+  const b = await db.prepare(`SELECT o.ad, o.ad_durum, o.durum, s.puan, s.zaman, (SELECT puan FROM gunluk WHERE gun = ?2 AND kimlik = o.kimlik AND durum = 0) AS bekleyen
+    FROM oyuncu o LEFT JOIN gunluk s ON s.gun = ?2 AND s.kimlik = o.kimlik AND s.durum = 1 WHERE o.kimlik = ?1`).bind(kimlik, gun).first();
+  if (!b) return cikti;
+  let sira = null;
+  if (!b.durum && b.puan) {
+    const yer = ilk.findIndex((o) => o.kimlik === kimlik);
+    sira = yer >= 0 ? yer + 1 : 1 + (await db.prepare(`SELECT count(*) AS n FROM (SELECT 1 FROM gunluk s JOIN oyuncu o ON o.kimlik = s.kimlik
+      WHERE s.gun = ?4 AND s.durum = 1 AND o.durum = 0 AND (s.puan > ?1 OR (s.puan = ?1 AND (s.zaman, s.kimlik) < (?2, ?3))) LIMIT ${SIRA_SON})`).bind(b.puan, b.zaman, kimlik, gun).first()).n;
+  }
+  cikti.ben = { sira: sira > SIRA_SON ? SIRA_SON + '+' : sira, ad: b.ad_durum ? '' : b.ad, puan: b.puan || 0, gizli: !!b.durum, bekliyor: (b.bekleyen || 0) > (b.puan || 0) };
+  return cikti;
+}
+
 // Bakılmamış ya da reddedilmiş ad boş gider, oyun yerine "Oyuncu" yazar
 async function liste(db, kimlik) {
   const ilk = (await db.prepare(`SELECT kimlik, CASE WHEN ad_durum = 0 THEN ad ELSE '' END AS ad, galibiyet FROM oyuncu WHERE durum = 0 AND galibiyet > 0 ORDER BY galibiyet DESC, son, kimlik LIMIT ${LISTE}`).all()).results;
@@ -210,14 +247,14 @@ async function liste(db, kimlik) {
   return cikti;
 }
 
-const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/skor': skor }, OKU = { '/liste': liste, '/skorlar': skorlar }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
+const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/skor': skor, '/gunluk': gunluk }, OKU = { '/liste': liste, '/skorlar': skorlar, '/gunun': gunun }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
 async function cevapla(istek, env) {
   const url = new URL(istek.url), db = env.DB, is = YAZ[url.pathname], oku = OKU[url.pathname];
   if (oku && istek.method === 'GET') {
     // Dünden kalan ağ özeti varsa listeye bakmak da sildirir
     const gun = bugun(Date.now());
     if (await db.prepare('SELECT 1 FROM tuz WHERE gun < ?1 UNION ALL SELECT 1 FROM ag WHERE gun < ?1 LIMIT 1').bind(gun).first()) await gunTuzu(db, gun, true);
-    return oku(db, url.searchParams.get('kimlik') || '');
+    return oku(db, url.searchParams.get('kimlik') || '', gun);
   }
   if (!is) throw new Hata(404, 'yok');
   if (istek.method !== 'POST') throw new Hata(405, 'yontem');
