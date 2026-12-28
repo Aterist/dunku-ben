@@ -657,6 +657,14 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 .hsr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;margin-top:8px;font-size:15px;text-align:start}.hsr b{text-align:end}
 .hsr i{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.hsr i::before{content:'';display:block;height:100%;width:var(--y);border-radius:5px;background:var(--ink)}
 #eSend{background:var(--gem)}#end .row>*{flex:1 1 auto}
+/* Kazanınca yeni gölgen ve ona güçlü iki silah: oynatan düğmeler kaydırmadan görünsün diye sonuçların üstünde durur */
+#eG{display:grid;gap:12px}#eGK{background:var(--deep);border-radius:14px;padding:11px 12px 12px;display:grid;gap:8px;box-shadow:inset 0 0 0 2px #ff655299}#eGK>b{font-size:15px;line-height:1.3;color:#ffab98}#eGK p{font-size:15px;line-height:1.35}
+#eGK .gk{display:flex;align-items:center;gap:10px;text-align:start}#eGK .gk b{display:block;font-size:20px;line-height:1.2}#eGK .gk small{font-size:13px;line-height:1.3}
+#eGK .row{flex-wrap:nowrap}#eGK .row>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;background:var(--gem);font-size:18px;line-height:1.15;text-align:start}#eGK .go .isaret{color:var(--deep)!important;width:28px;height:28px}#eGK .go small{color:inherit;font-size:13px}
+#again small{font-size:13px;color:#ffda90}#again.go small{color:#8c2a1b}
+/* Kısa ekranda resim küçülür, yatık ekranda gölge solda, düğmeler sağda durur */
+@media (max-height:700px){#end:has(#eG:not([hidden])) #eArt{height:clamp(56px,10vh,96px)}}
+@media (max-height:520px) and (min-width:560px){#end .in:has(#eG:not([hidden])){max-width:720px;gap:10px}#eGK{grid-template-columns:1fr 1fr;gap:4px 14px;padding:9px 12px 10px}#eGK>b{grid-area:1/1/2/3}#eGK .gk{grid-area:2/1}#eGK p{grid-area:3/1;text-align:start}#eGK>small{grid-area:2/2;align-self:end}#eGK .row{grid-area:3/2}}
 </style>
 <div id="end" class="ov" hidden><div class="in">
  <p class="olum" role="img" hidden></p>
@@ -674,9 +682,9 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
    <g filter="url(#ink)" fill="#0a1c20"><circle cx="78" cy="136" r="20"/><circle cx="122" cy="108" r="15"/><circle cx="322" cy="132" r="21"/><circle cx="286" cy="98" r="14"/><circle cx="204" cy="66" r="16"/></g>
    <g fill="#ff6552"><circle cx="85" cy="134" r="5.5"/><circle cx="127" cy="108" r="4.2"/><circle cx="314" cy="131" r="5.8"/><circle cx="281" cy="98" r="4"/><circle cx="204" cy="71" r="4.6"/></g></g>
  </svg>
- <h2 id="eT"></h2><p id="eQ" hidden><b></b> <span></span></p><div id="eK"></div><p id="eS"></p><p id="eY" hidden></p><div id="eD"></div>
+ <h2 id="eT"></h2><p id="eQ" hidden><b></b> <span></span></p><div id="eG" hidden><div id="eGK"></div></div><div id="eK"></div><p id="eS"></p><p id="eY" hidden></p><div id="eD"></div>
  <button id="eSend" class="go">Arkadaşına meydan oku</button><button id="eFace" hidden style="text-align:center"></button>
- <div class="row"><button id="again" class="go" data-t>Aynı silahla tekrar</button><button id="toMenu" data-t>Silah değiştir</button></div></div></div>
+ <div class="row" id="eA"><button id="again" class="go"><span data-t>Aynı silahla tekrar</span><small id="againC" hidden></small></button><button id="toMenu" data-t>Silah değiştir</button></div></div></div>
 
 <script>
 {
@@ -830,11 +838,11 @@ const EN={
  'Yürüyen':'Walker','Koşucu':'Runner','Dev':'Giant','Tükürücü':'Spitter','Bölünen':'Splitter','Yavru':'Spawnling','Fitilli':'Fuse','Şifacı':'Healer','Yıldırım':'Lightning','Rakibin mayını':"Rival's mine",'Çevre':'Surroundings','Arena: {0}. {1}':'Arena: {0}. {1}',
  'Seviye {0}: birini seç':'Level {0}: pick one','Nefes al':'Catch your breath','Rakip olursan: {0}.':'As a rival: {0}.',
  'Rakibinde de var, ona karşı %8 az hasar':'Your rival has it too, 8% less damage to it','Yeniden çek ({0})':'Reroll ({0})','Yasakla ({0})':'Banish ({0})','Yasakla: hangi güç bir daha çıkmasın?':'Banish: which power should not come back?','Sende: {0}. En fazla 6 farklı yükseltme.':'You have: {0}. Up to 6 different upgrades.',
- 'Dünkü seni yendin.':'You beat yesterday you.','{0} yenildi.':'{0} is beaten.','Kazandın':'You won','Sıradaki rakibin bu halin. ':'Your next rival is this version of you. ',
+ 'Dünkü seni yendin.':'You beat yesterday you.','{0} yenildi.':'{0} is beaten.','Kazandın':'You won','Sıradaki rakibin: yeni gölgen':'Your next rival: your new shadow','Canı yarıya inince: {0}.':'When its health drops to half: {0}.','Ona güçlü iki silah, dokununca run başlar:':'Two weapons strong against it, tap to start:','%30 fazla vurur':'Hits 30% harder','Rakibine −%20 hasar':'−20% damage to your rival',
  'Run bırakıldı':'Run abandoned','Rakibin kazandı':'Your rival won','Sürü seni yedi':'The swarm ate you',
  'Dövüş süresi':'Fight time','{0} sn':'{0} s','Süre':'Time','Seviye':'Level','Bir de başka silahla dene.':'Now try another weapon.',
  '{0} ile skor':'Score vs {0}',"Bu build'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.":'Send them a rematch with this build and take turns beating each other.',
- "Şimdi bu build'i yenecek başka bir şey kur.":'Now build something else that beats this build.','Rakibin seni bekliyor.':'Your rival is waiting.',
+ 'Rakibin seni bekliyor.':'Your rival is waiting.',
  'Seni öldüren':'Killed by','Rakibin kalan canı':'Rival health left','Aynı rakip seni bekliyor.':'The same rival is waiting for you.',
  'İstatistik':'Stats','Verdiğin hasar':'Damage dealt','Önlenen hasar':'Prevented','Dolan can':'Healed','Diğer':'Other','Silah üstünlüğü':'Weapon advantage','Can damlası':'Health drop','Rakibi yaralamak':'Wounding the rival','Final öncesi':'Before the final',
  'Şimdiye kadar: {0}.':'So far: {0}.','{0} hasar':'{0} damage','{0} hasar engelledi':'{0} damage prevented','{0} can doldurdu':'{0} health restored','İstatistik yazısı':'Stats text','Beyaz':'White','Sarı':'Yellow','Yüksek kontrast':'High contrast',
@@ -2080,14 +2088,22 @@ function finish(win){
  if(win&&fo)kut.push([L('{0} ile skor',esc(old.name)),fo.me+' - '+fo.them]);if(!win&&!G.quit){kut.push([L('Seni öldüren'),L(G.killer)]);if(G.boss)kut.push([L('Rakibin kalan canı'),yuz(Math.ceil(G.boss.hp/G.boss.max*100))])}
  $('end').dataset.son=win?'kazan':G.quit?'birak':G.boss?'rakip':'suru';$('end').toggleAttribute('data-dans',win&&kim()!=='yab'&&arada('dans',3)); // üç galibiyette bir; Yabancı'nın vedası ciddi kalır
  $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=(G.quit?'':`<div class="skr"><small>${L('Skor')}</small><b>${sayi(puan(sk))}</b>${rekor?`<small>${L('Yeni rekorun!')}</small>`:''}</div>`)+kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
- $('eS').textContent=old.gun?(win?L('Bu gün takvimine dolunay olarak yazıldı.')+' ':'')+L(old.gun!==bugun()?'O gün bitti, yeni gölge seni bekliyor.':win?'Skorunu yükseltmek istersen bir daha dövüşebilirsin.':onceden?'Bugün zaten kazanılmış, bu yenilgi onu değiştirmez.':'Aynı gölge gün bitene kadar burada. İstediğin kadar deneyebilirsin.'):win?(G.duel?L(old.own?'Bir de başka silahla dene.':'Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.'):L('Sıradaki rakibin bu halin. ')+L("Şimdi bu build'i yenecek başka bir şey kur.")):G.quit?L('Rakibin seni bekliyor.'):L('Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',wn(beatenBy(old.w))):'');
+ $('eS').textContent=old.gun?(win?L('Bu gün takvimine dolunay olarak yazıldı.')+' ':'')+L(old.gun!==bugun()?'O gün bitti, yeni gölge seni bekliyor.':win?'Skorunu yükseltmek istersen bir daha dövüşebilirsin.':onceden?'Bugün zaten kazanılmış, bu yenilgi onu değiştirmez.':'Aynı gölge gün bitene kadar burada. İstediğin kadar deneyebilirsin.'):win?(G.duel?L(old.own?'Bir de başka silahla dene.':'Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.'):''):G.quit?L('Rakibin seni bekliyor.'):L('Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',wn(beatenBy(old.w))):'');
  $('eY').textContent=[G.altin&&L('Altın oldu: {0}.',G.altin.map(k=>(WEP[k]||UP[k]).n).join(', ')),yeni.length&&yeniYaz()].filter(Boolean).join(' ');$('eY').hidden=!$('eY').textContent;
- $('eD').innerHTML=`<b>${WEP[G.w].n}</b><small>${names(G.b)}</small>`+(top.length?`<small style="margin-top:10px">${L('Hasarın nereden geldi')}</small><div class="hsr">`+top.map(([k,v])=>{const y=Math.round(v/tot*100);return`<span>${k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L('Çevre')}</span><i style="--y:${Math.max(3,y)}%"></i><b>${yuz(y)}</b>`}).join('')+'</div>':'');
- $('eSend').hidden=!old.gun&&(!win||(G.duel&&!G.rem));eSendYaz();faceUI();setTimeout(()=>{if(mode==='end'){$('hud').hidden=true;$('end').hidden=false;$('end').scrollTop=0}},G.quit?250:1100);
+ $('eS').hidden=!$('eS').textContent;golgeYaz(win&&!G.duel);
+ $('eD').innerHTML=(win&&!G.duel?'':`<b>${WEP[G.w].n}</b><small>${names(G.b)}</small>`)+(top.length?`<small${win&&!G.duel?'':' style="margin-top:10px"'}>${L('Hasarın nereden geldi')}</small><div class="hsr">`+top.map(([k,v])=>{const y=Math.round(v/tot*100);return`<span>${k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L('Çevre')}</span><i style="--y:${Math.max(3,y)}%"></i><b>${yuz(y)}</b>`}).join('')+'</div>':'');
+ $('eSend').hidden=!old.gun&&(!win||(G.duel&&!G.rem));eSendYaz();faceUI();setTimeout(()=>{if(mode==='end'){$('hud').hidden=true;$('end').hidden=false;$('end').scrollTop=0;G.sonAt=performance.now()}},G.quit?250:1100);
 }
+// Asıl run kazanılınca (yeni): yeni gölgen, imza hamlesi ve ona güçlü iki silah en üste gelir, tekrar düğmeleri onun altına iner. Öbür sonuçlarda düğmeler sonda kalır. Aynı silahın cezası (`resist`) her sonuçta düğmenin üstünde yazar
+function golgeYaz(yeni){const r=D||S.rival;$('eG').hidden=!yeni;if(yeni)$('eG').append($('eA'),$('eY'));else{$('eS').after($('eY'));$('eFace').after($('eA'))}
+ $('again').classList.toggle('go',!yeni);$('againC').hidden=lastW!==r.w;$('againC').textContent=L('Rakibine −%20 hasar');
+ $('eGK').innerHTML=yeni?`<b>${L('Sıradaki rakibin: yeni gölgen')}</b><div class="gk">${simge(r.w)}<span><b>${WEP[r.w].n}</b><small>${names(r.b)}</small></span></div><p>${L('Canı yarıya inince: {0}.',L(IMZA[imza(r)].n))}</p>
+  <small>${L('Ona güçlü iki silah, dokununca run başlar:')}</small><div class="row">${beatenBy(r.w).map(k=>`<button class="go" data-gs="${k}">${simge(k)}<span>${WEP[k].n}<small>${L('%30 fazla vurur')}</small></span></button>`).join('')}</div>`:'';
+ for(const b of $('eGK').querySelectorAll('[data-gs]'))b.onclick=()=>yine(b.dataset.gs)}
+const yine=w=>{if(performance.now()-(G?.sonAt??-1e9)>400)start(w)}; // sonuç ekranı açılır açılmaz gelen dokunuş (dövüşten kalan parmak) run başlatmaz
 const eSendYaz=()=>{$('eSend').textContent=L(G?.rv.gun?'Takvime bak':G?.rem?'Rövanş gönder':'Arkadaşına meydan oku')};
 const yuz=n=>LANG==='en'?n+'%':'%'+n,fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
-$('again').onclick=()=>start(lastW);const don=k=>{menu(k);if(location.hash!==held)fromHash()};$('toMenu').onclick=()=>don('silah'); // run sırasında açılan bağlantı adreste bekler
+$('again').onclick=()=>yine(lastW);const don=k=>{menu(k);if(location.hash!==held)fromHash()};$('toMenu').onclick=()=>don('silah'); // run sırasında açılan bağlantı adreste bekler
 
 // ---------- Menü ----------
 // Ana ekrandaki her tuş (data-ac) aynı adlı ekranı (data-ek) açar; '' ana ekrandır. Yeni ekran: tuş, data-ek'li bölüm ve buraya başlık.
