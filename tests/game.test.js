@@ -1190,10 +1190,14 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // Dövüş: Oyna normal oyun, günün gölgesi kendi ekranından
   const once=JSON.stringify(t.S.rival),sec=q=>d.querySelector(q).click();sec('[data-ac=gunluk]');ok(/oynamadın/.test(d.querySelector('#gunT [aria-current]').getAttribute('aria-label'))&&txt(w,'gunD')==='Dövüş','açılışta bugün oynanmamış');
   sec('#gunD');ok(t.D?.gun===t.bugun&&/Günün gölgesi/.test(d.getElementById('rival').textContent),'silah ekranı günün gölgesini gösterir');sec('#geriB');ok(/Yabancı/.test(txt(w,'oynaR')),'ana ekranda Oyna normal rakibi gösterir');sec('[data-ac=silah]');ok(t.D===null,'ana ekrandaki Oyna normal oyunu açar');
+  {const A=open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR'),a=A.document,b=q=>a.querySelector(q).click();b('#geriB');b('[data-ac=gunluk]');b('#gunD');ok(A.__t.D.gun,'arkadaş düellosu açıkken günün gölgesine girilir');b('#geriB');await wait(60);ok(A.__t.D?.name==='Ayla'&&/Ayla sana/.test(txt(A,'oynaR')),'çıkınca arkadaşın meydan okuması yerinde');
+   b('[data-ac=gunluk]');b('#gunD');b('#leave');ok(A.__t.D?.name==='Ayla'&&!A.errors.length,'düellodan çık düğmesi de onu geri getirir')}
   t.D=t.gunD();G=play(w,'dalga',false);await wait(30);let k=t.gunler()[t.bugun];ok(k[0]===0&&k[1]===1&&txt(w,'eSend')==='Takvime bak'&&!d.getElementById('eSend').hidden&&/İstediğin kadar/.test(txt(w,'eS')),'yenilgi takvime yazılır, bitişte takvim düğmesi');
   t.start('dalga');d.getElementById('pauseB').click();birakIki(w);ok(t.gunler()[t.bugun][1]===1&&d.getElementById('eSend').textContent==='Takvime bak','bırakılan dövüş sayılmaz');
   G=play(w,'dalga',true);await wait(30);k=t.gunler()[t.bugun];ok(k[0]===1&&k[1]===2&&k[2]>0&&/dolunay/.test(txt(w,'eS')),'galibiyet takvime yazılır');
   ok(JSON.stringify(t.S.rival)===once&&!t.S.sonD&&!G.rem&&!Object.keys(t.S.foes||{}).length,'günün gölgesini yenmek kendi rakibini, düelloları ve rövanşı değiştirmez');
+  {const D1=w.Date;t.start('dalga');const dun=t.G.rv.gun;w.Date=class extends D1{constructor(...a){super(...(a.length?a:[D1.now()+864e5]))}static now(){return D1.now()+864e5}};t.G.p.inv=0;t.G.sh=false;while(!t.G.over){t.G.p.inv=0;t.hurt(1e6,'Yürüyen')}await wait(30);
+   ok(t.gunler()[dun][1]===3&&/O gün bitti/.test(txt(w,'eS')),'gece yarısını geçen dövüş başladığı güne yazılır');w.Date=D1;t.D=t.gunD()}
   G=play(w,'dalga',false);await wait(30);ok(t.gunler()[t.bugun][0]===1&&/zaten kazanılmış/.test(txt(w,'eS')),'kazanılan gün sonraki yenilgiyle bozulmaz');
   sec('#eSend');ok(!d.querySelector('[data-ek=gunluk]').hidden&&/Bugünü kazandın/.test(txt(w,'gunB')),'takvim ekranı bugünü kazanılmış gösterir');
   // Takvim: üç hâl ayrı ayrı görünür

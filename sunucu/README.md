@@ -32,7 +32,8 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 - Gün herkes için Türkiye saatiyle (UTC+3) gece yarısı değişir ve listede sunucunun saati geçerlidir. Cihazın saati yanlışsa oyun sunucunun gününe uyar.
 - Yalnızca galibiyet gelir. Puan düello skoruyla aynı hesaplanır, sınırları da aynıdır. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
 - Bugünün ve dünün sonucu kabul edilir (gece yarısını geçen dövüş, bağlantısız oynayan). Daha eskisi ve ileri tarih reddedilir.
-- Öbür iki listeye dokunmaz; günlük düello galibiyet yazmaz.
+- `/gunluk` öbür iki listeye dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır.
+- Eski günler silinmez, oyun yalnızca bugünü ve dünü gösterir. Yer açmak gerekirse: `DELETE FROM gunluk WHERE gun < 'YYYY-AA-GG';`
 
 ## Ne saklanır
 
