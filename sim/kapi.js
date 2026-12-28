@@ -26,6 +26,8 @@ const SENARYO = {
   ucuz: { ad: 'En üst atış ve Üçüz', b: { ...EN_UST, ikiz: 3 }, gen: 8, can: 0.15 },
   paraton: { ad: 'En üst atış ve Paratoner', b: { ...EN_UST, zincir: 3 }, gen: 8, can: 0.15 },
   ordu: { ad: 'En üst atış ve Gölge Ordusu', b: { ...EN_UST, suru: 3 }, gen: 8, can: 0.15 },
+  ikramiye: { ad: 'En üst atış ve İkramiye', b: { ...EN_UST, kumar: 3, sekme: 3 }, gen: 8, can: 0.15 },
+  varyant: { ad: 'En üst atış ve Varyant', b: { ...EN_UST, zehir: 3, salgin: 3 }, gen: 8, can: 0.15 },
   gok: { ad: 'En üst atış ve dörtlü birleşim', b: { ...EN_UST, kalkan: 3, diken: 3, zincir: 3 }, gen: 8, can: 0.15 },
   kis: { ad: 'En üst atış ve beşinci birleşim', b: { ...EN_UST, buz: 3, cam: 3 }, gen: 8, can: 0.15 },
 };
