@@ -263,6 +263,21 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(C.__t.AUD.err===0,'hiçbir ses ya da nota hata vermedi ('+C.__t.AUD.err+')');
  const n0=C.__t.AUD.notes;C.__t.S.mus=false;run('dalga',{},20);ok(C.__t.AUD.notes===n0&&C.__t.AUD.fx.dalga>0,'müzik kapalıyken nota yok, efektler sürüyor');
  C.__t.S.mus=true;
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ // Her silahın kendi parçası ve atışa verdiği ritmik cevap
+ {const M=open(null,'tr-TR',true),t=M.__t;
+  const cal=sn=>{for(let j=0;j<sn*40;j++){M.__now+=.025;t.sched()}};
+  for(const k of ['akor','ezgi','bas','vurus'])ok(new Set(t.WK.map(w=>JSON.stringify(t.BESTE[w][k]))).size===t.WK.length,'silahlara özel müzik dizileri '+k);
+  for(const w of t.WK){
+   t.start(w);cal(.6);const n=t.AUD.cevap||0;
+   const once=t.AUD.fx[w]||0;t.sfx(w,0);ok(t.AUD.fx[w]===once+1,'atış ritmi beklemiyor '+w);
+   for(let i=0;i<15;i++){cal(.2);t.sfx(w,0)}
+   ok(t.AUD.silah===w&&t.AUD.cevap>n,'müzik atışa karşılık verdi '+w);
+   t.G.boss={};cal(3);
+   ok(t.MU.b&&t.AUD.bpm>104&&t.AUD.silah===w,'finalde silahın teması sürüyor '+w);
+   t.S.mus=false;cal(.2);ok(t.MU.iz===null,'müziği kapatınca bekleyen vuruş silindi '+w);t.S.mus=true
+  }
+  ok(t.AUD.err===0&&!M.errors.length,'silah müzikleri hatasız çaldı')}
  // Menü ve zafer müziği: menüde ilk dokunuşla başlar, run'a geçince run müziği girer, kazanınca zafer çalar, kaybedince ve kapalıyken susar
  {const M=open(null,'tr-TR',true),t=M.__t,ses=[],Osc=M.AudioContext.prototype.createOscillator;M.AudioContext.prototype.createOscillator=function(){const o=Osc.call(this),b=o.start,d=o.stop;o.start=x=>{b(x);o.bas=x;ses.push(o)};o.stop=x=>{d(x);o.son=x};return o};
   const eski=(z,sn)=>ses.filter(o=>o.bas<z&&o.son>z+sn).length,cal=(sn,k)=>{const n=t.AUD.notes;for(let i=0;i<sn*40;i++){M.__now+=.025;t.sched()}return t.AUD.notes-n};

@@ -1156,18 +1156,16 @@ const CRIT=new Set(['acı','kalkan','uyari','zafer','yenilgi']); // kalabalıkta
 function sfx(k,gap=.05,n=0){
  if(!ac||S.mute)return;const t=ac.currentTime;if(t-(lastS[k]??-9)<gap)return;
  busy=busy.filter(e=>e>t);if(busy.length>=(CRIT.has(k)?24:22))return; // aynı anda çok ses üst üste binmesin
- lastS[k]=t;busy.push(t+.2);AUD.fx[k]=(AUD.fx[k]||0)+1;try{SFX[k](t+.005,n)}catch{AUD.err++}}
+ lastS[k]=t;busy.push(t+.2);AUD.fx[k]=(AUD.fx[k]||0)+1;try{SFX[k](t+.005,n);if(G&&mode==='play'&&S.mus!==false&&!document.hidden)izBirak(G.w,k,t+.005)}catch{AUD.err++}}
 const snd=(f,len=.06,type='square',v=.03,to=f)=>{
  if(S.mute||!ac)return;const t=ac.currentTime;if(t-(lastS[f]||0)<.05)return;lastS[f]=t;try{tone(fBus,t,f,len,type,Math.min(.2,v*2),to)}catch{}};
 
 // ---------- Müzik: elektronik ritim, run kızıştıkça hızlanır ve katman katman dolar, rakip gelince sertleşir ----------
 // Sekiz ölçülük dört bölüm döner (bas, arpej ve ezgi değişir); her bölümün sonunda davul geçişi, başında zil var.
-const MU={bpm:104,step:0,next:0,b:false,kok:0,k0:0,kt:0}; // kok: çalan akorun kökü, k0 bir önceki, kt değiştiği an
-const BASS=[[0,-1,12,0,-1,0,12,-1,0,-1,12,0,10,-1,7,-1],[0,-1,-1,0,-1,-1,0,-1,0,-1,12,-1,0,-1,7,10],[-1,-1,0,0,-1,-1,0,12,-1,-1,0,0,-1,-1,12,7],[0,0,-1,0,12,-1,0,0,-1,0,12,-1,0,-1,10,12]],BASR=[0,0,12,0,0,12,0,0,0,12,0,0,10,0,7,1];
-const ARP=[[0,2,3,2,4,3,2,3],[0,3,2,4,3,5,4,2],[3,2,0,2,3,4,5,4],[0,2,4,5,3,4,2,3]],PROG=[0,-4,3,-2],BOSSP=[0,1,0,-2];
-// Ezgi: iki ölçülük dört cümle, [adım, La'dan kaç yarım ses, uzunluk]; son satır rakibin cümlesi (kendi köküne göre)
+const MU={iz:null,cevap:0,bpm:104,step:0,next:0,b:false,kok:0,k0:0,kt:0}; // kok: çalan akorun kökü, k0 bir önceki, kt değiştiği an
+const ARP=[[0,2,3,2,4,3,2,3],[0,3,2,4,3,5,4,2],[3,2,0,2,3,4,5,4],[0,2,4,5,3,4,2,3]],PROG=[0,-4,3,-2];
+// Ezgi: iki ölçülük dört cümle, [adım, La'dan kaç yarım ses, uzunluk]
 const EZGI=[[[0,12,3],[3,10,3],[6,7,4],[12,10,3],[16,12,3],[19,15,3],[22,12,8]],[[0,12,3],[3,10,3],[6,8,4],[12,7,3],[16,8,3],[19,12,3],[22,10,8]],[[0,15,3],[3,14,3],[6,10,4],[12,14,3],[16,15,3],[19,19,3],[22,15,8]],[[0,17,3],[3,14,3],[6,10,4],[12,12,3],[16,14,3],[19,17,3],[22,14,8]]];
-const EZGIR=[[0,12,2],[2,12,2],[4,13,2],[6,12,4],[10,7,2],[12,8,4],[16,12,2],[18,12,2],[20,13,2],[22,15,4],[26,13,2],[28,12,4]];
 const heat=()=>!G||G.over?0:G.boss?1:clamp(G.t/G.run*.8+Math.min(1,G.E.length/150)*.2,0,1);
 const mf=s=>55*2**(s/12);
 const vur=(t,k,v,hiz=1)=>cal(mGate,t,k,v,hiz);
@@ -1176,28 +1174,108 @@ let UZUN=[]; // süren uzun notalar: müzik değişince kesilir ki yeni müziği
 const suren=(o,son)=>{UZUN=UZUN.filter(n=>n.son>ac.currentTime);UZUN.push({o,son})};
 function tut(bus,t,f,len,type,v,a,b,det=0){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f*2**(det/1200),t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,len-b));g.gain.linearRampToValueAtTime(.0001,t+len);o.connect(g).connect(bus);o.start(t);o.stop(t+len+.02);suren(o,t+len);return g}
 const kokYaz=(t,k)=>{MU.k0=MU.kok;MU.kok=k;MU.kt=t};
-function note(t,i){
- const h=heat(),boss=!!G.boss,bar=i>>4,s=i%16,iki=(bar>>1)%4,bol=(bar>>3)%4,son=bar%8===7,kok=(boss?BOSSP:PROG)[iki],root=kok+(boss?-1:0),len=60/MU.bpm/4,four=h>.15||boss;AUD.notes++;if(s===0)kokYaz(t,root);
- const u=kok===0?3:4,ak=[0,u,7,12,12+u,19]; // akor: kökte minör, ötekilerde majör
- if(s===0){mArp.frequency.setTargetAtTime(boss?4200:900+h*3600,t,.3);mPad.frequency.setTargetAtTime(boss?1500:650+h*900,t,.3);mGec.delayTime.setTargetAtTime(len*3,t,.05)}
- // davul
- const nefes=!boss&&bol===2&&bar%8<2&&h>.3; // üçüncü bölümün ilk iki ölçüsünde davul seyrelir, sonra geri vurur
- if((s%4===0&&(four&&!nefes||s%8===0))||(s===14&&bar%2&&h>.4&&!nefes)||(boss&&s===10)){vur(t,'m_kick',s%4?.42:.62);
-  const g=mPump.gain;g.cancelScheduledValues(t);g.setTargetAtTime(h>.5?.35:.6,t,.004);g.setTargetAtTime(1,t+len*.9,len*.8)}
- if((h>.2||boss)&&s%8===4)vur(t,'m_clap',.3);
- if(s%4===2)vur(t,h>.45||boss?'m_acik':'m_hat',h>.45||boss?.1:.13);else if(h>.4||boss)vur(t,'m_hat',[.09,.05,0,.07][s%4],j(1,.04));
- if(son&&s>=12&&(h>.1||boss)){vur(t,'m_tom',.26,[1.5,1.3,1.1,.9][s-12]);if(h>.4||boss)vur(t,'m_clap',.1+(s-12)*.05)}
- if(s===0&&bar%8===0&&(bar||boss))vur(t,boss&&!bar?'m_gelis':'m_zil',boss&&!bar?.42:.13);
- // bas: iki bozuk dalga üst üste; majör akorda yedili yerine altılı çalar ki gamdan çıkmasın
- let b=boss?BASR[s]:BASS[bol][s];if(b===10&&u===4)b=9;if(b>=0){const o=ac.createOscillator(),q=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain(),l=len*(b===12?1.1:1.7);o.type='sawtooth';q.type='square';o.frequency.value=mf(root+b)*1.003;q.frequency.value=mf(root+b);
-  fl.type='lowpass';fl.Q.value=6;fl.frequency.setValueAtTime(600+h*1900+(b===12?500:0),t);fl.frequency.exponentialRampToValueAtTime(190,t+l);env(g,t,.004,.42,l);o.connect(fl);q.connect(fl);fl.connect(g).connect(mBas);o.start(t);q.start(t);o.stop(t+l+.01);q.stop(t+l+.01)}
- // akor: her ölçüde yumuşak bir yastık
- if(s===0)[ak[0],ak[1],ak[2]].forEach((n,c)=>tut(mPad,t,mf(root+24+n),len*15.6,'sawtooth',.065,len*1.5,len*3,c*7-7));
- const ezgi=boss?bar%8>=(bol%2?0:4):bol%2===1&&h>.25;
- // arpej: seyrek başlar, kızıştıkça sıklaşır ve parlar
- if(h>.12||boss){const hiz=h>.6||boss?1:2,geri=ezgi?.65:1;if(s%hiz===0){const k=i/hiz|0,n=ak[ARP[boss?3:bol][k%8]],f=mf(root+24+n),bus=k%2?mSol:mSag,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;env(g,t,.003,(hiz===1?.075:.095)*(s%4?.8:1)*geri,len*1.9);o.connect(g);g.connect(bus);if(k%4===2)g.connect(mEko);o.start(t);o.stop(t+len*2)}}
- // ezgi: ikinci ve dördüncü bölümde; rakip gelince kendi cümlesi
- if(ezgi){const e=(boss?EZGIR:EZGI[iki]).find(e=>e[0]===i%32);if(e){const f=mf((boss?root:0)+24+e[1]);for(const d of[-6,6]){const g=tut(mArp,t,f,len*e[2]*.95,boss?'square':'sawtooth',boss?.05:.062,.012,len*.6,d);if(d>0)g.connect(mEko)}}}}
+// Concept by Fırat Yıldırım | Developed with ChatGPT
+// Her bölüm 8 ölçü. Akor kökü La'ya göre yarım ses cinsindendir ve iki ölçü sürer.
+// bas ve ezgi: [onaltılık adımı, akorun kaçıncı sesi, adım cinsinden süre].
+// Her ezginin bir sorusu, bir cevabı ve bir köprüsü var. 0-31 arası iki ölçüye karşılık gelir.
+// vuruş: asıl davul, el: trampet, zil: kapalı hi-hat, tel: arpej. Hepsi aynı saati izler.
+const BESTE={
+ civi:{ // Telgraf: çift metal tık, noktalı bas ve kesik cam sesler
+  akor:[0,-4,3,-2],vurus:[0,6,8,11],el:[4,12],zil:[2,5,7,10,14,15],tel:[0,2,4,3,2,4,5,3],
+  bas:[[0,0,2.2],[3,3,1],[6,0,1.5],[8,0,2],[11,2,1.4],[14,3,1.2]],
+  ezgi:[[[0,3,1.5],[2,5,1],[3,4,2],[7,2,1],[10,3,2],[14,1,2],[16,2,2],[19,3,1],[21,5,2],[24,4,2],[27,3,3]],
+        [[1,5,1],[3,5,1],[4,4,2],[8,3,2],[11,2,1],[12,1,3],[18,2,1],[20,4,1.5],[23,3,2],[27,2,1],[30,3,1]],
+        [[0,1,4],[5,2,2],[10,4,4],[17,5,1],[19,4,2],[22,3,3],[28,2,2]]],
+  ses:'triangle',renk:3650,pad:760,atak:.003,vol:.193,yanit:'del',ara:3,perde:5},
+ sacma:{ // Geri Tepme: yarı tempolu kalın bas, boşlukta cevap veren kısa bakır akorları
+  akor:[0,-2,-4,-5],vurus:[0,3,10,14],el:[8],zil:[2,6,9,12,15],tel:[0,1,2,3,2,0,3,2],
+  bas:[[0,0,4],[5,0,1.6],[7,2,1],[10,3,2.5],[13,2,1.1],[14,0,2]],
+  ezgi:[[[0,0,3],[3,2,1.7],[6,3,2],[10,1,3.3],[15,0,1],[16,0,3],[22,2,1.5],[24,1,3.6],[29,0,2]],
+        [[0,3,4.5],[6,2,1.8],[10,1,2],[13,2,1.5],[16,0,5],[22,0,1],[23,1,1],[26,2,3.6]],
+        [[2,1,5],[8,0,3],[14,2,4],[20,3,3],[26,2,1],[28,1,2]]],
+  ses:'square',renk:2000,pad:690,atak:.009,vol:.112,yanit:'del',ara:5,perde:2},
+ testere:{ // Çark: sürekli devir, 3+3+2 vurguları ve sağa sola açılan döngü
+  akor:[0,5,-4,-2],vurus:[0,4,8,12],el:[4,12],zil:[2,6,10,14],tel:[0,2,3,1,2,4,2,1],
+  bas:[[0,0,1.3],[2,3,1.7],[5,0,1.6],[7,2,1],[8,0,1.5],[10,3,1.7],[13,2,1.5],[15,0,1]],
+  ezgi:[[[0,2,2],[3,3,2],[6,4,1.7],[8,3,2],[11,2,2],[14,1,1.6],[16,2,2],[19,3,2],[22,5,3],[27,4,2],[30,3,1.6]],
+        [[0,3,3],[4,2,1.7],[6,1,2],[10,2,2],[13,3,1.8],[16,4,3],[19,3,2],[22,2,2],[24,1,2],[27,2,3]],
+        [[0,0,6],[8,2,4],[14,1,2],[16,2,4],[22,4,2],[26,3,4]]],
+  ses:'sawtooth',renk:2850,pad:850,atak:.008,vol:.108,yanit:'kes',ara:3,perde:4},
+ dalga:{ // Gelgit: uzun nefesler ve bir sonraki halkaya doğru yükselen oktavlar
+  akor:[5,-4,0,3],vurus:[0,10],el:[8],zil:[3,6,11,14],tel:[0,2,4,5,3,1,2,4],
+  bas:[[0,0,6.5],[8,2,2.5],[11,3,4.3]],
+  ezgi:[[[0,2,5.7],[6,3,2.7],[9,4,5.5],[16,5,6],[22,4,3],[25,3,6.7]],
+        [[0,4,6],[6,2,3],[9,1,5.5],[16,2,5],[21,3,3.6],[25,2,6]],
+        [[0,1,8],[9,0,6],[16,1,5],[22,3,4],[26,2,5]]],
+  ses:'sine',renk:2700,pad:1350,atak:.092,vol:.187,yanit:'dalga',ara:7,perde:5},
+ mayin:{ // Fünye: üç kısa nabız, sessizlik ve gecikmeli tok vuruş
+  akor:[-5,-4,5,0],vurus:[0,7,10],el:[4,12],zil:[1,5,9,13],tel:[2,0,3,2,1,0,4,1],
+  bas:[[0,0,3.3],[4,2,1.7],[7,0,2.2],[10,3,1.6],[12,0,3.2]],
+  ezgi:[[[1,4,1],[4,4,1],[7,4,1],[10,2,3.7],[17,3,1.2],[20,3,1.2],[23,1,1.2],[26,0,4]],
+        [[1,3,1.2],[4,2,1.2],[7,1,1.2],[10,2,3],[14,1,1.7],[17,4,1.2],[20,3,1.2],[23,2,1.2],[28,0,3]],
+        [[0,0,4],[8,1,3],[16,2,3],[21,3,1],[23,3,1],[25,3,1],[28,1,3]]],
+  ses:'triangle',renk:1850,pad:800,atak:.004,vol:.194,yanit:'boom',ara:4,perde:3}
+};
+// Atışı veya darbeyi erteleme. Yalnızca müziğin cevabını bir sonraki uygun adıma koy.
+// Bir karedeki çoklu darbeler tek aksan üretir. Duraklatma, sessiz mod ve yeni tur kuyruğu temizler.
+function izBirak(w,k,t){
+ if(BESTE[w]&&(k===w||k===BESTE[w].yanit))MU.iz=t
+}
+function besteNota(t,i,w,h,boss){
+ const a=BESTE[w],s=i%16,bar=i>>4,iki=bar>>1&3,bol=bar>>3&3,son=bar%8===7,len=15/MU.bpm;
+ const kok=a.akor[boss?(iki+2)%4:iki],root=kok-(boss?1:0),u=kok===0||kok===5||kok===-5?3:4,ak=[0,u,7,12,12+u,19,24];
+ const dal=w==='dalga',sac=w==='sacma',dis=w==='testere',saat=w==='mayin',tel=w==='civi';
+ const ara=!boss&&bol===2&&bar%8<2,sert=boss||h>.58,sonVurus=son&&s>=12,secim=!!(bol&1);
+ AUD.notes++;AUD.silah=w;
+ if(!s){
+  kokYaz(t,root);suzgec(t,a.renk*(.7+.63*h),a.pad*(.84+.52*h),len);
+  const renk=dal?[0,2,4,5]:[0,1,2];
+  for(const k of renk)tut(mPad,t,mf(root+24+ak[k]),len*15.8,dal?'triangle':'sawtooth',dal?.086:dis?.04:.052,len*(dal?3:1.35),len*3,k*3-4);
+  if(bar%8===0&&(bar||boss))vur(t,boss&&!bar?'m_gelis':'m_zil',boss&&!bar?.35:.092)
+ }
+ // Davul ve bas. Sessiz iki ölçü ve dönüşteki geçiş, uzun oyunlarda ritme nefes verir.
+ if(!ara&&(a.vurus.includes(s)||(boss&&(s===4||s===12))||(sert&&bar%2&&s===14))){
+  vur(t,'m_kick',(s%4?.42:.56)*(dal?.61:sac?1.04:dis?.9:.84),dal?.91:sac?.94:dis?1.04:1);
+  const g=mPump.gain;g.cancelScheduledValues(t);g.setTargetAtTime(dis?.42:.61,t,.004);g.setTargetAtTime(1,t+len*.77,len*.72)
+ }
+ if(!ara&&a.el.includes(s))vur(t,'m_clap',sac?.25:dal?.095:dis?.21:.16,sac?.82:dis?1.16:saat?.86:1.04);
+ if(a.zil.includes(s)&&(!ara||s%4===2))vur(t,sert&&s%4===2?'m_acik':'m_hat',dal?.063:.09,j(saat?1.23:1,.035));
+ else if(sert&&!ara&&(s%2===0||dis&&s%4===3))vur(t,'m_hat',.043,j(1,.04));
+ if(sonVurus&&(s%2===0||sert))vur(t,'m_tom',.19,[1.46,1.29,1.07,.82][s-12]);
+ else if(saat&&(s===6||s===15&&bar%2))vur(t,'m_tom',s===6?.085:.15,s===6?1.7:.78);
+ const b=a.bas.find(e=>e[0]===s);
+ if(b&&(!ara||!s))basCal(t,root+ak[b[1]]+(secim&&s===0&&bar%2?12:0),len*b[2],dal?.24:sac?.415:dis?.33:.285,(sac?630:dal?420:930)+h*(dis?1550:890));
+ // Finalde silahın tınısı korunur, ezginin cevabı öne geçer ve davul sıklaşır.
+ const motif=ara?2:((iki&1)^Number(secim)^Number(boss)),e=a.ezgi[motif].find(q=>q[0]===i%32);
+ if(e&&!(sonVurus&&sert)){
+  const n=root+24+ak[e[1]],f=mf(n),l=len*e[2]*.96,v=a.vol*(ara?.79:1);
+  const g=tut(mArp,t,f,l,a.ses,v,Math.min(a.atak,l*.26),l*(dal?.37:.68),dis?-5:0);
+  if(dal||saat||e[2]>2)g.connect(mEko);
+  // Oyuncu silahına göre farklı üst tınılar. Hareketli teller ve tiz darbeler kısa kalır.
+  if(tel||saat)tone(mArp,t,mf(n+12),l*.93,'sine',tel?.16:.11);
+  if(dal)tut(mSag,t+.018,mf(n+19),l*.96,'sine',.039,.06,l*.56,4);
+  if(sac&&e[2]>2)tut(mSag,t+.014,mf(root+24+ak[e[1]+2]),l*.82,'sawtooth',.051,.009,l*.51,3);
+  if(dis&&s%2===0)tut(mSol,t,mf(n-12),l*.88,'square',.056,.006,l*.55);
+  if(dis||boss||dal||sac&&e[2]>2){
+   const d=dis?0:dal||tel?12:-12;
+   tut(mArp,t,mf(n+d),l*(tel?.65:.98),dis?'sawtooth':'triangle',v*(dis?.68:dal?.25:.44),dal?.08:.005,l*.48,dis?5:0)
+  }
+ }
+ // Dönen tel, yankılı halka, bekleyen fitil ve kısa yanıtlar.
+ const aralik=dis&&sert?1:(dis||(tel&&h>.22)||boss)?2:4;
+ if(!ara&&!sonVurus&&s%aralik===(sac||saat?2%aralik:0)){
+  const k=(i/aralik|0),ad=a.tel[(k+(secim?3:0))%8];
+  arpCal(t,k,root+24+ak[ad],len*(dal?3.7:saat?1.1:1.85),(dis?.091:dal?.059:.072)*(e?.63:1),k%4===2)
+ }
+ // Vuruştan sonra tek bir akorlu cevap. Aynı adımda ikinci bir ezgi yığılmaz.
+ if(MU.iz!=null&&t>=MU.iz&&t-MU.iz<.36&&t>=MU.cevap&&s%2===0&&!e){
+  MU.iz=null;MU.cevap=t+len*a.ara;AUD.cevap=(AUD.cevap||0)+1;
+  const n=root+24+ak[a.perde],l=len*(dal?3.1:sac?1.25:1.6);
+  const g=tut(i%4?mSol:mSag,t,mf(n),l,sac?'sawtooth':dal?'sine':'triangle',dal?.115:sac?.077:.096,dal?.032:.004,l*.8);
+  if(dal||tel)g.connect(mEko)
+ }
+}
+function note(t,i){besteNota(t,i,G.w,heat(),MU.b)}
 // Menü ve zafer müziğinin ortak sesleri
 function basCal(t,n,l,v,f){const o=ac.createOscillator(),q=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';q.type='square';o.frequency.value=mf(n)*1.003;q.frequency.value=mf(n);
  fl.type='lowpass';fl.Q.value=4;fl.frequency.setValueAtTime(f,t);fl.frequency.exponentialRampToValueAtTime(190,t+l);env(g,t,.006,v,l);o.connect(fl);q.connect(fl);fl.connect(g).connect(mBas);o.start(t);q.start(t);o.stop(t+l+.01);q.stop(t+l+.01);suren(o,t+l);suren(q,t+l)}
@@ -1233,11 +1311,11 @@ function sched(){
  if(MU.tema!==k){const g=mGate.gain,yeni=k&&k!==MU.son,ara=!yeni?.06:k==='zafer'?Math.max(.06,(lastS.zafer??-9)+.515-t):.2; // zafer müziği bitiş sesinin son notasında girer
   g.cancelScheduledValues(t);g.setTargetAtTime(0,t,yeni?.03:.08);if(k)g.setTargetAtTime(1,t+ara-.03,.01); // uzun notalar asılı kalmasın, müzikler üst üste binmesin
   MU.tema=k;if(k){MU.next=t+ara;if(yeni){for(const n of UZUN)if(n.son>t)n.o.stop(t+Math.min(.15,ara-.03));UZUN=[];MU.son=k;MU.step=0;MU.bpm={run:104,menu:96,zafer:124}[k]}}}
- if(!k){MU.next=0;return}
+ if(!k){MU.next=0;MU.iz=null;return}
  if(!MU.next||MU.next<t-.25){MU.next=t+.06}
  const run=k==='run',want=run?G.boss?150+Math.min(8,G.rv.gen||0):104+heat()*40:MU.bpm; // dakikada vuruş: 104'ten 144'e, rakip gelince 150 üstü
  const cut=run&&mode==='level'?700:run&&G.p.hp/G.p.max<.3?1500:16000;mLp.frequency.setTargetAtTime(cut,t,.12);
- while(MU.next<t+.13){MU.bpm+=(want-MU.bpm)*.04;AUD.bpm=MU.bpm;if(run&&MU.b!==!!G.boss&&MU.step%4===0){MU.b=!!G.boss;MU.step=0} // rakip tam vuruşta, kendi bölümünün başından girer
+ while(MU.next<t+.13){MU.bpm+=(want-MU.bpm)*.04;AUD.bpm=MU.bpm;if(run&&MU.b!==!!G.boss&&MU.step%4===0){MU.b=!!G.boss;MU.step=0;MU.iz=null;MU.cevap=0} // rakip tam vuruşta, kendi bölümünün başından girer
   try{(run?note:k==='menu'?menuNota:zaferNota)(MU.next,MU.step)}catch{AUD.err++}MU.next+=60/MU.bpm/4;MU.step++}}
 setInterval(sched,25);
 // Menü müziği ilk dokunuşta başlar; telefon sesi arada keserse sonraki dokunuş geri açar
@@ -1272,7 +1350,7 @@ let G=null,mode='menu',inp={x:0,y:0},lastW='civi';
 const lv=k=>G.b[k]||0,rl=k=>G.rv.b[k]||0,bir=k=>birles(k,G.b),rbir=k=>birles(k,G.rv.b);
 function start(w){
  document.querySelectorAll('.out').forEach(e=>e.remove());
- lastW=w;adimVar();audio();MU.son='';MU.tema='';MU.kok=MU.k0=0;
+ lastW=w;adimVar();audio();MU.son='';MU.tema='';MU.kok=MU.k0=MU.kt=MU.cevap=0;MU.b=false;MU.iz=null;
  G={w,b:{},duel:!!D,run:D?120:RUN,xm:D?2.6:1,rv:D||S.rival,t:0,L:1,xp:0,need:5,p:{x:W/2,y:W/2,r:13,hp:100,max:100,inv:0,po:0,slow:0,still:0,fx:1,fy:0,gT:0},
   E:[],B:[],F:[],gems:[],fire:[],zone:[],rings:[],fr:[],parts:[],bolts:[],boom:[],cd:.4,ang:0,spawn:1,hits:0,rer:4,yas:1,yasak:[],kills:0,
   ar:D?'meydan':S.ar||'meydan',dost:[],sk:0,mines:[],vor:[],sky:[],path:[],st:0,shT:0,vk:0,gibs:[],dmg:{},ist:{vur:{},koru:{},can:{},son:[]},boss:null,bossT:0,raw:0,yara:0,kol:0,shake:0,trail:0,ban:'',banT:0,over:false,id:0,kendi:!!S.oto};
@@ -2858,6 +2936,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const d=dec(sessionStorage.getItem(DKEY)||'');if(d){adopt(d);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();
-window.__t={skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,BESTE,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
