@@ -67,7 +67,7 @@ function pencere(html) {
   return { w, t, rnd, hatalar, oyun, kayit, kapat: () => w.close() };
 }
 
-// Tek run. is: {silah, rakip:{w,b,hp,gen}, arena, tohum, duello, enGen}. enGen: oyuncunun ulaştığı en yüksek nesil; verilmezse 0'dır, nesille açılan güçler teklif edilmez. duello: rakip bir meydan okuma gibi oynanır (2 dakika, hızlı seviye, Meydan). Kaydı döndürür; S.rival ve S.ar oyunun kendi kuralıyla güncellenir.
+// Tek run. is: {silah, rakip:{w,b,hp,gen}, arena, tohum, duello, ilk, enGen}. enGen: oyuncunun ulaştığı en yüksek nesil; verilmezse 0'dır, nesille açılan güçler teklif edilmez. ilk: verilirse run yerine ilk yenilgiden sonraki kısa dövüş oynanır (oyundaki ilkD() çıktısı). duello: rakip bir meydan okuma gibi oynanır (2 dakika, hızlı seviye, Meydan). Kaydı döndürür; S.rival ve S.ar oyunun kendi kuralıyla güncellenir.
 function oyna(P, is, bot) {
   const { t, rnd, w } = P;
   rnd.kur(is.tohum);
@@ -76,7 +76,7 @@ function oyna(P, is, bot) {
   t.S = { ...JSON.parse(P.kayit), rival: JSON.parse(JSON.stringify(is.rakip)), hist: [], foes: {}, enGen: is.enGen || 0, mute: true, mus: false, lang: 'tr', ar: is.arena || 'meydan' };
   t.inp.x = 0; t.inp.y = 0;
   if (is.duello) t.D = { ...JSON.parse(JSON.stringify(is.rakip)), name: 'Rakip', id: '', to: '', code: '' };
-  t.start(is.silah);
+  if (is.ilk) t.ilkBasla(is.silah, JSON.parse(JSON.stringify(is.ilk))); else t.start(is.silah);
   const G = t.G;
   const durum = bot.basla ? bot.basla(G, botRnd, is) : {};
   const yeniden = () => { w.document.getElementById('reroll').click(); return G.offer; };
