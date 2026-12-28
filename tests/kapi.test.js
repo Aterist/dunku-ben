@@ -126,6 +126,7 @@ const es = (k) => Object.fromEntries(t.BIR[k].es.map((q) => [q, 3]));
   const an = { // saldırının çıktığı anı yakalar
     kirpi: (G, o) => { const v = o.v && !G.boss.dkn; o.v = G.boss.dkn; return v; },
     paraton: (G, o) => { const v = G.boss.prN > (o.v || 0); o.v = G.boss.prN; return v; },
+    trafo: (G, o) => { const v = G.boss.prK > 1 && G.boss.prN > (o.v || 0); o.v = G.boss.prN; return v; },
     gok: (G, o) => { const v = G.boss.goN > (o.v || 0); o.v = G.boss.goN; return v; },
     hortum: (G, o) => { const z = G.zone.find((z) => z.k === 'ates' && z.r === t.RGUC.hortum.r && !o[z.x]); if (z) o[z.x] = 1; return !!z; },
   };
@@ -143,7 +144,7 @@ const es = (k) => Object.fromEntries(t.BIR[k].es.map((q) => [q, 3]));
         n++; if (kapatti(G, (q) => !eski.has(q))) kapali++;
       }
     }
-    ok(n >= 60 && kapali <= n * 0.05 && !erken, `${t.BIR[k].bir ? 'Dörtlü birleşim' : t.BIR[k].n}: ortada, duvarda ve köşede kaçış var, işaretler 1 sn önceden görünür (kapalı ${kapali}/${n})`);
+    ok(n >= 60 && kapali <= n * 0.05 && !erken, `${t.BIR[k].bir && !t.BIR[k].tek ? 'Dörtlü birleşim' : t.BIR[k].n}: ortada, duvarda ve köşede kaçış var, işaretler 1 sn önceden görünür (kapalı ${kapali}/${n})`);
   }
 }
 { // Ateş Hortumu tam altında açılırsa: çekişe karşı yürüyen, yavaşlamışken bile yanmadan çıkar; duran yanar
