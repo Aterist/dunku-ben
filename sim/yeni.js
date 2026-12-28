@@ -36,7 +36,7 @@ function olc(b, bas, adim) {
 
 const yuzde = (a, b) => (b ? '%' + Math.round((100 * a) / b) : '-');
 const dilim = (a, q) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : NaN; };
-const uc = (a, f = (v) => v) => !a.length ? '-' : [0.25, 0.5, 0.75].map((q) => f(dilim(a, q))).join(' / ');
+const uc = (a, f = (v) => (v === Infinity ? '15 run+' : v)) => !a.length ? '-' : [0.25, 0.5, 0.75].map((q) => f(dilim(a, q))).join(' / ');
 const dk = (s) => (s === Infinity ? '15 run+' : (s / 60).toFixed(1));
 
 

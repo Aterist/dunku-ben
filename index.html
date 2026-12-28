@@ -1076,7 +1076,7 @@ function gunSaat(y){if(!Number.isFinite(y?.zaman)||!(y.zaman>1.7e12))return;gunF
 
 // ---------- İlk yenilgi: kendi gölgenle kısa dövüş ----------
 // Oyunun asıl fikri (kendi build'inle dövüşmek) ilk galibiyetten sonra başlar; yeni oyuncu ise çoğu kez sürüde düşer ve onu göremez (node sim/yeni.js). Bu yüzden hiç asıl run kazanmamış oyuncu ilk yenilgisinde bitiş ekranında bir kez kendi gölgesiyle dövüşmeyi seçebilir.
-// Sürü beklenmez: iki taraf da kaybedilen run'daki güçlerle başlar, gölge birkaç saniyede gelir. Alıştırmadır: S.rival'e, denemelere, geçmişe, run ve galibiyet sayılarına, skora, sıralamaya yazılmaz. Teklif bir kez çıkar (S.ilk), kullanılmasa da geri gelmez; "Rakibi sıfırla" da getirmez.
+// Sürü beklenmez: iki taraf da kaybedilen run'daki güçlerle başlar, gölge birkaç saniyede gelir. Alıştırmadır: S.rival'e, denemelere, geçmişe, run ve galibiyet sayılarına, skora, sıralamaya yazılmaz (düellodaki gibi vurduğun ve öldürdüğün ömür toplamına ve altına sayılır). Teklif bir kez çıkar (S.ilk), kullanılmasa da geri gelmez; "Rakibi sıfırla" da getirmez.
 const ILK={bas:4,hp:1200,gen:1}; // gölgenin geldiği saniye; canı ve nesli (vuruş gücünü belirler), botlarla seçildi: 1200'de acemi botun beşte dördü kazanır, dövüş 50 sn kadar sürer
 const ilkGerek=()=>!G.duel&&!G.quit&&!S.ilk&&!S.rival.gen&&!S.enGen&&Object.keys(G.b).length>0;
 const ilkD=()=>({w:G.w,b:{...G.b},gen:ILK.gen,hp:ILK.hp,imza:enCok(),own:true,ilk:1,name:'',id:'',to:'',code:''});
@@ -1766,7 +1766,7 @@ function hece(h){if(!ac||S.mute||ac.currentTime-(lastS.hece??-9)<.06)return;last
 // ---------- İpuçları: ilk oyunlarda, sırası gelince bir kez görünür ----------
 const TIPS={yuru:()=>matchMedia('(pointer:coarse)').matches?'Parmağını basılı tut ve sürükle. Ateş otomatik.':'WASD veya oklarla yürü. Ateş otomatik.',damla:'Damlaları topla, seviye atla.',can:'Kırmızı olan her şey sana zarar verir.',halka:'Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.',yokla:'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.',final:"Onu yen, sıradaki rakibin bu build'in olsun.",oto:'Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.'};
 function tip(k){if(S.tips[k]||!TIPS[k])return;S.tips[k]=1;G.tq=G.tq||[];if(k==='final'||k==='yokla'){G.tq=[k,...(G.tk==='oto'||G.tq.includes('oto')?['oto']:[])];G.tt=0}else G.tq.push(k)} // rakip gelince eski ipucu beklemez; nereden kapatılacağı (oto) silinmez, sonra gösterilir
-function tipTick(dt){if(G.rv.ilk)return;const p=G.p;if(G.t>.4)tip('yuru');if(!S.tips.damla&&G.t>4&&G.gems.length>1)tip('damla');if(p.hp<p.max-1&&G.t>1)tip('can');if(G.mag&&!G.boss)tip('halka');if(G.vis)tip('yokla');if(G.boss)tip('final');
+function tipTick(dt){const p=G.p;if(!G.rv.ilk){if(G.t>.4)tip('yuru');if(!S.tips.damla&&G.t>4&&G.gems.length>1)tip('damla');if(p.hp<p.max-1&&G.t>1)tip('can');if(G.mag&&!G.boss)tip('halka');if(G.vis)tip('yokla');if(G.boss)tip('final')} // kısa dövüşte asıl run'ın ipuçları harcanmaz
  G.tt=(G.tt||0)-dt;if(G.tt<=0){const k=!G.goz&&G.tq&&G.tq.shift(),t=k?TIPS[k]:'';if(k){G.tip=L(typeof t==='function'?t():t);G.tt=4.2;save()}else G.tip='';G.tk=k}}
 function step(dt){
  const p=G.p;G.t+=dt;p.inv-=dt;p.slow-=dt;G.shake-=dt;G.banT-=dt;tipTick(dt);destek(dt);sozTick(dt);if(G.boss&&!G.cik&&!G.soz&&G.boss.hp<G.boss.max*.5&&p.hp<p.max*.3&&p.hp>0){G.cik=1;if(arada('cikis',2))soyle('cikis')}G.omK=1;if((G.omT=(G.omT??OMUR_ARA)-dt)<=0){G.omT=OMUR_ARA;omurSakla()}
@@ -2084,7 +2084,7 @@ for(const e of document.querySelectorAll('[data-yazi]'))e.onclick=q=>{const k=q.
 // ---------- Bitiş ----------
 // Mayın'la biten run'da kim kimi patlattı satırı (rakibin mayını yoklamada öldürürse de çıkar). Çıkınca ipucu ve duyuru kalkar, üst üste gelmesinler. Adları oyuncular yazar: HTML olarak değil, düz yazı olarak konur
 function olumYaz(win){const v=!G.quit&&(win?G.w==='mayin'&&(G.son==='silah'||G.son==='ikiz'):G.killer==='Rakibin mayını'),d=G.duel&&!G.rv.own;if(v)G.tip='',G.banT=0;
- const ad=[['sen',d&&(S.name||'').trim()||L('Ben')],['o',d?G.rv.ad||L('Rakip'):G.rv.gen||G.duel?L('Dünkü Ben'):L('Yabancı')]];if(!win)ad.reverse();
+ const ad=[['sen',d&&(S.name||'').trim()||L('Ben')],['o',d?G.rv.ad||L('Rakip'):G.rv.ilk?L('Gölgen'):G.rv.gen||G.duel?L('Dünkü Ben'):L('Yabancı')]];if(!win)ad.reverse();
  for(const e of document.querySelectorAll('.olum')){e.hidden=!v;e.innerHTML=v?'<bdi></bdi>'+simge('mayin')+'<bdi></bdi>':'';if(v){e.setAttribute('aria-label',ad[0][1]+' · '+WEP.mayin.n+' · '+ad[1][1]);[...e.querySelectorAll('bdi')].forEach((b,i)=>{b.className=ad[i][0];b.textContent=ad[i][1]})}}}
 function finish(win){
  if(G.over)return;G.over=true;G.win=win;mode='end';const ft=G.t-G.bossT,old=G.rv;
