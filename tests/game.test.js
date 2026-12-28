@@ -429,12 +429,31 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   let cik=0;for(let i=0;i<1500;i++)cik+=t.offer().includes(x);ok(!cik,'yasaklanan güç bir daha çıkmaz');
   t.G.yasak=['zehir'];t.G.b={};for(let i=0;i<800;i++)cik+=t.offer().some(k=>k==='zehir'||k==='salgin');ok(!cik,'yasaklanan gücün üstüne kurulan güç de çıkmaz');
   t.G.yasak=['cok'];t.G.b={cok:2,buz:3,zehir:3,hirs:3,ikiz:3,iz:3};ok(!t.offer().length,'elindeki yasaklanınca büyütülemez, havuz boşalabilir');t.G.xp=t.G.need;t.take(t.G.offer[0]);t.G.b={cok:2,buz:3,zehir:3,hirs:3,ikiz:3,iz:3};t.G.yas=1;t.G.yasak=['cok'];ac();
-  ok(kart().length===1&&t.G.offer[0]==='can'&&el('yasB').hidden,'havuz boşalınca Nefes al gelir, o yasaklanamaz');
+  ok(t.mode==='play'&&el('level').hidden&&t.G.yas===1&&t.G.rer===4,'havuz boşalınca pencere açılmaz, haklar durur');
   t.start('civi');t.G.rv={...t.G.rv,b:Object.fromEntries(['zincir','zehir','patlama','cok','kalkan','buz','cam','ikiz','sekme','hirs','kumar'].map(k=>[k,2]))};t.G.yasak=['iz'];let hep=0;for(let i=0;i<1500;i++)hep+=t.offer().every(k=>t.G.rv.b[k]);ok(!hep,'yasak varken de üçü birden kırmızı çıkmaz');
   t.start('civi');ok(t.G.yas===1&&!t.G.yasak.length,'yeni run hakkı ve gücü geri verir');
   t.D=t.dec('d-1200000000000-3-1ul-41796c61-abc123');t.start('civi');ok(t.G.duel&&t.G.yas===1&&t.G.rer===4,'düelloda da aynı haklar var');t.D=null;
   const E=open(null,'en-US');E.__t.start('civi');E.__t.G.xp=E.__t.G.need;E.__t.step(1/60);await wait(300);const d0=txt(E,'level');E.document.getElementById('yasB').click();ok(/Banish \(1\)/.test(d0)&&/Banish:[\s\S]*Cancel/.test(txt(E,'level'))&&!TRCH.test(txt(E,'level')),'yasakla İngilizcede çevrili');
   ok(!P.errors.length&&!E.errors.length,'yasaklarken sayfa hatası yok '+P.errors.join(';'))}
+ // Alınacak güç kalmayınca: pencere açılmaz, eksik can dolar, can doluysa hiçbir şey olmaz, hak yanmaz (#79)
+ for(const oto of [false,true]){const P=open(null,'tr-TR'),t=P.__t,el=i=>P.document.getElementById(i),ek=oto?' (otomatik seçim)':'',dolu=()=>({cok:3,buz:3,zehir:3,hirs:3,ikiz:3,iz:3});
+  const kur=(hp,b=dolu())=>{t.S.oto=oto;t.start('civi');const G=t.G;G.rv={...G.rv,b:{}};G.b=b;G.E=[];G.spawn=1e9;G.p.hp=hp;G.xp=G.need;return G},adim=()=>{t.step(1/60);t.draw()};
+  let G=kur(100),L0=G.L,zar=P.Math.random,z=0;ok(G.p.max===100,'azami can 100'+ek);P.Math.random=()=>{z++;return zar()};t.offer();P.Math.random=zar;ok(z===0,'boş havuz zar atmaz'+ek);
+  adim();ok(G.L===L0+1&&t.mode==='play'&&el('level').hidden&&G.p.hp===100&&!/Nefes al/.test(txt(P,'chips'))&&!G.ist.can.nefes,'can doluyken seviye sessizce geçer'+ek);
+  ok(G.rer===4&&G.yas===1,'yeniden çekme ve yasakla hakkı yanmaz'+ek);
+  G=kur(50);adim();ok(t.mode==='play'&&el('level').hidden&&G.p.hp===80&&/Nefes al/.test(txt(P,'chips'))&&G.ist.can.nefes===30,'can eksikse 30 can kendiliğinden dolar, yazısı çıkar'+ek);
+  ok(!G.tq?.includes('oto')&&G.tk!=='oto','kendiliğinden dolan can "güçlerin kendiliğinden seçiliyor" ipucunu açmaz'+ek);
+  G.p.hp=90;G.xp=G.need;adim();ok(G.p.hp===100&&G.rer===4,'can azamiyi aşmaz'+ek);
+  for(let i=0;i<60*3;i++){G.xp=0;G.p.hp=100;adim()}ok(!/Nefes al/.test(txt(P,'chips')),'yazı kaybolur'+ek);
+  G=kur(50,{...dolu(),iz:2});adim();if(oto)ok(G.b.iz===3&&G.p.hp===50&&t.mode==='play','son düzey yine kendiliğinden alınır');else{ok(t.mode==='level'&&!el('level').hidden&&[...el('picks').querySelectorAll('button')].map(b=>b.dataset.k)+''==='iz','tek güç kalınca pencere yine açılır');
+   await wait(300);el('yasB').click();await wait(300);el('picks').querySelector('button').click();ok(t.mode==='play'&&el('level').hidden&&G.yas===0&&G.b.iz===2&&G.p.hp===80,'son güç yasaklanınca pencere kapanır, can dolar')}
+  ok(!P.errors.length,'sayfa hatası yok '+P.errors.join(';'))}
+ // İpucu İstatistik düğmesini örtmez (#81). jsdom yerleşim hesaplamaz: yeri belirleyen kurallar ve sıra denetlenir
+ {const D=open(null,'tr-TR').document,al=(r,ad)=>{const m=html.match(r);ok(m,ad+' kuralı var');return m?+m[1]:NaN},tip=D.getElementById('tip'),ist=D.getElementById('ist');
+  const boy=al(/\nbutton\{[^}]*min-height:(\d+)px/,'düğme boyu'),ust=al(/#ist\{[^}]*margin-top:(\d+)px/,'panel payı'),dar=al(/@media \(max-width:559px\)\{#tip\{top:auto;margin-top:(\d+)px/,'dar ekran ipucu'),pay=al(/#tip\{position:absolute;[^}]*max-width:min\(420px,100% - (\d+)px - 2\*var\(--ky\)\)/,'geniş ekran ipucu');
+  ok(tip.nextElementSibling===ist&&ist.previousElementSibling===tip&&tip.previousElementSibling.id==='bossbar','ipucu akışta can çubuğundan sonra, düğmeden hemen önce durur');
+  ok(!/min-height|line-height/.test(html.match(/#hud #istB\{[^}]*\}/)[0])&&dar>=ust+boy+4,'dar ekranda (360, 390) ipucu düğmenin altında başlar: '+dar+' / '+(ust+boy));
+  ok(pay/2>=125,'geniş ekranda düğmenin yanında yer kalır')}
  // Fırtına: yıldırım arada bir oyuncuya, ötekiler yakınına düşer
  {const t=open(null,'tr-TR').__t;t.S.ar='firtina';let vur=0,cak=0,yakin=0,ara=[];
   for(let n=0;n<8;n++){t.start('civi');const G=t.G;G.ar='firtina';G.obs=[];G.visDone=true;G.magN=99;G.spawn=1e9;let son=0;const gor=new Set();if(n%2){G.p.x=30;G.p.y=700}
