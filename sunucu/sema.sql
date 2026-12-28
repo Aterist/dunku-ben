@@ -71,3 +71,26 @@ CREATE TRIGGER IF NOT EXISTS oyuncu_sil AFTER DELETE ON oyuncu BEGIN DELETE FROM
 
 CREATE VIEW IF NOT EXISTS bakilacak_skor AS
   SELECT b.kimlik, o.ad, b.puan, s.puan AS sayilan, b.duello, b.kazandi, b.vur, b.koru, b.can, b.sure, b.gun FROM skor b JOIN oyuncu o ON o.kimlik = b.kimlik LEFT JOIN skor s ON s.kimlik = b.kimlik AND s.durum = 1 WHERE b.durum = 0;
+
+-- Günün gölgesi: gün ve kişi başına en iyi galibiyet. durum ve sütunlar skor tablosundaki gibi, puan düello katsayılarıyla
+CREATE TABLE IF NOT EXISTS gunluk (
+  gun TEXT NOT NULL,
+  kimlik TEXT NOT NULL,
+  durum INTEGER NOT NULL,
+  puan INTEGER NOT NULL,
+  vur INTEGER NOT NULL,
+  koru INTEGER NOT NULL,
+  can INTEGER NOT NULL,
+  sure INTEGER NOT NULL,
+  zaman INTEGER NOT NULL,
+  PRIMARY KEY (gun, kimlik, durum)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS gunluk_sira ON gunluk (gun, puan DESC, zaman, kimlik) WHERE durum = 1;
+CREATE INDEX IF NOT EXISTS gunluk_kisi ON gunluk (kimlik);
+
+-- Ayrı tetikleyici: oyuncu_sil yayındaki veritabanında zaten var, metni değişse de yenilenmezdi
+CREATE TRIGGER IF NOT EXISTS oyuncu_sil_gunluk AFTER DELETE ON oyuncu BEGIN DELETE FROM gunluk WHERE kimlik = OLD.kimlik; END;
+
+CREATE VIEW IF NOT EXISTS bakilacak_gunluk AS
+  SELECT b.gun, b.kimlik, o.ad, b.puan, s.puan AS sayilan, b.vur, b.koru, b.can, b.sure FROM gunluk b JOIN oyuncu o ON o.kimlik = b.kimlik LEFT JOIN gunluk s ON s.gun = b.gun AND s.kimlik = b.kimlik AND s.durum = 1 WHERE b.durum = 0;

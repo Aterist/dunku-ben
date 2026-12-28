@@ -1,6 +1,6 @@
 # Sıralama sunucusu
 
-Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında bir de en yüksek skor listesi vardır; ikisine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
+Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında bir de en yüksek skor listesi ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
 
 Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Veritabanı bağının adı `DB`. Aynı kod aynı veritabanıyla iki adreste çalışır:
 
@@ -26,11 +26,19 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 - Bir run'da olamayacak sayılar reddedilir, botların ulaştığının epey üstündekiler (`TAVAN`) bakılacaklara düşer; kişinin sayılmış skoru yerinde kalır.
 - Skoru da oyuncunun tarayıcısı bildirir: sınırların içinde uydurulmuş bir skor ayırt edilemez.
 
+### Günün gölgesi
+
+- Herkes o gün aynı build'e karşı oynar. Build'i oyun tarihten hesaplar (`gunBuild`), sunucu yalnızca günü bilir.
+- Gün herkes için Türkiye saatiyle (UTC+3) gece yarısı değişir ve listede sunucunun saati geçerlidir. Cihazın saati yanlışsa oyun sunucunun gününe uyar.
+- Yalnızca galibiyet gelir. Puan düello skoruyla aynı hesaplanır, sınırları da aynıdır. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
+- Bugünün ve dünün sonucu kabul edilir (gece yarısını geçen dövüş, bağlantısız oynayan). Daha eskisi ve ileri tarih reddedilir.
+- Öbür iki listeye dokunmaz; günlük düello galibiyet yazmaz.
+
 ## Ne saklanır
 
-- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun özeti ve tarih. En iyi skor için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı ve tarih.
+- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun özeti ve tarih. En iyi skor için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih.
 - IP adresi saklanmaz. O güne özel tuzla karılmış özeti durur; sonraki gün listeye ilk bakıldığında ya da ilk istek geldiğinde tuzla birlikte silinir.
-- Listeden çıkanın adı, galibiyetleri ve skoru silinir. Başkasına yenildiği düellolarda cihaz kodunun özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
+- Listeden çıkanın adı, galibiyetleri, skoru ve günlük sonuçları silinir. Başkasına yenildiği düellolarda cihaz kodunun özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
 - Cloudflare veritabanının son 7 gününü (ücretli planda 30) geri yüklenebilir tutar (D1 Time Travel, kapatılamaz). Silinen bilgi bu yedekten aynı süre sonunda çıkar.
 - Bağlantı kimliği taşıdığı için bağlantıyı bilen, sahibinin listedeki adını ve sayısını görebilir.
 - Son açılan liste (ilk 10 takma ad ve sayıları) oyuncunun cihazında da durur; sunucuya ulaşılamazsa o gösterilir. Tarayıcı verisi silinince gider.
@@ -38,7 +46,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ## Kurulum
 
-1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 5 vermeli. Var olan veritabanına da aynı dosya uygulanır: komutların hepsi `IF NOT EXISTS`, kayıtlara dokunmaz.
+1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 6 vermeli. Var olan veritabanına da aynı dosya uygulanır: komutların hepsi `IF NOT EXISTS`, kayıtlara dokunmaz.
 2. Workers'ta `liste` betiğini `worker.mjs` ile aç, veritabanını `DB` adıyla bağla, workers.dev adresini aç.
 3. Yedek için Pages projesinin üretim ayarında veritabanını `DB` adıyla bağla, aynı dosyayı `_worker.js` adıyla yükle.
 
@@ -70,6 +78,11 @@ INSERT OR REPLACE INTO skor SELECT kimlik, 1, puan, duello, kazandi, vur, koru, 
 DELETE FROM skor WHERE kimlik = 'KIMLIK' AND durum = 0;
 -- Sayılmış skoru sil (oyuncu listede kalır)
 DELETE FROM skor WHERE kimlik = 'KIMLIK' AND durum = 1;
--- Kalıcı yasak: adı, galibiyetleri ve skoru siler (yalnızca 7 günlük yedekten döner)
+-- Günün gölgesinde bakılacaklar; onaylamak (ikisi birlikte) ya da yalnızca son satırla reddetmek
+SELECT * FROM bakilacak_gunluk;
+INSERT OR REPLACE INTO gunluk SELECT gun, kimlik, 1, puan, vur, koru, can, sure, zaman FROM gunluk b WHERE gun = 'GUN' AND kimlik = 'KIMLIK' AND durum = 0
+  AND puan > coalesce((SELECT puan FROM gunluk WHERE gun = b.gun AND kimlik = b.kimlik AND durum = 1), 0);
+DELETE FROM gunluk WHERE gun = 'GUN' AND kimlik = 'KIMLIK' AND durum = 0;
+-- Kalıcı yasak: adı, galibiyetleri, skoru ve günlük sonuçları siler (yalnızca 7 günlük yedekten döner)
 INSERT INTO yasak (kimlik, neden) VALUES ('KIMLIK', 'hile');
 ```

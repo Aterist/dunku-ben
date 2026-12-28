@@ -114,6 +114,43 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const n = () => JSON.stringify(['oyuncu', 'galibiyet', 'skor'].map((t) => DB.ham.prepare('SELECT * FROM ' + t).all())), once = n();DB.ham.exec(sema);ok(n() === once, 'şema yeniden uygulanınca kayıtlar aynı kalır');
   }
 
+  console.log('Günün gölgesi listesi');
+  {
+    const { DB, iste, sor, yaz } = kur(), gercek = Date.now, an = (s) => { Date.now = () => Date.parse(s); };
+    try {
+      an('2027-03-10T20:59:59Z'); // İstanbul'da 23:59:59
+      const a = (await iste('/katil', { gizli: gizli(1), ad: 'Ali' })).kimlik, V = { vur: 18000, koru: 30, can: 16, sure: 170 };
+      const yolla = (n, hangi, v) => iste('/gunluk', { gizli: gizli(n), hangi, ...V, ...v }), eski = JSON.stringify([await iste('/liste?kimlik=' + a), await iste('/skorlar?kimlik=' + a)]);
+      let l = await iste('/gunun?kimlik=' + a);
+      ok(l.kod === 200 && l.gun === '2027-03-10' && l.zaman === Date.now() && !l.ilk.length && l.dun === null && l.ben.puan === 0 && l.ben.sira === null && l.ben.ad === 'Ali', 'boş gün: sunucunun günü ve saati, kendi satırın sırasız');
+      let y = await yolla(1, '2027-03-10');ok(y.sayildi && y.puan === 43350, 'günün galibiyeti düello puanıyla yazılır');
+      ok((await yolla(1, '2027-03-10', { vur: 17000 })).neden === 'dusuk' && (await yolla(1, '2027-03-10', { vur: 20000 })).puan === 47850 && sor('SELECT count(*) AS n FROM gunluk').n === 1, 'kişinin o günkü en iyisi kalır, tek satır');
+      ok((await yolla(1, '2027-03-09')).sayildi && (await yolla(1, '2027-03-08')).kod === 400 && (await yolla(1, '2027-03-11')).kod === 400, 'dünün sonucu alınır, daha eskisi ve yarın reddedilir');
+      ok((await Promise.all([null, 5, '2027-3-10', "2027-03-10' OR 1", ['2027-03-10']].map((h) => yolla(1, h)))).every((x) => x.kod === 400), 'bozuk gün reddedilir');
+      ok((await yolla(1, '2027-03-10', { vur: 270000 })).kod === 400 && (await yolla(1, '2027-03-10', { sure: 60 })).kod === 400 && (await yolla(1, '2027-03-10', { vur: 0, koru: 0, can: 0 })).kod === 400 && (await yolla(1, '2027-03-10', { vur: '9' })).kod === 400 && (await iste('/gunluk', { gizli: 'x', hangi: '2027-03-10', ...V })).kod === 400, 'olamayacak, boş ve bozuk sonuç reddedilir');
+      ok((await yolla(1, '2027-03-10', { puan: 9e9, kazandi: false })).puan === 43350, 'puanı sunucu hesaplar');
+      ok((await yolla(2, '2027-03-10')).neden === 'kayitsiz', 'listeye katılmayanın sonucu yazılmaz');
+      ok(JSON.stringify([await iste('/liste?kimlik=' + a), await iste('/skorlar?kimlik=' + a)]) === eski, 'öbür iki liste günlükten etkilenmez');
+      l = await iste('/gunun?kimlik=' + a);ok(JSON.stringify(l.ilk) === '[{"sira":1,"ad":"Ali","puan":47850,"ben":true}]' && l.ben.sira === 1 && l.dun.ad === 'Ali' && l.dun.puan === 43350 && l.dun.ben && !JSON.stringify(l).includes(a), 'günün listesi, kendi sıran ve dünün birincisi; kimlik görünmez');
+      an('2027-03-10T21:00:00Z');l = await iste('/gunun?kimlik=' + a);
+      ok(l.gun === '2027-03-11' && !l.ilk.length && l.ben.puan === 0 && l.dun.puan === 47850, 'gün İstanbul gece yarısında değişir, liste baştan başlar, dün saklı kalır');
+      ok((await yolla(1, '2027-03-10', { vur: 21000 })).sayildi && (await iste('/gunun')).dun.puan === 50100, 'gece yarısını geçen dövüş başladığı güne yazılır');
+
+      const k = [];for (let i = 0; i < 12; i++) { k.push((await iste('/katil', { gizli: gizli(50 + i), ad: 'Oyun' + i })).kimlik);await yolla(50 + i, '2027-03-11', { vur: 20000 - (i < 2 ? 0 : i) * 100 }); }
+      yaz("UPDATE gunluk SET zaman = 9 WHERE gun = '2027-03-11' AND kimlik = ?", k[0]);yaz("UPDATE gunluk SET zaman = 5 WHERE gun = '2027-03-11' AND kimlik = ?", k[1]);
+      l = await iste('/gunun?kimlik=' + k[11]);ok(l.ilk.length === 10 && l.ilk[0].ad === 'Oyun1' && l.ilk[1].ad === 'Oyun0' && l.ben.sira === 12, 'ilk 10 gelir, eşitlikte önce ulaşan üstte, dışındaki sırasını görür');
+      yaz('UPDATE oyuncu SET durum = 1 WHERE kimlik = ?', k[1]);yaz('UPDATE oyuncu SET ad_durum = 1 WHERE kimlik = ?', k[0]);l = await iste('/gunun?kimlik=' + k[1]);
+      ok(l.ilk[0].ad === '' && l.ben.gizli && l.ben.sira === null && (await iste('/gunun?kimlik=' + k[11])).ben.sira === 11, 'gizlenen kişi günün listesinden düşer, bakılmamış ad boş gider');
+      const yuksek = await yolla(1, '2027-03-11', { vur: 60000, koru: 200, can: 200, sure: 180 });l = await iste('/gunun?kimlik=' + a);
+      ok(yuksek.neden === 'bakilacak' && l.ben.bekliyor && l.ben.sira === null && sor('SELECT count(*) AS n FROM bakilacak_gunluk').n === 1, 'görülmemiş kadar yüksek sonuç listeye girmez, bakılacaklara düşer');
+      await iste('/ayril', { gizli: gizli(1) });yaz('INSERT INTO yasak (kimlik) VALUES (?)', k[2]);
+      ok(sor('SELECT count(*) AS n FROM gunluk WHERE kimlik IN (?, ?)', a, k[2]).n === 0 && sor('SELECT count(*) AS n FROM gunluk').n === 11, 'çıkanın ve yasaklananın günleri silinir, başkalarınınki durur');
+      ok(!JSON.stringify(DB.ham.prepare('SELECT * FROM gunluk').all()).includes(gizli(50)), 'gizli kod saklanmaz');
+      ok((await iste('/gunun', {})).kod >= 404 && (await iste('/gunluk')).kod === 405 && (await iste('/gunun', undefined, { koken: 'https://baska.example' })).kod === 403, 'günlük yollar da yanlış yöntemi ve başka siteyi geri çevirir');
+      const n = () => JSON.stringify(['oyuncu', 'gunluk'].map((t) => DB.ham.prepare('SELECT * FROM ' + t).all())), once = n();DB.ham.exec(sema);ok(n() === once, 'şema yeniden uygulanınca günlük kayıtlar aynı kalır');
+    } finally { Date.now = gercek; }
+  }
+
   console.log('Hile süzgeci');
   {
     const { iste, sor, yaz } = kur(), a = (await iste('/katil', { gizli: gizli(1), ad: 'Ali' })).kimlik;let r = 200;
@@ -428,6 +465,32 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       D.$('langB').click();await dur(80);ok(!/[ğüşıöçİĞÜŞÖÇ]/.test(D.$('topD').textContent.replace('Skorcu', '')) && /× 0\.1,/.test(D.$('topA').textContent) && /duel/.test(D.$('topL').textContent), 'skor sekmesi İngilizcede tamamen İngilizce');D.$('langB').click();
       D.$('topX').click();ok(/skorun silinir/.test(D.$('topX').textContent), 'çıkarken skorun da silineceği yazar');D.$('topX').click();await dur(80);
       ok(!sor('SELECT 1 FROM skor') && !D.__t.T.liste && !D.__t.T.skorG && D.__t.T.skor.p && !/Skorcu/.test(D.localStorage.getItem('dunkuben_skorlar')) && D.hatalar.length === 0, 'çıkınca skor listeden silinir, cihazdaki rekorun durur'); }
+    console.log('Oyunda günün gölgesi');
+    { const gunler = (n) => giden.slice(n).filter((x) => /\/gunluk$/.test(x.u)).map((x) => JSON.parse(x.o.body)), gunun = (n) => giden.slice(n).filter((x) => /\/gunun/.test(x.u)).length;
+      const P = await ac(), t = P.__t, bas = (q) => P.document.querySelector(q).click();let n = giden.length;
+      bas('[data-ac=gunluk]');await dur(80);ok(gunun(n) === 1 && giden.length === n + 1, 'günlük ekran açılınca liste bir kez istenir');
+      P.$('langB').click();P.$('langB').click();await dur(80);ok(giden.length === n + 1, 'dil değişince yeniden istenmez');
+      bas('#gunD');ok(t.D.gun === t.bugun && !P.document.querySelector('[data-ek=silah]').hidden, 'Dövüş, günün gölgesiyle silah ekranını açar');
+      n = giden.length;await oyna(P, true);const b1 = t.gunler()[t.bugun];ok(b1[0] === 1 && b1[1] === 1 && b1[2] > 0 && !gunler(n).length && giden.length === n, 'listede olmayanın günü takvime yazılır, hiçbir yere gitmez');
+      P.$('eSend').click();await dur(80);ok(!P.document.querySelector('[data-ek=gunluk]').hidden, 'bitişte Takvime bak günlük ekranı açar');
+      P.$('gunL').click();await dur(80);ok(!P.document.querySelector('[data-ek=sira]').hidden && P.document.querySelector('[data-tur=gunluk]').getAttribute('aria-pressed') === 'true' && /Bugünkü en iyi skorun/.test(P.$('topMe').textContent), 'günün sıralaması kendi sekmesinde açılır');
+      n = giden.length;yazAd(P, 'Gunluk');P.$('topJ').click();await dur(120);
+      ok(gunler(n).length === 1 && Object.keys(gunler(n)[0]).sort().join() === 'can,gizli,hangi,koru,sure,vur' && sor("SELECT g.puan FROM gunluk g JOIN oyuncu o ON o.kimlik = g.kimlik WHERE o.ad = 'Gunluk'").puan === b1[2], 'katılınca bugünkü en iyi sonuç gider, sunucu aynı puanı bulur');
+      ok(P.document.querySelector('#topL .tr.me')?.textContent === '1Gunluk' + b1[2].toLocaleString('tr'), 'günün listesinde kendi satırın');
+      n = giden.length;t.gunBitti(t.bugun, true, { duello: true, kazandi: true, vur: 1000, koru: 1, can: 1, sure: 160 });t.gunBitti(t.bugun, false, {});await dur(80);ok(giden.length === n && t.gunler()[t.bugun][0] === 1 && t.gunler()[t.bugun][1] === 3, 'daha düşük galibiyet ve yenilgi gönderilmez, kazanılan gün kazanılmış kalır');
+      ag = false;t.gunBitti(t.bugun, true, { duello: true, kazandi: true, vur: 44000, koru: 60, can: 40, sure: 175 });await dur(80);ag = true;const P2 = await ac(null, { eski: P });await dur(100);
+      ok(sor("SELECT g.vur FROM gunluk g JOIN oyuncu o ON o.kimlik = g.kimlik WHERE o.ad = 'Gunluk'").vur === 44000, 'bağlantı yokken kazanılan, sonraki açılışta gider');
+      n = giden.length;const P3 = await ac(null, { eski: P2 });await dur(80);ok(!gunler(n).length, 'giden sonuç yeniden gönderilmez');
+      // Günlük liste gelmeden önce katılmış kişi: metni görmeden sonucu herkese açılmaz
+      { const T = P3.__t.T;delete T.liste.d;for (const g in T.gunY) delete T.gunY[g].ok;P3.localStorage.setItem('dunkuben_sira', JSON.stringify(T));yaz('DELETE FROM gunluk');n = giden.length;const E = await ac(null, { eski: P3 });await dur(80);bas.call(null, '[data-ac=sira]');E.document.querySelector('[data-ac=gunluk]').click();await dur(80);ok(!gunler(n).length, 'eski üyenin günlük sonucu haberi olmadan gitmez');
+        E.$('gunL').click();await dur(150);ok(gunler(n).length === 1 && E.document.querySelector('#topL .tr.me') && /günün gölgesi sonuçların/.test(E.$('topOk').textContent), 'günün listesini açınca gider');
+        E.$('langB').click();await dur(80);ok(!/[ğüşıöçİĞÜŞÖÇ]/.test(E.$('topD').textContent) && /starts over every day/.test(E.$('topA').textContent), 'günlük sekme İngilizcede tamamen İngilizce');E.$('langB').click();await dur(80);
+        E.$('topX').click();E.$('topX').click();await dur(100);ok(!sor('SELECT 1 FROM gunluk') && !/Gunluk/.test(E.localStorage.getItem('dunkuben_gunun')) && E.__t.gunler()[E.__t.bugun][0] === 1 && !E.hatalar.length, 'çıkınca günlük sonuçlar silinir, takvim cihazda durur'); }
+      // Cihaz saati bir hafta ileride: gün sunucununkine döner
+      { const X = await ac(), g = X.Date.now;X.Date.now = () => g() + 7 * 864e5;const yanlis = X.__t.bugun;X.__t.gunlerYaz((v) => { v[yanlis] = [1, 1, 5]; });X.document.querySelector('[data-ac=gunluk]').click();await dur(100);
+        ok(X.__t.bugun === X.__t.gunAdi(Date.now()) && X.__t.bugun !== yanlis && !X.__t.gunler()[yanlis] && X.document.querySelectorAll('#gunT [aria-current]').length === 1, 'cihaz saati yanlışsa gün sunucuya göre düzelir, gelmemiş güne yazılan düşer'); }
+      ag = false;const O2 = await ac();O2.document.querySelector('[data-ac=gunluk]').click();await dur(80);ok(O2.$('gunD') && O2.document.querySelectorAll('#gunT [data-g]').length >= 1 && !O2.hatalar.length, 'bağlantı yokken takvim ve dövüş açık');ag = true;
+      ok(!P.hatalar.length && !P2.hatalar.length && !P3.hatalar.length, 'günlük akışta sayfa hatası yok ' + P.hatalar.join('; ')); }
     ok(S.hatalar.length === 0 && S2.hatalar.length === 0, 'skorda sayfa hatası yok ' + [S, S2].flatMap((w) => w.hatalar).join('; '));
     ok([A, A2, A3, N, B, C, C3, E, F, I, O, Y].every((w) => w.hatalar.length === 0), 'bütün pencerelerde sayfa hatası yok ' + [A, A2, A3, N, B, C, C3, E, F, I, O, Y].flatMap((w) => w.hatalar).join('; '));
   }
