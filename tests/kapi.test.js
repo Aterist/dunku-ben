@@ -6,14 +6,15 @@ const { olc, kurtaran, TEPKI } = require('../sim/kapi');
 let hata = 0; const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { hata++; console.log('  FAIL ' + m); } };
 const P = pencere(fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'index.html'), 'utf8')), t = P.t, ad = P.oyun.ad;
 
-// Tek atışı gerçek oyunda oynatır. yan: 0 durur, +1/-1 rakibe dik yönde bir adım (22 px) kayıp durur. Vurulduysa true döner.
-function tekAtis(w, b, mesafe, tohum, yan) {
+// Tek atışı gerçek oyunda oynatır. yan: 0 durur, +1/-1 rakibe dik yönde bir adım (22 px) kayıp durur. ug: rakip uğursuz (Kırık Ayna). Vurulduysa true döner.
+function tekAtis(w, b, mesafe, tohum, yan, ug) {
   P.rnd.kur(tohum);
   t.D = null; t.S = { ...JSON.parse(P.kayit), rival: { w, b, hp: 5000, gen: 3 }, mute: true, mus: false, lang: 'tr', ar: 'meydan' };
   t.start('civi');
   const G = t.G, p = G.p; G.visDone = true; G.magN = 99; G.spawn = 99; G.t = G.run; t.inp.x = t.inp.y = 0; t.step(ADIM);
   const r = G.boss, aci = tohum * 2.4; r.x = p.x + Math.cos(aci) * mesafe; r.y = p.y + Math.sin(aci) * mesafe; r.vx = 0;
   G.F = []; G.zone = []; G.fr = []; G.spawn = 99; r.cd = w === 'sacma' ? 0.35 : 0; // saçma önce koniyi gösterir
+  if (ug) r.ug = G.t + 9;
   const a = Math.atan2(p.y - r.y, p.x - r.x), can = p.hp = p.max;
   let atti = false;
   for (let i = 0; i < 1.6 / ADIM; i++) {
@@ -47,6 +48,17 @@ for (const w of ['civi', 'sacma', 'mayin']) {
     if (tekAtis('sacma', b, m, T, 1) && tekAtis('sacma', b, m, T, -1)) kapali++;
   }
   ok(!kapali, `${ad.sacma}: uzaktan (320 ve 400 px) atılınca da tek adım kurtarıyor (kapalı ${kapali}/${n})`);
+}
+
+// Uğursuz rakip (Kırık Ayna): duran oyuncuyu ıskalar, bir yana tek adım yine kurtarır
+for (const w of ['civi', 'sacma', 'mayin']) {
+  let n = 0, kapali = 0, durunca = 0;
+  for (const cok of [0, 3]) for (const sekme of [0, 3]) for (const m of w === 'sacma' ? [130, 200, 240] : [130, 200, 290]) for (let s = 1; s <= 5; s++) {
+    n++; const b = { cok, sekme }, T = s * 97 + m + cok;
+    if (tekAtis(w, b, m, T, 1, 1) && tekAtis(w, b, m, T, -1, 1)) kapali++;
+    if (tekAtis(w, b, m, T, 0, 1)) durunca++;
+  }
+  ok(!kapali && durunca <= n * 0.05, `${ad[w]}, uğursuz rakip: duran oyuncu ıskalanır (vurulan ${durunca}/${n}), tek adım da kurtarır (kapalı ${kapali})`);
 }
 
 console.log('Duvar dibinde ve köşede');
@@ -128,6 +140,7 @@ const es = (k) => Object.fromEntries(t.BIR[k].es.map((q) => [q, 3]));
     paraton: (G, o) => { const v = G.boss.prN > (o.v || 0); o.v = G.boss.prN; return v; },
     trafo: (G, o) => { const v = G.boss.prK > 1 && G.boss.prN > (o.v || 0); o.v = G.boss.prN; return v; },
     gok: (G, o) => { const v = G.boss.goN > (o.v || 0); o.v = G.boss.goN; return v; },
+    kirik: (G, o) => { G.boss.ay = 1; const v = G.boss.ayT > (o.v ?? 9) + 0.5; o.v = G.boss.ayT; return v; },
     hortum: (G, o) => { const z = G.zone.find((z) => z.k === 'ates' && z.r === t.RGUC.hortum.r && !o[z.x]); if (z) o[z.x] = 1; return !!z; },
   };
   for (const k of Object.keys(an)) {

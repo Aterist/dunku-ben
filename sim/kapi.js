@@ -29,6 +29,7 @@ const SENARYO = {
   ikramiye: { ad: 'En üst atış ve İkramiye', b: { ...EN_UST, kumar: 3, sekme: 3 }, gen: 8, can: 0.15 },
   varyant: { ad: 'En üst atış ve Varyant', b: { ...EN_UST, zehir: 3, salgin: 3 }, gen: 8, can: 0.15 },
   trafo: { ad: 'En üst atış ve Trafo', b: { ...EN_UST, zincir: 3 }, gen: 8, can: 0.15 },
+  kirik: { ad: 'En üst atış ve Kırık Ayna', b: { ...EN_UST, buz: 1, kirilma: 3, ayna: 3 }, gen: 8, can: 0.15 },
   gok: { ad: 'En üst atış ve dörtlü birleşim', b: { ...EN_UST, kalkan: 3, diken: 3, zincir: 3 }, gen: 8, can: 0.15 },
   kis: { ad: 'En üst atış ve beşinci birleşim', b: { ...EN_UST, buz: 3, cam: 3 }, gen: 8, can: 0.15 },
 };
