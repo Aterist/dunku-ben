@@ -20,6 +20,9 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana+yeni)||[])[1];
  ok((html.match(/github\.com/g)||[]).length===1&&html.includes(`<a id="apkB" class="tus yuvar" href="${APK}"`),"tek GitHub adresi menüdeki APK tuşunda ve son sürümü gösteriyor");
  ok(oku('.github','workflows','apk.yml').includes('android/cikti/'+APK.split('/').pop()),'tuşun indirdiği dosya yayınlananla aynı adda');
  ok(/get ac\(\)\{return ac\}/.test(html),'uygulama arka planda sesi durdurabiliyor (__t.ac)');
+ {const t=/<string name="site"[^>]*>(.*)<\/string>/.exec(oku('android','res','values','site.xml'))[1],[k]=JSON.parse(t.replace(/\\"/g,'"')),PKT=/const UYG='([^']+)'/.exec(html)[1];
+  ok(/<application[^>]*>[^]*<meta-data android:name="asset_statements" android:resource="@string\/site"\/>[^]*<\/application>/.test(man)&&!/[^\\]"/.test(t)&&k.target.namespace==='web'&&k.target.site===`https://${site}`&&k.relation[0]==='delegate_permission/common.handle_all_urls','uygulama kendi sitesini tanıtıyor (sayfadaki "Uygulamada aç" tuşu)');
+  ok(man.includes(`package="${PKT}"`)&&html.includes('`intent://'+site+yol+'${k}#Intent;scheme=https;package=${UYG};'),'"Uygulamada aç" bu uygulamayı ve bu adresi açıyor')}
  console.log('Yazı tipleri uygulamanın içinde');
  const ist=/fonts\.googleapis\.com\/css2\?([^"]*)"/.exec(html)[1].split('&').filter(p=>p.startsWith('family=')).map(p=>p.slice(7).split(':wght@'));
  for(const [ad,kal] of ist)for(const k of kal.split(';'))for(const h of ['ğ','a']){const c=h.codePointAt(0);
@@ -57,7 +60,8 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana+yeni)||[])[1];
  const $=i=>w.document.getElementById(i),bas=()=>w.eval(geri);
  ok(bas()===0,'menüde: uygulama arka plana geçer');
  w.document.querySelector('[data-ac=ayar]').click();ok(!$('ekB').hidden&&bas()===1&&$('ekB').hidden&&w.__t.mode==='menu','alt ekranda: ana ekrana döner');await wait(30);ok(bas()===0,'ana ekranda yine arka plana geçer');
- {const s=w.document.createElement('style');s.textContent=css;ok(w.getComputedStyle($('apkB')).display!=='none',"web'de APK tuşu görünür");w.document.head.append(s);ok(w.getComputedStyle($('apkB')).display==='none','uygulamanın içinde APK tuşu gizli');s.remove()}
+ {const s=w.document.createElement('style');s.textContent=css;ok(w.getComputedStyle($('apkB')).display!=='none',"web'de APK tuşu görünür");w.document.head.append(s);ok(w.getComputedStyle($('apkB')).display==='none','uygulamanın içinde APK tuşu gizli');
+  const u=w.document.createElement('a');u.className='tus uyg';w.document.querySelector('.ana .ust').append(u);ok(w.getComputedStyle(u).display==='none','uygulamanın içinde "Uygulamada aç" tuşu görünmez');u.remove();s.remove()}
  $('hik').hidden=false;ok(bas()===1&&$('hik').hidden&&w.__t.mode==='menu','giriş hikâyesi kapanır');
  $('face').hidden=false;ok(bas()===1&&$('face').hidden,'yüz kırpma ekranı kapanır');
  w.document.querySelector('[data-ac="ansiklopedi"]').click();ok($('ansL').children.length>0&&bas()===1&&!$('ansL').children.length,'ansiklopedi kapanır');

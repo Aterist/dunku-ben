@@ -1,4 +1,4 @@
-// APK'yı sanal telefonda dener: internetsiz açılış, dokunma, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, yüz fotoğrafı, sıralama, güncelleme.
+// APK'yı sanal telefonda dener: internetsiz açılış, dokunma, ses, geri düğmesi, kayıt, düello bağlantısı, kopyalama, yüz fotoğrafı, sıralama, güncelleme, tarayıcıdan uygulamaya geçiş.
 // Kullanım: node android/deneme.mjs <hata ayıklanabilir apk> <ekran görüntüsü klasörü>   (adb'ye bağlı bir telefon ister)
 // Güncelleme denemesi iki paket daha ister: YENI (aynı anahtar, bir büyük sürüm) ve YABANCI (başka anahtar) ortam değişkenleri.
 import { execFileSync } from 'node:child_process';
@@ -147,11 +147,53 @@ async function siralama() {
   }
 }
 
+// Telefonun kendi tarayıcısında: onaysız bağlantı tarayıcıda açılır, sayfadaki "Uygulamada aç" tuşu uygulamaya düelloyla geçer. Sayfa siteden değil bu klasörden gelir, içinde yalnızca paketin adı değişir
+async function tarayici() {
+  console.log('Tarayıcıdan uygulamaya');
+  const CH = 'com.android.chrome', dizge = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), ac = u => sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${u}'`);
+  const kod = await js('(()=>{const id=__t.S.id,n=__t.S.name;__t.S.id="abc123";__t.S.name="Ali";const k=__t.enc({w:"sacma",b:{zehir:2,buz:1},gen:3,hp:3000});__t.S.id=id;__t.S.name=n;return k})()');
+  sh(`pm grant ${CH} android.permission.POST_NOTIFICATIONS || true; echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line; am set-debug-app --persistent ${CH}; am force-stop ${CH}; am force-stop ${PAKET}`);
+  console.log('     tarayıcı ' + (/versionName=(\S+)/.exec(sh(`dumpsys package ${CH}`)) || [])[1]);
+  ac(ADRES); ok(await bekle(() => onde().includes(CH), 20), 'onay verilmemişken Android bağlantıyı uygulamada değil tarayıcıda açıyor (' + onde() + ')');
+  // Sayfaya bağlan, oyunu bu klasördeki dosyayla değiştir. paket: sayfanın aradığı uygulama
+  let paket = PAKET;
+  const sayfa = async () => {
+    const u = await bekle(async () => { adb('forward', 'tcp:9223', 'localabstract:chrome_devtools_remote'); return (await (await fetch('http://127.0.0.1:9223/json')).json()).find(s => s.type === 'page' && s.url.startsWith(ADRES))?.webSocketDebuggerUrl; }, 60);
+    if (!u) throw new Error('tarayıcıya bağlanılamadı');
+    ws?.close(); ws = new WebSocket(u);
+    const w = ws, yolla = (method, params = {}) => new Promise(r => { const id = ++no; yanit.set(id, r); w.send(JSON.stringify({ id, method, params })); });
+    w.onmessage = e => { const m = JSON.parse(e.data); yanit.get(m.id)?.(m); yanit.delete(m.id);
+      if (m.method === 'Fetch.requestPaused') yolla('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }], body: Buffer.from(dizge.replace("UYG='io.github.aterist.dunkuben'", `UYG='${paket}'`)).toString('base64') }); };
+    await new Promise((r, h) => { w.onopen = r; w.onerror = () => h(new Error('bağlantı hatası')); });
+    await yolla('Fetch.enable', { patterns: [{ urlPattern: ADRES + '*', resourceType: 'Document' }] });
+    return yolla;
+  };
+  const tus = () => js('document.querySelectorAll(".uyg").length'), duello = () => js('window.__t&&__t.D&&__t.D.name==="Ali"');
+  const bas = async (yolla, sec) => { const [x, y] = await js(`(()=>{const e=document.querySelector(${JSON.stringify(sec)});e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`); await wait(500); yolla('Input.synthesizeTapGesture', { x, y }); };
+  try {
+    let y = await sayfa(); await y('Page.navigate', { url: ADRES + '?deneme#' + kod });
+    ok(await bekle(duello, 30) && await js('location.hash') === '', 'tarayıcıda bağlantı düelloyu getirdi');
+    ok(await bekle(async () => await tus() === 2, 15), 'tarayıcı uygulamanın yüklü olduğunu söyledi, düello kartında ve ana ekranda tuş var (' + await tus() + ')'); await wait(700); cek('13-tarayici-duello');
+    await js('document.getElementById("geriB").click()'); await wait(700); cek('13a-tarayici-ana'); await js('document.getElementById("oynaB").click()'); await wait(500);
+    await bas(y, '#rival .uyg'); ok(await bekle(() => onde().includes(PAKET + '/'), 15), 'tuşa dokununca uygulama açıldı (' + onde() + ')');
+    await baglan(); ok(await bekle(duello, 20), 'düello uygulamaya geçti'); await wait(700); cek('13b-uygulamada');
+    ok(await tus() === 0 && await js('!navigator.getInstalledRelatedApps'), 'uygulamanın içinde bu tuş yok');
+
+    paket = PAKET + '.yok'; sh(`am start -W -n ${CH}/com.google.android.apps.chrome.Main`); y = await sayfa(); await y('Page.navigate', { url: ADRES + '?yok#' + kod });
+    ok(await bekle(duello, 30), 'uygulama yüklü değilken de bağlantı düelloyu getirdi'); await wait(4000); ok(await tus() === 0, 'uygulama yüklü değilse tuş çıkmıyor'); cek('13c-tarayici-yuklu-degil');
+    await js('uyg=true;uygYaz()'); await bas(y, '#rival .uyg'); // tuş çıktıktan sonra uygulama silinmiş olsa
+    ok(await bekle(() => js('location.search===""'), 20) && await bekle(duello, 20) && onde().includes(CH), 'uygulama açılamazsa tarayıcı oyuna düelloyla dönüyor (' + await js('location.href') + ')');
+
+    sh(`pm set-app-links-user-selection --user 0 --package ${PAKET} true aterist.github.io`); sh(`am force-stop ${PAKET}`);
+    ac(ADRES + '#' + kod); ok(await bekle(() => onde().includes(PAKET + '/'), 15), 'telefonun ayarından onay verilince bağlantı doğrudan uygulamada açılıyor'); await baglan(); ok(await bekle(duello, 20), 'düello da geldi');
+  } finally { cek('13d-son'); sh(`am clear-debug-app; am force-stop ${CH}`); }
+}
+
 try {
-  if (process.env.KISA) { // daha yeni Android'de yalnızca sıralama ve güncelleme denenir
+  if (process.env.KISA) { // daha yeni Android'de yalnızca sıralama, güncelleme ve tarayıcıdan geçiş denenir
     adb('install', '-r', APK); sh('settings put secure immersive_mode_confirmations confirmed'); ac(); await menude();
     console.log('     tarayıcı: ' + await js('navigator.userAgent.match(/Chrome\\/[0-9.]+/)[0]'));
-    await siralama(); await guncelleme(); bitir();
+    await siralama(); await guncelleme(); await tarayici(); bitir();
   }
   console.log('İnternetsiz ilk açılış');
   adb('install', '-r', APK);
@@ -275,6 +317,7 @@ try {
 
   await siralama();
   await guncelleme();
+  await tarayici();
 } catch (e) {
   fails++; console.log('  FAIL beklenmedik: ' + e.message);
   try { // takılan sayfa mı, bağlantı mı, telefon mu

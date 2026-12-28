@@ -16,7 +16,8 @@ function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)|
 // zarSay ile açılan sekmede __zarAt verilirse zar oradan gelir (aynı run'ı iki kez oynatmak için).
 // kayit: verilirse tuvale basılan her resmi ve değişen her ayarı ona bildirir
 // eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz. zarSay: oynanış zarının kaç kez atıldığını __zar'da sayar
-function open(hash,lang,aud,{eski,kapali,zarSay,kayit}={}){
+// yuklu: tarayıcının "bu sayfanın uygulaması yüklü mü" sorusuna yanıtı (null: hata verir, yoksa tarayıcı soruyu bilmez). fare: dokunmatik ekran yok
+function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare}={}){
  const errors=[];
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:'https://example.test/game/'+(hash?'#'+hash:''),
   beforeParse(w){if(zarSay){const z=w.Math.random;w.__zar=0;w.Math.random=()=>{w.__zar++;return w.__zarAt?w.__zarAt():z()}}
@@ -25,6 +26,7 @@ function open(hash,lang,aud,{eski,kapali,zarSay,kayit}={}){
    w.TextEncoder=util.TextEncoder;w.TextDecoder=util.TextDecoder;
    if(!w.crypto||!w.crypto.getRandomValues)w.crypto={getRandomValues:a=>nodeCrypto.randomFillSync(a)};
    Object.defineProperty(w.navigator,'language',{value:lang||'en-US'});
+   if(yuklu!==undefined){w.navigator.getInstalledRelatedApps=()=>yuklu?Promise.resolve(yuklu):Promise.reject(new Error('olmaz'));Object.defineProperty(w.navigator,'maxTouchPoints',{value:fare?0:5})}
    const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});
    // Gerçek tarayıcı gibi: eksi yarıçap hata verir (Dalga'yı donduran hata buydu)
    const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):kayit&&k==='drawImage'?(...a)=>kayit(k,a):noop[k],set:(t,k,v)=>{if(kayit)kayit(k,v);return true}});
@@ -159,6 +161,22 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(M.errors.length===0,'ekranlarda sayfa hatası yok '+M.errors.join(';'))}
  {const Z=open(null,'tr-TR'),a=Z.document.querySelector('.ana .ust>:last-child');ok(a.id==='apkB'&&/indir/.test(a.getAttribute('aria-label')),'APK indirme tuşu ana ekranın sağ üst köşesinde');
   Z.document.getElementById('langB').click();ok(/^Download/.test(a.getAttribute('aria-label')),'APK tuşunun adı İngilizceye çevrilir')}
+ console.log('Uygulamada aç');
+ {const UYG='io.github.aterist.dunkuben',kod=A.__t.enc(A.__t.S.rival),site='https://aterist.github.io/dunku-ben/';
+  const ac=(h,yuklu,o={})=>open(h,'tr-TR',false,{...o,yuklu}),tus=w=>[...w.document.querySelectorAll('.uyg')],var1=[{platform:'play',id:UYG}];
+  const coz=a=>{const m=/^intent:\/\/([^]*)#Intent;([^]*);end$/.exec(a.getAttribute('href')),o=Object.fromEntries(m[2].split(';').map(p=>[p.slice(0,p.indexOf('=')),p.slice(p.indexOf('=')+1)]));return{adres:o.scheme+'://'+m[1],paket:o.package,yedek:decodeURIComponent(o['S.browser_fallback_url'])}};
+  for(const [ad,y,o] of [['bilmeyen tarayıcı',undefined],['uygulama yüklü değil',[]],['başka uygulama',[{platform:'play',id:'com.baska'}]],['dokunmatiği olmayan bilgisayar',var1,{fare:true}],['soruya hata veren tarayıcı',null]]){
+   const w=ac(kod,y,o);await wait(20);ok(!tus(w).length&&!w.document.getElementById('apkB').hidden&&!w.errors.length,'tuş çıkmaz, APK tuşu durur: '+ad)}
+  const w=ac(null,var1);await wait(20);const d=w.document;
+  ok(tus(w).length===1&&tus(w)[0].parentNode.matches('.ana .ust')&&tus(w)[0].textContent==='Uygulamada aç'&&d.getElementById('apkB').hidden,'uygulama yüklüyse ana ekranda tek tuş çıkar, APK tuşu gider');
+  {const c=coz(tus(w)[0]),l=JSON.parse(decodeURIComponent(d.querySelector('link[rel=manifest]').href.split(',')[1]));ok(c.adres===site&&c.paket===UYG&&c.yedek===site&&l.related_applications[0].id===UYG,'tuş oyunun adresini uygulamaya yollar, açılamazsa sayfaya döner')}
+  d.getElementById('langB').click();ok(tus(w).length===1&&tus(w)[0].textContent==='Open in the app','dil değişince yazısı da değişir, tuş çoğalmaz');
+  d.getElementById('selfB').click();ok(w.__t.D?.own&&tus(w).length===1&&coz(tus(w)[0]).adres===site,'kendi build\'iyle düello bağlantı sayılmaz');
+  const v=ac(kod,var1);await wait(20);ok(!v.location.hash&&tus(v).length===2&&tus(v)[1].nextElementSibling.id==='leave'&&tus(v).every(a=>{const c=coz(a);return c.adres===site+'#'+kod&&c.yedek===site+'#'+kod}),'adres temizlense de düello kartındaki ve ana ekrandaki tuş düelloyu taşır');
+  const n=v.__t.dec(new URL(coz(tus(v)[1]).adres).hash);ok(n.name==='Ali'&&n.w==='sacma'&&n.b.zehir===2,'uygulamaya giden kod aynı düello');
+  const y=ac(null,var1,{eski:v});await wait(20);ok(y.__t.D?.name==='Ali'&&tus(y).length===2&&coz(tus(y)[1]).adres===site+'#'+kod,'sayfa yenilenince de tuş düelloyu taşır');
+  v.document.getElementById('leave').click();ok(tus(v).length===1&&coz(tus(v)[0]).adres===site,'düellodan çıkınca tuş yalnızca oyunu açar');
+  v.document.querySelector('[data-ac="gunluk"]').click();v.document.querySelector('#gunB .go,#gunB button.go')?.click();ok(tus(v).every(a=>coz(a).adres===site),'günün gölgesi bağlantıya girmez')}
  console.log('Kayıp ve normal oyun');
  G=play(B,'civi',false);await wait(1300);ok(B.document.getElementById('eSend').hidden,'kaybedince rövanş düğmesi yok');
  {const e=B.document.getElementById('end');ok(!e.hidden&&B.document.getElementById('hud').hidden,'bitiş ekranı açılınca oyun göstergeleri kapanır');
