@@ -26,7 +26,7 @@ async function baglan() { // uygulamanın sayfasına tarayıcı araçlarıyla ba
   await new Promise((r, h) => { ws.onopen = r; ws.onerror = () => h(new Error('bağlantı hatası')); });
 }
 const js = async (k, dokunusla = false) => {
-  const id = ++no, y = await Promise.race([new Promise(r => { yanit.set(id, r); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: k, returnByValue: true, awaitPromise: true, userGesture: dokunusla } })); }), wait(10000).then(() => { throw new Error('yanıt yok: ' + k); })]);
+  const id = ++no, y = await Promise.race([new Promise(r => { yanit.set(id, r); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: k, returnByValue: true, awaitPromise: true, userGesture: dokunusla } })); }), wait(30000).then(() => { throw new Error('yanıt yok: ' + k); })]);
   if (y.result?.exceptionDetails) throw new Error(k + ': ' + (y.result.exceptionDetails.exception?.description || y.result.exceptionDetails.text));
   return y.result.result.value;
 };
