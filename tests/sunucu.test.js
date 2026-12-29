@@ -23,6 +23,7 @@ function d1() {
   });
   return { ham: db, prepare: (s) => hazirla(s), batch: async (l) => { db.exec('BEGIN');try { const r = [];for (const x of l) r.push(await x.run());db.exec('COMMIT');return r; } catch (h) { db.exec('ROLLBACK');throw h; } } };
 }
+const KILICLAR = (h) => /data-ac="duello"><svg.*?<\/svg>/.exec(h)[0].match(/#[0-9a-f]{6}/g);
 const gizli = (n) => n.toString(16).padStart(32, '0');
 const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 can
 
@@ -559,6 +560,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       ok(tus(Q).length === 1 && cizgi(Q, 'Sahip').lastElementChild === tus(Q)[0] && tus(Q)[0].getAttribute('aria-label') === 'Sahip: bu build ile düello yap' && !cizgi(Q, 'Eskisi').querySelector('button') && /Kılıçlara dokun.*Kılıç yoksa/.test(Q.$('topB').textContent) && !Q.$('topB').hidden, 'build\'i olan satırın sağında düello tuşu var, eski skorda yok ve nedeni yazar');
       Q.$('langB').click();await dur(80);ok(!/[ğüşıöçİĞÜŞÖÇ]/.test(Q.$('topD').textContent) && tus(Q)[0].getAttribute('aria-label') === 'Sahip: duel this build' && /swords/.test(Q.$('topB').textContent), 'tuş ve açıklaması İngilizcede İngilizce');Q.$('langB').click();await dur(80);
       await sekme(Q, 'duello');ok(!tus(Q).length && Q.$('topB').hidden, 'öbür listelerde tuş yok');await sekme(Q, 'skor');n = giden.length;tus(Q)[0].firstElementChild.dispatchEvent(new Q.Event('click', { bubbles: true }));await dur();
+      { const zemin = /\.tr button\.tk\{[^}]*background:(#[0-9a-f]{6})/.exec(html)?.[1], ton = (r) => [1, 3, 5].reduce((n, i) => n + parseInt(r.slice(i, i + 2), 16), 0);ok(zemin && [...KILICLAR(html)].every((r) => Math.abs(ton(r) - ton(zemin)) > 60), 'iki kılıç da tuşun zemininde seçilir'); }
       const D = qt.D, sk = kodu('Sahip');ok(D && !D.kisa && !D.own && D.name === 'Sahip' && qt.enc({ ...D }).startsWith(sk) && D.liste === pt.T.liste.k && !Q.document.querySelector('[data-ek=silah]').hidden && !Object.keys(qt.S.foes).length && giden.length === n, 'tuş, o build\'le normal süreli düelloyu silah ekranında açar; kişi arkadaşlara karışmaz');
       ok(/Düello: Sahip, listedeki build'i/.test(Q.$('oynaR').textContent) && !/meydan okuyor|ilk kez yenersen/.test(Q.$('rival').textContent) && /Finalde yenilirsen Sahip/.test(Q.$('rival').textContent), 'rakip kartı build\'in listeden geldiğini yazar');
       const once2 = gal('Sahip');await kisalt(Q, true);await dur(60);ok(!giden.slice(n).length && /Sıralamaya katılırsan/.test(Q.$('eS').textContent) && Q.$('eSend').textContent === 'Arkadaşına meydan oku' && !Q.$('eSend').hidden, 'listede olmayan yenince hiçbir şey gitmez, katılırsa sayılacağı yazar, rövanş yerine meydan okuma çıkar');
