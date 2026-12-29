@@ -1431,7 +1431,7 @@ function extras(dt){const p=G.p;
  for(const m of G.mines){if(m.f>0){m.f-=dt;m.x+=m.vx*dt;m.y+=m.vy*dt;continue}m.t-=dt;
   // rakibin dalgası ve çivisi mayını temizler
   if(G.fr.some(q=>q.r>0&&Math.abs(dist(q,m)-q.r)<14)||(G.rv.w==='civi'&&G.F.some(q=>q.boss&&q.life>0&&dist(q,m)<16))){m.t=0;burst(m.x,m.y,'#f6fbf4',3);continue}
-  const e=near(m,20);if(e){m.t=0;if(m.src)blast(m,m.rad||TWIN.mayin.rad,m.d,m.src,true);else blast(m,MINE.rad,MINE.d*.88**lv('cok'),'silah',true);if(G.over)return;if(!m.src)sek(m,e)}}
+  const e=near(m,m.src==='sekme'?SEKME.mayin.tet:20);if(e){m.t=0;if(m.src)blast(m,m.rad||TWIN.mayin.rad,m.d,m.src,true);else blast(m,MINE.rad,MINE.d*.88**lv('cok'),'silah',true);if(G.over)return;if(!m.src)sek(m,e)}}
  G.mines=G.mines.filter(m=>m.t>0);
  if(lv('ikiz')){twin(dt);if(G.over)return}
  if(lv('ayna'))ayna(dt);if(G.dost.length){suru(dt);if(G.over)return}
@@ -1592,9 +1592,9 @@ function spawn(type,elite,at){
 function shoot(a,d,sp,life,r=5,b=0){G.B.push({x:G.p.x,y:G.p.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,d,life,r,b,last:null})}
 function foeShot(x,y,a,sp,d,life,boss,b=0,r=6){if(G.F.length<260)G.F.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,d,life,boss,b,r})}
 // Sekme: vuruş, vurduğundan yakındaki yeni hedefe silahın kendisi olarak seker. Çivi ve Saçma'nın mermisi kendisi döner (bkz. shoot'taki b); bu tablo ötekiler içindir. Yeni hedef yoksa sekmez. Hasarı hep 'sekme' sayılır.
-// p + up × düzey: vuruş başına olasılık, gor: hedefin en çok uzaklığı, d: hasar. testere: düzeyi kadar hedefe atlar, yolundaki mermiyi keser. dalga: vurduğunun çevresinde rad'a kadar açılır, bir halka düzeyi kadar seker. mayin: hedefin yanına atlar, rad patlaması; yerde en çok en tane durur.
-const SEKME={testere:{p:.04,up:.04,gor:240,d:14,hiz:460,r:12},dalga:{p:0,up:.05,gor:75,d:9,rad:85},mayin:{p:0,up:.11,gor:230,d:13,rad:54,en:6}};
-function sek(o,e,ring){const n=lv('sekme'),w=G.w,S=SEKME[w];if(!(R()<(n&&S.p+S.up*n)))return;const q=near(o,S.gor,e);if(!q)return;const a=Math.atan2(q.y-o.y,q.x-o.x);
+// p + up × düzey: vuruş başına olasılık, gor: hedefin en çok uzaklığı, d: hasar. testere: düzeyi kadar hedefe atlar, yolundaki mermiyi keser. dalga: vurduğunun çevresinde rad'a kadar açılır, bir halka düzeyi kadar seker. mayin: hedefin yanına atlar, rakibin peşini bırakmaz; tet kadar yaklaşanda rad patlaması, yerde en çok en tane durur.
+const SEKME={testere:{p:.04,up:.04,gor:240,d:14,hiz:460,r:12},dalga:{p:0,up:.05,gor:75,d:9,rad:85},mayin:{p:0,up:.15,gor:230,d:16,rad:54,tet:32,en:6}};
+function sek(o,e,ring){const n=lv('sekme'),w=G.w,S=SEKME[w];if(!(R()<(n&&S.p+S.up*n)))return;const q=w==='mayin'&&e.boss?e:near(o,S.gor,e);if(!q)return;const a=Math.atan2(q.y-o.y,q.x-o.x);
  if(w==='testere'){G.B.push({x:o.x,y:o.y,vx:Math.cos(a)*S.hiz,vy:Math.sin(a)*S.hiz,d:S.d,life:.6,r:S.r,b:n-1,last:e,sh:1,saw:1});sfx('testere',.4)}
  else if(w==='dalga'){if((ring.sek=(ring.sek||0)+1)<=n)G.rings.push({r:0,d:S.d,s:new Set([e]),o:{x:o.x,y:o.y},src:'sekme',max:S.rad})}
  else if(G.mines.filter(m=>m.src==='sekme').length<S.en){const l=Math.max(45,dist(o,q)-(q.boss?0:22));G.mines.push({x:o.x,y:o.y,vx:Math.cos(a)*l/.28,vy:Math.sin(a)*l/.28,f:.28,t:MINE.life,d:S.d,rad:S.rad,src:'sekme'})}}
