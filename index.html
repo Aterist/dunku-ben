@@ -1088,7 +1088,7 @@ function skorYaz(v){const p=puan(v),{skor:en,skorY:y,skorG:g,liste:l}=sira(),rek
 // Skorun yapıldığı build, listeden onunla düello yapılabilsin diye skorla gider: yenilen rakibin bir nesil sonrası. Can sunucunun nesil sınırını aşmaz (worker.mjs, buildUygun)
 const skorKod=(v,gen,hp)=>ozet(enc({w:v.w,b:v.b,gen,hp:Math.min(hp,FIRST.hp*1.35**gen)}));
 // Build saklanmadan önce yapılmış rekor: geçmişte aynı sonuçla aynı saniyede biten tek bir run varsa oyuncuya sorulur (Sıralama, topE), onaylarsa build'i eklenir. Rekorun kendi run'ı geçmişten çoktan düşmüş olabilir, bu yüzden kendiliğinden eklenmez
-function skorBul(){const s=sira().skor;if(!T.liste?.k||!s?.p||s.kod||T.skorG!==s.p)return;const u=(Array.isArray(S.hist)?S.hist:[]).filter(h=>duBuild(h)&&!!h.win===!!s.kazandi&&!!h.vs===!!s.duello&&(h.t===s.sure||h.t===s.sure+1)&&(!h.bas||h.bas!==KISA.run===!!s.uzun));return u.length===1?u[0]:null}
+function skorBul(){const s=sira().skor;if(!T.liste?.k||!s?.p||s.kod||T.skorG!==s.p)return;const u=(Array.isArray(S.hist)?S.hist:[]).filter(h=>duBuild(h)&&h.k!=='bırakıldı'&&!!h.win===!!s.kazandi&&!!h.vs===!!s.duello&&(h.t===s.sure||h.t===s.sure+1)&&(!h.bas||h.bas!==KISA.run===!!s.uzun));return u.length===1?u[0]:null}
 // Geçmişte can yazmaz: şimdiki gölgenin canına göre oranlanır. Sunucu aynı skorun eksik build'ini tamamlar
 function skorEkle(){const h=skorBul();if(!h)return;const gen=(h.gen|0)+1,kod=skorKod(h,gen,FIRST.hp*(S.rival.gen>0?S.rival.hp/FIRST.hp:1)**(gen/Math.max(1,S.rival.gen)));siraYaz(t=>{t.skor.kod=kod;t.skorY={...t.skor}});skorYolla().then(g=>g&&mode==='menu'&&ek==='sira'&&topAl())}
 let skorYol=false;
