@@ -154,6 +154,7 @@ async function tarayici() {
   const kod = await js('(()=>{const id=__t.S.id,n=__t.S.name;__t.S.id="abc123";__t.S.name="Ali";const k=__t.enc({w:"sacma",b:{zehir:2,buz:1},gen:3,hp:3000});__t.S.id=id;__t.S.name=n;return k})()');
   sh(`pm grant ${CH} android.permission.POST_NOTIFICATIONS || true; echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line; am set-debug-app --persistent ${CH}; am force-stop ${CH}; am force-stop ${PAKET}`);
   console.log('     tarayıcı ' + (/versionName=(\S+)/.exec(sh(`dumpsys package ${CH}`)) || [])[1]);
+  const baglar = sh(`pm get-app-links ${PAKET}`); console.log('     ' + baglar.replace(/\s+/g, ' ')); ok(/aterist\.github\.io: \S+/.test(baglar) && !/aterist\.github\.io: verified/.test(baglar), 'Android bu sitenin bağlantılarını doğrulamaya alıyor, başka anahtarla imzalı deneme paketine onay vermiyor');
   ac(ADRES); ok(await bekle(() => onde().includes(CH), 20), 'onay verilmemişken Android bağlantıyı uygulamada değil tarayıcıda açıyor (' + onde() + ')');
   // Sayfaya bağlan, oyunu bu klasördeki dosyayla değiştir. paket: sayfanın aradığı uygulama
   let paket = PAKET;
