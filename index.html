@@ -655,6 +655,7 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 /* Gölge Sürüsü varken kendi gölgen yenilince ayağa kalkar, sürünün rengini alır ve yanında kalır. Hareketsiz hâli son hâlidir. Yatık ekranda başlığın soluna sığar, düğmeleri itmez */
 .kkG{transform-origin:308px 168px;animation:kkG 3.3s ease-in-out both}.kkR{animation:kkR 3.3s ease-in both}.kkI{transform-origin:308px 161px;animation:kkI 3.3s ease-out both}.kkD path{opacity:0;fill:var(--kz,#c4baff);transform-origin:308px 164px;animation:kkD 1.5s ease-out both 1s}.kkD path:nth-child(2n){animation-delay:1.35s}.kkD path:nth-child(3n){animation-delay:1.7s}
 #eKalk{font-size:40px;font-weight:700;fill:#ffe066;stroke:#0a1c20;stroke-width:9px;stroke-linejoin:round;paint-order:stroke;animation:kkS 5s ease-out both}
+@media (max-height:700px){#end[data-kalk] #eArt{overflow:visible}#eKalk{font-size:52px;stroke-width:11px}} /* resim küçülünce söz okunur kalsın */
 @keyframes kkG{0%,30%{transform:scale(1.12,.16)}42%{transform:scale(1.1,.3)}50%{transform:scale(1.06,.26)}72%{transform:scale(.94,1.08)}82%{transform:scale(1.03,.97)}100%{transform:none}}
 @keyframes kkR{0%,45%{opacity:0}80%,100%{opacity:1}}
 @keyframes kkI{0%,18%{opacity:0;transform:scale(.3)}45%{opacity:.75;transform:scale(1.12)}100%{opacity:.4;transform:none}}
