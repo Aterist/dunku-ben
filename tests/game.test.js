@@ -953,6 +953,30 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const kart=k=>d.querySelector(`#picks [data-k="${k}"]`).textContent,x=G.offer.find(k=>k!=='diken'&&/^(sabit|zincir|girdap|iz|ikiz|hirs)$/.test(k));ok(/Kirpi açılır!/.test(kart('diken'))&&/ 3 \+ .* 3: /.test(kart(x)),'seviye kartı eşi ve açılacak birleşimi yazar: '+kart(x).slice(0,160));
   t.S.rival={w:'civi',b:{...es('hortum'),kalkan:3,diken:2},hp:3000,gen:1};t.take('can');$('pauseB').click();birakIki(Q);await wait(400);$('toMenu').click();const li=$('rival').textContent;ok(/Ateş Hortumu:/.test(li)&&!/Kirpi:/.test(li),'rakibin birleşimi menüdeki kartında yazar');
   ok(!Q.errors.length,'birleşimlerde sayfa hatası yok '+Q.errors.join(';'))}
+// ---------- Sekme silahın kendisi olarak seker, Ayna rakibin dalgasını da geri yollar ----------
+ {console.log('Sekme ve geri yollanan dalga');const Q=open(null,'tr-TR',false,{zarSay:1}),t=Q.__t;t.setAuto(false);
+  const kur=(w='civi',b={},rv)=>{t.S.rival={w:rv||'civi',b:{},hp:5000,gen:1};t.start(w);const G=t.G;Object.assign(G.b,b);Object.assign(G,{spawn:1e9,cd:1e9,magN:99,visDone:true});G.E=[];t.inp.x=t.inp.y=0;if(rv){G.t=G.run;t.step(1/60);G.boss.cd=G.boss.sx=1e9;G.fr=[];G.zone=[]}return G},
+   koy=(G,x,y=0,ex)=>{const e={x:G.p.x+x,y:G.p.y+y,k:'dev',r:16,hp:1e6,max:1e6,sp:0,d:0,xp:1,cd:99,id:++G.id,h:{},...ex};G.E.push(e);return e},
+   git=(G,sn,f)=>{for(let i=0;i<sn*60;i++){G.spawn=1e9;G.xp=0;G.p.x=G.p.y=750;f&&f(i);t.step(1/60);if(i%20===0)t.draw()}};
+  // Her silah: yakın hedef vurulur, ötekine silahın kendisi seker
+  const sek=(w,n,tek)=>{const G=kur(w,{sekme:n}),u={civi:120,sacma:90,testere:55,dalga:90,mayin:75}[w],e=koy(G,u),o=tek?null:koy(G,u+45,60),g={bicak:0,halka:0,mayin:0,mermi:0,r:0,uzak:0,cok:0},B=new Set;G.cd=0;Q.__zarAt=()=>.01; // zar hep tutar
+   git(G,8,()=>{e.x=750+u;e.y=750;if(o){o.x=795+u;o.y=810}for(const b of G.B)if(b.sh&&!B.has(b)){B.add(b);b.saw?g.bicak++:g.mermi++;g.r=Math.max(g.r,b.r)}for(const r of G.rings)if(r.src==='sekme'&&!B.has(r)){B.add(r);g.halka++;g.cok=Math.max(g.cok,G.rings.reduce((a,q)=>Math.max(a,q.sek||0),0))}const m=G.mines.filter(m=>m.src==='sekme');g.uzak=Math.max(g.uzak,m.length);for(const q of m)if(!B.has(q)){B.add(q);g.mayin++}});Q.__zarAt=null;return{...g,d:Math.round(G.dmg.sekme||0)}};
+  const S={civi:'mermi',sacma:'mermi',testere:'bicak',dalga:'halka',mayin:'mayin'},tur=['bicak','halka','mayin','mermi'];
+  for(const w of t.WK){const a=sek(w,3),b=sek(w,0),c=sek(w,3,1);ok(a[S[w]]>0&&tur.every(k=>k===S[w]||!a[k])&&a.d>0&&!b.d&&tur.every(k=>!b[k])&&!c.d&&tur.every(k=>!c[k]),'Sekme '+w+': seken de silahın kendisidir, güç yokken ve yakında yeni hedef yokken sekmez '+JSON.stringify([a,b,c]))}
+  // Seken testere yolundaki tükürüğü keser, rakibin kaçılamaz mermisini kesmez
+  {const G=kur('testere',{sekme:1}),f=(x,o)=>{const q={x:750+x,y:950,vx:0,vy:0,d:5,life:9,r:6,...o};G.F.push(q);return q},a=f(40),b=f(80,{hv:1,boss:1});G.B=[{x:750,y:950,vx:460,vy:0,d:14,life:.6,r:12,b:0,last:null,sh:1,saw:1}];git(G,.4);ok(!(a.life>0)&&b.life>0,'seken testere tükürüğü keser, saçma tanesini kesmez')}
+  // Seken mayın yerde sınırlı durur, ikizin mayın sayısını yemez
+  {const G=kur('mayin',{sekme:3});let en=0;const a=koy(G,10,150),z=koy(G,-190,150);Q.__zarAt=()=>.01;git(G,5,i=>{a.x=760;a.y=900;z.x=560+(i*9)%100;z.y=900+(i*7)%90;z.hp=1e6;G.mines.push({x:760,y:900,f:0,vx:0,vy:0,t:9});en=Math.max(en,G.mines.filter(m=>m.src==='sekme').length)});Q.__zarAt=null;ok(en>0&&en<=6,'yerde en çok 6 seken mayın durur '+en)}
+  // Geri yollanan dalga
+  const dal=(b,o={},rakip=1)=>{const G=kur('civi',b,rakip?'dalga':0),h=rakip?G.boss:koy(G,220);let n=0,cam=0,hal=0,ek=0;const uz=koy(G,-150,120,{r:14});git(G,2.2,i=>{h.x=750+220;h.y=750;uz.x=600;uz.y=870;h.cd=h.sx=1e9;if(rakip)h.hp=h.max;if(!i||(o.iki&&i===12))G.fr.push({x:970,y:750,r:0,g:o.bosluk?Math.PI:0,hit:0});if(o.dolu&&!i)G.ayT=9;n=Math.max(n,G.rings.filter(r=>r.src==='ayna').length);cam=Math.max(cam,G.camlar.length);hal=Math.max(hal,G.fr.length)});return{can:G.p.hp,geri:n,v:Math.round(G.dmg.ayna||0),cam,koru:G.ist.koru.ayna||0,ug:!!h.ug,uz:!!uz.ug,kalan:G.fr.length}},es={ayna:3,kirilma:3};
+  {const a=dal(es),b=[dal({ayna:3,kirilma:2}),dal({ayna:2,kirilma:3}),dal({ayna:3})],c=dal(es,{bosluk:1}),e=dal(es,{dolu:1}),f=dal(es,{iki:1});
+   ok(a.can===100&&a.geri===1&&a.v>0&&a.cam===t.GUC.kirik.n&&a.koru>0&&a.ug&&a.uz&&!a.kalan,'Ayna ve Kırılma 3: rakibin dalgası sana değmeden geri döner, vurur, cam gibi kırılır, değdiği uğursuzlanır '+JSON.stringify(a));
+   ok(b.every(q=>!q.geri&&!q.v&&!q.cam&&q.can<100),'eksik güçle dalga geri dönmez, vurur '+JSON.stringify(b));
+   ok(!c.geri&&c.can===100,'dalganın boşluğundayken Ayna boşa harcanmaz');ok(!e.geri&&e.can<100,'Ayna dolmadan dalgayı karşılayamaz');ok(f.geri===1&&f.can<100&&f.can>70,'art arda gelen iki dalganın yalnız ilki döner '+JSON.stringify(f))}
+  // Rakibin Sekme'si de silahına benzer; gücü aynı kalır
+  {const at=w=>{const G=kur('civi',{},w);G.boss.x=1100;G.boss.y=750;G.rv.b={sekme:3};let F=[];git(G,6,i=>{G.boss.x=1100;G.boss.y=750;G.boss.hp=G.boss.max;G.p.hp=100;if(!i)G.boss.cd=0;for(const f of G.F)if(!F.includes(f))F.push(f)});return F},a=at('testere'),b=at('dalga'),c=at('civi');
+   ok(a.length&&a.every(f=>f.saw&&f.r===6&&f.d===9)&&b.length&&b.every(f=>f.yay&&f.r===6&&f.d===9)&&c.length&&c.every(f=>!f.saw&&!f.yay),'rakibin Sekme\'siyle attığı da silahı gibi görünür, hasarı ve boyu aynıdır '+[a.length,b.length,c.length])}
+  ok(!Q.errors.length,'sekme ve dalga yansıtmada sayfa hatası yok '+Q.errors.join(';'))}
 // ---------- Gizli birleşim: kurulana kadar hiçbir ekran onu ele vermez, kurulunca bir daha kapanmaz ----------
  console.log('Gizli birleşim');
  for(const [dil0,no] of [['tr-TR',0],['en-US',0],['tr-TR',1],['en-US',1],['tr-TR',2],['en-US',2]]){const Q=open(null,dil0),t=Q.__t,B=t.BIR,d=Q.document,$=i=>d.getElementById(i),tum=[...t.GIZLI],dil=dil0+' '+(no+1),k=tum[no],e2=B[k].es.at(-1),obur=n=>Object.fromEntries(B[k].es.slice(0,-1).map(q=>[q,n])),EN=dil0==='en-US';
