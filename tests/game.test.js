@@ -538,7 +538,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(kay('#menu').value==='1'&&kay('#menu').parentNode.querySelector('b').textContent==='1','duraklatmadaki kaydırıcı menüdekini de değiştirir');his('#menu',5);
   // Sabit çubuk
   kut('#menu').click();ok(t.S.cubuk===true&&kut('#pAyar').checked,'sabit çubuk iki yerde birden açılır');
-  let y=t.sabit();ok(y.x===195&&y.y===694&&y.y+t.yol()+3<844-70,'dik ekranda alt ortada, güç listesinin üstünde');
+  let y=t.sabit();ok(y.x===195&&y.y===694&&y.y+t.yol()+3<844-70,'dik ekranda alt ortada, alt kenardan uzakta');
   bas('pointerdown',y.x+45,y.y);ok(t.inp.x===1&&t.inp.y===0&&t.joy.x===y.x,'sabit çubuğun yanına basmak o yöne yürütür');
   bas('pointermove',y.x-180,y.y);ok(t.joy.x===y.x&&t.joy.y===y.y&&t.inp.x===-4&&yak(hiz(),h0),'sabit çubuk parmağın peşinden gitmez, hız artmaz');bas('pointerup',0,0);ok(!t.joy&&t.inp.x===0,'sabit çubukta parmak kalkınca durur');
   bas('pointerdown',y.x,200);ok(!t.joy&&t.inp.y===0,'uzağa basmak yürütmez');bas('pointerdown',y.x,y.y-45,2);ok(t.inp.y===-1,'uzaktaki parmak çubuğu tutmaya engel olmaz');
