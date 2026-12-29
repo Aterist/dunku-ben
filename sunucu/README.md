@@ -23,7 +23,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ### Skor
 
-- Run'ın istatistikleri katsayıyla çarpılıp toplanır: normal run'da verdiğin hasar × 0,1, önlenen × 10, dolan can × 5; kısa düelloda ve günün gölgesinde × 1,5, × 50, × 25. Normal süreli düello (`uzun: true`) normal run gibi sayılır; `uzun` göndermeyen düello (kısa düello ve eski sürümler) 2 dakikalıktır, galibiyeti 120. saniyeden önce olamaz. Kazananınki 1,5 katı sayılır. Katsayılar oyunda `SKOR`, burada `KATSAYI`; test ikisini karşılaştırır. Nereden geldikleri: `node sim/skor.js`.
+- Run'ın istatistikleri katsayıyla çarpılıp toplanır: normal run'da verdiğin hasar × 0,1, önlenen × 10, dolan can × 5; kısa düelloda ve 29 Aralık 2026'ya kadarki günün gölgesinde × 1,5, × 50, × 25. Normal süreli düello (`uzun: true`) normal run gibi sayılır; `uzun` göndermeyen düello (kısa düello ve eski sürümler) 2 dakikalıktır, galibiyeti 120. saniyeden önce olamaz. Kazananınki 1,5 katı sayılır. Katsayılar oyunda `SKOR`, burada `KATSAYI`; test ikisini karşılaştırır. Nereden geldikleri: `node sim/skor.js`.
 - Oyun sayıları gönderir, puanı sunucu hesaplar. Kişinin yalnızca en iyi skoru durur.
 - Bir run'da olamayacak sayılar reddedilir, botların ulaştığının epey üstündekiler (`TAVAN`) bakılacaklara düşer; kişinin sayılmış skoru yerinde kalır.
 - Skoru da oyuncunun tarayıcısı bildirir: sınırların içinde uydurulmuş bir skor ayırt edilemez.
@@ -32,7 +32,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 - Herkes o gün aynı build'e karşı oynar. Build'i oyun tarihten hesaplar (`gunBuild`), sunucu yalnızca günü bilir.
 - Gün herkes için Türkiye saatiyle (UTC+3) gece yarısı değişir ve listede sunucunun saati geçerlidir. Cihazın saati yanlışsa oyun sunucunun gününe uyar.
-- Yalnızca galibiyet gelir. Puan kısa düello skoruyla aynı hesaplanır, sınırları da aynıdır. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
+- Yalnızca galibiyet gelir. 30 Aralık 2026'dan (`GUN_UZUN`) beri düello normal sürelidir: sonuç `uzun: true` ile gelir, puanı ve sınırları normal run'ınkidir. Önceki günlerinki kısa düellonunkidir, `uzun` göndermez. Günle uyuşmayan sonuç `surum` hatası (400) alır: o günlerde hâlâ 2 dakika ve daha kolay build'le oynayan eski sürümler listeye girmez, oyun da sonucu yeniden göndermez. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
 - Bugünün ve dünün sonucu kabul edilir (gece yarısını geçen dövüş, bağlantısız oynayan). Daha eskisi ve ileri tarih reddedilir.
 - `/gunluk` öbür iki listeye dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır.
 - Eski günler silinmez, oyun yalnızca bugünü ve dünü gösterir. Yer açmak gerekirse: `DELETE FROM gunluk WHERE gun < 'YYYY-AA-GG';`
