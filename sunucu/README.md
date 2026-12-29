@@ -2,6 +2,8 @@
 
 Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında bir de en yüksek skor listesi ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
 
+Aynı sunucu oyunu kaç cihazın, kaç run oynadığını da sayar (Oyuncu sayacı).
+
 Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Veritabanı bağının adı `DB`. Aynı kod aynı veritabanıyla iki adreste çalışır:
 
 - **Asıl:** Workers betiği `liste`, adresi `https://liste.dunku-ben.workers.dev` (oyunda `SIRA`).
@@ -35,9 +37,20 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 - `/gunluk` öbür iki listeye dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır.
 - Eski günler silinmez, oyun yalnızca bugünü ve dünü gösterir. Yer açmak gerekirse: `DELETE FROM gunluk WHERE gun < 'YYYY-AA-GG';`
 
+### Oyuncu sayacı
+
+- **Oyuncu:** o gün en az bir run oynayan cihaz, günde bir kez sayılır. Oyunu yalnızca açmak sayılmaz. Site ile uygulamanın kayıtları ayrı olduğu için ikisinde de oynayan kişi iki oyuncu görünür; tarayıcı verisini silen de yeniden sayılır.
+- **Run:** 20 saniyeyi geçen ya da daha önce sonuçlanan oyun, düellolar ve günün gölgesi dahil. İlk yenilgideki alıştırma dövüşü sayılmaz.
+- Oyun `/oynandi`'ye yalnızca bu iş için ürettiği rastgele kodu, günü ve o günkü toplam run sayısını yollar. Büyük olan sayı kalır, yinelenen istek iki kez saymaz. İnternetsiz oynanan gün bağlantı gelince kendi gününe yazılır (en çok 30 gün geriye).
+- Sayaçtan önceki sürümler sayılmaz: uygulamadaki oyuncu, uygulamayı güncelleyince sayılmaya başlar.
+- Sayılmayan: botlar ve testler, otomatik tarayıcılar, sürüm yazısı basılmamış sayfa, deneme APK'sı (`data-deneme`) ve sonunda `?deneme` olan adres. **Yayındaki oyunu denerken `https://aterist.github.io/dunku-ben/?deneme` aç.**
+- Şişirmeye karşı: bir ağdan günde 200 yeni cihaz, 3000 istek; bir cihazdan günde 300 run. Kod yazmayı bilen biri yine de sayıyı bir miktar şişirebilir.
+- **Sayıların sayfası:** `/sayilar?a=ANAHTAR`. İçinde yalnızca toplamlar vardır. Anahtarın kendisi hiçbir yerde durmaz, veritabanında (`ayar`) yalnızca özeti vardır. Anahtar kaybolur ya da yayılırsa yenisi kurulur (Temizlik'teki komut), eskisi o an geçersiz olur.
+
 ## Ne saklanır
 
 - Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun özeti ve tarih. En iyi skor için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih.
+- Oyuncu sayacı için cihazın yalnızca bu işe yarayan rastgele kodunun özeti, gün ve run sayısı. Sıralamadaki ad ve kimlikle bağı yoktur, kişiyi göstermez.
 - IP adresi saklanmaz. O güne özel tuzla karılmış özeti durur; sonraki gün listeye ilk bakıldığında ya da ilk istek geldiğinde tuzla birlikte silinir.
 - Listeden çıkanın adı, galibiyetleri, skoru ve günlük sonuçları silinir. Başkasına yenildiği düellolarda cihaz kodunun özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
 - Cloudflare veritabanının son 7 gününü (ücretli planda 30) geri yüklenebilir tutar (D1 Time Travel, kapatılamaz). Silinen bilgi bu yedekten aynı süre sonunda çıkar.
@@ -86,4 +99,10 @@ INSERT OR REPLACE INTO gunluk SELECT gun, kimlik, 1, puan, vur, koru, can, sure,
 DELETE FROM gunluk WHERE gun = 'GUN' AND kimlik = 'KIMLIK' AND durum = 0;
 -- Kalıcı yasak: adı, galibiyetleri, skoru ve günlük sonuçları siler (yalnızca 7 günlük yedekten döner)
 INSERT INTO yasak (kimlik, neden) VALUES ('KIMLIK', 'hile');
+
+-- Oyuncu sayacı: günün cihazları, en çok run'dan başlayarak; şüpheli ya da deneme olan cihazı bütün günleriyle silmek
+SELECT cihaz, run FROM oynama WHERE gun = 'GUN' ORDER BY run DESC;
+DELETE FROM oynama WHERE cihaz = 'CIHAZ';
+-- Sayı sayfasına yeni anahtar. ANAHTAR: 32 karakter, 0-9 ve a-f, rastgele. OZET: "dunku-ben sayilar ANAHTAR" metninin SHA-256 özeti (hex)
+INSERT OR REPLACE INTO ayar (ad, deger) VALUES ('sayilar', 'OZET');
 ```

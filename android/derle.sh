@@ -19,6 +19,7 @@ if [ "${DENEME:-}" = 1 ]; then
   PAKET=$PAKET.deneme; AD=Dunku-Ben-Deneme
   sed -i 's/Dünkü Ben/Dünkü Ben Deneme/' "$GECICI/res/values/metin.xml"
   sed -i "s/s Me</s Me Test</" "$GECICI/res/values-en/metin.xml"
+  sed -i 's|<small id="surum">|<small id="surum" data-deneme>|' "$GECICI/assets/index.html" # deneme paketi oyuncu sayacında sayılmaz
 fi
 if [ "${HATA_AYIKLA:-}" = 1 ]; then AD=$AD-hata; fi
 sed "s/PAKET\.foto/$PAKET.foto/" AndroidManifest.xml > "$GECICI/AndroidManifest.xml"

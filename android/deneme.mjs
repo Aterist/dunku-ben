@@ -278,6 +278,7 @@ try {
   await js('__t.G.t=Math.max(__t.G.t,25)'); // oyun 20 saniyeden kısa bırakılan run'ı geçmişe yazmaz
   await dokun('#quit'); ok(await js('__t.mode') === 'pause', 'bırakma tuşu önce sordu'); await dokun('#quit'); await bekle(() => js('!document.getElementById("end").hidden'), 5);
   geri(); ok(await bekle(() => js('__t.mode==="menu"'), 5), 'bitiş ekranında geri: menüye döndü');
+  ok(await js('document.getElementById("surum").hasAttribute("data-deneme")&&!localStorage.dunkuben_oynama'), 'deneme paketinin run\'ı oyuncu sayacına yazılmadı');
   geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden'), 5), 'silah ekranında geri: ana ekrana döndü'); await wait(600);
 
   console.log('Kayıt');

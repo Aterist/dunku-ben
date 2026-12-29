@@ -1,4 +1,4 @@
--- Düello sıralamasının veritabanı (Cloudflare D1). Kurulum ve temizlik komutları: sunucu/README.md
+-- Düello sıralamasının ve oyuncu sayacının veritabanı (Cloudflare D1). Kurulum ve temizlik komutları: sunucu/README.md
 -- Galibiyet sayısını tetikleyiciler tutar: elle silinen ya da reddedilen galibiyet sayıdan kendiliğinden düşer.
 
 -- durum: 0 açık, 1 gizli (listede görünmez). ad_durum: 0 uygun, 1 bakılacak, 2 reddedildi (1 ve 2 listede "Oyuncu" görünür). ad_red: 1 ise önceki bir adı reddedildi, yenilerine de bakılır
@@ -94,3 +94,16 @@ CREATE TRIGGER IF NOT EXISTS oyuncu_sil_gunluk AFTER DELETE ON oyuncu BEGIN DELE
 
 CREATE VIEW IF NOT EXISTS bakilacak_gunluk AS
   SELECT b.gun, b.kimlik, o.ad, b.puan, s.puan AS sayilan, b.vur, b.koru, b.can, b.sure FROM gunluk b JOIN oyuncu o ON o.kimlik = b.kimlik LEFT JOIN gunluk s ON s.gun = b.gun AND s.kimlik = b.kimlik AND s.durum = 1 WHERE b.durum = 0;
+
+-- Oyuncu sayacı: cihaz ve gün başına tek satır. cihaz: oyunun yalnızca bunun için ürettiği rastgele kodun özeti (sıralamadaki kimlikle bağı yoktur), run: o gün oynadığı run sayısı
+CREATE TABLE IF NOT EXISTS oynama (
+  cihaz TEXT NOT NULL,
+  gun TEXT NOT NULL,
+  run INTEGER NOT NULL,
+  PRIMARY KEY (cihaz, gun)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS oynama_gun ON oynama (gun, run);
+
+-- Sunucunun ayarları. 'sayilar': sayı sayfasını açan anahtarın SHA-256 özeti (anahtarın kendisi hiçbir yerde durmaz)
+CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT NOT NULL) WITHOUT ROWID;
