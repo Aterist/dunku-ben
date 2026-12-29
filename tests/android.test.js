@@ -14,6 +14,7 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana+yeni)||[])[1];
  ok(html.includes(`const SIRA='https://${sira}',YEDEK='https://${yedek}'`)&&/SIRA\.equals\(site\) \|\| YEDEK\.equals\(site\)\) return null/.test(ana),'sıralama sunucusunun iki adresi de oyundakiyle aynı ve açık');
  ok(oku('sunucu','worker.mjs').includes(`const OYUN = 'https://${site}'`),'sunucu uygulamanın adresini kabul ediyor');
  ok(man.includes(`android:host="${site}"`)&&man.includes(`android:pathPrefix="${yol.slice(0,-1)}"`),'düello bağlantısının adresi uygulamaya tanıtılmış');
+ ok(/<intent-filter android:autoVerify="true"><action android:name="android\.intent\.action\.VIEW"\/>/.test(man)&&(man.match(/android:host=/g)||[]).length===1&&/BEKLENEN_IMZA: [0-9a-f]{64}\s/.test(oku('.github','workflows','apk.yml')),'Android bağlantıları doğrulasın diye işaretli, tek site var ve imza sabit');
  const dis=[...new Set([...html.matchAll(/https?:\/\/([a-z0-9.-]+)/g)].map(m=>m[1]))].filter(h=>h!=='www.w3.org');
  const APK='https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk';
  ok(dis.filter(h=>h!=='github.com').every(h=>[site,sira,yedek,yazi].includes(h)),'oyun uygulamanın tanımadığı bir adrese gitmiyor: '+dis.join(', '));
