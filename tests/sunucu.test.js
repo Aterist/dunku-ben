@@ -83,6 +83,8 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     let y = await yolla(1, RUN);ok(y.sayildi && y.puan === 44250 && durum(a).puan === 44250, 'run skoru: (270000 × 0,1 + 150 × 10 + 200 × 5) × 1,5');
     ok((await yolla(1, { ...RUN, kazandi: false, vur: 100000 })).neden === 'dusuk' && durum(a).puan === 44250, 'düşük skor eskisinin yerine geçmez');
     y = await yolla(1, DUEL);ok(y.puan === 43350 && y.neden === 'dusuk', 'düello skoru: (18000 × 1,5 + 30 × 50 + 16 × 25) × 1,5');
+    y = await yolla(1, { ...RUN, duello: true, uzun: true });ok(y.puan === 44250 && y.neden === 'dusuk', 'normal süreli düello normal run gibi sayılır');
+    ok((await yolla(1, { ...RUN, duello: true, uzun: true, sure: 170 })).kod === 400 && (await yolla(1, { ...RUN, duello: true })).kod === 400 && (await yolla(1, { ...DUEL, uzun: 1 })).kod === 400, 'normal süreli düello erken kazanılamaz, uzun demeyen düello kısa sayılır, bozuk alan reddedilir');
     const hep = await Promise.all([300000, 310000, 290000].map((vur) => yolla(1, { ...RUN, vur })));
     ok(hep.some((x) => x.sayildi) && durum(a).puan === 50250 && sor('SELECT count(*) AS n FROM skor').n === 1, 'aynı anda gelen skorların en yükseği kalır, tek satır');
     ok((await yolla(1, { ...RUN, vur: 310000 })).neden === 'dusuk', 'yinelenen skor bir şey değiştirmez');
@@ -259,7 +261,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok(gerek.length > 0 && src.includes('GEREK = ' + JSON.stringify(gerek).replace(/,/g, ', ')), 'birbirine bağlı yükseltmeler oyunla aynı');
     const S = /const SKOR=\{kosu:(\[[^\]]*\]),duello:(\[[^\]]*\]),kazanan:([\d.]+),/.exec(html);
     ok(S && src.includes(`KATSAYI = { kosu: ${S[1].replace(/,/g, ', ')}, duello: ${S[2].replace(/,/g, ', ')} }, KAZANAN = ${S[3]};`), 'skor katsayıları oyunla aynı');
-    ok(src.includes(`kosu: { sure: ${/\bRUN=(\d+)/.exec(html)[1]},`) && src.includes('duello: { sure: 120,') && /\brun:D\?120:RUN,/.test(html), 'finalin başladığı saniye oyunla aynı');
+    ok(src.includes(`kosu: { sure: ${/\bRUN=(\d+)/.exec(html)[1]},`) && /\brun:kisaMi\(D\)\?KISA\.run:RUN,/.test(html) && src.includes(`duello: { sure: ${/\bKISA=\{run:(\d+),/.exec(html)[1]},`), 'finalin başladığı saniye oyunla aynı');
     ok(/const FIRST=\{[^}]*\},hp:2400,gen:0\}/.test(html) && (html.match(/old\.hp\*1\.35\)/g) || []).length === 2 && src.includes('ILK_CAN = 2400, ARTIS = 1.35, CAN = [1500, 20000]') && html.includes('clamp(Math.round(v.hp),1500,20000)'), 'rakip canının başlangıcı ve artışı oyunla aynı');
   }
 
@@ -338,7 +340,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const Y = await ac(null, { kayitYok: true });let n0 = giden.length;await katil(Y, 'Kayitsiz');ok(/kayıt tutmuyor/.test(Y.$('topMsg').textContent) && !giden.slice(n0).some((x) => /katil/.test(x.u)), 'kayıt tutmayan tarayıcıdan katılınmaz');
 
     let once = giden.length;
-    const B = await ac(bag);ok(/Yenilirsen Gercek sıralamada bir galibiyet alır/.test(B.$('rival').textContent), 'düelloyu açan kişi sonucun gideceğini görür');
+    const B = await ac(bag);ok(/Finalde yenilirsen Gercek sıralamada bir galibiyet alır/.test(B.$('rival').textContent), 'düelloyu açan kişi sonucun gideceğini görür');
     await oyna(B, 'suru');ok(giden.length === once, 'final gelmeden ölmek gönderilmez');
     B.__t.start('civi');const G = B.__t.G;while (!G.boss) { G.p.hp = G.p.max;if (B.__t.mode === 'level') B.__t.take(G.offer[0]);else B.__t.step(1 / 60); }
     B.$('quit').click();await new Promise((r) => setTimeout(r, 400));B.$('quit').click();await dur();ok(G.over && G.quit && giden.length === once, 'finalde run\'ı bırakmak gönderilmez');
@@ -367,7 +369,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     cevap = () => new Response('<html>bakım</html>', { status: 503 });const C2 = await ac(null, { eski: C });ok(C2.__t.T.bekle.length === 1 && C2.hatalar.length === 0, 'sunucu bozuksa sonuç bekler, sayfa hata vermez');
     cevap = null;const C3 = await ac(null, { eski: C });await olana(() => !C3.__t.T.bekle.length);ok(C3.__t.T.bekle.length === 0 && say() === 2, 'sonraki açılışta bekleyen sonuç gönderilir');
     cevap = () => new Response('{"hata":"build"}', { status: 400 });C3.location.hash = bag;await dur(60);await oyna(C3, false);ok(C3.__t.T.bekle.length === 0, 'reddedilen sonuç yeniden denenmez');cevap = null;
-    ag = false;const baskasi = (i) => C3.__t.dec(eskiBag + '-k' + String(i).padStart(16, '0'));
+    ag = false;const baskasi = (i) => ({ ...C3.__t.dec(eskiBag + '-k' + String(i).padStart(16, '0')), kisa: 1 });
     C3.__t.D = baskasi(99);await oyna(C3, false);for (let i = 0; i < 3; i++) { C3.__t.D = baskasi(1);await oyna(C3, false); }
     ok(C3.__t.T.bekle.length === 2 && /99$/.test(C3.__t.T.bekle[0].kimlik), 'aynı kişiye üst üste yenilmek başkasının bekleyen sonucunu düşürmez');
     for (let i = 2; i < 23; i++) { C3.__t.D = baskasi(i);await oyna(C3, false); }ok(C3.__t.T.bekle.length === 20, 'en çok 20 sonuç bekler');ag = true;
@@ -407,7 +409,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
         ok(yol(n).slice(0, 2).join() === [YENI, ESKI].join() && s > 7000 && s < 9500, 'iki adres de yanıt vermezse toplam 8 saniyede bırakılır');await dur(120); }
       // İlk adres sonucu yazıp yanıt vermez: 5 saniye sonra yedeğe geçilir, galibiyet iki kez sayılmaz
       const once = say();cevap = (u) => u.includes(YENI) ? gercek(u).then(() => new Promise((_, r) => giden.at(-1).o.signal.addEventListener('abort', () => r(new TypeError('süre doldu'))))) : gercek(u);
-      n = giden.length;const t0 = Date.now();await oyna(Z, false);for (let i = 0; i < 400 && Z.__t.T.bekle.length; i++) await dur(20);
+      n = giden.length;Z.__t.D.kisa = 1;const t0 = Date.now();await oyna(Z, false);for (let i = 0; i < 400 && Z.__t.T.bekle.length; i++) await dur(20);
       ok(yol(n).join() === [YENI, ESKI].join() && say() === once + 1 && !Z.__t.T.bekle.length && Date.now() - t0 < 9000, 'yanıtı kaybolan sonuç yedekten yinelenince tek galibiyet sayılır');
       const o = JSON.parse(giden.at(-1).o.body);cevap = null;ok(Z.hatalar.length === 0, 'adres değişirken sayfa hatası yok');yaz('DELETE FROM galibiyet WHERE kimlik = ? AND zaman = (SELECT max(zaman) FROM galibiyet WHERE kimlik = ?)', o.kimlik, o.kimlik); }
     const Kap = await ac(null, { eski: I });ag = false;Kap.document.querySelector('[data-ac=sira]').click();await dur(80);ok(Kap.document.querySelectorAll('#topL .tr').length === 10 && Kap.$('topR'), 'son açılan liste oyun kapanıp açılınca da durur');ag = true;
