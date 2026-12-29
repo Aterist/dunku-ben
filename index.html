@@ -248,6 +248,7 @@ textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:11
 @media(max-height:700px){#face>.in{gap:5px}#face{padding:8px 12px}.kirp{width:min(100%,33vh)}.prev svg{height:14vh}}
 @media(min-width:620px) and (max-height:650px){#face>.in{max-width:790px;grid-template-columns:1fr 1fr;align-items:center}.kirp{grid-row:1/6;width:min(100%,76vh)}.prev svg{height:clamp(74px,28vh,135px)}#face>.in>small{display:none}}
 .chk{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600;touch-action:manipulation}.chk input{width:26px;height:26px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--gem);cursor:pointer}
+.his{display:block;font-weight:600}.his input{display:block;width:100%;height:44px;min-height:0;margin:0;padding:0;background:none;accent-color:var(--gem);cursor:pointer}
 @media(min-height:810px){#face>.in{padding-top:min(4vh,42px);gap:11px}}
 @media(max-width:359px){.who button{gap:4px;font-size:13px;padding-inline:4px}.who svg{width:18px}}
 input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
@@ -428,7 +429,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
    <button id="editB" data-t hidden>Yüzü düzenle</button><button id="dropB" data-t hidden>Fotoğrafı kaldır</button>
   </div><small id="faceMsg" role="status"></small>
   <input type="file" id="snapI" accept="image/*" capture="user" hidden><input type="file" id="pickI" accept="image/*" hidden></div></div>
-<div class="ek in" data-ek="nasil" hidden><div class="duo"><ul id="how"><li data-t>Telefonda ekrana basıp sürükle, bilgisayarda WASD veya oklar. Ateş otomatik.</li><li data-t>Damla topla, seviye atla, her seviyede bir güç seç. En fazla 6 farklı güç taşırsın.</li><li data-t>Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.</li><li data-t>Yarı yolda rakibin seni yoklar. O an yaralarsan finale eksik canla gelir.</li><li data-t>Kırmızı olan her şey sana zarar verir.</li></ul><button id="tipB" data-t>İpuçlarını oyunda tekrar göster</button></div></div>
+<div class="ek in" data-ek="nasil" hidden><div class="duo"><ul id="how"><li data-t>Telefonda ekrana basıp sürükle, bilgisayarda WASD veya oklar. Ateş otomatik. Çubuğu Ayarlar’dan sabitleyebilirsin.</li><li data-t>Damla topla, seviye atla, her seviyede bir güç seç. En fazla 6 farklı güç taşırsın.</li><li data-t>Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.</li><li data-t>Yarı yolda rakibin seni yoklar. O an yaralarsan finale eksik canla gelir.</li><li data-t>Kırmızı olan her şey sana zarar verir.</li></ul><button id="tipB" data-t>İpuçlarını oyunda tekrar göster</button></div></div>
 <div class="ek in" data-ek="hikaye" hidden><div class="duo" id="loreD">
  <button id="hikB" class="go">
   <svg viewBox="0 0 400 204" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -445,7 +446,9 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 <div class="ek in" data-ek="ansiklopedi" hidden><div id="ansT"></div><p id="ansN"></p><div id="ansL"></div></div>
 <div class="ek in" data-ek="gecmis" hidden><div class="duo" id="omurD"></div><div class="duo" id="altinD"></div><div class="duo" id="histD"><div id="hist"></div><button id="copyB">Sonuçları kopyala</button></div></div>
 <div class="ek in" data-ek="ayar" hidden><div class="duo"><div class="row"><button id="muteB"></button><button id="musB"></button><button id="fxB"></button><button id="resetB">Rakibi sıfırla</button></div>
-  <label class="chk"><input type="checkbox" data-auto><span data-t>Hiçbir run'da sorma, en iyi gücü seç</span></label><div data-yazi></div></div><small data-t>Fikir: Fırat Yıldırım | ChatGPT ve Claude ile geliştirildi</small></div>
+  <label class="chk"><input type="checkbox" data-auto><span data-t>Hiçbir run'da sorma, en iyi gücü seç</span></label>
+  <label class="chk"><input type="checkbox" data-cub><span data-t>Hareket çubuğu hep aynı yerde dursun</span></label>
+  <label class="his"><span><span data-t>Hareket hassasiyeti</span>: <b></b></span><input type="range" data-his min="1" max="9" step="1"></label><small data-t>Yükselttikçe parmağını daha az oynatman yeter. Hızın değişmez.</small><div data-yazi></div></div><small data-t>Fikir: Fırat Yıldırım | ChatGPT ve Claude ile geliştirildi</small></div>
 </div>
 
 <style>
@@ -634,6 +637,8 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
  <div id="pI" class="ist"></div></div>
 <div class="in" id="pAyar" hidden><div class="bas2"><button id="pGeri" class="tus yuvar" aria-label="Geri" data-ta><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M29 9L14 24l15 15" stroke-width="7"/></svg></button><h2 data-t>Ses ve ayarlar</h2></div>
  <div class="row"><button data-es="muteB"></button><button data-es="musB"></button><button data-es="fxB"></button></div>
+ <label class="chk"><input type="checkbox" data-cub><span data-t>Hareket çubuğu hep aynı yerde dursun</span></label>
+ <label class="his"><span><span data-t>Hareket hassasiyeti</span>: <b></b></span><input type="range" data-his min="1" max="9" step="1"></label><small data-t>Yükselttikçe parmağını daha az oynatman yeter. Hızın değişmez.</small>
  <div data-yazi></div><div id="pO" class="ist"></div></div></div>
 
 <style>
@@ -882,17 +887,17 @@ const EN={
  'Meydan okumayı kopyala':'Copy challenge',"{0} senin build'ini yendi (süre {1}), rövanş istiyor":'{0} beat your build (time {1}) and wants a rematch',
  "Düello: kendi build'in":'Duel: your own build','Düello: {0} sana meydan okuyor':'Duel: {0} challenges you','Rakibin: Dünkü sen, {0}. nesil':'Your rival: yesterday you, generation {0}','Rakibin: Yabancı':'Your rival: Stranger',
  'Sen {0} · {1} {2}':'You {0} · {1} {2}',"Rakibin build'i ve silah tablosu":"Rival's build and weapon chart",'Silahı {0}. Ona güçlü olanlar: {1}.':'Its weapon is {0}. Strong against it: {1}.','Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.':'A strong weapon deals 30% more and takes 20% less. Weak ones: {0}. The same weapon as its own deals 20% less.',
- 'Yüzünü karaktere koy':'Put your face on the character','Nasıl oynanır':'How to play','Telefonda ekrana basıp sürükle, bilgisayarda WASD veya oklar. Ateş otomatik.':'On a phone, press and drag; on a computer, WASD or arrow keys. Firing is automatic.','Damla topla, seviye atla, her seviyede bir güç seç. En fazla 6 farklı güç taşırsın.':'Collect drops, level up, pick a power each level. You can carry up to 6 different powers.',
+ 'Yüzünü karaktere koy':'Put your face on the character','Nasıl oynanır':'How to play','Telefonda ekrana basıp sürükle, bilgisayarda WASD veya oklar. Ateş otomatik. Çubuğu Ayarlar’dan sabitleyebilirsin.':'On a phone, press and drag; on a computer, WASD or arrow keys. Firing is automatic. You can keep the stick in one place in Settings.','Damla topla, seviye atla, her seviyede bir güç seç. En fazla 6 farklı güç taşırsın.':'Collect drops, level up, pick a power each level. You can carry up to 6 different powers.',
  'Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.':'Stay inside the green ring for 2.5 seconds and all XP on the ground flows to you.','Yarı yolda rakibin seni yoklar. O an yaralarsan finale eksik canla gelir.':'Halfway through, your rival tests you. Wound it then and it starts the final hurt.','Kırmızı olan her şey sana zarar verir.':'Everything red hurts you.',
  'İpuçlarını oyunda tekrar göster':'Show the in-game tips again',"Tamam, sıradaki run'da görünecek":'Done, they will show in your next run','İstatistik ve geçmiş':'Stats and history','Ses ve ayarlar':'Sound and settings','Uygulamada aç':'Open in the app','Android uygulamasını indir (APK)':'Download the Android app (APK)',
- 'Parmağını basılı tut ve sürükle. Ateş otomatik.':'Press and drag to move. Firing is automatic.','WASD veya oklarla yürü. Ateş otomatik.':'Move with WASD or arrows. Firing is automatic.','Damlaları topla, seviye atla.':'Collect the drops to level up.','Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.':'Stand in the green ring for 2.5 seconds: all XP on the ground is yours.',
+ 'Parmağını basılı tut ve sürükle. Ateş otomatik.':'Press and drag to move. Firing is automatic.','Çubuğu basılı tut ve sürükle. Ateş otomatik.':'Hold the stick and drag to move. Firing is automatic.','WASD veya oklarla yürü. Ateş otomatik.':'Move with WASD or arrows. Firing is automatic.','Damlaları topla, seviye atla.':'Collect the drops to level up.','Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.':'Stand in the green ring for 2.5 seconds: all XP on the ground is yours.',
  'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.':'This is your rival. Wound it now and it starts the final hurt.',"Onu yen, sıradaki rakibin bu build'in olsun.":'Beat it and this build becomes your next rival.','Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.':'Every pick cuts both ways: if you win, your rival gets this power too.','Kim kimi yener: {0}':'Who beats whom: {0}','Bu rakibe karşı güçlü':'Strong against this rival','Bu rakibe karşı zayıf':'Weak against this rival',' Karşılığı: {0}.':' Its counter: {0}.','Düellodan çık, normal oyna':'Leave the duel, play normally',
  '{0} (gölge)':'{0} (shadow)','Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
  'Rakibi değiştir':'Change rival','Yaklaşık 6 dakika':'About 6 minutes','Yaklaşık 3 dakika':'About 3 minutes',
  'Bu senin kendi bağlantın':'This is your own link','Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.':'To send you their own build, your friend has to beat yours and tap "Send rematch" at the end. You can still play against yourself.',
  '{0} altın oldu!':'{0} turned gold!','Altın oldu: {0}.':'Turned gold: {0}.','Altın':'Gold','Bütün run\'ların toplamı':'All runs together','Toplam hasar':'Total damage','Öldürme':'Kills','Ölüm':'Deaths','Galibiyet':'Wins','{0} / {1} run':'{0} of {1}','{0} run':'Runs: {0}','En çok seçtiğin silah':'Your most chosen weapon','En çok aldığın güç':'Your most taken power','En başarılı silahın':'Your most successful weapon','Henüz belli değil':'Not known yet','{0} run\'da {1} galibiyet, %{2}':'Won {1} of {0}, {2}%','Bir silahla en az {0} run bitirip birini kazanınca çıkar.':'Shows once you finish at least {0} runs with one weapon and win one of them.','Altın: {0} / {1}':'Gold: {0} / {1}','Hedefe ulaşan silah ya da güç altın olup parıldar. Yalnızca görünüşü değişir, gücü aynı kalır.':'A weapon or power that reaches its goal turns gold and sparkles. Only its look changes, its strength stays the same.','{0}. nesilde açılır':'Opens at generation {0}','Yavaşlamış ya da donmuşken öldürdüğün':'Kills while slowed or frozen','Donmuşken öldürdüğün':'Kills while frozen','Sıçrayan zehirle öldürdüğün':'Kills by poison that spread','Çoğalma varken silahınla öldürdüğün':'Weapon kills while you have it','Canın yarının altındayken öldürdüğün':'Kills while below half health','Üç kat vuruşla öldürdüğün':'Kills with a triple hit','Dururken silahınla öldürdüğün':'Weapon kills while standing still','Hasar almadan 10 öldürmeyi geçince silahınla öldürdüğün':'Weapon kills past 10 in a row without taking damage','Doldurduğu can':'Health it restored','Tuttuğu hasar':'Damage it blocked',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
- 'Sonuçları kopyala':'Copy results','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
+ 'Sonuçları kopyala':'Copy results','Hareket çubuğu hep aynı yerde dursun':'Keep the movement stick in one place','Hareket hassasiyeti':'Movement sensitivity','Yükselttikçe parmağını daha az oynatman yeter. Hızın değişmez.':'The higher it is, the less your finger has to move. Your speed stays the same.','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
  "Bu run'da bir daha sorma, en iyiyi seç":"Don't ask again this run, pick the best","Bu run'da sorma, en iyi gücü seç":"Don't ask this run, pick the best power","Hiçbir run'da sorma, en iyi gücü seç":"Don't ask in any run, pick the best power",'{0} alındı':'Got {0}','Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.':'Your powers are picked for you. Pause the game to turn this off.',
  'En yüksek skor':'High score','Skor':'Score','Yeni rekorun!':'Your new best!','Bu cihazdaki en iyi skorun: {0}.':'Your best score on this device: {0}.','düello':'duel',
  'Skor, istatistiklerinin toplamıdır: verdiğin hasar × {0}, önlenen hasar × {1}, dolan can × {2}. Kısa düelloda bunlar {3}, {4} ve {5} katıdır. Kazanırsan toplam {6} katına çıkar. Finalin ilk {7} dakikası sayılır.':'Your score adds up your stats: damage dealt × {0}, prevented × {1}, healed × {2}. In short duels they count × {3}, × {4} and × {5}. If you win, the total counts × {6}. Only the first {7} minutes of the final count.',
@@ -1864,7 +1869,7 @@ function hece(h,w=soyleyen()){if(!ac||S.mute||ac.currentTime-(lastS.hece??-9)<.0
   hiss(fBus,t,.1,.02,'bandpass',UNLU[h.u][1],2)}catch{AUD.err=(AUD.err||0)+1}}
 
 // ---------- İpuçları: ilk oyunlarda, sırası gelince bir kez görünür ----------
-const TIPS={yuru:()=>matchMedia('(pointer:coarse)').matches?'Parmağını basılı tut ve sürükle. Ateş otomatik.':'WASD veya oklarla yürü. Ateş otomatik.',damla:'Damlaları topla, seviye atla.',can:'Kırmızı olan her şey sana zarar verir.',halka:'Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.',yokla:'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.',final:"Onu yen, sıradaki rakibin bu build'in olsun.",oto:'Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.'};
+const TIPS={yuru:()=>matchMedia('(pointer:coarse)').matches?S.cubuk?'Çubuğu basılı tut ve sürükle. Ateş otomatik.':'Parmağını basılı tut ve sürükle. Ateş otomatik.':'WASD veya oklarla yürü. Ateş otomatik.',damla:'Damlaları topla, seviye atla.',can:'Kırmızı olan her şey sana zarar verir.',halka:'Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.',yokla:'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.',final:"Onu yen, sıradaki rakibin bu build'in olsun.",oto:'Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.'};
 function tip(k){if(S.tips[k]||!TIPS[k])return;S.tips[k]=1;G.tq=G.tq||[];if(k==='final'||k==='yokla'){G.tq=[k,...(G.tk==='oto'||G.tq.includes('oto')?['oto']:[])];G.tt=0}else G.tq.push(k)} // rakip gelince eski ipucu beklemez; nereden kapatılacağı (oto) silinmez, sonra gösterilir
 function tipTick(dt){const p=G.p;if(!G.rv.ilk){if(G.t>.4)tip('yuru');if(!S.tips.damla&&G.t>4&&G.gems.length>1)tip('damla');if(p.hp<p.max-1&&G.t>1)tip('can');if(G.mag&&!G.boss)tip('halka');if(G.vis)tip('yokla');if(G.boss)tip('final')} // kısa dövüşte asıl run'ın ipuçları harcanmaz
  G.tt=(G.tt||0)-dt;if(G.tt<=0){const k=!G.goz&&G.tq&&G.tq.shift(),t=k?TIPS[k]:'';if(k){G.tip=L(typeof t==='function'?t():t);G.tt=4.2;save()}else G.tip='';G.tk=k}}
@@ -2400,7 +2405,7 @@ function dinle(tus){
 $('weps').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.dinle)return dinle(b);
  durdurSes();if(hikGerek())hikAc(b.dataset.w);else start(b.dataset.w)};
-const labels=()=>{
+const labels=()=>{cubUI();
  $('sesBilgi').textContent=S.mute?L('Ses kapalı. Ayarlardan açabilirsin.'):'';
  for(const b of document.querySelectorAll('[data-dinle]'))b.disabled=!!S.mute;
  yaziUI();$('muteB').textContent=L(S.mute?'Sesi aç':'Sesi kapat');$('musB').textContent=L(S.mus===false?'Müziği aç':'Müziği kapat');$('fxB').textContent=L('Efekt sesi: {0}',L(['kısık','orta','yüksek'][S.fxv??1]));for(const e of document.querySelectorAll('[data-es]'))e.textContent=$(e.dataset.es).textContent}; // data-es: duraklatmadaki ses tuşu, menüdeki eşinin yaptığını yapar
@@ -2425,14 +2430,26 @@ addEventListener('pagehide',omurSakla);
 // ---------- Girdi ----------
 const keys={},KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
 const rd=()=>{inp.x=(keys.r?1:0)-(keys.l?1:0);inp.y=(keys.d?1:0)-(keys.u?1:0)};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&!(e.code==='Escape'&&!$('face').hidden))return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&!/^(checkbox|range)$/.test(e.target.type)&&!(e.code==='Escape'&&!$('face').hidden))return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
  if(e.code==='Escape'){if(!$('hik').hidden)$('hik').hidden=true;else if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
 addEventListener('keyup',e=>{if(KM[e.code]){keys[KM[e.code]]=0;rd()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;rd()});
 const cv=$('c');let x=cv.getContext('2d'),joy=null;
-cv.addEventListener('pointerdown',e=>{if(joy)return;joy={id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch{}});
-cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;joy.cx=e.clientX;joy.cy=e.clientY;let dx=joy.cx-joy.x,dy=joy.cy-joy.y;const l=Math.hypot(dx,dy);if(l>55){joy.x+=dx*(1-55/l);joy.y+=dy*(1-55/l)}inp.x=dx/45;inp.y=dy/45});
+// Hassasiyet (S.his, 1-9): tam hıza çıkmak için parmağın gideceği yol. Ortası (5) 45 px'tir, uçları iki katı ve yarısı. En yüksek hızı step() sınırlar, o değişmez
+const his=()=>{const v=Math.round(+S.his);return v>=1&&v<=9?v:5},yol=()=>45*2**((5-his())/4);
+// Sabit çubuğun (S.cubuk) yeri: dik telefonda alt ortada (iki el de uzanır), yatık ve geniş ekranda sol altta. Yalnızca çevresine basınca tutulur, yön hep ortasına göredir
+const kenar=k=>parseFloat(document.documentElement.style.getPropertyValue(k))||0;
+const sabit=()=>vw<560&&vh>vw?{x:vw/2,y:vh-kenar('--ka')-150}:{x:kenar('--ky')+125,y:vh-kenar('--ka')-106};
+const joyOku=()=>{const q=yol(),f=q*11/9;if(joy.s)Object.assign(joy,sabit());const dx=joy.cx-joy.x,dy=joy.cy-joy.y,l=Math.hypot(dx,dy);if(!joy.s&&l>f){joy.x+=dx*(1-f/l);joy.y+=dy*(1-f/l)}inp.x=dx/q;inp.y=dy/q}; // sabit değilse çubuk uzaklaşan parmağın peşinden gelir
+cv.addEventListener('pointerdown',e=>{if(joy)return;const s=S.cubuk?sabit():null;if(s&&Math.hypot(e.clientX-s.x,e.clientY-s.y)>Math.max(100,yol()+48))return;
+ joy={id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,s:!!s};try{cv.setPointerCapture(e.pointerId)}catch{}if(s)joyOku()});
+cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;joy.cx=e.clientX;joy.cy=e.clientY;joyOku()});
 for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(joy&&e.pointerId===joy.id){joy=null;inp.x=inp.y=0}});
+// Ayarın iki yeri vardır (menü ve duraklatma), ikisi aynı kaydı gösterir. Ayar değişince basılı çubuk bırakılır
+function cubUI(){for(const e of document.querySelectorAll('[data-cub]'))e.checked=!!S.cubuk;for(const e of document.querySelectorAll('[data-his]')){e.value=his();e.parentNode.querySelector('b').textContent=his()}}
+const cubYaz=o=>{Object.assign(S,o);save();cubUI();joy=null;rd()};
+for(const e of document.querySelectorAll('[data-cub]'))e.onchange=()=>cubYaz({cubuk:e.checked});
+for(const e of document.querySelectorAll('[data-his]'))e.oninput=()=>cubYaz({his:+e.value});
 
 // ---------- Çizim ----------
 let vw,vh,dpr,cap=2,slow=0,dur=0;const size=()=>{dur=0;dpr=Math.min(cap,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr};size();addEventListener('resize',size);$('c').addEventListener('contextrestored',()=>dur=0);
@@ -3001,11 +3018,12 @@ function sahne(){
  if(G.sh){const al=altin('kalkan');if(al){x.strokeStyle=INK;x.lineWidth=6.5;circ(p.x,p.y,p.r+10);x.stroke()}x.strokeStyle=al?altinB(x,p.y,p.r+10):'#9fe8ff';x.lineWidth=al?4:3;circ(p.x,p.y,p.r+10);x.stroke();if(al)parilda(p,p.r+10,3,9,9,1)}
  if(!(p.hp<=0)||G.over&&G.quit){if(!(p.inv>0)||(G.t*20|0)%2){hero(p,p.r,p.slow>0?'#cdeeff':p.po>0?'#cfe98a':p.burn>0?'#ffd9b8':'#fffef8',p.fx,p.fy,p.still===0);fxDraw({...p,fz:0})}
   x.lineCap='round';const dolu=clamp(p.hp/p.max,0,1);for(const [c,w,u] of [['#0a2523',8,1],[dolu<.35?'#ff6552':'#f6fbf4',4.5,dolu]])if(u>0){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(p.x-19,p.y+25);x.lineTo(p.x-19+38*u,p.y+25);x.stroke()}x.lineCap='butt'}
- if(joy&&mode==='play'){
-  x.setTransform(dpr,0,0,dpr,0,0);x.strokeStyle='#d3fff78c';x.lineWidth=2;
-  x.fillStyle='#08232938';circ(joy.x,joy.y,48);x.fill();x.stroke();
-  x.lineWidth=4;x.beginPath();x.moveTo(joy.x,joy.y);x.lineTo(joy.cx,joy.cy);x.stroke();
-  x.fillStyle='#ffffff70';circ(joy.cx,joy.cy,19);x.fill();x.lineWidth=2;x.stroke()
+ if((joy||S.cubuk)&&mode==='play'){
+  const j=joy||sabit(),q=yol(),ux=(j.cx??j.x)-j.x,uy=(j.cy??j.y)-j.y,k=S.cubuk?Math.min(1,q/(Math.hypot(ux,uy)||1)):1,tx=j.x+ux*k,ty=j.y+uy*k; // sabit çubuğun topu halkadan çıkmaz
+  x.setTransform(dpr,0,0,dpr,0,0);x.globalAlpha=joy?1:.65;x.strokeStyle='#d3fff78c';x.lineWidth=2;
+  x.fillStyle='#08232938';circ(j.x,j.y,q+3);x.fill();x.stroke();
+  x.lineWidth=4;x.beginPath();x.moveTo(j.x,j.y);x.lineTo(tx,ty);x.stroke();
+  x.fillStyle='#ffffff70';circ(tx,ty,Math.min(19,q/2));x.fill();x.lineWidth=2;x.stroke();x.globalAlpha=1
  }
 }
 function draw(){
@@ -3124,6 +3142,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();
-window.__t={KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>

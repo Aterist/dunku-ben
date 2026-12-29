@@ -522,6 +522,37 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // İpuçları ilk run'da sırayla çıkar, bir kez görünür
  {const P=open(null,'tr-TR'),t=P.__t;t.start('civi');const seen=new Set();for(let i=0;i<60*75;i++){t.G.p.hp=60;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.tip)seen.add(t.G.tip)}
   t.start('civi');let again=0;for(let i=0;i<300;i++){if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.tip)again++}ok(seen.size===4&&!again,'ipuçları ilk run\'da çıkar, sonra tekrarlanmaz ('+seen.size+')')}
+ // Hareket çubuğu: ayara dokunmayanda eskisiyle aynıdır; sabit çubuk ve hassasiyet yalnızca parmağın yolunu değiştirir, hızı değiştirmez
+ {const ac=(o)=>open(null,'tr-TR',false,o),P=ac(),t=P.__t,D1=P.document,cv=D1.getElementById('c'),bas=(ad,x,y,id=1,w=P,c=cv)=>{const e=new w.Event(ad);Object.assign(e,{pointerId:id,clientX:x,clientY:y});c.dispatchEvent(e)},ekran=(g,y)=>{P.innerWidth=g;P.innerHeight=y;P.dispatchEvent(new P.Event('resize'))},yak=(a,b)=>Math.abs(a-b)<1e-9;
+  ekran(390,844);t.start('civi');bas('pointerdown',200,600);let ex=200,ey=600,ay=t.inp.x===0&&t.inp.y===0;
+  for(let i=1;i<=300;i++){const x=200+Math.sin(i*.31)*i*.6,y=600+Math.cos(i*.17)*i*.5;bas('pointermove',x,y); // eski sürümün hesabı
+   const dx=x-ex,dy=y-ey,l=Math.hypot(dx,dy);if(l>55){ex+=dx*(1-55/l);ey+=dy*(1-55/l)}ay=ay&&t.inp.x===dx/45&&t.inp.y===dy/45&&t.joy.x===ex&&t.joy.y===ey}
+  ok(ay&&t.yol()===45,'ayara dokunmayanda çubuk eskisiyle birebir aynı');
+  bas('pointermove',0,0,2);ok(t.joy.x===ex&&t.joy.cx!==0,'ikinci parmak çubuğu oynatmaz');bas('pointerup',0,0,2);ok(t.joy,'ikinci parmağın kalkması çubuğu bırakmaz');bas('pointerup',0,0);ok(!t.joy&&t.inp.x===0&&t.inp.y===0,'parmak kalkınca durur');
+  // Ayar: menüde ve duraklatmada aynı kayıt
+  const kut=y=>D1.querySelector(y+' [data-cub]'),kay=y=>D1.querySelector(y+' [data-his]'),his=(y,v)=>{kay(y).value=v;kay(y).dispatchEvent(new P.Event('input'))};
+  ok(!kut('#menu').checked&&!kut('#pAyar').checked&&kay('#menu').value==='5'&&kay('#pAyar').value==='5','ayarlar kapalı ve ortada başlar');
+  const hiz=()=>{const p=t.G.p;t.G.obs=[];p.slow=p.gT=0;p.x=p.y=750;t.step(1/60);return Math.hypot(p.x-750,p.y-750)};let h0=0;
+  for(const [v,q] of [[5,45],[9,22.5],[1,90]]){his('#pAyar',v);bas('pointerdown',200,400);bas('pointermove',200+q*.5,400);const yari=t.inp.x;bas('pointermove',200+q,400);const tam=t.inp.x,h=hiz();bas('pointermove',200+q*4,400);const cok=hiz();h0=h0||h;
+   ok(t.yol()===q&&yari===.5&&tam===1&&h>2&&yak(h,h0)&&yak(cok,h0)&&yak(t.joy.cx-t.joy.x,q*11/9),'hassasiyet '+v+': tam hız '+q+' px ile gelir, en yüksek hız aynı');bas('pointerup',0,0)}
+  ok(kay('#menu').value==='1'&&kay('#menu').parentNode.querySelector('b').textContent==='1','duraklatmadaki kaydırıcı menüdekini de değiştirir');his('#menu',5);
+  // Sabit çubuk
+  kut('#menu').click();ok(t.S.cubuk===true&&kut('#pAyar').checked,'sabit çubuk iki yerde birden açılır');
+  let y=t.sabit();ok(y.x===195&&y.y===694&&y.y+t.yol()+3<844-70,'dik ekranda alt ortada, alt kenardan uzakta');
+  bas('pointerdown',y.x+45,y.y);ok(t.inp.x===1&&t.inp.y===0&&t.joy.x===y.x,'sabit çubuğun yanına basmak o yöne yürütür');
+  bas('pointermove',y.x-180,y.y);ok(t.joy.x===y.x&&t.joy.y===y.y&&t.inp.x===-4&&yak(hiz(),h0),'sabit çubuk parmağın peşinden gitmez, hız artmaz');bas('pointerup',0,0);ok(!t.joy&&t.inp.x===0,'sabit çubukta parmak kalkınca durur');
+  bas('pointerdown',y.x,200);ok(!t.joy&&t.inp.y===0,'uzağa basmak yürütmez');bas('pointerdown',y.x,y.y-45,2);ok(t.inp.y===-1,'uzaktaki parmak çubuğu tutmaya engel olmaz');
+  ekran(844,390);y=t.sabit();bas('pointermove',y.x,y.y+45,2);ok(y.x===125&&y.y===284&&t.inp.x===0&&t.inp.y===1&&t.joy.x===y.x,'ekran yatınca çubuk sol alta geçer, tutan parmak yeni yere göre okunur');bas('pointerup',0,0,2);
+  const k=D1.documentElement.style;k.setProperty('--ky','40px');k.setProperty('--ka','20px');ok(t.sabit().x===165&&t.sabit().y===264,'kameranın kapattığı kenardan kaçar');k.removeProperty('--ky');k.removeProperty('--ka');
+  let tasma='';for(const [g,b] of [[320,568],[360,640],[390,844],[559,900],[568,320],[640,360],[844,390],[712,768],[1280,800]])for(const v of [1,5,9]){ekran(g,b);his('#menu',v);const s=t.sabit(),r=t.yol()+3;if(s.x-r<8||s.x+r>g-8||s.y+r>b-8||s.y-r<120)tasma+=` ${g}x${b}/${v}`}
+  ok(!tasma,'sabit çubuk her ekran boyunda kenardan ve üstteki düğmelerden uzak'+tasma);his('#menu',7);ekran(390,844);
+  bas('pointerdown',195,694);t.draw();kut('#pAyar').click();ok(!t.joy&&t.inp.x===0,'ayar değişince basılı çubuk bırakılır');kut('#pAyar').click();
+  const Q=ac({eski:P}),q=Q.__t;ok(q.S.cubuk===true&&q.S.his===7&&Q.document.querySelector('#pAyar [data-cub]').checked&&Q.document.querySelector('#menu [data-his]').value==='7','iki ayar da hatırlanır');
+  let hal=[];for(const b of ['x',null,0,99,NaN,'3']){t.S.his=b;hal.push(t.yol())}ok(hal.slice(0,5).every(v=>v===45)&&hal[5]===45*2**.5,'bozuk kayıt orta hassasiyet sayılır');
+  D1.getElementById('langB').click();ok(!TRCH.test(['#menu','#pAyar'].map(y=>kut(y).parentNode.textContent+kay(y).parentNode.textContent+kay(y).parentNode.nextElementSibling.textContent).join())&&/movement stick/.test(kut('#menu').parentNode.textContent),'ayarların İngilizcesi var');
+  ok(!P.errors.length&&!Q.errors.length,'çubuk ayarlarında sayfa hatası yok '+P.errors.join(';'))}
+ // Sabit çubuk ilk dokunuştan önce de çizilir, kapalıyken çizilmez
+ {let say=0;const X=open(null,'tr-TR',false,{kayit:(k,v)=>{if(k==='fillStyle'&&v==='#08232938')say++}}),x=X.__t;x.start('civi');x.draw();const kapali=say;x.S.cubuk=true;x.draw();ok(!kapali&&say===1,'sabit çubuk dokunmadan da görünür, kapalıyken görünmez')}
  // Güç seçimi ve duraklatma pencereleri: duraklatmadan ayarlara girilir, ana menü ikinci dokunuşta run'ı bitirir
  {const P=open(null,'tr-TR'),t=P.__t,D1=P.document,el=i=>D1.getElementById(i),ses=k=>el('pAyar').querySelector('[data-es='+k+']'),esc=()=>P.dispatchEvent(new P.KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));
   ok(['level','pause'].every(i=>el(i).classList.contains('pen')),'güç seçimi ve duraklatma pencere olarak açılır');
