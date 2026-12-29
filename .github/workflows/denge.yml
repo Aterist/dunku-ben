@@ -30,7 +30,7 @@ jobs:
     name: Kısa simülasyon ve ana dalla fark
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50 # yavaş sunucuda iki oyunun simülasyonu 35 dakikayı buluyor; süre dolunca eşikler hiç denetlenmiyordu
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
