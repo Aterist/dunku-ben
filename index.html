@@ -371,7 +371,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
    <path d="M140 161Q146 147 158 154Q170 162 158 173Q145 179 140 161Z" fill="url(#keten)" stroke="#0a1c20" stroke-width="5"/>
    <use href="#fnr" fill="#ffd166" transform="translate(190 82)"/></g></g></g></g>
  </svg><button id="rakB" class="tus yuvar" aria-label="Rakibi değiştir" data-ta><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M8 22A16 16 0 0 1 37 14M38 4V15H27M40 26A16 16 0 0 1 11 34M10 44V33H21"/></svg></button></div></div>
- <div class="oyna"><button id="oynaB" class="tus" data-ac="silah"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 8Q13 5 16 6L41 22q3 2 0 4L16 42q-3 1-3-2z"/></svg><span><b data-t>Oyna</b><small id="oynaR"></small></span></button>
+ <div class="oyna"><button id="oynaB" class="tus" data-ac="silah"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 8Q13 5 16 6L41 22q3 2 0 4L16 42q-3 1-3-2z"/></svg><span><b data-t>Oyna</b><small id="oynaR" aria-live="polite"></small></span></button>
   <button id="gunA" class="tus" data-ac="gunluk"><span id="gunI"></span><span data-t>Günün gölgesi</span></button><small id="oynaS"></small></div>
  <div class="tuslar">
   <button class="tus" data-ac="duello"><svg viewBox="0 0 48 48" aria-hidden="true"><path transform="rotate(-42 24 24)" fill="#ff6552" d="M17 4h14l-1 6h-3l-1 27-2 7-2-7-1-27h-3z"/><path transform="rotate(42 24 24)" fill="#fffef8" d="M17 4h14l-1 6h-3l-1 27-2 7-2-7-1-27h-3z"/></svg><span data-t>Düello</span></button>
@@ -2701,7 +2701,7 @@ function portreGoster(sen,rakip){
  if(eski!==$('cvMe').getAttribute('href')){const u=$('yuzModel');u.replaceWith(u.cloneNode(true))}
 }
 function faceUI(){
- portreGoster(face&&face.me,rivalPic(D||S.rival,D?D.own:S.rival.gen>0)); // Yabancı oyuncunun yüzünü taşımaz
+ portreGoster(face&&face.me,rivalPic(D||S.rival,D?D.own:S.rival.gen>0||mode==='end'&&!!G?.rv.ilk)); // Yabancı oyuncunun yüzünü taşımaz, ilk yenilgideki kendi gölgesi taşır
  $('editB').hidden=!(face&&face.kare);$('dropB').hidden=$('pxRow').hidden=!face;
  $('faceMsg').textContent=L(faceMsg||'Karakterin sen ol. Fotoğrafın aslı hep bu cihazda kalır.');
  $('eFace').hidden=!face||$('eSend').hidden||!!G?.rv.gun;for(const k of ['pxB','eFace']){$(k).textContent=L(S.sendFace?'8-bit yüzün bağlantıyla gidiyor':'8-bit yüzün gitmiyor, eklemek için dokun');$(k).setAttribute('aria-pressed',!!S.sendFace)}

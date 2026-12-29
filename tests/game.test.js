@@ -276,7 +276,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    for(let i=0;i<60*(t.ILK.bas+1)&&!t.G.boss;i++){G.p.hp=G.p.max;t.step(1/60)}
    ok(G.boss&&G.t<t.ILK.bas+.1&&el('bname').textContent.startsWith(en?'Your shadow':'Gölgen')&&!t.S.tips.final&&!G.tip,'gölge birkaç saniyede gelir, asıl finalin ipucu harcanmaz ('+ad+')');
    if(kazan){t.G.tq=['oto'];t.G.tt=0;t.step(1/60);ok(!!t.G.tip,'otomatik seçimin nereden kapanacağı kısa dövüşte de yazar ('+ad+')')}
-   await bitir(w,kazan);
+   t.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px:'0'.repeat(192)};await bitir(w,kazan);ok(el('cvE2').style.display==='none','sonuç resmindeki gölge senin yüzünü taşır ('+ad+')');t.face=null;
    ok(t.mode==='end'&&t.G.win===kazan&&txt(w,'eT')===(en?(kazan?'You beat your own shadow.':'Your shadow won'):(kazan?'Kendi gölgeni yendin.':'Gölgen kazandı'))&&el('eQ').dataset.kim==='ilk'&&(kazan||d.querySelector('#end .olum .o').textContent===(en?'Your shadow':'Gölgen')),'dövüş biter ('+ad+')');
    ok(ozu(w)===once1&&!d.querySelector('#eK .skr'),'rakibe, geçmişe, denemelere, sayaçlara, skora ve sıralamaya yazılmaz ('+ad+')');
    ok(el('eG').hidden&&el('eSend').hidden&&el('again').classList.contains('go')&&/Yabancı|Stranger/.test(el('again').textContent)&&!el('eS').hidden&&(!en||!TRCH.test(el('end').textContent)),'sonunda asıl oyuna döner, paylaşma düğmesi yok ('+ad+')');
