@@ -809,6 +809,21 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    ok(kul.includes('#cvB1')&&kul.includes('#cvMe')&&kul.includes('#fnr')&&d.getElementById('dGoz').closest('.dn'),'zafer sevincinde yüz bize dönük, fener elinde');
    ok(cem.length===1&&cem[0].closest('.dKol')&&!/dKalca|\.dY\b|@keyframes (kalca|yanak)\b/.test(html),'gövdede yuvarlak çizim yok, tek daire fenerin ışığı');
    const kl=['dSal','dPel','dAtk','dKol','dEl','dFnr'];ok(kl.every(k=>dn.querySelector('.'+k)&&html.includes('@keyframes '+k+'{')),'sallanan her parçanın hareketi tanımlı')}
+  // Kalk: Gölge Sürüsü varken yenilen kendi gölgen bitiş ekranında kalkıp yanına gelir
+  {const E=open('d-1200000000000-3-1ul-41796c61-abc123','en-US'),e=E.__t;await wait(30);const son=w=>w.document.getElementById('end'),kalk=(w=Q)=>son(w).hasAttribute('data-kalk'),soz=(w=Q)=>txt(w,'eKalk'),bit=(suru,rv,D=null,tw=t)=>{const G=final(kur('civi',rv,D,tw),tw);if(suru)G.b.suru=suru;tw.hit(G.boss,1e7,'zehir');return G};
+   t.S.soz={};G=bit(1,{});ok(G.over&&G.win&&kalk()&&soz()==='Kalk'&&!dans()&&!('~dans' in t.S.soz),'Gölge Sürüsü\'yle dünkü beni yenince gölge kalkar, "Kalk" yazar; dans sırası harcanmaz');
+   ok(son(Q).style.getPropertyValue('--kz')===t.SURU.renk&&JSON.stringify(t.S.rival.b)==='{"suru":1}'&&!/kalk/i.test(JSON.stringify(t.S)),'kalkan gölge sürünün renginde; kayda bir şey yazılmaz');
+   const kutu=txt(Q,'eK');bit(0,{});ok(!kalk()&&soz()===''&&dans()&&t.S.soz['~dans']===1&&txt(Q,'eK')===kutu,'güç yokken söz ve sahne yok, dans eskisi gibi; skor ve sonuçlar aynı');
+   t.S.soz={};ok([1,2,3,4].map(()=>(bit(0,{}),+dans())).join('')==='1001'&&!kalk(),'güç yokken dans yine üçte bir');
+   t.S.soz={};bit(3,{gen:0});ok(!kalk()&&!soz(),'Yabancı\'nın vedası değişmez');
+   bit(3,{},du('Ali'));ok(!kalk()&&!soz(),'arkadaşın gölgesi kalkmaz');bit(3,{},du('Ali',{own:true}));ok(kalk(),'kendi build\'ine karşı düelloda kalkar');
+   bit(3,{},{...t.gunD()});ok(!kalk()&&!soz(),'günün gölgesi kalkmaz');bit(3,{},t.ilkD());ok(kalk(),'ilk yenilgiden sonraki kendi gölgen de kalkar');
+   G=final(kur('civi'));G.b.suru=3;G.p.inv=0;t.hurt(1e5,'Rakibin mermisi',true);ok(G.over&&!G.win&&!kalk()&&!soz(),'yenilince kalkmaz');
+   e.D=null;G=bit(2,{},null,e);ok(G.win&&kalk(E)&&soz(E)==='Rise','İngilizcede "Rise" yazar');E.close();
+   const kk=d.querySelector('#eArt .kk');ok(kk.querySelectorAll('.kkG use').length===6&&[...kk.querySelectorAll('use')].every(u=>d.querySelector(u.getAttribute('href')))&&['kkG','kkR','kkI','kkD','kkS'].every(k=>html.includes('@keyframes '+k+'{')&&html.includes('animation:'+k+' ')),'kalkan gölgenin çizimi ve her hareketi tanımlı');
+   ok(/@media \(max-height:520px\)\{#eArt\{display:none\}[^\n]*#end\[data-kalk\] #eArt\{display:block;position:absolute/.test(html),'yatık ekranda sahne başlığın yanına biner, düğmeleri itmez');
+   const Z=open(null,'tr-TR',true),z=Z.__t;await wait(30);z.S.tips={...TUM};const ses=async cik=>{z.S.rival={w:'dalga',b:{},gen:2,hp:9000};z.start('civi');z.G.b.suru=1;z.G.visDone=true;z.G.t=z.G.run;z.step(1/60);z.step(1/60);z.G.boss.alt=0;z.hit(z.G.boss,1e7,'zehir');const h=z.AUD.fx.hece|0;await wait(1200);if(cik)Z.document.getElementById('toMenu').click();else ok(!son(Z).hidden&&!Z.document.getElementById('again').disabled,'bitiş ekranı ve düğmeleri beklemeden gelir');Z.__now=(Z.__now||0)+5;await wait(700);return (z.AUD.fx.hece|0)-h};
+   ok(await ses()===1&&await ses(true)===0&&!Z.errors.length&&!z.AUD.err,'"Kalk" bir kez mırıldanılır, ekrandan çıkınca söylenmez '+Z.errors.join());Z.close()}
   // Gülünç ölüm: üçte bir
   const son=()=>txt(Q,'eQ'),komik=()=>t.NADIR.komik.findIndex(m=>son().endsWith(m)),ol=(who,ek=()=>{},rv={})=>{const G=kur('civi',rv);ek(G);G.p.inv=0;t.hurt(1e5,who);return komik()};
   t.S.soz={};const kl=[1,2,3,4,5,6,7].map(()=>ol('Fitilli')).join();ok(kl==='0,-1,-1,1,-1,-1,0','Fitilli\'ye yakalanınca üçte bir, sırayla: '+kl);
