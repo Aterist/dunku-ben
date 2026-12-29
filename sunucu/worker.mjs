@@ -20,7 +20,7 @@ const GUN_SICRAMA = 20;      // bir kişinin günde bundan fazla galibiyeti bak�
 const AG_ISTEK = 300;        // bir ağdan günlük yazma isteği (mobil operatörde birçok kişi aynı ağdan görünür)
 const AG_KATIL = 30;         // bir ağdan günlük yeni kayıt
 const AG_OYNA = 3000;        // bir ağdan günlük oyuncu sayacı isteği (run başına bir tane); sıralamanın payından yemez
-const AG_CIHAZ = 200;        // bir ağdan günlük yeni cihaz
+const AG_CIHAZ = 500;        // bir ağdan günlük yeni cihaz (reklamdan gelenler aynı mobil operatör adresinden görünebilir)
 const RUN_UST = 300;         // bir cihazın bir günde sayılan en çok run'ı
 const SAYAC_ILK = '2026-12-29', SAYAC_GERI = 30; // sayacın başladığı gün; bağlantısız oynanan gün en çok bu kadar geriden gelebilir
 const GOVDE = 1000;          // istek gövdesi, karakter
@@ -256,7 +256,7 @@ async function sayilar(db, anahtar) {
   if (!gizliMi(anahtar) || !await db.prepare("SELECT 1 FROM ayar WHERE ad = 'sayilar' AND deger = ?").bind(await ozet('dunku-ben sayilar ' + anahtar)).first()) throw new Hata(404, 'yok');
   const zaman = Date.now(), gun = bugun(zaman), oku = async (s, ...b) => (await db.prepare(s).bind(...b).all()).results;
   const gunler = new Map((await oku('SELECT gun, count(*) AS oyuncu, sum(run) AS run FROM oynama GROUP BY gun ORDER BY gun')).map((o) => [o.gun, { ...o, yeni: 0 }]));
-  for (const o of await oku('SELECT ilk, count(*) AS n FROM (SELECT min(gun) AS ilk FROM oynama GROUP BY cihaz) GROUP BY ilk')) gunler.get(o.ilk).yeni = o.n;
+  for (const o of await oku('SELECT ilk, count(*) AS n FROM (SELECT min(gun) AS ilk FROM oynama GROUP BY cihaz) GROUP BY ilk')) if (gunler.has(o.ilk)) gunler.get(o.ilk).yeni = o.n; // iki sorgunun arasında yeni gün başlamış olabilir
   const [hafta] = await oku('SELECT count(DISTINCT cihaz) AS n FROM oynama WHERE gun > ?', gunEkle(gun, -7)), hep = [...gunler.values()], top = (k) => hep.reduce((t, o) => t + o[k], 0);
   const liste = [];for (let g = gun; g >= SAYAC_ILK && liste.length < 30; g = gunEkle(g, -1)) liste.push(gunler.get(g) || { gun: g, oyuncu: 0, run: 0, yeni: 0 });
   const enCok = Math.max(1, ...liste.map((o) => o.oyuncu)), yaz = (n) => n.toLocaleString('tr-TR'), bu = liste[0] || { oyuncu: 0, run: 0, yeni: 0 };

@@ -1091,7 +1091,7 @@ function oynaAl(){let o;try{o=JSON.parse(localStorage.getItem(OKEY))}catch{}cons
  return{c:/^[0-9a-f]{32}$/.test(o?.c)?o.c:kodYap(),g}}
 const oynaYaz=f=>{const o=oynaAl();f(o.g);try{localStorage.setItem(OKEY,JSON.stringify(o));return true}catch{return false}}; // kayıt tutmayan tarayıcı sayılmaz: her açılışta yeni cihaz görünürdü
 // Run 20 saniyeyi geçince (geçmişe yazılma sınırı) ya da daha önce sonuçlanınca bir kez. Alıştırma dövüşü ayrı run değildir
-function oynandi(){if(!OYNA||G.oynS||G.rv.ilk)return;G.oynS=1;if(oynaYaz(g=>{(g[bugun()]=g[bugun()]||[0,0])[0]++}))oynaYolla()}
+function oynandi(){if(!OYNA||G.oynS||G.rv.ilk)return;G.oynS=1;try{if(oynaYaz(g=>{(g[bugun()]=g[bugun()]||[0,0])[0]++}))oynaYolla()}catch{}} // sayaçtaki hata oyunu durdurmasın
 let oynaYol=false;
 async function oynaYolla(){if(!OYNA||oynaYol)return;oynaYol=true;
  try{for(;;){const{c,g}=oynaAl(),k=Object.keys(g).find(k=>g[k][0]>g[k][1]);if(!k)break;const run=g[k][0],y=await sor('/oynandi',{cihaz:c,hangi:k,run});

@@ -39,12 +39,12 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ### Oyuncu sayacı
 
-- **Oyuncu:** o gün en az bir run oynayan cihaz, günde bir kez sayılır. Oyunu yalnızca açmak sayılmaz. Site ile uygulamanın kayıtları ayrı olduğu için ikisinde de oynayan kişi iki oyuncu görünür; tarayıcı verisini silen de yeniden sayılır.
+- **Oyuncu:** o gün en az bir run oynayan cihaz, günde bir kez sayılır. Oyunu yalnızca açmak sayılmaz. Site ile uygulamanın kayıtları ayrı olduğu için ikisinde de oynayan kişi iki oyuncu görünür; tarayıcı verisini silen, gizli pencerede açan ya da sitesinin kaydını tarayıcı silen de yeniden sayılır. Yani toplam oyuncu gerçek kişi sayısından biraz yüksektir.
 - **Run:** 20 saniyeyi geçen ya da daha önce sonuçlanan oyun, düellolar ve günün gölgesi dahil. İlk yenilgideki alıştırma dövüşü sayılmaz.
-- Oyun `/oynandi`'ye yalnızca bu iş için ürettiği rastgele kodu, günü ve o günkü toplam run sayısını yollar. Büyük olan sayı kalır, yinelenen istek iki kez saymaz. İnternetsiz oynanan gün bağlantı gelince kendi gününe yazılır (en çok 30 gün geriye).
+- Oyun `/oynandi`'ye yalnızca bu iş için ürettiği rastgele kodu, günü ve o günkü toplam run sayısını yollar. Büyük olan sayı kalır, yinelenen istek iki kez saymaz. İnternetsiz oynanan gün bağlantı gelince kendi gününe yazılır (en çok 30 gün geriye; daha eskisi ve günü tutmayan bugüne yazılır). Saati yanlış cihazda gün değişirken bir iki run fazla ya da eksik sayılabilir.
 - Sayaçtan önceki sürümler sayılmaz: uygulamadaki oyuncu, uygulamayı güncelleyince sayılmaya başlar.
-- Sayılmayan: botlar ve testler, otomatik tarayıcılar, sürüm yazısı basılmamış sayfa, deneme APK'sı (`data-deneme`) ve sonunda `?deneme` olan adres. **Yayındaki oyunu denerken `https://aterist.github.io/dunku-ben/?deneme` aç.**
-- Şişirmeye karşı: bir ağdan günde 200 yeni cihaz, 3000 istek; bir cihazdan günde 300 run. Kod yazmayı bilen biri yine de sayıyı bir miktar şişirebilir.
+- Sayılmayan: botlar ve testler, otomatik tarayıcılar, sürüm yazısı basılmamış sayfa, kayıt tutmayan tarayıcı, deneme APK'sı (`data-deneme`) ve sonunda `?deneme` olan adres. **Yayındaki oyunu denerken `https://aterist.github.io/dunku-ben/?deneme` aç.**
+- Şişirmeye karşı: bir ağdan günde 500 yeni cihaz, 3000 istek; bir cihazdan günde 300 run. Kod yazmayı bilen biri yine de sayıyı bir miktar şişirebilir.
 - **Sayıların sayfası:** `/sayilar?a=ANAHTAR`. İçinde yalnızca toplamlar vardır. Anahtarın kendisi hiçbir yerde durmaz, veritabanında (`ayar`) yalnızca özeti vardır. Anahtar kaybolur ya da yayılırsa yenisi kurulur (Temizlik'teki komut), eskisi o an geçersiz olur.
 
 ## Ne saklanır
