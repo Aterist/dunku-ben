@@ -1081,6 +1081,22 @@ async function gunYolla(){const l=sira().liste;if(gunYol||!l?.k||!l.d)return fal
 // Sunucunun saati geldi: gün ona göre belirlenir. Saati ileri alınmış cihazda henüz gelmemiş güne yazılan sonuç takvimden düşer
 function gunSaat(y){if(!Number.isFinite(y?.zaman)||!(y.zaman>1.7e12))return;gunFark=y.zaman-Date.now();const b=bugun();if(Object.keys(gunler()).some(g=>g>b))gunlerYaz(t=>{for(const g in t)if(g>b)delete t[g]})}
 
+// ---------- Oyuncu sayacı: kaç cihaz, kaç run oynadı ----------
+// Yalnızca bunun için üretilmiş rastgele kod, gün ve o günkü run sayısı gider; ad, build ya da sıralamadaki kimlik gitmez. Ekranda hiçbir şey göstermez, gidemezse bekler, oyun bundan etkilenmez.
+// Sayılmayan: botlar, otomatik tarayıcılar, sürüm yazısı basılmamış sayfa (depodaki dosya, testler), deneme APK'sı (data-deneme) ve adresinde ?deneme olan sayfa (canlı deneme böyle açılır)
+const OKEY='dunkuben_oynama',OYNA=!window.__bot&&!navigator.webdriver&&/^v\d/.test($('surum').textContent)&&!$('surum').hasAttribute('data-deneme')&&!/[?&]deneme\b/.test(location.search);
+// {c: kod, g: {gün: [run, sunucuya yazılan]}}. Her değişiklikten önce yeniden okunur: ikinci sekme run'ları silmesin
+function oynaAl(){let o;try{o=JSON.parse(localStorage.getItem(OKEY))}catch{}const g={},b=bugun(),n=v=>Math.max(0,Math.floor(+v)||0);
+ for(const k of Object.keys(o?.g||{}).sort().slice(-30)){const[a,y]=[].concat(o.g[k]).map(n);if(GUNB.test(k)&&(k===b||a>(y||0)))g[k]=[a||0,y||0]}
+ return{c:/^[0-9a-f]{32}$/.test(o?.c)?o.c:kodYap(),g}}
+const oynaYaz=f=>{const o=oynaAl();f(o.g);try{localStorage.setItem(OKEY,JSON.stringify(o));return true}catch{return false}}; // kayıt tutmayan tarayıcı sayılmaz: her açılışta yeni cihaz görünürdü
+// Run 20 saniyeyi geçince (geçmişe yazılma sınırı) ya da daha önce sonuçlanınca bir kez. Alıştırma dövüşü ayrı run değildir
+function oynandi(){if(!OYNA||G.oynS||G.rv.ilk)return;G.oynS=1;try{if(oynaYaz(g=>{(g[bugun()]=g[bugun()]||[0,0])[0]++}))oynaYolla()}catch{}} // sayaçtaki hata oyunu durdurmasın
+let oynaYol=false;
+async function oynaYolla(){if(!OYNA||oynaYol)return;oynaYol=true;
+ try{for(;;){const{c,g}=oynaAl(),k=Object.keys(g).find(k=>g[k][0]>g[k][1]);if(!k)break;const run=g[k][0],y=await sor('/oynandi',{cihaz:c,hangi:k,run});
+  if(!y.durum||y.durum===404||y.durum===429||y.durum>=500||!oynaYaz(g=>{if(g[k])g[k][1]=Math.max(g[k][1],run)}))break}}catch{}finally{oynaYol=false}} // sonraki run'da ya da açılışta yeniden denenir
+
 // ---------- İlk yenilgi: kendi gölgenle kısa dövüş ----------
 // Oyunun asıl fikri (kendi build'inle dövüşmek) ilk galibiyetten sonra başlar; yeni oyuncu ise çoğu kez sürüde düşer ve onu göremez (node sim/yeni.js). Bu yüzden hiç asıl run kazanmamış oyuncu ilk yenilgisinde bitiş ekranında bir kez kendi gölgesiyle dövüşmeyi seçebilir.
 // Sürü beklenmez: iki taraf da kaybedilen run'daki güçlerle başlar, gölge birkaç saniyede gelir. Alıştırmadır: S.rival'e, denemelere, geçmişe, run ve galibiyet sayılarına, skora, sıralamaya yazılmaz (düellodaki gibi vurduğun ve öldürdüğün ömür toplamına ve altına sayılır). Teklif bir kez çıkar (S.ilk), kullanılmasa da geri gelmez; "Rakibi sıfırla" da getirmez.
@@ -2139,7 +2155,7 @@ function finish(win){
  if(win&&G.duel&&!old.own&&!old.gun){const dps=G.raw/Math.max(8,ft);G.rem={w:G.w,b:{...G.b},gen:old.gen+1,hp:Math.round(clamp(dps*26,old.hp*.95,old.hp*1.35)),t:ft,imza:enCok()};S.sonD={...G.rem,n:old.name};
   if(fo){fo.rem={...G.rem};const won=fo.won||(fo.won=fo.beat?[fo.beat]:[]);if(!won.some(c=>ayni(c,old.code))){fo.me++;won.push(old.code);fo.won=won.slice(-60)}delete fo.beat}} // aynı build araya başkası girse de, başka skorla ya da başka adla yeniden gönderilse de bir kez sayılır
  if(!G.duel){const a=Object.keys(ARENA).filter(k=>k!==G.ar&&acik(k));S.ar=a[R()*a.length|0];acildi(yeni)} // yeni açılan arena hemen sıradaki run'a gelir
- save();if(window.__bot)return;if(!win&&G.duel&&G.boss&&!G.quit)yenildim(old);if(win&&(!G.duel||old.own&&!old.ilk))kendiniYendin(old);
+ save();if(window.__bot)return;if(!G.quit||G.t>20)oynandi();if(!win&&G.duel&&G.boss&&!G.quit)yenildim(old);if(win&&(!G.duel||old.own&&!old.ilk))kendiniYendin(old);
  const sk=skor(),rekor=!G.quit&&!old.ilk&&skorYaz(sk),onceden=old.gun&&gunler()[old.gun]?.[0];if(old.gun&&!G.quit)gunBitti(old.gun,win,sk);
  olumYaz(win);if(!G.sus)sfx(win?'zafer':'yenilgi',0);
  const tot=Object.values(G.dmg).reduce((a,b)=>a+b,0)||1,top=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,4);
@@ -3046,13 +3062,13 @@ let last=0,acc=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  // telefon yetişemezse çözünürlüğü kademeli düşür
  if(mode==='play'&&dt>0){slow=clamp(slow+(dt>.026?1:-.5),0,90);if(slow>=90&&cap>1){cap-=.5;slow=0;size()}}
- if(mode==='play'){dur=0;acc+=dt;while(acc>=1/60&&mode==='play'){step(1/60);acc-=1/60}}
+ if(mode==='play'){dur=0;acc+=dt;while(acc>=1/60&&mode==='play'){step(1/60);acc-=1/60}if(G.t>20)oynandi()}
  else if(mode==='end'&&G.gibs.length+G.parts.length){const q=dt*.55;gibTick(q);for(const e of G.parts)flow(e,q);G.parts=G.parts.filter(e=>e.t>0);G.shake-=dt} // son darbe ağır çekimde dağılır
  dur=mode==='level'||mode==='pause'?dur+1:0; // pencerenin arkasında son kare durur: sarsıntı ve kıvılcım titremesin, pil harcanmasın
  if(G&&mode!=='menu'&&dur<3)try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d);menu(ek||'silah')}}catch{}
-requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();
+requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();
 window.__t={KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>

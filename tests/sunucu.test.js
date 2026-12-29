@@ -265,6 +265,38 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok(/const FIRST=\{[^}]*\},hp:2400,gen:0\}/.test(html) && (html.match(/old\.hp\*1\.35\)/g) || []).length === 2 && src.includes('ILK_CAN = 2400, ARTIS = 1.35, CAN = [1500, 20000]') && html.includes('clamp(Math.round(v.hp),1500,20000)'), 'rakip canının başlangıcı ve artışı oyunla aynı');
   }
 
+  console.log('Oyuncu sayacı');
+  {
+    const { DB, iste, sor, yaz } = kur(), gercek = Date.now, an = (s) => { Date.now = () => Date.parse(s); }, ANAHTAR = gizli(0xabc), hep = () => DB.ham.prepare('SELECT gun, run FROM oynama ORDER BY gun, run').all().map((o) => o.gun + ':' + o.run).join();
+    const sayfa = async (a = ANAHTAR, y) => { const c = await sunucu.fetch(new Request('https://liste.test/sayilar?a=' + a, y), { DB });return { kod: c.status, bas: c.headers, m: await c.text() }; };
+    const yolla = (n, hangi, run, y) => iste('/oynandi', { cihaz: gizli(n), hangi, run }, y);
+    try {
+      an('2027-01-05T20:59:59Z'); // İstanbul'da 23:59:59
+      ok((await sayfa()).kod === 404 && (await sayfa('')).kod === 404, 'anahtar kurulmadan sayfa açılmaz');
+      yaz("INSERT INTO ayar (ad, deger) VALUES ('sayilar', ?)", require('crypto').createHash('sha256').update('dunku-ben sayilar ' + ANAHTAR).digest('hex'));
+      let p = await sayfa();ok(p.kod === 200 && /text\/html/.test(p.bas.get('content-type')) && /Toplam<\/h2><p class="n">0</.test(p.m) && !/NaN|undefined/.test(p.m), 'boşken de açılır');
+      ok((await yolla(1, '2027-01-05', 1)).tamam && (await yolla(1, '2027-01-05', 2)).tamam && (await yolla(1, '2027-01-05', 2)).tamam && (await yolla(1, '2027-01-05', 1)).tamam && hep() === '2027-01-05:2', 'cihaz günde bir satır, yinelenen ve geç gelen istek run sayısını bozmaz');
+      await yolla(1, '2027-01-03', 4);await yolla(2, '2027-01-05', 1);ok(hep() === '2027-01-03:4,2027-01-05:1,2027-01-05:2', 'bağlantısız oynanan gün sonradan kendi gününe yazılır');
+      for (const [i, h] of ['2027-01-06', '2026-12-28', '2026-11-01', '2027-02-31', 'x', null, 5].entries()) await yolla(10 + i, h, 1);
+      ok(sor("SELECT count(*) AS n FROM oynama WHERE gun = '2027-01-05'").n === 9 && sor('SELECT count(*) AS n FROM oynama').n === 10, 'ileri, sayaçtan önceki ve bozuk gün bugüne yazılır');yaz('DELETE FROM oynama WHERE run = 1');await yolla(2, '2027-01-05', 1);
+      ok((await Promise.all([0, -1, 1.5, '2', null, undefined, 1e99].map((r) => yolla(3, '2027-01-05', r)))).filter((x) => x.kod === 400).length === 6 && (await iste('/oynandi', { cihaz: 'x', hangi: '2027-01-05', run: 1 })).kod === 400, 'bozuk istek reddedilir');
+      ok(sor('SELECT max(run) AS n FROM oynama').n === 300, 'bir cihazın günlük run sayısının tavanı var');yaz('DELETE FROM oynama WHERE run = 300');
+      an('2027-01-05T21:00:00Z');await yolla(1, '2027-01-06', 3);p = await sayfa();
+      ok(/Bugün<\/h2><p class="n">1<small> oyuncu<\/small><\/p><p class="r">3 run<\/p><p class="s">0 kişi ilk kez/.test(p.m) && /Toplam<\/h2><p class="n">2<small> oyuncu<\/small><\/p><p class="r">10 run<\/p><p class="s">Son 7 günde 2 oyuncu/.test(p.m), 'sayfada bugün ve toplam: aynı cihaz toplamda bir kez');
+      const sat = [...p.m.matchAll(/<tr><td>([^<]*)<\/td>.*?<\/td><td>(\d+)<\/td><td>(\d+)<\/td><td>(\d+)<\/td><\/tr>/g)].map((m) => m.slice(1).join(' '));
+      ok(sat.length === 9 && sat[0] === '6 Oca Çar 1 0 3' && sat[1] === '5 Oca Sal 2 1 3' && sat[2] === '4 Oca Pzt 0 0 0' && sat[3] === '3 Oca Paz 1 1 4' && sat[8] === '29 Ara Sal 0 0 0', 'günler sırayla, boş gün sıfır, sayaç başlamadan önceki gün yok');
+      ok(p.bas.get('x-robots-tag') === 'noindex' && p.bas.get('cache-control') === 'no-store' && p.bas.get('referrer-policy') === 'no-referrer' && !p.bas.get('access-control-allow-origin') && !/https?:/.test(p.m) && !p.m.includes(ANAHTAR), 'sayfa arama motoruna ve önbelleğe girmez, dışarı bağlantı vermez, anahtarı yazmaz');
+      ok((await sayfa(gizli(0xabd))).kod === 404 && (await sayfa("' OR 1=1 --")).kod === 404 && !/oyuncu/.test((await sayfa(gizli(5))).m) && (await iste('/sayilar', {})).kod === 404 && (await iste('/sayilar?a=' + ANAHTAR, undefined, { koken: 'https://baska.example' })).kod === 403, 'yanlış anahtar ve başka site sayıları göremez');
+      const dok = JSON.stringify(['oynama', 'ag', 'ayar'].map((t) => DB.ham.prepare('SELECT * FROM ' + t).all()));ok(!/10\.0\.|0{20}/.test(dok) && Object.keys(sor('SELECT * FROM oynama')).join() === 'cihaz,gun,run', 'IP adresi, cihaz kodu ve anahtar olduğu gibi saklanmaz');
+      // Ağ sınırları: yeni cihaz sınırlı, tanınan cihaz sürer, sıralamanın payı ayrı
+      const ev = { ip: '5.5.5.5' };let son;for (let i = 0; i < 501; i++) son = await yolla(1000 + i, '2027-01-06', 1, ev);
+      ok(son.kod === 429 && (await yolla(1000, '2027-01-06', 2, ev)).tamam && (await yolla(1501, '2027-01-06', 1)).tamam, 'bir ağdan günde en çok 500 yeni cihaz, tanınan cihaz ve başka ağ etkilenmez');
+      for (let i = 0; i < 120; i++) await yolla(1000, '2027-01-06', 3, ev);ok((await iste('/katil', { gizli: gizli(1), ad: 'Ali' }, ev)).kod === 200 && sor("SELECT max(sayi) AS n FROM ag WHERE ne = 'istek'").n === 1, 'sayaç sıralamanın günlük istek payından yemez');
+      yaz("UPDATE ag SET sayi = 3000 WHERE ne = 'oyna'");ok((await yolla(1000, '2027-01-06', 4, ev)).kod === 429, 'bir ağdan gelen istek sınırlı');
+      const n = hep();DB.ham.exec(sema);ok(hep() === n && (await sayfa()).kod === 200, 'şema yeniden uygulanınca sayılar ve anahtar kalır');
+    } finally { Date.now = gercek; }
+  }
+
   console.log('Oyun ve sunucu birlikte');
   {
     const { JSDOM, VirtualConsole } = require('jsdom'), util = require('util'), { webcrypto } = require('crypto');
@@ -273,9 +305,9 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const dur = (n = 30) => new Promise((r) => setTimeout(r, n));
     const olana = async (f) => { for (let i = 0; i < 200 && !f(); i++) await dur(20); };
     // Her telefon ayrı ağdan bağlanır, istekleri gerçek sunucu koduna gider
-    const ac = async (hash, { sayfa = html, kayitYok, dil = 'tr-TR', eski, fetchYok, evi } = {}) => {
+    const ac = async (hash, { sayfa = html, kayitYok, dil = 'tr-TR', eski, fetchYok, evi, soru = '' } = {}) => {
       const adres = evi || '10.1.0.' + ++ip, hatalar = [];
-      const w = new JSDOM(sayfa, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://aterist.github.io/dunku-ben/' + (hash ? '#' + hash : ''), virtualConsole: new VirtualConsole(), beforeParse(w) {
+      const w = new JSDOM(sayfa, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://aterist.github.io/dunku-ben/' + soru + (hash ? '#' + hash : ''), virtualConsole: new VirtualConsole(), beforeParse(w) {
         if (eski) for (let i = 0; i < eski.localStorage.length; i++) w.localStorage.setItem(eski.localStorage.key(i), eski.localStorage.getItem(eski.localStorage.key(i)));
         if (kayitYok) w.Storage.prototype.setItem = () => { throw new Error('dolu'); };
         w.TextEncoder = util.TextEncoder;w.TextDecoder = util.TextDecoder;if (!w.crypto?.getRandomValues) w.crypto = webcrypto;
@@ -502,6 +534,24 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
         ok(X.__t.bugun === X.__t.gunAdi(Date.now()) && X.__t.bugun !== yanlis && !X.__t.gunler()[yanlis] && X.document.querySelectorAll('#gunT [aria-current]').length === 1, 'cihaz saati yanlışsa gün sunucuya göre düzelir, gelmemiş güne yazılan düşer'); }
       ag = false;const O2 = await ac();O2.document.querySelector('[data-ac=gunluk]').click();await dur(80);ok(O2.$('gunD') && O2.document.querySelectorAll('#gunT [data-g]').length >= 1 && !O2.hatalar.length, 'bağlantı yokken takvim ve dövüş açık');ag = true;
       ok(!P.hatalar.length && !P2.hatalar.length && !P3.hatalar.length, 'günlük akışta sayfa hatası yok ' + P.hatalar.join('; ')); }
+    // Oyuncu sayacı: yalnızca sürüm yazısı basılmış (yayınlanan) sayfa sayar
+    { const yayin = html.replace('<small id="surum"></small>', '<small id="surum">v1.0.999</small>'), oyn = (i = 0) => giden.slice(i).filter((x) => /oynandi/.test(x.u)), sat = () => DB.ham.prepare('SELECT run FROM oynama ORDER BY run').all().map((o) => o.run).join(), kayit = (w) => JSON.parse(w.localStorage.getItem('dunkuben_oynama'));
+      ok(!oyn().length, 'sürümü basılmamış sayfa ve testler sayılmaz');
+      const K = await ac(null, { sayfa: yayin });let n = giden.length;ok(!oyn().length && !kayit(K), 'oyunu açmak sayılmaz');
+      K.__t.start('civi');K.__t.G.t = 5;await dur(60);ok(!oyn(n).length, 'ilk saniyelerde sayılmaz');K.__t.G.t = 21;await olana(() => sat() === '1');await dur(60);
+      ok(sat() === '1' && oyn(n).length === 1, '20 saniyeyi geçen run bitmeden bir kez sayılır');
+      const g = JSON.parse(oyn(n)[0].o.body);ok(Object.keys(g).join() === 'cihaz,hangi,run' && /^[0-9a-f]{32}$/.test(g.cihaz) && g.hangi === K.__t.bugun && ![K.__t.T.cihaz, K.__t.T.liste?.g].includes(g.cihaz) && !JSON.stringify(giden.filter((x) => !/oynandi/.test(x.u))).includes(g.cihaz), 'yalnızca sayaca özel rastgele kod, gün ve sayı gider');
+      K.__t.G.p.inv = 0;K.__t.hurt(1e6, 'Yürüyen');await dur();ok(K.__t.G.over && oyn(n).length === 1, 'aynı run bitince ikinci kez sayılmaz');
+      await oyna(K, 'suru');await olana(() => sat() === '2');ok(sat() === '2', '20 saniyeden önce sonuçlanan run da sayılır');
+      K.__t.ilkBasla('civi', K.__t.ilkD());K.__t.G.t = 30;await dur(60);ok(sat() === '2' && oyn(n).length === 2, 'alıştırma dövüşü ayrı run sayılmaz');
+      ag = false;await oyna(K, 'suru');await oyna(K, 'suru');await dur(60);ok(sat() === '2' && K.__t.mode === 'end' && kayit(K).g[K.__t.bugun].join() === '4,2', 'bağlantı yokken oyun sürer, run cihazda bekler');ag = true;
+      const K2 = await ac(null, { sayfa: yayin, eski: K });await olana(() => sat() === '4');ok(sat() === '4' && kayit(K2).g[K2.__t.bugun].join() === '4,4', 'sonraki açılışta tek istekle gider, aynı cihaz kalır');
+      cevap = (u) => { if (/oynandi/.test(u)) return new Response('{"hata":"yok"}', { status: 404 }); };await oyna(K2, 'suru');await dur(60);ok(kayit(K2).g[K2.__t.bugun].join() === '5,4' && K2.__t.mode === 'end', 'sunucu bozuksa bekler, oyun etkilenmez');cevap = null;
+      n = giden.length;for (const [ad, y] of [['deneme paketi', { sayfa: yayin.replace('<small id="surum">', '<small id="surum" data-deneme>') }], ['kayıt tutmayan tarayıcı', { sayfa: yayin, kayitYok: true }], ['fetch olmayan tarayıcı', { sayfa: yayin, fetchYok: true }]]) { const D = await ac(null, y);await oyna(D, 'suru');D.__t.start('civi');D.__t.G.t = 21;await dur(60);ok(!oyn(n).length && !D.hatalar.length, ad + ' sayılmaz, hata vermez'); }
+      const oto = await ac(null, { sayfa: yayin.replace('const OKEY=', "Object.defineProperty(navigator,'webdriver',{value:true});const OKEY=") }), dn = await ac(null, { sayfa: yayin, soru: '?deneme' });for (const w of [oto, dn]) { await oyna(w, 'suru');w.__t.start('civi');w.__t.G.t = 21;await dur(60); }
+      ok(!oyn(n).length && !kayit(oto) && !kayit(dn), 'otomatik tarayıcı ve ?deneme ile açılan sayfa sayılmaz');
+      const Z = await ac(null, { sayfa: yayin });Z.__t.start('civi');Object.defineProperty(Z.crypto, 'getRandomValues', { value: () => { throw new Error('zar yok'); }, configurable: true });Z.__t.G.t = 21;await dur(80);const zt = Z.__t.G.t;await dur(80);ok(Z.__t.G.oynS === 1 && Z.__t.G.t > zt && !oyn(n).length && !Z.hatalar.length, 'sayaçtaki hata oyunu durdurmaz');
+      ok(!K.hatalar.length && !K2.hatalar.length, 'sayaçta sayfa hatası yok ' + [K, K2].flatMap((w) => w.hatalar).join('; ')); }
     ok(S.hatalar.length === 0 && S2.hatalar.length === 0, 'skorda sayfa hatası yok ' + [S, S2].flatMap((w) => w.hatalar).join('; '));
     ok([A, A2, A3, N, B, C, C3, E, F, I, O, Y].every((w) => w.hatalar.length === 0), 'bütün pencerelerde sayfa hatası yok ' + [A, A2, A3, N, B, C, C3, E, F, I, O, Y].flatMap((w) => w.hatalar).join('; '));
   }

@@ -7,7 +7,7 @@
 - **İzinler:** İnternet ve kurulum ekranını açma (`REQUEST_INSTALL_PACKAGES`). Başka izin yok.
 - **Sürüm yazısı:** Ana ekranın altındaki `v1.0.<sayı>`, yayında basılır (`derle.sh` ve `pages.yml`); depodaki `index.html`'de boştur.
 - **İnternetsiz:** Oyun ve yazı tipleri uygulamanın içinde. Sayfa `https://aterist.github.io/dunku-ben/` adresiyle açılır ama bu adrese giden istek internete çıkmaz, `Ana.java` uygulamanın içindeki dosyayı verir. Bu yüzden düello bağlantıları doğru adresi taşır ve sıralama sunucusunda ayar gerekmez.
-- **İnternet sıralama ve sürüm kontrolü için:** Oyunun gittiği tek yer sıralama sunucusudur (`Ana.java` içinde `SIRA`, ulaşılamazsa `YEDEK`; ikisi de oyundakiyle aynı olmalı). Bağlantı yokken biten düellonun sonucu bekler, sonra gönderilir.
+- **İnternet sıralama, oyuncu sayacı ve sürüm kontrolü için:** Oyunun gittiği tek yer sıralama sunucusudur (`Ana.java` içinde `SIRA`, ulaşılamazsa `YEDEK`; ikisi de oyundakiyle aynı olmalı). Bağlantı yokken biten düellonun sonucu ve oynanan run'ların sayısı bekler, sonra gönderilir. Deneme paketi sayaçta sayılmaz (`data-deneme`).
 - **Kamera deliği:** Oyun alanı ekranın en ucuna uzanır. `Ana.java` kameranın kapattığı kenarları sayfaya `--ku` (üst), `--ky` (yan) ve `--ka` (alt) olarak yazar, `index.html` yazıları ve düğmeleri o kadar içeri çeker. Telefon dönünce ya da katlanınca yeniden yazılır. Web'de üçü de 0'dır.
 - **APK tuşu:** Menünün sağ üstündeki indirme tuşu yalnız web'de görünür, uygulamada `assets/yazi/yazi.css` onu gizler.
 - **Kayıtlar** uygulamanın kendi alanındadır; tarayıcıdaki kayıtla ortak değildir. Uygulama silinirse kayıtlar da silinir, üzerine güncelleme kurulursa kalır.

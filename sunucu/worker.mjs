@@ -5,9 +5,11 @@
 //   POST /sonuc  {kimlik, rakip, kod} kimlik'in build'i, bağlantıyı açan rakip'i finalde yendi. rakip kimlik'in kendi gizli koduysa kişi dünkü halini yenmiştir
 //   POST /skor   {gizli, duello, uzun?, kazandi, vur, koru, can, sure} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur
 //   POST /gunluk {gizli, hangi, vur, koru, can, sure} hangi (YYYY-AA-GG) gününün gölgesi yenildi; kişinin o günkü en iyisi durur
+//   POST /oynandi {cihaz, hangi, run} oyuncu sayacı: bu cihaz hangi (YYYY-AA-GG) gününde şu ana kadar run kez oynadı
 //   GET  /liste?kimlik=              düello galibiyetleri: ilk 10 ve istenirse kendi sıran
 //   GET  /skorlar?kimlik=            en yüksek skorlar: aynısı
 //   GET  /gunun?kimlik=              bugünün listesi: aynısı, yanında sunucunun günü (gun), saati (zaman) ve dünün birincisi (dun)
+//   GET  /sayilar?a=                 oyuncu sayacının sayfası (HTML), yalnızca anahtarı bilene
 // Yanıtta "hata" varsa aynı istek yeniden denenmez; 429 ve 5xx sonra yeniden denenebilir.
 
 const OYUN = 'https://aterist.github.io';
@@ -17,6 +19,10 @@ const AG_AYNI = 3;           // aynı ağdan aynı kişiye günde bu kadar galib
 const GUN_SICRAMA = 20;      // bir kişinin günde bundan fazla galibiyeti bakılacaklara düşer
 const AG_ISTEK = 300;        // bir ağdan günlük yazma isteği (mobil operatörde birçok kişi aynı ağdan görünür)
 const AG_KATIL = 30;         // bir ağdan günlük yeni kayıt
+const AG_OYNA = 3000;        // bir ağdan günlük oyuncu sayacı isteği (run başına bir tane); sıralamanın payından yemez
+const AG_CIHAZ = 500;        // bir ağdan günlük yeni cihaz (reklamdan gelenler aynı mobil operatör adresinden görünebilir)
+const RUN_UST = 300;         // bir cihazın bir günde sayılan en çok run'ı
+const SAYAC_ILK = '2026-12-29', SAYAC_GERI = 30; // sayacın başladığı gün; bağlantısız oynanan gün en çok bu kadar geriden gelebilir
 const GOVDE = 1000;          // istek gövdesi, karakter
 
 // ---------- Build denetimi: sayılar index.html ile aynı kalmalı (tests/sunucu.test.js karşılaştırır) ----------
@@ -231,6 +237,45 @@ async function gunun(db, kimlik, gun) {
   return cikti;
 }
 
+// ---------- Oyuncu sayacı ----------
+// Oyun o günkü toplam run sayısını yollar, büyük olan kalır: yanıtı kaybolup yinelenen istek iki kez sayılmaz.
+// Bağlantısız oynanan gün sonradan gelebilir. Günü tutmayan (cihaz saati yanlış, çok eski, ileri tarihli) kayıt bugüne yazılır.
+const gunMu = (t) => typeof t === 'string' && /^\d{4}-\d\d-\d\d$/.test(t) && Number.isFinite(Date.parse(t)) && new Date(Date.parse(t)).toISOString().slice(0, 10) === t;
+const gunEkle = (gun, n) => new Date(Date.parse(gun) + n * 864e5).toISOString().slice(0, 10);
+async function oynandi({ db, v, gun, ag }) {
+  if (!gizliMi(v.cihaz) || !Number.isInteger(v.run) || v.run < 1) throw new Hata(400, 'istek');
+  const cihaz = (await ozet('dunku-ben oynama ' + v.cihaz)).slice(0, 32); // kodun kendisi saklanmaz
+  if (!await db.prepare('SELECT 1 FROM oynama WHERE cihaz = ? LIMIT 1').bind(cihaz).first() && (await say(db, gun, ag, 'cihaz')) > AG_CIHAZ) throw new Hata(429, 'cok_istek');
+  const hangi = gunMu(v.hangi) && v.hangi <= gun && v.hangi >= SAYAC_ILK && v.hangi >= gunEkle(gun, -SAYAC_GERI) ? v.hangi : gun;
+  await db.prepare('INSERT INTO oynama (cihaz, gun, run) VALUES (?, ?, ?) ON CONFLICT (cihaz, gun) DO UPDATE SET run = excluded.run WHERE excluded.run > oynama.run').bind(cihaz, hangi, Math.min(v.run, RUN_UST)).run();
+  return { tamam: true };
+}
+
+// Sayıları gösteren sayfa. Anahtar yanlışsa böyle bir adres yokmuş gibi yanıt verir. İçinde yalnızca toplamlar vardır
+async function sayilar(db, anahtar) {
+  if (!gizliMi(anahtar) || !await db.prepare("SELECT 1 FROM ayar WHERE ad = 'sayilar' AND deger = ?").bind(await ozet('dunku-ben sayilar ' + anahtar)).first()) throw new Hata(404, 'yok');
+  const zaman = Date.now(), gun = bugun(zaman), oku = async (s, ...b) => (await db.prepare(s).bind(...b).all()).results;
+  const gunler = new Map((await oku('SELECT gun, count(*) AS oyuncu, sum(run) AS run FROM oynama GROUP BY gun ORDER BY gun')).map((o) => [o.gun, { ...o, yeni: 0 }]));
+  for (const o of await oku('SELECT ilk, count(*) AS n FROM (SELECT min(gun) AS ilk FROM oynama GROUP BY cihaz) GROUP BY ilk')) if (gunler.has(o.ilk)) gunler.get(o.ilk).yeni = o.n; // iki sorgunun arasında yeni gün başlamış olabilir
+  const [hafta] = await oku('SELECT count(DISTINCT cihaz) AS n FROM oynama WHERE gun > ?', gunEkle(gun, -7)), hep = [...gunler.values()], top = (k) => hep.reduce((t, o) => t + o[k], 0);
+  const liste = [];for (let g = gun; g >= SAYAC_ILK && liste.length < 30; g = gunEkle(g, -1)) liste.push(gunler.get(g) || { gun: g, oyuncu: 0, run: 0, yeni: 0 });
+  const enCok = Math.max(1, ...liste.map((o) => o.oyuncu)), yaz = (n) => n.toLocaleString('tr-TR'), bu = liste[0] || { oyuncu: 0, run: 0, yeni: 0 };
+  const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'], HAFTA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  const ad = (g) => `${+g.slice(8)} ${AY[+g.slice(5, 7) - 1]} ${HAFTA[new Date(Date.parse(g)).getUTCDay()]}`;
+  const kutu = (b, n, r, not) => `<section><h2>${b}</h2><p class="n">${yaz(n)}<small> oyuncu</small></p><p class="r">${yaz(r)} run</p><p class="s">${not}</p></section>`;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Dünkü Ben sayıları</title><style>
+*{box-sizing:border-box}body{margin:0;background:#17130f;color:#f3eadb;font:16px/1.45 system-ui,sans-serif}main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0}.saat{color:#b5a894;margin:2px 0 16px;font-size:14px}a{color:#f0a35c;display:inline-block;padding:4px 0}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:12px}section{background:#241e18;border-radius:14px;padding:14px}h2{font-size:15px;margin:0;color:#b5a894;font-weight:600}
+p{margin:0}.n{font-size:38px;font-weight:700;line-height:1.2}.n small{font-size:15px;font-weight:400}.r{font-size:18px}.s{color:#b5a894;font-size:14px;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:22px;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:600;padding-bottom:6px}th{color:#b5a894;font-size:13px;font-weight:600}th,td{text-align:right;padding:7px 0 7px 10px;border-top:1px solid #382f26}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:nowrap}
+td.c{width:34%}i{display:block;height:10px;border-radius:5px;background:#e8743b;min-width:2px}.not{color:#b5a894;font-size:14px;margin-top:22px}.not p{margin-top:8px}
+</style></head><body><main><h1>Dünkü Ben sayıları</h1><p class="saat">Bugün saat ${new Date(zaman + 3 * 3600e3).toISOString().slice(11, 16)} itibarıyla. <a href="">Yenile</a></p>
+<div class="iki">${kutu('Bugün', bu.oyuncu, bu.run, `${yaz(bu.yeni)} kişi ilk kez`)}${kutu('Toplam', top('yeni'), top('run'), `Son 7 günde ${yaz(hafta.n)} oyuncu`)}</div>
+<table><caption>Son günler</caption><thead><tr><th>Gün</th><th></th><th>Oyuncu</th><th>İlk kez</th><th>Run</th></tr></thead><tbody>${liste.map((o) => `<tr><td>${ad(o.gun)}</td><td class="c">${o.oyuncu ? `<i style="width:${Math.max(3, Math.round(o.oyuncu / enCok * 100))}%"></i>` : ''}</td><td>${yaz(o.oyuncu)}</td><td>${yaz(o.yeni)}</td><td>${yaz(o.run)}</td></tr>`).join('')}</tbody></table>
+<div class="not"><p>Oyuncu: o gün en az bir run oynayan cihaz. Site ile uygulamada oynayan kişi iki oyuncu görünür.</p><p>Run: en az 20 saniye süren ya da sonuna kadar oynanan oyun, düellolar dahil.</p><p>${ad(SAYAC_ILK).slice(0, -4)} ${SAYAC_ILK.slice(0, 4)} günü başladı, öncesi sayılmadı. İnternetsiz oynanan run bağlantı gelince kendi gününe eklenir.</p></div></main></body></html>`;
+}
+
 // Bakılmamış ya da reddedilmiş ad boş gider, oyun yerine "Oyuncu" yazar
 async function liste(db, kimlik) {
   const ilk = (await db.prepare(`SELECT kimlik, CASE WHEN ad_durum = 0 THEN ad ELSE '' END AS ad, galibiyet FROM oyuncu WHERE durum = 0 AND galibiyet > 0 ORDER BY galibiyet DESC, son, kimlik LIMIT ${LISTE}`).all()).results;
@@ -249,7 +294,7 @@ async function liste(db, kimlik) {
   return cikti;
 }
 
-const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/skor': skor, '/gunluk': gunluk }, OKU = { '/liste': liste, '/skorlar': skorlar, '/gunun': gunun }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
+const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/skor': skor, '/gunluk': gunluk, '/oynandi': oynandi }, OKU = { '/liste': liste, '/skorlar': skorlar, '/gunun': gunun }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
 async function cevapla(istek, env) {
   const url = new URL(istek.url), db = env.DB, is = YAZ[url.pathname], oku = OKU[url.pathname];
   if (oku && istek.method === 'GET') {
@@ -267,8 +312,9 @@ async function cevapla(istek, env) {
   if (!v || typeof v !== 'object') throw new Hata(400, 'istek');
   const zaman = Date.now(), gun = bugun(zaman);
   const ag = (await ozet(await gunTuzu(db, gun) + ' ' + agAdi(istek.headers.get('cf-connecting-ip') || ''))).slice(0, 20);
-  // Silme isteği sınıra takılmaz: kişi her zaman çıkabilmeli
-  if (is !== ayril && (await say(db, gun, ag, 'istek')) > AG_ISTEK) throw new Hata(429, 'cok_istek');
+  // Silme isteği sınıra takılmaz: kişi her zaman çıkabilmeli. Oyuncu sayacının payı ayrıdır, sıralamanınkini tüketmesin
+  if (is === oynandi) { if ((await say(db, gun, ag, 'oyna')) > AG_OYNA) throw new Hata(429, 'cok_istek'); }
+  else if (is !== ayril && (await say(db, gun, ag, 'istek')) > AG_ISTEK) throw new Hata(429, 'cok_istek');
   return is({ db, v, gun, ag, zaman });
 }
 
@@ -280,7 +326,11 @@ export default {
     const yaz = (g, durum) => new Response(JSON.stringify(g), { status: durum, headers: bas });
     if (istek.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...bas, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (koken && !izinli) return yaz({ hata: 'koken' }, 403);
-    try { return yaz(await cevapla(istek, env), 200); } catch (h) {
+    try {
+      const url = new URL(istek.url);
+      if (url.pathname === '/sayilar' && istek.method === 'GET') return new Response(await sayilar(env.DB, url.searchParams.get('a') || ''), { headers: { ...bas, 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
+      return yaz(await cevapla(istek, env), 200);
+    } catch (h) {
       if (h instanceof Hata) return yaz({ hata: h.message }, h.durum);
       console.error(h && h.message);
       return yaz({ hata: 'sunucu' }, 500);
