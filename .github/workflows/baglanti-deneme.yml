@@ -1,0 +1,52 @@
+# Geçici: yayınlanan APK'nın bağlantıları tuşsuz açtığını sanal telefonda dener. Ana dala girmez.
+name: Bağlantı onayı denemesi
+on:
+  push:
+    branches: [deneme/baglanti-onayi]
+permissions:
+  contents: read
+jobs:
+  onay:
+    name: Yayınlanan APK (${{ matrix.api }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['34', '36']
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - name: Android SDK
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+      - name: APK'lar
+        run: |
+          for v in 315 317; do curl -fsSL -o "$RUNNER_TEMP/$v.apk" "https://github.com/Aterist/dunku-ben/releases/download/v1.0.$v/Dunku-Ben.apk"; done
+          curl -sSi https://aterist.github.io/.well-known/assetlinks.json | head -30
+      - name: Sanal telefonu aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p "$ANDROID_AVD_HOME"; df -h /
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n telefon -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6 --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-front emulated -camera-back emulated > "$RUNNER_TEMP/emulator.txt" 2>&1 &
+          PID=$!
+          for i in $(seq 150); do
+            kill -0 $PID 2>/dev/null || { echo "Sanal telefon kapandı"; break; }
+            if [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then exit 0; fi
+            sleep 4
+          done
+          tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1
+      - name: Dene
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"; P=io.github.aterist.dunkuben; URL='https://aterist.github.io/dunku-ben/'; HATA=0
+          onde() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' | tr -d '\r'; }
+          ac() { adb shell am force-stop $P; adb shell input keyevent HOME; sleep 3; adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "$URL" | tr -d '\r'; sleep 8; onde; }
+          sleep 20
+          echo "== Eski sürüm (315)"; adb install -r "$RUNNER_TEMP/315.apk"; sleep 10; adb shell pm get-app-links $P; ac
+          echo "== Güncelleme (317)"; adb install -r "$RUNNER_TEMP/317.apk"
+          for i in $(seq 24); do D=$(adb shell pm get-app-links $P | grep 'aterist.github.io:' | tr -d '\r'); echo "$i $D"; case "$D" in *verified*) break;; esac; sleep 5; [ $i = 12 ] && adb shell pm verify-app-links --re-verify $P; done
+          adb shell pm get-app-links $P
+          case "$D" in *verified*) echo "ok  site doğrulandı";; *) echo "FAIL site doğrulanmadı"; HATA=1;; esac
+          S=$(ac); echo "$S"; case "$(echo "$S" | tail -1)" in *$P/*) echo "ok  bağlantı tuşsuz uygulamada açıldı";; *) echo "FAIL bağlantı uygulamada açılmadı"; HATA=1;; esac
+          exit $HATA
