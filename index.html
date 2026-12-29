@@ -121,23 +121,28 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .cizgi i{width:10px;height:10px;background:#ffcf85;transform:rotate(45deg);box-shadow:0 0 0 3px #164647,0 0 0 4px #ffcf85}
 .cizgi:before,.cizgi:after{content:'';width:30%;height:5px;background:linear-gradient(90deg,transparent,#ffcf85);clip-path:polygon(0 56%,100% 15%,100% 95%)}
 .cizgi:after{transform:scaleX(-1)}
-.duel{display:block;width:calc(100% + 32px);height:clamp(112px,29vh,254px);margin:0 -16px;mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
+.duelK{--dh:clamp(112px,29vh,254px);position:relative}
+.duel{display:block;width:calc(100% + 32px);height:var(--dh);margin:0 -16px;mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
+/* Rakip oku: resimde rakibin atkısının ucunda (532,190) durur. Resim genişliğe ya da yüksekliğe göre küçülür, kenar boşlukları ikisinden küçük olanı izler. */
+#rakB{position:absolute;left:50%;top:50%;margin:calc(min(13.79% + 4.4px,var(--dh)*.305) - 26px) 0 0 calc(min(40.42% + 12.9px,var(--dh)*.894) - 26px);border-radius:50%}
+#rakB svg{width:32px;height:32px;stroke-width:4.5;transform:rotate(var(--don,0deg));transition:transform .35s}
 .nefes{animation:nefes 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.nefes.iki{animation-delay:-1.5s;animation-duration:4.6s}
 @keyframes nefes{50%{transform:scale(1.015,1.04)}}
-.oyna{display:flex;gap:10px}#oynaB{flex:1;min-width:0;min-height:84px;padding:10px 18px;display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(170deg,#eafa8f,#b8ea54);box-shadow:0 5px 0 #081d22,inset 0 4px 0 #ffffbe99,inset 0 -4px 0 #799c412e;color:#0a1c20;text-align:start}
+.oyna{display:flex;flex-wrap:wrap;gap:9px 10px}#oynaS{flex:0 0 calc(100% - 102px);margin-bottom:-4px;text-align:center;font-size:14px;line-height:1.2;color:var(--soft)}#oynaB{flex:1;min-width:0;min-height:84px;padding:10px 18px;display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(170deg,#eafa8f,#b8ea54);box-shadow:0 5px 0 #081d22,inset 0 4px 0 #ffffbe99,inset 0 -4px 0 #799c412e;color:#0a1c20;text-align:start}
 #oynaB svg{width:44px;height:44px;fill:#0a1c20}#oynaB b{display:block;font:800 30px/1.1 Unbounded,sans-serif}#oynaB small{color:#1d3a2c;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 #gunA{flex:0 0 92px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;line-height:1.1;text-align:center}#gunA .aym{width:38px;height:38px}
 .tuslar{display:flex;flex-wrap:wrap;gap:12px 10px}.tuslar .tus{flex:1 1 28%;min-height:92px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(12.5px,3.9vw,15px);line-height:1.15;text-align:center}
 .tuslar svg{width:46px;height:46px}
 .tuslar:lang(en) .tus{font-size:clamp(11.5px,3.45vw,15px);letter-spacing:-.015em}
-@media (max-width:355px){.ana .ust{gap:6px}.ana .ust .yuvar{width:46px;height:46px}#langB{padding:6px 9px;min-height:46px}.tuslar{gap:10px 6px}.oyna{gap:6px}#gunA{flex-basis:80px;font-size:12px}#oynaB{gap:9px;padding:10px 12px}#oynaB svg{width:32px;height:32px}#oynaB b{font-size:25px}}
+@media (max-width:355px){.ana .ust{gap:6px}.ana .ust .yuvar{width:46px;height:46px}#langB{padding:6px 9px;min-height:46px}.tuslar{gap:10px 6px}.oyna{column-gap:6px}#oynaS{flex-basis:calc(100% - 86px)}#gunA{flex-basis:80px;font-size:12px}#oynaB{gap:9px;padding:10px 12px}#oynaB svg{width:32px;height:32px}#oynaB b{font-size:25px}}
 #ekB{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;max-width:680px;margin:0 auto;padding:12px 0 14px;background:linear-gradient(#174a48 88%,#174a4800)}#ekB h2{font-size:clamp(20px,6vw,28px);text-wrap:balance}
 .ek.in{padding:2px 0 32px}.ek.in>p{margin:0}.duo p{line-height:1.5}
-@media (max-height:520px) and (min-width:560px){.ana{max-width:900px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:24px;align-content:center}.ana .ust{grid-column:2}.kapak{grid-column:1;grid-row:1/4;align-self:center}.duel{height:46vh}#oynaB{min-height:64px}.tuslar .tus{min-height:74px}.tuslar svg{width:34px;height:34px}}
+@media (max-height:520px) and (min-width:560px){.ana{max-width:900px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:24px;align-content:center}.ana .ust{grid-column:2}.kapak{grid-column:1;grid-row:1/4;align-self:center}.duelK{--dh:46vh}.oyna{row-gap:5px}#oynaS{font-size:12.5px;margin-bottom:-9px}#oynaB{min-height:64px}.tuslar .tus{min-height:74px}.tuslar svg{width:34px;height:34px}}
+@media (max-height:700px) and (max-width:559px){.duelK{--dh:max(112px,29vh - 22px)}} /* süre satırı kadar: Oyna ve alttaki tuşlar kısa ekranda da sığsın */
 @media (max-height:640px) and (max-width:559px){.ana{gap:10px}#oynaB{min-height:68px}.tuslar .tus{min-height:78px}.tuslar svg{width:36px;height:36px}}
 @media (min-width:900px) and (min-height:521px){
  .ana{max-width:1060px;display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:auto auto auto auto;gap:20px 5%;align-content:center}
- .ana .ust{grid-column:2}.kapak{grid-column:1;grid-row:1/5}.duel{height:auto;margin-top:12px}
+ .ana .ust{grid-column:2}.kapak{grid-column:1;grid-row:1/5}.duelK{--dh:999px}.duel{height:auto;margin-top:12px}
  #surum{grid-column:2}.kapak h1{font-size:clamp(48px,6vw,70px)}:lang(en).kapak h1{font-size:clamp(32px,4vw,48px)}
 }
 @media (max-height:520px) and (min-width:560px){.kapak h1{font-size:5vw}:lang(en).kapak h1{font-size:3.8vw}.tuslar .tus{font-size:13px;overflow-wrap:anywhere}}
@@ -302,7 +307,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
   <a id="apkB" class="tus yuvar" href="https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk" aria-label="Android uygulamasını indir (APK)" data-ta><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="2" width="27" height="44" rx="6" fill="#fffef8" stroke="#0a1c20"/><path fill="#0a1c20" stroke="none" d="M12 41V25c0-9 4-14 9.500-14S31 16 31 25v16z"/><path fill="none" stroke="#ff6552" d="M16 23l4 2M27 23l-4 2"/><path fill="#d5f26b" stroke="#0a1c20" d="M31 24h8v9h6L35 45 25 33h6z"/></svg>APK</a></div>
  <div class="kapak"><h1 data-t>Dünkü Ben</h1>
  <div class="cizgi" aria-hidden="true"><i></i></div>
- <svg class="duel" viewBox="60 0 522 236" role="img" aria-label="Elinde sarı fener tutan kapüşonlu beyaz oyuncu ve kırmızı fenerli mürekkep gölgesi" data-ta>
+ <div class="duelK"><svg class="duel" viewBox="60 0 522 236" role="img" aria-label="Elinde sarı fener tutan kapüşonlu beyaz oyuncu ve kırmızı fenerli mürekkep gölgesi" data-ta>
   <!-- Ufuk ve mürekkep kıyıları yalnızca kapakta. Yüz ve hikâye aynı iki figürü kullanır. -->
   <defs>
    <radialGradient id="ufuk" cx="50%" cy="60%" r="61%"><stop stop-color="#ffe0a3"/><stop offset=".48" stop-color="#68baad"/><stop offset="1" stop-color="#1d605e" stop-opacity="0"/></radialGradient>
@@ -333,7 +338,9 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
   <path fill="#ff9376" d="M420 56q-32 13-30 72-16-55 30-72zm-13 9 17-12 23-4z"/>
   </g><image id="cvRv" x="396" y="44" width="116" height="116" hidden/>
   <g id="cvE2" fill="#ff6552"><path d="M412 100l28 15-3 10q-20-4-25-25zM480 100l-28 15 3 10q20-4 25-25z"/></g>
-  <g id="cvGolKol"><circle cx="352" cy="104" r="58" fill="url(#isKor)"/><path d="M398 178L352 74" stroke="#ff6552" stroke-width="13" stroke-linecap="round"/><path d="M398 178L352 74" stroke="#0a1c20" stroke-width="6" stroke-linecap="round"/><circle cx="391" cy="162" r="10" fill="#0a1c20" stroke="#ff6552" stroke-width="5"/><g transform="translate(352 74) scale(1.15)"><path d="M-12 14H12L16 42H-16Z" fill="none" stroke="#ffd0c9" stroke-width="10" stroke-linejoin="round"/><use href="#fnr" fill="#ff6552"/></g></g></g></g>
+  <g id="cvGolKol"><circle cx="352" cy="104" r="58" fill="url(#isKor)"/><path d="M398 178L352 74" stroke="#ff6552" stroke-width="13" stroke-linecap="round"/><path d="M398 178L352 74" stroke="#0a1c20" stroke-width="6" stroke-linecap="round"/><circle cx="391" cy="162" r="10" fill="#0a1c20" stroke="#ff6552" stroke-width="5"/><g transform="translate(352 74) scale(1.15)"><path d="M-12 14H12L16 42H-16Z" fill="none" stroke="#ffd0c9" stroke-width="10" stroke-linejoin="round"/><use href="#fnr" fill="#ff6552"/></g></g></g>
+   <!-- Yüzü olmayan rakip: yalnızca kapakta, gözlerin yerine mürekkeple yazılmış VS. Hikâyedeki aynı gölge gözlü kalır. -->
+   <g id="cvVs" transform="translate(54 12) scale(.88)"><ellipse cx="452" cy="108" rx="47" ry="26" fill="#0a1c20"/><g filter="url(#ink)" stroke-linejoin="round"><g fill="#ff6552" stroke="#0a1c20" stroke-width="13" paint-order="stroke"><path d="M393 71L418 66 435 110 449 65 471 69 445 147 424 148Z"/><path d="M522 76L511 95Q498 84 489 89 484 95 497 101 521 111 515 130 505 152 467 137L474 117Q492 130 497 123 497 118 485 113 463 103 469 83 482 58 522 76Z"/></g><path fill="#ffc2ad" d="M402 75L415 72 424 95ZM476 84Q484 70 506 75 488 74 481 87 478 95 482 100 474 93 476 84Z"/></g></g></g>
   <g transform="translate(66 0)"><g class="nefes"><g id="cvF"><g id="cvP">
    <g id="cvPelerin" stroke-linejoin="round">
     <path d="M96 57Q151 60 151 126Q151 166 169 200L148 198L134 214L114 203L97 216L78 202L63 211L40 203Q57 172 55 132Q49 76 96 57Z" fill="url(#keten)" stroke="#0a1c20" stroke-width="6"/>
@@ -363,9 +370,9 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
    <path d="M162 145L188 89" stroke="#bc9853" stroke-width="2"/>
    <path d="M140 161Q146 147 158 154Q170 162 158 173Q145 179 140 161Z" fill="url(#keten)" stroke="#0a1c20" stroke-width="5"/>
    <use href="#fnr" fill="#ffd166" transform="translate(190 82)"/></g></g></g></g>
- </svg></div>
- <div class="oyna"><button id="oynaB" class="tus" data-ac="silah"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 8Q13 5 16 6L41 22q3 2 0 4L16 42q-3 1-3-2z"/></svg><span><b data-t>Oyna</b><small id="oynaR"></small></span></button>
-  <button id="gunA" class="tus" data-ac="gunluk"><span id="gunI"></span><span data-t>Günün gölgesi</span></button></div>
+ </svg><button id="rakB" class="tus yuvar" aria-label="Rakibi değiştir" data-ta><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M8 22A16 16 0 0 1 37 14M38 4V15H27M40 26A16 16 0 0 1 11 34M10 44V33H21"/></svg></button></div></div>
+ <div class="oyna"><button id="oynaB" class="tus" data-ac="silah"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 8Q13 5 16 6L41 22q3 2 0 4L16 42q-3 1-3-2z"/></svg><span><b data-t>Oyna</b><small id="oynaR" aria-live="polite"></small></span></button>
+  <button id="gunA" class="tus" data-ac="gunluk"><span id="gunI"></span><span data-t>Günün gölgesi</span></button><small id="oynaS"></small></div>
  <div class="tuslar">
   <button class="tus" data-ac="duello"><svg viewBox="0 0 48 48" aria-hidden="true"><path transform="rotate(-42 24 24)" fill="#ff6552" d="M17 4h14l-1 6h-3l-1 27-2 7-2-7-1-27h-3z"/><path transform="rotate(42 24 24)" fill="#fffef8" d="M17 4h14l-1 6h-3l-1 27-2 7-2-7-1-27h-3z"/></svg><span data-t>Düello</span></button>
   <button class="tus" data-ac="sira"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fffef8" d="M4 31h13v13H4zM31 27h13v17H31z"/><path fill="#28b8c9" d="M17 21h14v23H17z"/><path fill="#d5f26b" d="M16 16L14 5l5.500 4L24 3l4.500 6L34 5l-2 11z"/></svg><span data-t>Sıralama</span></button>
@@ -867,6 +874,7 @@ const EN={
  'Parmağını basılı tut ve sürükle. Ateş otomatik.':'Press and drag to move. Firing is automatic.','WASD veya oklarla yürü. Ateş otomatik.':'Move with WASD or arrows. Firing is automatic.','Damlaları topla, seviye atla.':'Collect the drops to level up.','Yeşil halkanın içinde 2,5 saniye dur: yerdeki bütün XP senin.':'Stand in the green ring for 2.5 seconds: all XP on the ground is yours.',
  'Bu senin rakibin. Şimdi yaralarsan finale eksik canla gelir.':'This is your rival. Wound it now and it starts the final hurt.',"Onu yen, sıradaki rakibin bu build'in olsun.":'Beat it and this build becomes your next rival.','Her seçim iki yüzlü: kazanırsan bu güç rakibinin de olur.':'Every pick cuts both ways: if you win, your rival gets this power too.','Kim kimi yener: {0}':'Who beats whom: {0}','Bu rakibe karşı güçlü':'Strong against this rival','Bu rakibe karşı zayıf':'Weak against this rival',' Karşılığı: {0}.':' Its counter: {0}.','Düellodan çık, normal oyna':'Leave the duel, play normally',
  '{0} (gölge)':'{0} (shadow)','Rakiplerin, skor senden yana':'Your rivals, score from your side','Arkadaşın':'Your friend',"Son build'ine dövüş":'Fight their latest build',
+ 'Rakibi değiştir':'Change rival','Yaklaşık 6 dakika':'About 6 minutes','Yaklaşık 3 dakika':'About 3 minutes',
  'Bu senin kendi bağlantın':'This is your own link','Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.':'To send you their own build, your friend has to beat yours and tap "Send rematch" at the end. You can still play against yourself.',
  '{0} altın oldu!':'{0} turned gold!','Altın oldu: {0}.':'Turned gold: {0}.','Altın':'Gold','Bütün run\'ların toplamı':'All runs together','Toplam hasar':'Total damage','Öldürme':'Kills','Ölüm':'Deaths','Galibiyet':'Wins','{0} / {1} run':'{0} of {1}','{0} run':'Runs: {0}','En çok seçtiğin silah':'Your most chosen weapon','En çok aldığın güç':'Your most taken power','En başarılı silahın':'Your most successful weapon','Henüz belli değil':'Not known yet','{0} run\'da {1} galibiyet, %{2}':'Won {1} of {0}, {2}%','Bir silahla en az {0} run bitirip birini kazanınca çıkar.':'Shows once you finish at least {0} runs with one weapon and win one of them.','Altın: {0} / {1}':'Gold: {0} / {1}','Hedefe ulaşan silah ya da güç altın olup parıldar. Yalnızca görünüşü değişir, gücü aynı kalır.':'A weapon or power that reaches its goal turns gold and sparkles. Only its look changes, its strength stays the same.','{0}. nesilde açılır':'Opens at generation {0}','Yavaşlamış ya da donmuşken öldürdüğün':'Kills while slowed or frozen','Donmuşken öldürdüğün':'Kills while frozen','Sıçrayan zehirle öldürdüğün':'Kills by poison that spread','Çoğalma varken silahınla öldürdüğün':'Weapon kills while you have it','Canın yarının altındayken öldürdüğün':'Kills while below half health','Üç kat vuruşla öldürdüğün':'Kills with a triple hit','Dururken silahınla öldürdüğün':'Weapon kills while standing still','Hasar almadan 10 öldürmeyi geçince silahınla öldürdüğün':'Weapon kills past 10 in a row without taking damage','Doldurduğu can':'Health it restored','Tuttuğu hasar':'Damage it blocked',
  'Son {0} run: {1} galibiyet':'Last {0} runs: {1} wins','Kazandı':'Won','Öldü {0}':'Died {0}',' · düello: {0}':' · duel: {0}',
@@ -983,10 +991,11 @@ function kurtar(){const gal=(S.hist||[]).filter(h=>h.win&&h.vs&&h.vs!=='kendisi'
  if(!duRem(S.sonD)){delete S.sonD;if(gal[0])S.sonD={...yap(gal[0],can.get(gal[0])||FIRST.hp),n:gal[0].vs}}save()}
 kurtar();
 // Düello kısa mı uzun mu, bu sekmede saklanır, sayfa yenilenince sürer; bağlantıda süre yazmaz, açan normal süreyle başlar. Saklanabildiyse true döner. mine: bağlantı oyuncunun kendisininki
-function adopt(d){
+// eski: bağlantı yeni gelmedi (ana ekrandaki ok ya da sayfa yenilemesi seçti), arkadaşların sırası değişmez
+function adopt(d,eski){
  let kept=false;try{sessionStorage.setItem(DKEY,d.raw+(d.kisa?KISAK:''));kept=true}catch{}
  if(d.id&&d.id===S.id){D={...d,own:true,mine:true};return kept}
- if(d.id){const f=S.foes[d.id]||(S.foes[d.id]={me:0,them:0});f.n=d.name;f.last=d.raw;f.at=Date.now();
+ if(d.id){const f=S.foes[d.id]||(S.foes[d.id]={me:0,them:0});f.n=d.name;f.last=d.raw;if(!eski||!f.at)f.at=Date.now();
   if(d.to===S.id){f.me=Math.max(f.me,d.sthem);f.them=Math.max(f.them,d.sme)}
   const ids=Object.keys(S.foes).sort((a,b)=>(S.foes[b].at||0)-(S.foes[a].at||0));ids.slice(20).forEach(k=>delete S.foes[k]);save()}
  D=d;return kept}
@@ -2217,6 +2226,7 @@ function omurYaz(){const o=omur(),en=(a,f)=>a.reduce((m,k)=>f(k)>(m?f(m):0)?k:m,
  const n=Object.keys(HEDEF).filter(altin).length;$('altinD').innerHTML=`<b>${L('Altın: {0} / {1}',n,Object.keys(HEDEF).length)}</b><p>${L('Hedefe ulaşan silah ya da güç altın olup parıldar. Yalnızca görünüşü değişir, gücü aynı kalır.')}</p><h3>${L('Silahlar')}</h3>${sira(WK).map(sr).join('')}<h3>${L('Güçler')}</h3>${sira(UK).map(sr).join('')}`}
 // Gönderme düğmelerinin yazısı: "Kopyalandı" olan da, gidecek şey (ad, yüz) değişince ilk hâline döner
 function gonderYaz(){$('sendB').textContent=L('Meydan okumayı kopyala');$('sendD').textContent=L("Bu build'le meydan oku");for(const b of $('foes').querySelectorAll('[data-r]'))b.textContent=L('Rövanş gönder')}
+const dostlar=()=>Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6); // bağlantısı olan arkadaşlar, son gelen önce
 function menu(k=ek){
  document.querySelectorAll('.out').forEach(e=>e.remove());
  mode='menu';for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
@@ -2225,11 +2235,11 @@ function menu(k=ek){
  setLang(LANG);faceUI();$('intro').textContent=L(kisaMi(D)?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':D?'5 buçuk dakika hayatta kal, sonra bu build\'i yen.':'5 buçuk dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
  $('mine').hidden=!S.rival.gen&&!S.sonD;$('noMine').hidden=!$('mine').hidden;$('selfR').hidden=$('sendB').hidden=!S.rival.gen;$('sendD').hidden=!S.sonD;$('nick').value=S.name||'';
  const bl=b=>WEP[b.w].n+' · '+names(b.b);$('duelS').textContent=S.sonD?L('Son düello galibiyetin ({0}): {1}.',S.sonD.n,bl(S.sonD)):'';$('asilS').textContent=S.sonD&&S.rival.gen?L('Son run galibiyetin: {0}.',bl(S.rival)):'';
- const kimle=!D?S.rival.gen?L('Rakibin: Dünkü sen, {0}. nesil',S.rival.gen):L('Rakibin: Yabancı'):D.gun?L('Günün gölgesi')+' · '+gunYazi(D.gun):(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.mine?L('Bu senin kendi bağlantın'):D.own?L("Düello: kendi build'in"):L('Düello: {0} sana meydan okuyor',esc(D.name))));$('oynaR').innerHTML=kimle;gunIk();
+ const kimle=!D?S.rival.gen?L('Rakibin: Dünkü sen, {0}. nesil',S.rival.gen):L('Rakibin: Yabancı'):D.gun?L('Günün gölgesi')+' · '+gunYazi(D.gun):(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.mine?L('Bu senin kendi bağlantın'):D.own?L("Düello: kendi build'in"):L('Düello: {0} sana meydan okuyor',esc(D.name))));$('oynaR').innerHTML=kimle;$('oynaS').textContent=L(kisaMi(D)?'Yaklaşık 3 dakika':'Yaklaşık 6 dakika');gunIk(); // süre: botların kazandığı runların ortancası, final içinde (normal 6:12, kısa 2:49)
  $('rival').innerHTML=`<b>${kimle}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}${D&&D.mine?`<small>${L('Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.')}</small>`:''}${D&&!D.own&&D.liste&&D.liste!==sira().liste?.k?`<small>${L('Finalde yenilirsen {0} sıralamada bir galibiyet alır. Bunun için cihazına özel rastgele bir kod gönderilir, adın gönderilmez.',esc(D.name))}</small>`:''}${D?'':denemeYaz(S.dene)}<div class="pick">${L('Silahı {0}. Ona güçlü olanlar: {1}.','<b>'+WEP[r.w].n+'</b>','<b>'+wn(beatenBy(r.w))+'</b>')}</div>
   <details><summary>${L("Rakibin build'i ve silah tablosu")}</summary><ul><li><b>${WEP[r.w].n}:</b> ${WEP[r.w].r}</li>${Object.keys(r.b).map(k=>`<li><b>${UP[k].n} ${r.b[k]}:</b> ${UP[k].r}.</li>`).join('')}${birlesen(r.b).filter(k=>!gizli(k)).map(k=>`<li><b>${L(BIR[k].n)}:</b> ${L(BIR[k].r)}.</li>`).join('')}</ul><small>${L('Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.',wn(BEATS[r.w]))}</small><small>${L('Kim kimi yener: {0}',CYC.map(k=>WEP[k].n+' > '+wn(BEATS[k])).join(' · '))}</small></details>${D?'<button id="leave" style="margin-top:10px;width:100%;color:var(--ink)">'+L('Düellodan çık, normal oyna')+'</button>':''}`;
  const ak=D?'meydan':S.ar;$('arena').textContent=L('Arena: {0}. {1}',ARENA[ak].n,ARENA[ak].d);$('yeni').textContent=D?'':yeniYaz();$('yeni').hidden=!$('yeni').textContent;
- const fl=Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6);
+ const fl=dostlar();
  $('foes').innerHTML=fl.length?'<small>'+L('Rakiplerin, skor senden yana')+'</small>'+fl.map(([k,f])=>`<div class="foe">${/-f[0-9A-Za-z_~]{192}z/.test(f.last)?'<canvas data-px="'+/-f([0-9A-Za-z_~]{192})z/.exec(f.last)[1]+'" width="144" height="144" style="position:static;width:44px;height:44px;flex:none"></canvas>':''}<span>${esc(f.n||L('Arkadaşın'))}<br><b>${f.me} - ${f.them}</b></span><button data-f="${k}">${L("Son build'ine dövüş")}</button><button data-f="${k}" data-kisa="1">${L('Kısa düello')}</button>${f.rem?`<button data-r="${k}"></button>`:''}</div>`).join(''):'';
  for(const c of $('foes').querySelectorAll('[data-px]'))tile(c.getContext('2d'),pixels(c.dataset.px),72,72,66,'#ff6552');gonderYaz();
  $('weps').innerHTML=Object.keys(WEP).sort((a,b)=>vs(b,r.w)-vs(a,r.w)).map(k=>silahKart(k,r)).join('');
@@ -2322,6 +2332,12 @@ for(const k of['selfB','selfK'])$(k).onclick=()=>{D={...S.rival,own:true,...(k==
 $('sendB').onclick=()=>send($('sendB'));$('sendD').onclick=()=>send($('sendD'),S.sonD);$('eSend').onclick=()=>G.rv.gun?don('gunluk'):G.rem?sendRem($('eSend'),G.rem,G.rv):send($('eSend'));
 $('nick').oninput=()=>{S.name=$('nick').value;save();gonderYaz()};
 $('rival').onclick=e=>{if(e.target.id==='leave'){leave();menu()}};
+// Ana ekrandaki ok: asıl rakip, sonra bağlantı atan arkadaşlar, sonra yine asıl rakip. Hep normal süreyle; kısa düello yalnızca Düello ekranında. Arkadaş yoksa bağlantı alınan Düello ekranını açar
+let okDon=0;
+$('rakB').onclick=()=>{const l=dostlar(),i=D&&!D.own&&D.id?l.findIndex(([k])=>k===D.id):-1;let d=null;
+ if(!D||i>=0)for(const [,f] of l.slice(i+1))if(d=dec(f.last))break;
+ if(!D&&!d){git('duello');$('geriB').focus({preventScroll:true});return}
+ const y=$('menu').scrollTop;leave();if(d)adopt(d,true);menu('');$('menu').scrollTop=y;$('rakB').style.setProperty('--don',(okDon+=180)+'deg')};
 $('foes').onclick=e=>{const b=e.target.closest('button'),o=b&&S.foes[b.dataset.r];if(o)return sendRem(b,o.rem,{id:b.dataset.r,name:o.n||L('Arkadaşın')});const f=b&&S.foes[b.dataset.f],d=f&&dec(f.last);if(d){if(b.dataset.kisa)d.kisa=1;adopt(d);menu('silah')}};
 $('code').oninput=()=>{const v=$('code').value,d=dec(v);if(d){adopt(d);$('code').value='';$('codeMsg').textContent='';menu('silah')}else $('codeMsg').textContent=v.trim()?L('Bu bir meydan okuma kodu değil.'):''};
 const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){if(adopt(d))bare();else held=location.hash;menu('silah')}else if(!d&&location.hash&&mode==='menu')bare()}; // saklanamadıysa adres kalır, düello yenilemede yine sürer
@@ -2680,12 +2696,12 @@ function portreGoster(sen,rakip){
   e.toggleAttribute('hidden',!varMi);e.style.display=varMi?'':'none';
   for(const q of ey)$(q).style.display=varMi?'none':'';
   if(!url)e.removeAttribute('href');else if(e.getAttribute('href')!==url)e.setAttribute('href',url)};
- set('cvMe',sen,false,'cvE1','cvB1','dGoz');set('cvRv',rakip,true,'cvE2');
+ set('cvMe',sen,false,'cvE1','cvB1','dGoz');set('cvRv',rakip,true,'cvE2','cvVs');
  // Kapak gizliyken bazı WebView sürümleri <use> içindeki gözlerin eski durumunu tutuyor.
  if(eski!==$('cvMe').getAttribute('href')){const u=$('yuzModel');u.replaceWith(u.cloneNode(true))}
 }
 function faceUI(){
- portreGoster(face&&face.me,D?rivalPic(D,D.own):face&&face.rv);
+ portreGoster(face&&face.me,rivalPic(D||S.rival,D?D.own:S.rival.gen>0||mode==='end'&&!!G?.rv.ilk)); // Yabancı oyuncunun yüzünü taşımaz, ilk yenilgideki kendi gölgesi taşır
  $('editB').hidden=!(face&&face.kare);$('dropB').hidden=$('pxRow').hidden=!face;
  $('faceMsg').textContent=L(faceMsg||'Karakterin sen ol. Fotoğrafın aslı hep bu cihazda kalır.');
  $('eFace').hidden=!face||$('eSend').hidden||!!G?.rv.gun;for(const k of ['pxB','eFace']){$(k).textContent=L(S.sendFace?'8-bit yüzün bağlantıyla gidiyor':'8-bit yüzün gitmiyor, eklemek için dokun');$(k).setAttribute('aria-pressed',!!S.sendFace)}
@@ -3073,7 +3089,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  dur=mode==='level'||mode==='pause'?dur+1:0; // pencerenin arkasında son kare durur: sarsıntı ve kıvılcım titremesin, pil harcanmasın
  if(G&&mode!=='menu'&&dur<3)try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
  requestAnimationFrame(loop)}
-menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d);menu(ek||'silah')}}catch{}
+menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();
 window.__t={KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }

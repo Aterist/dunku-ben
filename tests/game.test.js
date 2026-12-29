@@ -150,6 +150,25 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   for(const [k,run] of [[0,t.RUN],[1,120]]){const Z=ac(null,null);el(Z,'code').value=c;el(Z,'code').oninput();if(k)Z.__t.D.kisa=1;play(Z,'testere',true);const s=Z.__t.S,h=s.hist[0],ft=Math.round(s.sonD.t),v=Z.__t.skor();ok(h.bas===run&&Math.abs(h.t-run-ft)<=1&&!!v.uzun===!k&&v.duello,'geçmişe finalin başladığı an, skora düellonun boyu yazılır '+[h.bas,h.t,ft]);
    s.sonD=null;for(const f of Object.values(s.foes))delete f.rem;Z.localStorage.setItem('dunkuben1',JSON.stringify(s));const K=ac(Z);ok(Math.abs(K.__t.S.sonD.t-ft)<=1,'geçmişten bulunan galibiyetin süresi doğru '+K.__t.S.sonD.t);if(k){delete s.hist[0].bas;Z.localStorage.setItem('dunkuben1',JSON.stringify(s));ok(Math.abs(ac(Z).__t.S.sonD.t-ft)<=1,'eski kayıtta 2 dakika sayılır')}}
   ok(!A.errors.length&&!B.errors.length,'sayfa hatası yok '+[...A.errors,...B.errors].join(';'))}
+ console.log('Rakip oku');
+ {const W=open(null,'tr-TR'),t=W.__t,el=i=>W.document.getElementById(i),ok2=()=>el('rakB').click(),ana=()=>!W.document.querySelector('.ana').hidden,kim=()=>txt(W,'oynaR'),vs=()=>el('cvVs').style.display!=='none',PX8='0'.repeat(192);
+  ok(/Yabancı/.test(kim())&&txt(W,'oynaS')==='Yaklaşık 6 dakika'&&vs(),'ana ekranda rakip, tahmini süre ve yüzsüz rakibin yerinde VS var');
+  ok2();ok(W.document.querySelector('[data-ek="duello"]').hidden===false&&!t.D,'arkadaş bağlantısı yokken ok Düello ekranını açar');el('geriB').click();await wait(60);
+  // Üç arkadaş: Ayla (yüzlü), Can, bozuk kayıt. En son gelen önce
+  const ayla='d-1200000000000-3-1ul-41796c61-abc123-f'+PX8+'z',can='d-3010000000000-2-1ul-43616e-abc456';
+  t.S.rival={w:'sacma',b:{zehir:2},gen:3,hp:3000};t.S.foes={abc123:{me:2,them:1,n:'Ayla',last:ayla,at:30},ffffff:{me:0,them:0,n:'Bozuk',last:'bozuk',at:20},abc456:{me:0,them:0,n:'Can',last:can,at:10}};
+  el('langB').click();el('langB').click();const sira=[];for(let i=0;i<7;i++){ok2();sira.push((/Ayla|Can|Dünkü sen/.exec(kim())||['?'])[0]+(ana()?'':'!')+(vs()?' VS':''))}
+  ok(sira.join()==='Ayla,Can VS,Dünkü sen VS,Ayla,Can VS,Dünkü sen VS,Ayla','ok sırayla arkadaşlara, sonra asıl rakibe geçer, ana ekranda kalır, resim rakibi izler: '+sira.join());
+  ok(t.S.foes.abc123.at===30&&t.S.foes.abc456.at===10&&t.S.foes.abc123.me===2,'ok arkadaşların sırasını ve skoru değiştirmez');
+  ok(/Ayla/.test(el('rival').textContent)&&(t.start('civi'),t.G.duel&&!t.G.kisa&&t.G.run===t.RUN&&t.G.rv.name==='Ayla'),'okla seçilen arkadaşla normal süreli düello başlar');
+  {const Y=open(null,'tr-TR',false,{eski:W});ok(Y.__t.D?.name==='Ayla'&&Y.__t.S.foes.abc456.at===10&&Y.__t.S.foes.abc123.at===30,'seçim yenileyince durur, sıra yine değişmez')}
+  // Kısa düello ve kendi build'in okun sırasında yok
+  el('toMenu').click();el('leave').click();W.document.querySelector('#foes [data-f="abc123"][data-kisa]').click();el('geriB').click();await wait(60);ok(t.D.kisa&&txt(W,'oynaS')==='Yaklaşık 3 dakika','Düello ekranından seçilen kısa düelloda süre kısalır');
+  ok2();ok(t.D.name==='Can'&&!t.D.kisa&&txt(W,'oynaS')==='Yaklaşık 6 dakika','ok kısa düellodan normal süreli olana geçer');
+  for(const k of['selfB','selfK']){el(k).click();el('geriB').click();await wait(60);ok2();ok(!t.D&&/Dünkü sen/.test(kim()),'kendi build\'inle düellodan ok asıl rakibe döndürür')}
+  t.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px:PX8};el('langB').click();ok(!vs()&&txt(W,'oynaS')==='About 6 minutes'&&el('rakB').getAttribute('aria-label')==='Change rival','dünkü sen senin yüzünü taşır, yazılar İngilizcede çevrili');
+  t.S.rival={w:'civi',b:{},gen:0,hp:2400};el('langB').click();ok(vs()&&el('cvE1').style.display==='none','Yabancı senin yüzünü taşımaz, VS yazar');
+  ok(!W.document.querySelector('#cvG #cvVs')&&!W.errors.length,'VS yalnızca kapaktadır, hikâyedeki gölgeye karışmaz; sayfa hatası yok '+W.errors.join(';'))}
  console.log('Ana ekran ve alt ekranlar');
  {const M=open(null,'tr-TR'),d=M.document,acik=()=>[...d.querySelectorAll('.ek')].filter(e=>!e.hidden).map(e=>e.dataset.ek).join(),bas=k=>d.querySelector(`[data-ac="${k}"]`).click();
   ok(acik()===''&&!d.querySelector('.ana').hidden&&d.getElementById('ekB').hidden,'oyun ana ekranla açılır');
@@ -257,7 +276,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    for(let i=0;i<60*(t.ILK.bas+1)&&!t.G.boss;i++){G.p.hp=G.p.max;t.step(1/60)}
    ok(G.boss&&G.t<t.ILK.bas+.1&&el('bname').textContent.startsWith(en?'Your shadow':'Gölgen')&&!t.S.tips.final&&!G.tip,'gölge birkaç saniyede gelir, asıl finalin ipucu harcanmaz ('+ad+')');
    if(kazan){t.G.tq=['oto'];t.G.tt=0;t.step(1/60);ok(!!t.G.tip,'otomatik seçimin nereden kapanacağı kısa dövüşte de yazar ('+ad+')')}
-   await bitir(w,kazan);
+   t.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px:'0'.repeat(192)};await bitir(w,kazan);ok(el('cvE2').style.display==='none','sonuç resmindeki gölge senin yüzünü taşır ('+ad+')');t.face=null;
    ok(t.mode==='end'&&t.G.win===kazan&&txt(w,'eT')===(en?(kazan?'You beat your own shadow.':'Your shadow won'):(kazan?'Kendi gölgeni yendin.':'Gölgen kazandı'))&&el('eQ').dataset.kim==='ilk'&&(kazan||d.querySelector('#end .olum .o').textContent===(en?'Your shadow':'Gölgen')),'dövüş biter ('+ad+')');
    ok(ozu(w)===once1&&!d.querySelector('#eK .skr'),'rakibe, geçmişe, denemelere, sayaçlara, skora ve sıralamaya yazılmaz ('+ad+')');
    ok(el('eG').hidden&&el('eSend').hidden&&el('again').classList.contains('go')&&/Yabancı|Stranger/.test(el('again').textContent)&&!el('eS').hidden&&(!en||!TRCH.test(el('end').textContent)),'sonunda asıl oyuna döner, paylaşma düğmesi yok ('+ad+')');
