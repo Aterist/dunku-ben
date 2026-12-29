@@ -72,6 +72,17 @@ CREATE TRIGGER IF NOT EXISTS oyuncu_sil AFTER DELETE ON oyuncu BEGIN DELETE FROM
 CREATE VIEW IF NOT EXISTS bakilacak_skor AS
   SELECT b.kimlik, o.ad, b.puan, s.puan AS sayilan, b.duello, b.kazandi, b.vur, b.koru, b.can, b.sure, b.gun FROM skor b JOIN oyuncu o ON o.kimlik = b.kimlik LEFT JOIN skor s ON s.kimlik = b.kimlik AND s.durum = 1 WHERE b.durum = 0;
 
+-- Skorun yapıldığı build. skor tablosuna sütun eklenmez, çünkü temizlik komutları (README) sütun sırasına dayanır. Skora puanıyla bağlanır, bu yüzden bakılacak skor onaylanınca build'i de kendiliğinden gelir.
+-- Satırı olmayan skor: build saklanmadan önce yapılmış ya da oyunda kurulamayacak bir build göndermiş
+CREATE TABLE IF NOT EXISTS skor_build (
+  kimlik TEXT NOT NULL,
+  puan INTEGER NOT NULL,
+  kod TEXT NOT NULL,
+  PRIMARY KEY (kimlik, puan)
+) WITHOUT ROWID;
+
+CREATE TRIGGER IF NOT EXISTS oyuncu_sil_build AFTER DELETE ON oyuncu BEGIN DELETE FROM skor_build WHERE kimlik = OLD.kimlik; END;
+
 -- Günün gölgesi: gün ve kişi başına en iyi galibiyet. durum ve sütunlar skor tablosundaki gibi, puan düello katsayılarıyla
 CREATE TABLE IF NOT EXISTS gunluk (
   gun TEXT NOT NULL,

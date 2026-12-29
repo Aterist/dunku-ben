@@ -14,6 +14,8 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 ## Ne sayılır
 
 - Yenilen her kişi bir kez sayılır, build değişse de.
+- Öbür yön de sayılır: listedeki kişi, listedeki başka birinin build'ini finalde yenerse (`/yendim`) galibiyet ona yazılır, yendiği kişi başına bir kez. Build'in bağlantıdan mı, skor listesinden mi geldiği fark etmez. Listede olmayan yenerse hiçbir şey gönderilmez.
+- Build yendiği için bir ağdan bir kişiye günde en çok 5 galibiyet sayılır, fazlası bakılacaklara düşer; aşağıdaki toplam günlük sınır bunları da kapsar.
 - Bir ağdan aynı kişiye günde 3, bir kişiye toplam günde 20 galibiyet sayılır. Fazlası kaybolmaz, bakılacaklara düşer.
 - Aynı evden oynayan da onay beklemeden sayılır.
 - Listedeki kişi dünkü halini yenerse o da sayılır, toplamda bir kez. Ağ sınırından yemez.
@@ -25,6 +27,8 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 - Run'ın istatistikleri katsayıyla çarpılıp toplanır: normal run'da verdiğin hasar × 0,1, önlenen × 10, dolan can × 5; kısa düelloda ve 29 Aralık 2026'ya kadarki günün gölgesinde × 1,5, × 50, × 25. Normal süreli düello (`uzun: true`) normal run gibi sayılır; `uzun` göndermeyen düello (kısa düello ve eski sürümler) 2 dakikalıktır, galibiyeti 120. saniyeden önce olamaz. Kazananınki 1,5 katı sayılır. Katsayılar oyunda `SKOR`, burada `KATSAYI`; test ikisini karşılaştırır. Nereden geldikleri: `node sim/skor.js`.
 - Oyun sayıları gönderir, puanı sunucu hesaplar. Kişinin yalnızca en iyi skoru durur.
+- Skorla birlikte yapıldığı build de gelir (`kod`: silah, güçler, nesil, can) ve listede o build'le düello tuşu çıkar. Build de `buildUygun` denetiminden geçer; uygun değilse yalnızca build atılır, skor yine sayılır. Build saklanmadan önce yapılmış skorun satırında tuş yoktur. Oyun, geçmişinde o skora uyan tek bir run bulursa oyuncuya sorar; onaylarsa aynı skoru build'iyle bir kez daha yollar ve satır tamamlanır.
+- Build ayrı tablodadır (`skor_build`) ve skora puanıyla bağlanır: bakılacak skor aşağıdaki komutla onaylanınca build'i de listeye geçer.
 - Bir run'da olamayacak sayılar reddedilir, botların ulaştığının epey üstündekiler (`TAVAN`) bakılacaklara düşer; kişinin sayılmış skoru yerinde kalır.
 - Skoru da oyuncunun tarayıcısı bildirir: sınırların içinde uydurulmuş bir skor ayırt edilemez.
 
@@ -49,18 +53,18 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ## Ne saklanır
 
-- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun özeti ve tarih. En iyi skor için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih.
+- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun ya da yenilen build'in sahibinin kimliğinin özeti ve tarih. En iyi skor için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı, yapıldığı build ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih.
 - Oyuncu sayacı için cihazın yalnızca bu işe yarayan rastgele kodunun özeti, gün ve run sayısı. Sıralamadaki ad ve kimlikle bağı yoktur, kişiyi göstermez.
 - IP adresi saklanmaz. O güne özel tuzla karılmış özeti durur; sonraki gün listeye ilk bakıldığında ya da ilk istek geldiğinde tuzla birlikte silinir.
-- Listeden çıkanın adı, galibiyetleri, skoru ve günlük sonuçları silinir. Başkasına yenildiği düellolarda cihaz kodunun özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
+- Listeden çıkanın adı, galibiyetleri, skoru ve günlük sonuçları silinir. Başkasına yenildiği düellolarda cihaz kodunun, build'i yenildiyse kimliğinin özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
 - Cloudflare veritabanının son 7 gününü (ücretli planda 30) geri yüklenebilir tutar (D1 Time Travel, kapatılamaz). Silinen bilgi bu yedekten aynı süre sonunda çıkar.
-- Bağlantı kimliği taşıdığı için bağlantıyı bilen, sahibinin listedeki adını ve sayısını görebilir.
+- Bağlantı kimliği taşıdığı için bağlantıyı bilen, sahibinin listedeki adını ve sayısını görebilir. Skor listesinde build'i olan satır da aynı kimliği taşır; kimlik yalnızca galibiyet yazdırmaya yarar, kişinin gizli kodu değildir.
 - Son açılan liste (ilk 10 takma ad ve sayıları) oyuncunun cihazında da durur; sunucuya ulaşılamazsa o gösterilir. Tarayıcı verisi silinince gider.
 - Oyuncunun gizli kodu yalnızca kendi cihazındadır, tarayıcı verisi silinirse kaydı elle silmek gerekir.
 
 ## Kurulum
 
-1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 6 vermeli. Var olan veritabanına da aynı dosya uygulanır: komutların hepsi `IF NOT EXISTS`, kayıtlara dokunmaz.
+1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 7 vermeli. Var olan veritabanına da aynı dosya uygulanır: komutların hepsi `IF NOT EXISTS`, kayıtlara dokunmaz.
 2. Workers'ta `liste` betiğini `worker.mjs` ile aç, veritabanını `DB` adıyla bağla, workers.dev adresini aç.
 3. Yedek için Pages projesinin üretim ayarında veritabanını `DB` adıyla bağla, aynı dosyayı `_worker.js` adıyla yükle.
 
@@ -90,6 +94,8 @@ SELECT * FROM bakilacak_skor;
 INSERT OR REPLACE INTO skor SELECT kimlik, 1, puan, duello, kazandi, vur, koru, can, sure, gun, zaman FROM skor b WHERE kimlik = 'KIMLIK' AND durum = 0
   AND puan > coalesce((SELECT puan FROM skor WHERE kimlik = b.kimlik AND durum = 1), 0); -- bu arada daha yükseği sayıldıysa ona dokunmaz
 DELETE FROM skor WHERE kimlik = 'KIMLIK' AND durum = 0;
+-- Yalnızca skorun build'ini sil (skor kalır, düello tuşu kalkar)
+DELETE FROM skor_build WHERE kimlik = 'KIMLIK';
 -- Sayılmış skoru sil (oyuncu listede kalır)
 DELETE FROM skor WHERE kimlik = 'KIMLIK' AND durum = 1;
 -- Günün gölgesinde bakılacaklar; onaylamak (ikisi birlikte) ya da yalnızca son satırla reddetmek
