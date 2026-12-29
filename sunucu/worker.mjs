@@ -3,7 +3,7 @@
 //   POST /katil  {gizli, ad}         listeye katıl ya da ad değiştir
 //   POST /ayril  {gizli}             adı, galibiyetleri, skoru ve günlük sonuçları sil
 //   POST /sonuc  {kimlik, rakip, kod} kimlik'in build'i, bağlantıyı açan rakip'i finalde yendi. rakip kimlik'in kendi gizli koduysa kişi dünkü halini yenmiştir
-//   POST /skor   {gizli, duello, kazandi, vur, koru, can, sure} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur
+//   POST /skor   {gizli, duello, uzun?, kazandi, vur, koru, can, sure} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur
 //   POST /gunluk {gizli, hangi, vur, koru, can, sure} hangi (YYYY-AA-GG) gününün gölgesi yenildi; kişinin o günkü en iyisi durur
 //   GET  /liste?kimlik=              düello galibiyetleri: ilk 10 ve istenirse kendi sıran
 //   GET  /skorlar?kimlik=            en yüksek skorlar: aynısı
@@ -35,13 +35,15 @@ function buildUygun(kod) {
 // ---------- Skor ----------
 // Oyundaki SKOR ile aynı olmalı (test karşılaştırır). [verdiğin hasar, önlenen hasar, dolan can] katsayıları; kazananın toplamı KAZANAN katı sayılır.
 const KATSAYI = { kosu: [.1, 10, 5], duello: [1.5, 50, 25] }, KAZANAN = 1.5;
-// Finalin başladığı saniye (sure) ve bir run'da görülebilecek en yüksek sayılar. Botların ulaştığı en yüksekler (sim/skor.js, 800 run): run 424 bin / 3064 / 2656, düello 30 bin / 399 / 214.
+// Finalin başladığı saniye (sure) ve bir run'da görülebilecek en yüksek sayılar. Botların ulaştığı en yüksekler (sim/skor.js, 800 run): run 424 bin / 3064 / 2656, kısa düello 30 bin / 399 / 214.
 // Üstüne çıkan skor kaybolmaz, bakılacaklara düşer; iki katını aşan ya da süresine sığmayan reddedilir.
 const TAVAN = { kosu: { sure: 330, en: [600e3, 6000, 6000] }, duello: { sure: 120, en: [45e3, 1200, 800] } }, EN_UZUN = 3600;
-const puan = (v) => Math.round([v.vur, v.koru, v.can].reduce((t, n, i) => t + n * KATSAYI[v.duello ? 'duello' : 'kosu'][i], 0) * (v.kazandi ? KAZANAN : 1));
+// Düellonun iki boyu var: uzun olan normal run kadar sürer ve onun gibi sayılır. uzun göndermeyen (kısa düello ve eski sürümler) 2 dakikalıktır
+const tur = (v) => v.duello && !v.uzun ? 'duello' : 'kosu';
+const puan = (v) => Math.round([v.vur, v.koru, v.can].reduce((t, n, i) => t + n * KATSAYI[tur(v)][i], 0) * (v.kazandi ? KAZANAN : 1));
 // '' uygun, 'bak' bakılacak, 'red' oyunda olamaz
 function skorBak(v) {
-  const { sure, en } = TAVAN[v.duello ? 'duello' : 'kosu'], n = [v.vur, v.koru, v.can];
+  const { sure, en } = TAVAN[tur(v)], n = [v.vur, v.koru, v.can];
   if (![...n, v.sure].every((x) => Number.isInteger(x) && x >= 0) || v.sure > EN_UZUN || (v.kazandi && v.sure < sure)) return 'red';
   // Erken biten run'da az hasar verilir: sürü zamanla hem çoğalır hem güçlenir. Baştaki pay ilk saniyeler içindir
   const oran = Math.min(1, v.sure / sure), sinir = [en[0] * (.02 + oran ** 2.5), en[1] * (.1 + oran), en[2] * (.1 + oran)];
@@ -165,7 +167,7 @@ async function sonuc({ db, v, gun, ag, zaman }) {
 // Kişinin yalnızca en iyi skoru durur. Gizli kod, skoru kişinin kendisinin gönderdiğini gösterir; puanı oyun değil sunucu hesaplar.
 // Bakılacak skor ayrı satırda bekler (durum 0), sayılmış olanın (durum 1) yerine geçmez
 async function skor({ db, v, gun, zaman }) {
-  if (!gizliMi(v.gizli) || typeof v.duello !== 'boolean' || typeof v.kazandi !== 'boolean') throw new Hata(400, 'istek');
+  if (!gizliMi(v.gizli) || typeof v.duello !== 'boolean' || v.uzun !== undefined && typeof v.uzun !== 'boolean' || typeof v.kazandi !== 'boolean') throw new Hata(400, 'istek');
   const bak = skorBak(v), kimlik = await kimlikYap(v.gizli), p = puan(v);
   if (bak === 'red' || !p) throw new Hata(400, 'skor');
   if (!await db.prepare('SELECT 1 FROM oyuncu WHERE kimlik = ?').bind(kimlik).first()) return { sayildi: false, neden: 'kayitsiz' };

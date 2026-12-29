@@ -21,7 +21,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ### Skor
 
-- Run'ın istatistikleri katsayıyla çarpılıp toplanır: normal run'da verdiğin hasar × 0,1, önlenen × 10, dolan can × 5; düelloda × 1,5, × 50, × 25. Kazananınki 1,5 katı sayılır. Katsayılar oyunda `SKOR`, burada `KATSAYI`; test ikisini karşılaştırır. Nereden geldikleri: `node sim/skor.js`.
+- Run'ın istatistikleri katsayıyla çarpılıp toplanır: normal run'da verdiğin hasar × 0,1, önlenen × 10, dolan can × 5; kısa düelloda ve günün gölgesinde × 1,5, × 50, × 25. Normal süreli düello (`uzun: true`) normal run gibi sayılır; `uzun` göndermeyen düello (kısa düello ve eski sürümler) 2 dakikalıktır, galibiyeti 120. saniyeden önce olamaz. Kazananınki 1,5 katı sayılır. Katsayılar oyunda `SKOR`, burada `KATSAYI`; test ikisini karşılaştırır. Nereden geldikleri: `node sim/skor.js`.
 - Oyun sayıları gönderir, puanı sunucu hesaplar. Kişinin yalnızca en iyi skoru durur.
 - Bir run'da olamayacak sayılar reddedilir, botların ulaştığının epey üstündekiler (`TAVAN`) bakılacaklara düşer; kişinin sayılmış skoru yerinde kalır.
 - Skoru da oyuncunun tarayıcısı bildirir: sınırların içinde uydurulmuş bir skor ayırt edilemez.
@@ -30,7 +30,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 - Herkes o gün aynı build'e karşı oynar. Build'i oyun tarihten hesaplar (`gunBuild`), sunucu yalnızca günü bilir.
 - Gün herkes için Türkiye saatiyle (UTC+3) gece yarısı değişir ve listede sunucunun saati geçerlidir. Cihazın saati yanlışsa oyun sunucunun gününe uyar.
-- Yalnızca galibiyet gelir. Puan düello skoruyla aynı hesaplanır, sınırları da aynıdır. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
+- Yalnızca galibiyet gelir. Puan kısa düello skoruyla aynı hesaplanır, sınırları da aynıdır. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
 - Bugünün ve dünün sonucu kabul edilir (gece yarısını geçen dövüş, bağlantısız oynayan). Daha eskisi ve ileri tarih reddedilir.
 - `/gunluk` öbür iki listeye dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır.
 - Eski günler silinmez, oyun yalnızca bugünü ve dünü gösterir. Yer açmak gerekirse: `DELETE FROM gunluk WHERE gun < 'YYYY-AA-GG';`
@@ -51,7 +51,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 2. Workers'ta `liste` betiğini `worker.mjs` ile aç, veritabanını `DB` adıyla bağla, workers.dev adresini aç.
 3. Yedek için Pages projesinin üretim ayarında veritabanını `DB` adıyla bağla, aynı dosyayı `_worker.js` adıyla yükle.
 
-`worker.mjs` değişince ikisine de yükle. Tablo değiştiyse önce veritabanı, sonra sunucu, en son oyun yayınlanır.
+`worker.mjs` değişince ikisine de yükle. Oyunun gönderdiği alanlar ya da skor hesabı değiştiyse önce sunucu, sonra oyun yayınlanır; tablo da değiştiyse en başta veritabanı.
 
 Yayından önce `npm test`.
 
@@ -71,7 +71,7 @@ UPDATE oyuncu SET ad_durum = 0 WHERE kimlik = 'KIMLIK';
 UPDATE galibiyet SET durum = 1 WHERE kimlik = 'KIMLIK' AND durum = 0;
 -- Listeden gizle, geri alınabilir (0 geri açar)
 UPDATE oyuncu SET durum = 1 WHERE kimlik = 'KIMLIK';
--- Bakılacak skorlar, hangi sayılardan çıktıklarıyla
+-- Bakılacak skorlar, hangi sayılardan çıktıklarıyla. duello = 1 iki boyu da kapsar: puan, hasarın 0,1 katı dolayındaysa düello normal boydadır, 1,5 katıysa kısa
 SELECT * FROM bakilacak_skor;
 -- Bekleyen skoru onayla (ikisi birlikte) ya da yalnızca son satırla reddet
 INSERT OR REPLACE INTO skor SELECT kimlik, 1, puan, duello, kazandi, vur, koru, can, sure, gun, zaman FROM skor b WHERE kimlik = 'KIMLIK' AND durum = 0
