@@ -4,7 +4,7 @@
 //   POST /ayril  {gizli}             adı, galibiyetleri, skoru ve günlük sonuçları sil
 //   POST /sonuc  {kimlik, rakip, kod} kimlik'in build'i, bağlantıyı açan rakip'i finalde yendi. rakip kimlik'in kendi gizli koduysa kişi dünkü halini yenmiştir
 //   POST /skor   {gizli, duello, uzun?, kazandi, vur, koru, can, sure} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur
-//   POST /gunluk {gizli, hangi, vur, koru, can, sure} hangi (YYYY-AA-GG) gününün gölgesi yenildi; kişinin o günkü en iyisi durur
+//   POST /gunluk {gizli, hangi, uzun?, vur, koru, can, sure} hangi (YYYY-AA-GG) gününün gölgesi yenildi; kişinin o günkü en iyisi durur
 //   POST /oynandi {cihaz, hangi, run} oyuncu sayacı: bu cihaz hangi (YYYY-AA-GG) gününde şu ana kadar run kez oynadı
 //   GET  /liste?kimlik=              düello galibiyetleri: ilk 10 ve istenirse kendi sıran
 //   GET  /skorlar?kimlik=            en yüksek skorlar: aynısı
@@ -204,12 +204,17 @@ async function skorlar(db, kimlik) {
 
 // ---------- Günün gölgesi: o gün herkesin dövüştüğü aynı build ----------
 // Hangi gün olduğuna sunucu karar verir (bugun, herkes için aynı an). Dünün sonucu da alınır: gece yarısını geçen dövüş ve bağlantısız oynayan için. Daha eskisi ve ileri tarih geri çevrilir.
-// Yalnızca galibiyet gelir, düello katsayılarıyla puanlanır. Bir günde kişi başına tek sayılan satır (durum 1) ve en çok bir bakılacak satır (durum 0)
+// Yalnızca galibiyet gelir. GUN_UZUN'dan beri gölge normal süreli düellodur (oyunda GUN.uzun.ilk, test karşılaştırır) ve normal run gibi puanlanır; önceki günler 2 dakikalıktır.
+// O günlerde "uzun" göndermeyen eski sürümdür: 2 dakikalık, daha zayıf bir gölgeyi yenmiştir, listeye alınmaz (400; eski sürüm bunu bir daha göndermez, kendi takviminde galibiyeti durur).
+// Bir günde kişi başına tek sayılan satır (durum 1) ve en çok bir bakılacak satır (durum 0)
+const GUN_UZUN = '2026-12-30';
 const dunku = (gun) => new Date(Date.parse(gun) - 864e5).toISOString().slice(0, 10);
 async function gunluk({ db, v, gun, zaman }) {
   if (!gizliMi(v.gizli)) throw new Hata(400, 'istek');
   if (v.hangi !== gun && v.hangi !== dunku(gun)) throw new Hata(400, 'gun');
-  const g = { duello: true, kazandi: true, vur: v.vur, koru: v.koru, can: v.can, sure: v.sure }, bak = skorBak(g), kimlik = await kimlikYap(v.gizli), p = puan(g);
+  const uzun = v.hangi >= GUN_UZUN;
+  if ((v.uzun === true) !== uzun) throw new Hata(400, 'surum');
+  const g = { duello: true, uzun, kazandi: true, vur: v.vur, koru: v.koru, can: v.can, sure: v.sure }, bak = skorBak(g), kimlik = await kimlikYap(v.gizli), p = puan(g);
   if (bak === 'red' || !p) throw new Hata(400, 'skor');
   if (!await db.prepare('SELECT 1 FROM oyuncu WHERE kimlik = ?').bind(kimlik).first()) return { sayildi: false, neden: 'kayitsiz' };
   const r = await db.prepare(`INSERT INTO gunluk (gun, kimlik, durum, puan, vur, koru, can, sure, zaman)

@@ -39,6 +39,8 @@ function play(w,weapon,winIt){const t=w.__t;t.start(weapon);let i=0;
   if(G.boss&&!G.boss.dead&&G.t-G.bossT>10){G.boss.hp=Math.min(G.boss.hp,5);G.p.x=G.boss.x+50;G.p.y=G.boss.y}// yakın silahlar da vurabilsin diye oyuncuyu rakibin yanına koy
   t.step(1/60)}
  return t.G}
+// Sayfanın saatini kurar, oradan ilerler
+const saatKur=(w,s)=>{const D0=w.__D0||(w.__D0=w.Date),f=Date.parse(s)-D0.now();w.Date=class extends D0{constructor(...a){super(...(a.length?a:[D0.now()+f]))}static now(){return D0.now()+f}}};
 const dist2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const txt=(w,id)=>w.document.getElementById(id).textContent;
 const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.dispatchEvent(new w.Event('input'))};
@@ -140,7 +142,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   B.__t.D=null;el(B,'code').value='x';el(B,'code').value=c;el(B,'code').oninput();ok(dug(true).length===1&&dug(false).length===1&&/Kısa düello/.test(dug(true)[0].textContent),'rakip satırında iki tuş var');
   dug(true)[0].click();ok(/^2 dakika/.test(txt(B,'intro'))&&bak(B)===KISA,'arkadaşa kısa düello');B=Y(B);await wait(30);ok(B.__t.D&&bak(B)===KISA,'kısa düello yenileyince de kısa kalır');
   dug(false)[0].click();ok(bak(B)===UZUN,'aynı rakibe normal süreli düello');B=Y(B);await wait(30);ok(bak(B)===UZUN,'normal süreli olan yenileyince de öyle kalır');
-  B.__t.D=B.__t.gunD();B.__t.start('civi');ok(B.__t.G.run===120&&B.__t.G.xm===2.6&&B.__t.G.kisa,'günün gölgesi herkese 2 dakikalık kalır');
+  {const gun=(s,g)=>{saatKur(B,s);const t=B.__t;t.D=t.gunD();t.start('civi');return t.D.gun===g&&[t.G.run,t.G.xm,!!t.G.kisa].join()};
+   ok(gun('2026-12-29T20:59:30Z','2026-12-29')==='120,2.6,true'&&gun('2026-12-29T21:00:00Z','2026-12-30')===[t.RUN,1,false].join()&&gun('2027-06-15T09:00:00Z','2027-06-15')===[t.RUN,1,false].join(),'günün gölgesi 29 Aralık 2026\'ya kadar 2 dakikalıktır, 30 Aralık\'tan beri normal run kadar sürer');B.Date=B.__D0}
   // Yoklama ve çekim noktaları: normal süreli düelloda run'daki gibi, kısa olanda yok
   const vis=k=>{t.D={w:'sacma',b:{},hp:3000,gen:3,name:'X',id:'',to:'',code:'',...(k&&{kisa:1})};t.start('civi');t.G.t=k?119:t.VIS.at;t.G.olP=[];for(const q of['yuru','damla','can','halka','yokla'])t.S.tips[q]=1;for(let i=0;i<90;i++){t.G.p.inv=9;t.step(1/60)}const soz=t.G.vis&&t.G.soz?.m;return t.G.vis?soz||'sus':''};ok(/^(X senden|Asıl dövüş)/.test(vis(0))&&!vis(1),'rakip normal süreli düelloda yarı yolda yoklar, kısa olanda yoklamaz');
   // Geçmiş hangi saniyede final başladığını yazar: kaybolan galibiyetin dövüş süresi iki boyda da doğru bulunur
@@ -235,7 +238,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   await wait(450);a.click();ok(t.mode==='play'&&t.G.w===k&&t.G.rv.w==='testere'&&!t.G.duel&&el('end').hidden,'güçlü silaha dokununca o silahla yeni gölgeye karşı run başlar');
   play(w,k,false);sonda('yenilgi');ok(el('againC').hidden,'başka silahla ceza yazmaz');play(w,'testere',false);ok(!el('againC').hidden,'rakiple aynı silahla yenilince de ceza yazar');
   t.start('testere');el('pauseB').click();birakIki(w);sonda('bırakılan run');
-  t.D=t.gunD();play(w,t.D.w,true);sonda('günün gölgesi');ok(!el('againC').hidden&&!!txt(w,'eS'),'günün gölgesinde de aynı silahın cezası yazar');
+  for(const g of ['2026-12-29','2026-12-30']){saatKur(w,g+'T09:00:00Z');t.D=t.gunD();play(w,t.D.w,true);sonda('günün gölgesi '+g)}w.Date=w.__D0;ok(!el('againC').hidden&&!!txt(w,'eS'),'günün gölgesinde de aynı silahın cezası yazar');
   t.D=t.dec('d-1200000000000-3-1ul-41796c61-abc123');play(w,'dalga',true);sonda('arkadaş düellosu');ok(/Dalga/.test(txt(w,'eD'))&&!el('eS').hidden,'düelloda build ve açıklama eskisi gibi');
   t.D=null;play(w,'dalga',true);ok(!el('eG').hidden&&gs().length===2&&el('eS').hidden&&once(el('again'),el('eK')),'sonraki asıl galibiyette kutu geri gelir');ok(!w.errors.length,'hata yok '+w.errors.join(';'))
   console.log('İlk yenilgide kendi gölgenle kısa dövüş');
@@ -263,7 +266,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const w=open(null,'tr-TR'),t=w.__t,el=i=>w.document.getElementById(i),yok=m=>ok(el('eG').hidden&&!t.S.ilk,m);
    await kaybet(w,'civi',{});yok('hiç gücü yokken düşene çıkmaz, sonraki yenilgiyi bekler');
    t.start('civi');t.G.b={...GUC};t.G.t=60;el('pauseB').click();birakIki(w);await wait(1300);yok('bırakılan run\'da çıkmaz');
-   t.D=t.gunD();await kaybet(w,'civi',GUC);yok('günün gölgesinde çıkmaz');t.D=t.dec('d-1200000000000-3-1ul-41796c61-abc123');await kaybet(w,'civi',GUC);yok('arkadaş düellosunda çıkmaz');t.D=null;
+   saatKur(w,'2026-12-30T09:00:00Z');t.D=t.gunD();await kaybet(w,'civi',GUC);yok('günün gölgesinde çıkmaz');w.Date=w.__D0;t.D=t.dec('d-1200000000000-3-1ul-41796c61-abc123');await kaybet(w,'civi',GUC);yok('arkadaş düellosunda çıkmaz');t.D=null;
    t.S.enGen=1;await kaybet(w,'civi',GUC);yok('eskiden kazanıp rakibi sıfırlamış oyuncuya çıkmaz');t.S.enGen=0;t.S.rival={w:'dalga',b:{},gen:2,hp:2000};await kaybet(w,'civi',GUC);yok('kendi gölgesiyle zaten dövüşene çıkmaz');
    t.S.rival={w:'sacma',b:{zehir:2,buz:1},gen:0,hp:1550};await kaybet(w,'civi',GUC);ok(!el('eG').hidden&&t.S.ilk===1,'hiç kazanmamış eski oyuncuya sonraki yenilgisinde çıkar');
    [...w.document.querySelectorAll('#eGK [data-gs]')][0].click();const once1=ozu(w);t.G.t=1;el('pauseB').click();birakIki(w);await wait(400);ok(t.mode==='end'&&ozu(w)===once1&&el('eG').hidden,'kısa dövüşü bırakmak da hiçbir yere yazılmaz');ok(!w.errors.length,'hata yok '+w.errors.join(';'))}}
@@ -1328,17 +1331,18 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(!kotu&&!w.errors.length,'hepsi altınken çizim hatasız '+kotu+w.errors.join())}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
  console.log('Günün gölgesi');
- {const w=open(null,'tr-TR'),t=w.__t,d=w.document,GUNLER=Array.from({length:800},(_,i)=>t.gunKay('2026-12-20',i)),B=GUNLER.map(t.gunBuild);
-  // Donuk liste: bu satır kırılırsa eski sürümdeki oyuncu aynı gün başka bir gölgeyle dövüşüyordur. Beklenen değeri değiştirme, ileri tarihli yeni liste yaz
-  ok(['2026-12-28','2027-01-01','2027-06-15'].map(g=>{const b=t.gunBuild(g);return b.w+':'+Object.entries(b.b).join(';')}).join('|')==='sacma:cok,3;patlama,2;buz,2;sabit,1|testere:sekme,3;sabit,2;cok,2;diken,1|testere:vampir,3;girdap,2;sekme,2;zincir,1','günün build\'i sürümler arasında aynı kalır: '+['2026-12-28','2027-01-01','2027-06-15'].map(g=>{const b=t.gunBuild(g);return b.w+':'+Object.entries(b.b).join(';')}).join('|'));
+ {const w=open(null,'tr-TR'),t=w.__t,d=w.document;saatKur(w,'2027-01-10T09:00:00Z');const GUNLER=Array.from({length:800},(_,i)=>t.gunKay('2026-12-20',i)),B=GUNLER.map(t.gunBuild),yaz=g=>{const b=t.gunBuild(g);return b.w+':'+Object.entries(b.b).join(';')+':'+b.hp+':'+b.gen};
+  // Donuk liste: bu satırlar kırılırsa eski sürümdeki oyuncu aynı gün başka bir gölgeyle dövüşüyordur. Beklenen değeri değiştirme, ileri tarihli yeni liste yaz (30 Aralık 2026'da böyle yapıldı: uzun günler)
+  {const b=['2026-12-20','2026-12-28','2026-12-29'].map(yaz).join('|');ok(b==='civi:sabit,3;kumar,2;girdap,2;zincir,1:3000:1|sacma:cok,3;patlama,2;buz,2;sabit,1:3000:1|dalga:cam,3;hirs,2;zincir,2;iz,1:3000:1','kısa günlerin build\'i hep aynı kalır: '+b)}
+  {const b=['2026-12-30','2027-01-01','2027-06-15'].map(yaz).join('|');ok(b==='civi:ikiz,3;hirs,2;sekme,2;kumar,2;cam,2;sabit,1:3000:1|testere:sekme,3;sabit,2;cok,2;diken,2;hirs,2;cam,1:3000:1|testere:vampir,3;girdap,2;sekme,2;zincir,2;cok,2;kalkan,1:3000:1','uzun günlerin build\'i sürümler arasında aynı kalır: '+b)}
   ok(GUNLER.every((g,i)=>JSON.stringify(t.gunBuild(g))===JSON.stringify(B[i])),'aynı gün hep aynı build');
-  ok(B.every(b=>Object.values(b.b).join()==='3,2,2,1'&&t.WK.includes(b.w)&&Object.keys(b.b).every(k=>t.UK.includes(k)&&(!t.UP[k].need||b.b[t.UP[k].need]))),'her gün dört farklı güç, ön koşulları tam');
+  ok(B.every((b,i)=>Object.values(b.b).join()===(GUNLER[i]<'2026-12-30'?t.GUN:t.GUN.uzun).duzey.join()&&t.WK.includes(b.w)&&Object.keys(b.b).every(k=>t.UK.includes(k)&&(!t.UP[k].need||b.b[t.UP[k].need]))),'her gün farklı güçler (kısa günde dört, uzun günde altı), ön koşulları tam');
   ok(!B.some(b=>Object.values(t.BIR).some(x=>x.es.every(k=>b.b[k]>=3))),'günün build\'inde birleşim açılmaz');
   ok(new Set(B.map(b=>b.w+JSON.stringify(b.b))).size>780&&t.GUN.havuz.every(k=>B.some(b=>b.b[k])),'günler birbirine benzemez, havuzdaki her güç çıkar');
   ok(t.gunAdi(Date.parse('2026-12-28T20:59:59Z'))==='2026-12-28'&&t.gunAdi(Date.parse('2026-12-28T21:00:00Z'))==='2026-12-29','gün herkes için aynı anda değişir');
   // Dövüş: Oyna normal oyun, günün gölgesi kendi ekranından
   const once=JSON.stringify(t.S.rival),sec=q=>d.querySelector(q).click();sec('[data-ac=gunluk]');ok(/oynamadın/.test(d.querySelector('#gunT [aria-current]').getAttribute('aria-label'))&&txt(w,'gunD')==='Dövüş','açılışta bugün oynanmamış');
-  sec('#gunD');ok(t.D?.gun===t.bugun&&/Günün gölgesi/.test(d.getElementById('rival').textContent),'silah ekranı günün gölgesini gösterir');sec('#geriB');ok(/Yabancı/.test(txt(w,'oynaR')),'ana ekranda Oyna normal rakibi gösterir');sec('[data-ac=silah]');ok(t.D===null,'ana ekrandaki Oyna normal oyunu açar');
+  ok(/6 dakika/.test(txt(w,'gunB')),'günün ekranında dövüşün süresi yazar');sec('#gunD');ok(/5 buçuk/.test(txt(w,'intro')),'silah ekranında normal süre yazar');ok(t.D?.gun===t.bugun&&/Günün gölgesi/.test(d.getElementById('rival').textContent),'silah ekranı günün gölgesini gösterir');sec('#geriB');ok(/Yabancı/.test(txt(w,'oynaR')),'ana ekranda Oyna normal rakibi gösterir');sec('[data-ac=silah]');ok(t.D===null,'ana ekrandaki Oyna normal oyunu açar');
   {const A=open('d-1200000000000-3-1ul-41796c61-abc123','tr-TR'),a=A.document,b=q=>a.querySelector(q).click();b('#geriB');b('[data-ac=gunluk]');b('#gunD');ok(A.__t.D.gun,'arkadaş düellosu açıkken günün gölgesine girilir');b('#geriB');await wait(60);ok(A.__t.D?.name==='Ayla'&&/Ayla sana/.test(txt(A,'oynaR')),'çıkınca arkadaşın meydan okuması yerinde');
    b('[data-ac=gunluk]');b('#gunD');b('#leave');ok(A.__t.D?.name==='Ayla'&&!A.errors.length,'düellodan çık düğmesi de onu geri getirir')}
   // play(…,false) bazen kazanır (onuncu saniyede rakibin canını 5'e indirir): burada yenilgi kesin olmalı
@@ -1349,6 +1353,10 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(JSON.stringify(t.S.rival)===once&&!t.S.sonD&&!G.rem&&!Object.keys(t.S.foes||{}).length,'günün gölgesini yenmek kendi rakibini, düelloları ve rövanşı değiştirmez');
   {const D1=w.Date;t.start('dalga');const dun=t.G.rv.gun;w.Date=class extends D1{constructor(...a){super(...(a.length?a:[D1.now()+864e5]))}static now(){return D1.now()+864e5}};t.G.p.inv=0;t.G.sh=false;while(!t.G.over){t.G.p.inv=0;t.hurt(1e6,'Yürüyen')}await wait(30);
    ok(t.gunler()[dun][1]===3&&/O gün bitti/.test(txt(w,'eS')),'gece yarısını geçen dövüş başladığı güne yazılır');w.Date=D1;t.D=t.gunD()}
+  // Yoklama: gölge 2:30'da gelir, konuşur, yaralanınca finale eksik canla iner
+  {t.start('dalga');G=t.G;t.S.tips={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1};const ilerle=(sn,f)=>{for(let i=0;i<sn*60&&!f?.();i++){G.p.inv=9;G.p.hp=G.p.max;G.xp=0;t.step(1/60)}t.draw();return txt(w,'soz').trim()};G.t=149;
+   const s1=ilerle(4);ok(G.vis&&t.SOZ.yokla.gun.some(m=>s1.endsWith(m))&&s1.startsWith('Günün gölgesi:'),'günün gölgesi yoklamaya gelir ve konuşur: '+s1);t.hit(G.vis,1e6,'zehir');const s2=ilerle(1);ok(G.wound&&t.SOZ.yara.gun.some(m=>s2.endsWith(m)),'yaralanınca konuşur: '+s2);
+   G.t=G.run;ilerle(1);ok(G.boss&&G.boss.hp<G.boss.max&&G.boss.max>=t.GUN.hp,'finale eksik canla iner '+Math.round(G.boss.hp)+'/'+G.boss.max);t.G.over=true}
   G=yenil();await wait(30);ok(t.gunler()[t.bugun][0]===1&&!G.win&&/zaten kazanılmış/.test(txt(w,'eS')),'kazanılan gün sonraki yenilgiyle bozulmaz');
   sec('#eSend');ok(!d.querySelector('[data-ek=gunluk]').hidden&&/Bugünü kazandın/.test(txt(w,'gunB')),'takvim ekranı bugünü kazanılmış gösterir');
   // Takvim: üç hâl ayrı ayrı görünür
@@ -1360,7 +1368,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(!g('15')&&d.querySelectorAll('#gunT .gunG>span').length===17&&d.querySelectorAll('#gunT .gunG>i').length===7+4,'gelecek günlere basılmaz, ay doğru günden başlar');
   g('01').click();ok(/1 Ocak: kazandın/.test(txt(w,'gunS'))&&/3 deneme/.test(txt(w,'gunS'))&&/41\.200/.test(txt(w,'gunS')),'güne basınca build ve sonuç yazar');
   sec('[data-ay="-1"]');ok(/Aralık 2026/.test(N())&&/Oynamadığın: 31/.test(N()),'önceki ay');sec('[data-ay="-1"]');ok(/Kasım 2026/.test(N())&&d.querySelectorAll('#gunT [data-g]').length===21&&d.querySelector('[data-ay="-1"]').disabled,'ilk günden öncesine gidilmez');
-  d.getElementById('langB').click();ok(!TRCH.test(txt(w,'gunB')+txt(w,'gunT'))&&/November 2026/.test(N()),'takvim İngilizcede tamamen İngilizce '+(txt(w,'gunB')+txt(w,'gunT')).match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g));d.getElementById('langB').click();
+  d.getElementById('langB').click();ok(/A fight takes about 6 minutes\./.test(txt(w,'gunB'))&&!TRCH.test(txt(w,'gunB')+txt(w,'gunT'))&&/November 2026/.test(N()),'takvim İngilizcede tamamen İngilizce '+(txt(w,'gunB')+txt(w,'gunT')).match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g));d.getElementById('langB').click();
   // Gün, silah ekranı açıkken değişirse görülmemiş rakiple dövüş başlamaz
   sec('#gunD');w.Date=class extends D0{constructor(...a){super(...(a.length?a:[D0.parse('2027-01-14T21:30:00Z')]))}static now(){return D0.parse('2027-01-14T21:30:00Z')}};t.start('civi');ok(t.mode==='menu'&&t.D.gun==='2027-01-15'&&/yeni gölge/.test(txt(w,'yeni')),'gece yarısı geçince yeni gölge gösterilir');w.Date=D0;
   w.localStorage.setItem('dunkuben_takvim','{"2027-01-01":5,"x":[1,1,1],"2027-01-02":[1,"a",null]}');ok(Object.keys(t.gunler()).join()==='2027-01-02'&&t.gunler()['2027-01-02'].join()==='1,1,0','bozuk takvim kaydı oyunu bozmaz');
