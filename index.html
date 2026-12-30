@@ -2575,7 +2575,7 @@ const circ=(a,b,r)=>{x.beginPath();x.arc(a,b,Math.max(0,r),0,TAU)};
 // ---------- Mürekkep stili: lekeler bir kez çizilip saklanır (3 titreşim karesi), sahnede sadece resim basılır ----------
 // Yılbaşı süsü: oyuncunun kırmızı şapkası (sapka, kapakta #cvSap) ve hafif kar (kar). Cihazın kendi takvimiyle 1 Ocak 2027 bitene dek görünür, sonra kendiliğinden kalkar.
 // Yalnızca görüntü: denge, çarpışma alanı ve zar değişmez.
-const YILBASI=+new Date(2027,0,2),yilbasi=()=>Date.now()<YILBASI,susle=()=>{$('cvSap').style.display=yilbasi()?'':'none'};
+const YILBASI=+new Date(2027,0,2),yilbasi=()=>Date.now()<YILBASI,susle=()=>{const a=yilbasi();$('cvSap').style.display=a?'':'none';$('yuzModel').setAttribute('transform',a?'translate(49 1) scale(.96)':'translate(24 -51) scale(1.2)')}; // yüz ekranında figür küçülür ki şapka kesilmesin
 const INK='#0a1c20',SKIN={n:INK,fl:'#ffffff',fz:'#cdeeff',po:'#2f5f12',burn:'#7d3012',shock:'#e9ffb0',rk:INK,dost:'#f6fbf4',dostA:'#ffd45e'},SPR={};
 const skin=e=>e.fl>0?'fl':e.fz>0?'fz':e.shock>0&&!calm&&(G.t*30|0)%2?'shock':e.burn>0?'burn':e.po>0?'po':e.rk?'rk':'n'; // rk: rakibin çağırdığı, dost: senin için dövüşen
 const hs=(i,q)=>{const v=Math.sin(i*127.1+q*311.7)*43758.5;return v-Math.floor(v)},frame=o=>calm?0:(G.t*7+(o.id||0))%3|0;
@@ -3081,11 +3081,11 @@ function kanKenar(){const h=kanGuc();if(G.t<kanT)kanA=0;kanA+=(h-kanA)*.12;kanF+
 function fitilUcu(e,c){const on=e.fu>0;x.strokeStyle=c;x.lineWidth=3;x.beginPath();x.moveTo(e.x,e.y-e.r);x.quadraticCurveTo(e.x-3,e.y-e.r-6,e.x+5,e.y-e.r-8);x.stroke();x.fillStyle=on&&(G.t*16|0)%2?'#fff':c;circ(e.x+5,e.y-e.r-9,on?6:3.5);x.fill()}
 function sifaHalka(e,c,r){x.strokeStyle=c;x.lineWidth=4;x.globalAlpha=e.heal*2.5;circ(e.x,e.y,r*(1-e.heal));x.stroke();x.globalAlpha=1}
 // Sahneyi x'e çizer. Ansiklopedi resimleri de aynı işlevi kendi küçük tuvalinde kullanır: G.z yakınlık, G.kam bakılan nokta.
-// Hafif kar: yere yakın yağar; yaratıkların, işaretlerin, damlaların ve mermilerin altında kalır. Yeri numarasından bellidir (hs), zar atmaz. Ekran kadar alanda döner, dünya ile birlikte kayar.
+// Hafif kar: yere yakın yağar; yaratıkların, işaretlerin, damlaların ve mermilerin altında kalır. Yeri numarasından bellidir (hs), zar atmaz. Ekran kadar alanda döner, dünya ile birlikte kayar, haritanın dışına yağmaz.
 const KAR={n:54,hiz:34,alfa:.62};
 function kar(z,kam){const A=vw/z+20,B=vh/z+20,h=calm?.3:1,a=kam.x-A/2,b=kam.y-B/2,sar=(v,m)=>v-Math.floor(v/m)*m;
  x.fillStyle='#fffef8';x.globalAlpha=KAR.alfa;x.beginPath();
- for(let i=0;i<KAR.n;i++){const r=1.6+hs(i,2)*1.9,q=G.t*KAR.hiz*h*(.6+r*.2),u=a+sar(hs(i,3)*A+q*.28+(calm?0:Math.sin(G.t*.9+i)*9)-a,A),v=b+sar(hs(i,4)*B+q-b,B);x.moveTo(u+r,v);x.arc(u,v,r,0,TAU)}
+ for(let i=0;i<KAR.n;i++){const r=1.6+hs(i,2)*1.9,q=G.t*KAR.hiz*h*(.6+r*.2),u=a+sar(hs(i,3)*A+q*.28+(calm?0:Math.sin(G.t*.9+i)*9)-a,A),v=b+sar(hs(i,4)*B+q-b,B);if(u<0||v<0||u>W||v>W)continue;x.moveTo(u+r,v);x.arc(u,v,r,0,TAU)}
  x.fill();x.globalAlpha=1}
 function sahne(){
  const p=G.p,kam=G.kam||p,z=G.z||clamp(Math.min(vw,vh)/560,.66,1.5);x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=INK;x.fillRect(0,0,vw,vh);

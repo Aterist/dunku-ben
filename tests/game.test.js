@@ -1443,6 +1443,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(bak('2027-01-02T00:00:01')==='false,0,0,0'&&bak('2027-06-15T12:00:00')==='false,0,0,0','2 Ocak 2027\'de ikisi de kendiliğinden kalkar');
   // Gece yarısı oyun açıkken geçerse: dövüşte sonraki karede, menüde uygulamaya dönünce kalkar
   saatKur(w,'2027-01-01T23:59:30');t.start('civi');sap=kar=0;t.draw();const once=sap+kar;saatKur(w,'2027-01-02T00:00:01');sap=kar=0;t.draw();ok(once===2&&!sap&&!kar,'gece yarısı run sürerken geçerse kalkar');
+  const boy=s=>{saatKur(w,s);t.menu();return w.document.getElementById('yuzModel').getAttribute('transform')};ok(boy('2027-01-01T12:00:00')!==boy('2027-01-02T12:00:00')&&html.includes('id="yuzModel" href="#cvF" transform="'+boy('2027-01-03T12:00:00')+'"'),'yüz ekranındaki figür şapkaya yer açar, süs kalkınca eski boyuna döner');
   saatKur(w,'2027-01-01T23:59:30');t.menu();const k1=kapak();saatKur(w,'2027-01-02T00:00:01');w.document.dispatchEvent(new w.Event('visibilitychange'));ok(k1&&!kapak(),'açık kalan menüye dönünce kapaktan da kalkar');
   saatKur(w,'2026-12-31T12:00:00');t.start('civi');t.G.b.ikiz=3;t.G.twin={x:t.G.p.x-40,y:t.G.p.y};t.G.p.fx=-1;sap=0;t.draw();ok(sap===2,'ikiz de şapkalıdır, sola dönünce de çizilir');
   t.menu();sap=kar=0;for(const k of Object.keys(t.ARENA))t.resim({width:232,height:232,getContext:()=>w.document.createElement('canvas').getContext('2d')},k);ok(!kar,'ansiklopedi resimlerine kar yağmaz');
