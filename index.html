@@ -2007,7 +2007,7 @@ function step(dt){
  // xp
  if(G.cep&&p.hp<=p.max-15){G.cep=0;doldur('damla',15);sfx('xp',.04,6);G.parts.push({x:p.x,y:p.y,ring:34,t:.3,vx:0,vy:0,c:'#ffd0c9'})}
  for(const g of G.gems){const d=dist(g,p);if(g.uc!==undefined&&!g.far&&(g.uc-=dt)<=0)g.m=1;if(d<95||g.m){g.m=1;const a=Math.atan2(p.y-g.y,p.x-g.x);const v=g.far?Math.min(g.hiz||850,d/dt):g.uc<=0?Math.min(430-g.uc*UC.ivme,d/dt):430;g.x+=Math.cos(a)*v*dt;g.y+=Math.sin(a)*v*dt}
-  if(d<20){g.got=1;if(g.h){if(g.hiz&&!G.cep&&p.hp>p.max-15)G.cep=1;else doldur('damla',15)}G.xp+=g.v*G.xm*(g.far?MAG.val:1);G.cmb=G.t-(G.cmbT||-9)<.35?Math.min(12,(G.cmb||0)+1):0;G.cmbT=G.t;if(!g.far)sfx('xp',.04,G.cmb);if(g.uc<=0)kivilcim(p.x,p.y,3)}}
+  if(d<20){g.got=1;if(g.h){if((g.hiz||g.uc!==undefined)&&!G.cep&&p.hp>p.max-15)G.cep=1;else doldur('damla',15)}G.xp+=g.v*G.xm*(g.far?MAG.val:1);G.cmb=G.t-(G.cmbT||-9)<.35?Math.min(12,(G.cmb||0)+1):0;G.cmbT=G.t;if(!g.far)sfx('xp',.04,G.cmb);if(g.uc<=0)kivilcim(p.x,p.y,3)}}
  G.gems=G.gems.filter(g=>!g.got);
  for(const k of ['E'])G[k]=G[k].filter(e=>!e.dead);
  for(const e of G.E)if(!e.boss){e.x=clamp(e.x,e.r,W-e.r);e.y=clamp(e.y,e.r,W-e.r)} // geri çekilen, savrulan ya da itilen yaratık da oyuncu gibi haritada kalır (rakip kendi sınırını bossAI içinde tutar)
@@ -2044,7 +2044,7 @@ function endVisit(){G.vis=null;G.p.po=0;G.zone=[];G.fr=[];G.F=G.F.filter(f=>!f.b
 // Can ne kadar büyüdüyse finalde aldığın her hasar o kadar hafifler (G.yum): dövüş uzar ama toplam tehlike artmaz. İki kural düelloda da aynıdır, iki taraf eşit kalır.
 const FIN={sure:52,en:36,olcu:2,yum:1.3,imza:.5,etki:3,ilk:1.6,ara:6.5,hazir:.9,cek:.9}; // vurduğun hiç kesilmese dövüşün süreceği sn; ilk vuruştan sonra dövüşün en erken bitebileceği sn; hasar hızını ölçmek için en az geçen sn; hafiflemenin üssü; imza hamlesinden sonraki etki saniyesince hafiflemenin inemeyeceği taban ve o süre; yarı candan ilk imza hamlesine, iki hamle arasına ve hamleden önce rakibin durup beklediği süreye giren sn; rakip inince yerdeki damlaların oyuncuya ulaşma süresi
 // Rakip inince yerde ne varsa oyuncuya akar, final temiz haritada başlar. XP'nin değeri çekim noktasındaki gibidir (MAG.val). Seviye ekranı son damla gelince, final başlar başlamaz açılır; birden çok seviye gelirse ekranlar art arda gelir, dövüş sonra bölünmez.
-// Can doluyken gelen can damlalarından biri saklanır (G.cep), can eksilince kendiliğinden kullanılır: hepsi boşa gitse final zorlaşır, ikisi saklansa kolaylaşır (botlarla ölçüldü).
+// Can doluyken gelen can damlalarından biri saklanır (G.cep; hazineden uçan can damlasında da aynı), can eksilince kendiliğinden kullanılır: hepsi boşa gitse final zorlaşır, ikisi saklansa kolaylaşır (botlarla ölçüldü).
 function topla(){const p=G.p;let n=0;for(const g of G.gems)if(!g.m||g.far){n++;g.m=g.far=1;g.hiz=Math.max(850,dist(g,p)/FIN.cek)}
  if(n){sfx('cek',0);G.parts.push({x:p.x,y:p.y,ring:MAG.r*1.6,t:.4,vx:0,vy:0,c:'#d5f26b'})}}
 function evre(dt){const b=G.boss,r=G.rv.hp;
@@ -2114,12 +2114,12 @@ const OLAY={yer:[[20,23],[78,98],[212,218],[274,278]],iki:.6,bekle:4,kisa:[{k:'a
 function olayPlan(){if(D||G.duel)return OLAY[G.kisa?'kisa':'uzun'].map(o=>({...o}));
  const sec=a=>a[R()*a.length|0],an=i=>{const [a,b]=OLAY.yer[i];return a+R()*(b-a)},K=['altin','akin','hazine'],i=R()<.5?0:1,k=sec(i?K:K.filter(q=>q!=='akin')),o=[{k,at:an(i)}];
  if(R()<OLAY.iki)o.push({k:sec(K.filter(q=>q!==k)),at:an(R()<.5?2:3)});return o}
-// Hazine kazanılınca yerde beklemez: damlalar bir an saçılır, sonra hızlanarak oyuncuya uçar (uc: kalkışa kalan sn, eksisi uçtuğu süre). Değeri tamdır. Can damlası (h) yerinde kalır: can doluyken boşa gitmesin, eskisi gibi yürüyüp alınır
+// Hazine kazanılınca yerde beklemez: damlalar bir an saçılır, sonra hızlanarak oyuncuya uçar (uc: kalkışa kalan sn, eksisi uçtuğu süre). Değeri tamdır. Can damlası (h) da uçar; can doluysa boşa gitmesin diye finaldeki gibi saklanır (G.cep), 15 can eksilince kendiliğinden kullanılır
 const UC={ilk:.35,ara:.06,ivme:1400,para:14}; // ilk damlanın kalkışına giren sn, iki damla arası, uçarken hızlanması (px/sn²), çember dolunca uçan süs damlası (değeri yok)
 function paralar(o,r){if(!calm)for(let i=0;i<UC.para&&G.parts.length<220;i++){const a=i/UC.para*TAU,t=.5+i*.035,X=o.x+Math.cos(a)*r,Y=o.y+Math.sin(a)*r;G.parts.push({x:X,y:Y,x0:X,y0:Y,a,t,t0:t,para:1})}}
 // Ödül: seviye atlamak için gereken XP'nin payı, n damlaya bölünür ve çevreye dizilir; bir de can damlası
 const payi=(pay,n)=>G.need*pay/G.xm/n;
-function odul(o,pay,n){for(let i=0;i<=n;i++){const a=i*2.4,q=i?16+i*4:0;G.gems.push({x:clamp(o.x+Math.cos(a)*q,8,W-8),y:clamp(o.y+Math.sin(a)*q,8,W-8),v:i?payi(pay,n):0,h:!i,al:1,...(i&&{uc:UC.ilk+i*UC.ara})})}
+function odul(o,pay,n){for(let i=0;i<=n;i++){const a=i*2.4,q=i?16+i*4:0;G.gems.push({x:clamp(o.x+Math.cos(a)*q,8,W-8),y:clamp(o.y+Math.sin(a)*q,8,W-8),v:i?payi(pay,n):0,h:!i,al:1,uc:UC.ilk+i*UC.ara})}
  sfx('cek',0);G.parts.push({x:o.x,y:o.y,ring:90,t:.4,vx:0,vy:0,c:ALT})}
 // Dalga ancak haritanın o yanında yer varsa oradan gelir; oyuncu bu arada kenara yürüdüyse yön (ve ok) haritanın ortasına döner: dibinde belirmez
 const akinDon=o=>{const p=G.p,A=OLAY.akin;if(dist(p,{x:clamp(p.x+Math.cos(o.a)*A.uz,20,W-20),y:clamp(p.y+Math.sin(o.a)*A.uz,20,W-20)})<A.en)o.a=Math.atan2(W/2-p.y,W/2-p.x)};
@@ -2141,7 +2141,7 @@ function olay(dt){const p=G.p,o=G.olay;
   else{const k=G.E.find(e=>e.ak&&!e.dead);if(k)o.son={x:k.x,y:k.y};else{G.olay=null;odul(o.son||p,A.pay,6);banner(L('Akını durdurdun!'))}}
   if(o.left<=0)G.olay=null}
  else{const A=OLAY.hazine;
-  if(dist(o,p)<o.r&&(o.s-=dt)<=0){o.s=A.ara;const a=o.c*2.4,q=o.r*(.35+.4*(o.c%3)/2);G.gems.push({x:o.x+Math.cos(a)*q,y:o.y+Math.sin(a)*q,v:payi(A.pay,A.n),h:o.c===A.n-1,al:1,...(o.c<A.n-1&&{uc:UC.ilk})});kivilcim(o.x+Math.cos(a)*q,o.y+Math.sin(a)*q,3);o.c++}
+  if(dist(o,p)<o.r&&(o.s-=dt)<=0){o.s=A.ara;const a=o.c*2.4,q=o.r*(.35+.4*(o.c%3)/2);G.gems.push({x:o.x+Math.cos(a)*q,y:o.y+Math.sin(a)*q,v:payi(A.pay,A.n),h:o.c===A.n-1,al:1,uc:UC.ilk});kivilcim(o.x+Math.cos(a)*q,o.y+Math.sin(a)*q,3);o.c++}
   if(o.c>=A.n){G.olay=null;banner(L('Hazine senin!'));sfx('cek',0);G.parts.push({x:o.x,y:o.y,ring:o.r*1.6,t:.4,vx:0,vy:0,c:ALT});paralar(o,o.r)}
   else if(o.left<=0&&dist(o,p)>=o.r){G.olay=null;banner(L('Hazine çemberi kapandı'))}}
 }
@@ -3000,10 +3000,10 @@ function dash(b,c,w,l){const iz=l*1.5,en=iz+w+8,boy=w*2+8,im=hazir('iz'+c+w+l,en
 // XP ve can damlası: ışıltısı ve parıltısıyla tek resim
 const damla=(col,s)=>hazir('damla'+col+s,s*6,s*6,c=>{const m=s*3,g=c.createRadialGradient(m,m,0,m,m,m);g.addColorStop(0,col+'cc');g.addColorStop(.4,col+'66');g.addColorStop(.72,col+'22');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(0,0,m*2,m*2);c.translate(m,m);
  c.fillStyle=col;c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.moveTo(0,-s*1.7);c.quadraticCurveTo(s*1.7,s*.5,0,s*1.2);c.quadraticCurveTo(-s*1.7,s*.5,0,-s*1.7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(-s*.26,s*.12,s*.16,s*.38,.35,0,TAU);c.fill()});
-// Yerdeki damla: değerine göre boy, hafifçe nefes alır. Toplama uzaklığı boyuna bağlı değildir. Hazine (al) uçarken (uc) arkasında altın iz bırakır, yaratıkların üstüne çizilir
+// Yerdeki damla: değerine göre boy, hafifçe nefes alır. Toplama uzaklığı boyuna bağlı değildir. Hazine (al) uçarken (uc) arkasında altın, can damlası (h) pembe iz bırakır, yaratıkların üstüne çizilir
 const DAMLA={xp:[4.6,6,7.5],can:7.5};
 function damlaCiz(g){const s=g.h?DAMLA.can:DAMLA.xp[g.v>8?2:g.v>1?1:0],w=s*3*(calm?1:1+.08*Math.sin(G.t*5+g.x)),uc=g.uc<=0,col=g.h?'#ffd0c9':g.al?ALT:'#d5f26b';
- if(uc){const p=G.p,a=Math.atan2(g.y-p.y,g.x-p.x),l=Math.min(70,20-g.uc*120);x.lineCap='round';for(const [c,b,al] of [[ALT,9,.35],['#ffe88a',4,.8]]){x.strokeStyle=c;x.lineWidth=b;x.globalAlpha=al;x.beginPath();x.moveTo(g.x,g.y);x.lineTo(g.x+Math.cos(a)*l,g.y+Math.sin(a)*l);x.stroke()}x.lineCap='butt';x.globalAlpha=1}
+ if(uc){const p=G.p,a=Math.atan2(g.y-p.y,g.x-p.x),l=Math.min(70,20-g.uc*120);x.lineCap='round';for(const [c,b,al] of g.h?[['#ffd0c9',9,.35],['#fff4f1',4,.8]]:[[ALT,9,.35],['#ffe88a',4,.8]]){x.strokeStyle=c;x.lineWidth=b;x.globalAlpha=al;x.beginPath();x.moveTo(g.x,g.y);x.lineTo(g.x+Math.cos(a)*l,g.y+Math.sin(a)*l);x.stroke()}x.lineCap='butt';x.globalAlpha=1}
  x.drawImage(damla(col,s),g.x-w,g.y-w,w*2,w*2);if(uc)piril(g.x,g.y,12)}
 // Patlama: dişli kenarlı, içi parlayan ateş topu
 const patlak=al=>hazir(al?'patlakA':'patlak',120,120,c=>{const R4=al?['#8f5209',ALT,'#ffe88a','#ffffff']:['#c2481a','#ff8a1f','#ffc23d','#fff6cf'];c.translate(60,60);const bulut=(n,uz,r,col,sd)=>{c.fillStyle=col;c.beginPath();for(let i=0;i<n;i++){const a=(i+hs(i,sd)*.6)/n*TAU,q=uz*(.82+hs(i,sd+1)*.3),w=r*(.7+hs(i,sd+2)*.55),u=Math.cos(a)*q,v=Math.sin(a)*q;c.moveTo(u+w,v);c.arc(u,v,w,0,TAU)}c.moveTo(uz,0);c.arc(0,0,uz,0,TAU);c.fill()};
