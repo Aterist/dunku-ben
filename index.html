@@ -109,7 +109,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .tus{background:#28716a;border:3px solid #0a1c20;border-radius:20px 15px 22px 14px/15px 21px 14px 22px;box-shadow:0 5px 0 #0a1c20,inset 0 2px 0 #ffffff2e;transition:transform .06s,box-shadow .06s}
 .tus:active{transform:translateY(4px);box-shadow:0 1px 0 #0a1c20,inset 0 2px 0 #ffffff2e}
 .tus svg{display:block;flex:none;stroke:#0a1c20;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.yuvar{width:52px;height:52px;padding:0;flex:none;display:grid;place-items:center;font:800 24px Unbounded,sans-serif}.yuvar svg{width:28px;height:28px;stroke:var(--ink)}#apkB{align-content:center;gap:1px;color:var(--ink);text-decoration:none;font:600 11.5px/1 Rubik,sans-serif}#apkB svg{width:30px;height:30px}#apkB:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
+.yuvar{width:52px;height:52px;padding:0;flex:none;display:grid;place-items:center;font:800 24px Unbounded,sans-serif}.yuvar svg{width:28px;height:28px;stroke:var(--ink)}#apkB,#gorB{align-content:center;gap:1px;color:var(--ink);text-decoration:none;font:600 11.5px/1 Rubik,sans-serif}:is(#apkB,#gorB) svg{width:30px;height:30px}#apkB:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
 .uyg{flex:1 0 100%;min-height:50px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600}.uyg svg{width:26px;height:26px}.uyg:focus-visible{outline:3px solid var(--gem);outline-offset:2px}.rival .uyg{margin-top:12px}
 .ana{max-width:460px;min-height:100%;margin:0 auto;padding:12px 0 22px;display:flex;flex-direction:column;gap:14px}
 #surum{grid-column:1/-1;text-align:center;font-size:12px;color:var(--soft);margin-top:-4px}#surum:empty{display:none}
@@ -134,11 +134,20 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .tuslar{display:flex;flex-wrap:wrap;gap:12px 10px}.tuslar .tus{flex:1 1 28%;min-height:92px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(12.5px,3.9vw,15px);line-height:1.15;text-align:center}
 .tuslar svg{width:46px;height:46px}
 .tuslar:lang(en) .tus{font-size:clamp(11.5px,3.45vw,15px);letter-spacing:-.015em}
-@media (max-width:355px){.ana .ust{gap:6px}.ana .ust .yuvar{width:46px;height:46px}#langB{padding:6px 9px;min-height:46px}.tuslar{gap:10px 6px}.oyna{column-gap:6px}#oynaS{flex-basis:calc(100% - 86px)}#gunA{flex-basis:80px;font-size:12px}#oynaB{gap:9px;padding:10px 12px}#oynaB svg{width:32px;height:32px}#oynaB b{font-size:25px}}
+/* Karşılama: kapağın altında, kapatılana ya da görüş ekranı açılana kadar durur. Oyna aşağı kaymasın diye kapak resmi küçülür (çok kısa ekranda biraz kayar) */
+#hosN{display:flex;align-items:center;max-width:440px;margin:10px auto 0;background:var(--deep);border-radius:14px;text-align:start}#hosN[hidden]{display:none}
+#hosN button{background:none;box-shadow:none;border:0}#hosB{flex:1;padding:9px 0 9px 14px;font:500 14.5px/1.35 Rubik,sans-serif;text-align:start}#hosB u{color:var(--gem);text-underline-offset:3px;white-space:nowrap}
+#hosX{flex:none;width:46px;height:46px;padding:13px}#hosX svg{display:block;stroke:var(--soft);stroke-width:5;stroke-linecap:round}
+#gorT{font:16px/1.45 Rubik,sans-serif;width:100%;min-height:132px;border:0;border-radius:10px;padding:10px 12px;background:var(--ink);color:var(--deep);resize:vertical;user-select:text;-webkit-user-select:text}#gorM{outline:none;min-height:1.5em}#gorG:disabled{opacity:.5}
+@media (max-width:389px){.ana .ust{gap:6px}.ana .ust .yuvar{width:48px;height:48px}}
+@media (max-width:355px){.ana .ust .yuvar{width:44px;height:44px}#langB{padding:6px 9px;min-height:46px}#hosB{font-size:13px;padding-left:11px}#hosX{width:40px;padding:10px}.tuslar{gap:10px 6px}.oyna{column-gap:6px}#oynaS{flex-basis:calc(100% - 86px)}#gunA{flex-basis:80px;font-size:12px}#oynaB{gap:9px;padding:10px 12px}#oynaB svg{width:32px;height:32px}#oynaB b{font-size:25px}}
 #ekB{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;max-width:680px;margin:0 auto;padding:12px 0 14px;background:linear-gradient(#174a48 88%,#174a4800)}#ekB h2{font-size:clamp(20px,6vw,28px);text-wrap:balance}
 .ek.in{padding:2px 0 32px}.ek.in>p{margin:0}.duo p{line-height:1.5}
-@media (max-height:520px) and (min-width:560px){.ana{max-width:900px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:24px;align-content:center}.ana .ust{grid-column:2}.kapak{grid-column:1;grid-row:1/4;align-self:center}.duelK{--dh:46vh}.oyna{row-gap:5px}#oynaS{font-size:12.5px;margin-bottom:-9px}#oynaB{min-height:64px}.tuslar .tus{min-height:74px}.tuslar svg{width:34px;height:34px}}
+@media (max-height:520px) and (min-width:560px){.ana{max-width:900px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:24px;align-content:center}.ana .ust{grid-column:2;gap:5px}.ana .ust .yuvar{width:44px;height:44px}#langB{padding:6px 8px;min-height:44px}.kapak{grid-column:1;grid-row:1/4;align-self:center}.duelK{--dh:46vh}.oyna{row-gap:5px}#oynaS{font-size:12.5px;margin-bottom:-9px}#oynaB{min-height:64px}.tuslar .tus{min-height:74px}.tuslar svg{width:34px;height:34px}}
 @media (max-height:700px) and (max-width:559px){.duelK{--dh:max(112px,29vh - 22px)}} /* süre satırı kadar: Oyna ve alttaki tuşlar kısa ekranda da sığsın */
+@media (max-width:559px){.kapak:has(#hosN:not([hidden])) .duelK{--dh:clamp(100px,29vh - 68px,254px)}}
+@media (max-height:700px) and (max-width:559px){.kapak:has(#hosN:not([hidden])) .duelK{--dh:max(100px,29vh - 90px)}}
+@media (max-height:520px) and (min-width:560px){.kapak:has(#hosN:not([hidden])) .duelK{--dh:calc(46vh - 60px)}}
 @media (max-height:640px) and (max-width:559px){.ana{gap:10px}#oynaB{min-height:68px}.tuslar .tus{min-height:78px}.tuslar svg{width:36px;height:36px}}
 @media (min-width:900px) and (min-height:521px){
  .ana{max-width:1060px;display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:auto auto auto auto;gap:20px 5%;align-content:center}
@@ -305,6 +314,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 <div id="menu" class="ov">
 <div class="ek ana" data-ek="">
  <div class="ust"><button id="langB" class="tus" aria-label="Dil / Language"></button>
+  <button id="gorB" class="tus yuvar" data-ac="gorus" aria-label="Görüşünü yaz" data-ta><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fffef8" d="M24 5c12 0 20 6 20 15s-8 15-20 15q-3 0-6-.5L8 43l2-12C6 28 4 24 4 20 4 11 12 5 24 5z"/><path fill="none" stroke="#ff6552" d="M15 16h18M15 24h11"/></svg><span data-t>Görüş</span></button>
   <button class="tus yuvar" data-ac="nasil" aria-label="Nasıl oynanır" data-ta>?</button>
   <button class="tus yuvar" data-ac="ayar" aria-label="Ses ve ayarlar" data-ta><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><circle cx="24" cy="24" r="12" stroke-width="8"/><circle cx="24" cy="24" r="19" stroke-width="7" stroke-linecap="butt" stroke-dasharray="7.460"/></svg></button>
   <a id="apkB" class="tus yuvar" href="https://github.com/Aterist/dunku-ben/releases/latest/download/Dunku-Ben.apk" aria-label="Android uygulamasını indir (APK)" data-ta><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="2" width="27" height="44" rx="6" fill="#fffef8" stroke="#0a1c20"/><path fill="#0a1c20" stroke="none" d="M12 41V25c0-9 4-14 9.500-14S31 16 31 25v16z"/><path fill="none" stroke="#ff6552" d="M16 23l4 2M27 23l-4 2"/><path fill="#d5f26b" stroke="#0a1c20" d="M31 24h8v9h6L35 45 25 33h6z"/></svg>APK</a></div>
@@ -373,7 +383,8 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
    <path d="M162 145L188 89" stroke="#bc9853" stroke-width="2"/>
    <path d="M140 161Q146 147 158 154Q170 162 158 173Q145 179 140 161Z" fill="url(#keten)" stroke="#0a1c20" stroke-width="5"/>
    <use href="#fnr" fill="#ffd166" transform="translate(190 82)"/></g></g></g></g>
- </svg><button id="rakB" class="tus yuvar" aria-label="Rakibi değiştir" data-ta><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M8 22A16 16 0 0 1 37 14M38 4V15H27M40 26A16 16 0 0 1 11 34M10 44V33H21"/></svg></button></div></div>
+ </svg><button id="rakB" class="tus yuvar" aria-label="Rakibi değiştir" data-ta><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M8 22A16 16 0 0 1 37 14M38 4V15H27M40 26A16 16 0 0 1 11 34M10 44V33H21"/></svg></button></div>
+ <div id="hosN" hidden><button id="hosB"><span data-t>Hoş geldin! En büyük desteğim senin görüşün ve fikirlerin.</span> <u data-t>Görüşünü yaz</u></button><button id="hosX" aria-label="Kapat" data-ta><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 13l22 22M35 13L13 35"/></svg></button></div></div>
  <div class="oyna"><button id="oynaB" class="tus" data-ac="silah"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 8Q13 5 16 6L41 22q3 2 0 4L16 42q-3 1-3-2z"/></svg><span><b data-t>Oyna</b><small id="oynaR" aria-live="polite"></small></span></button>
   <button id="gunA" class="tus" data-ac="gunluk"><span id="gunI"></span><span data-t>Günün gölgesi</span></button><small id="oynaS"></small></div>
  <div class="tuslar">
@@ -448,6 +459,10 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 <p data-t>Buradan çıkmanın tek yolu, içeride bekleyen gölgeyi yenmek. Çıkan kişinin kendi gölgesi içeride kalır, silahını ve güçlerini taşır.</p><p data-t>İlk gölge bir Yabancı. O kadar uzun bekledi ki adını unuttu. Onu yenersen çıkarsın, yerine senin gölgen geçer.</p><p data-t>Ama ertesi gün yine buradasın. Karşında dünkü sen var: bütün hamlelerini biliyor ve bu kez o çıkmak istiyor.</p><p data-t>Onu yenmenin yolu, dünkünden farklı biri olmak.</p></div></div>
 <div class="ek in" data-ek="ansiklopedi" hidden><div id="ansT"></div><p id="ansN"></p><div id="ansL"></div></div>
 <div class="ek in" data-ek="gecmis" hidden><div class="duo" id="omurD"></div><div class="duo" id="altinD"></div><div class="duo" id="histD"><div id="hist"></div><button id="copyB">Sonuçları kopyala</button></div></div>
+<div class="ek in" data-ek="gorus" hidden><div class="duo"><p data-t>Beğendiğin, sıkıldığın, takıldığın yer ya da aklına gelen bir fikir: hepsi oyunu daha iyi yapar.</p>
+  <textarea id="gorT" maxlength="2000" rows="6" aria-label="Görüşün" data-ta placeholder="Aklından geçeni yaz" data-tp></textarea><small id="gorS" hidden></small>
+  <button id="gorG" class="go" data-t>Gönder</button><p id="gorM" role="status" tabindex="-1"></p>
+  <small data-t>Yazınla birlikte oyunun sürümü, ulaştığı zaman ve seni göstermeyen rastgele bir kod saklanır. Adın gitmez, istersen yazına ekle. Yazdıkların oyunda kimseye gösterilmez, oyunu yapana gider.</small></div><small data-t>Buradan yanıt yazılamıyor. Sonra yine yazmak istersen ana ekranın üstündeki konuşma balonuna dokun.</small></div>
 <div class="ek in" data-ek="ayar" hidden><div class="duo"><div class="row"><button id="muteB"></button><button id="musB"></button><button id="fxB"></button><button id="resetB">Rakibi sıfırla</button></div>
   <label class="chk"><input type="checkbox" data-auto><span data-t>Hiçbir run'da sorma, en iyi gücü seç</span></label>
   <label class="chk"><input type="checkbox" data-cub><span data-t>Hareket çubuğu hep aynı yerde dursun</span></label>
@@ -938,6 +953,13 @@ const EN={
  'Daha tanışamadık bile. Bir daha gel.':"We haven't even met yet. Come again.",'Bu silahla mı geldin? Cesurmuşsun.':'You came with that weapon? Brave.','Aynı silah, aynı eller. O zaman hızlı olan kazansın.':'Same weapon, same hands. May the faster one win.',
  'Bana karşı silah seçmişsin. Ben de öyle yapardım.':'You picked a weapon against me. I would have done the same.',
  'Kafanın içindeki ses benim.':"I'm the voice in your head.",'Hasır şapkalı biri de gölgesini arıyordu.':'Someone in a straw hat was looking for their shadow too.','Bu kadar gölge! Turuncu giyen bir ninjadan mı öğrendin?':'So many shadows! Did a ninja in orange teach you that?',
+ 'Görüş':'Ideas','Görüşünü yaz':'Share your ideas','Görüşün':'Your feedback','Aklından geçeni yaz':'Write what\'s on your mind','Gönder':'Send','Gönderiliyor…':'Sending…',
+ 'Hoş geldin! En büyük desteğim senin görüşün ve fikirlerin.':'Welcome! Your feedback and ideas are my biggest support.',
+ 'Beğendiğin, sıkıldığın, takıldığın yer ya da aklına gelen bir fikir: hepsi oyunu daha iyi yapar.':'What you liked, what bored you, where you got stuck, or any idea you have: it all makes the game better.',
+ 'Yazınla birlikte oyunun sürümü, ulaştığı zaman ve seni göstermeyen rastgele bir kod saklanır. Adın gitmez, istersen yazına ekle. Yazdıkların oyunda kimseye gösterilmez, oyunu yapana gider.':'Your text is saved with the game version, the time it arrived and a random code that does not identify you. Your name is not sent; add it if you like. Nobody in the game sees your text; it goes to the maker.',
+ 'Buradan yanıt yazılamıyor. Sonra yine yazmak istersen ana ekranın üstündeki konuşma balonuna dokun.':'Replies are not possible here. To write again later, tap the speech bubble at the top of the main screen.',
+ 'Teşekkürler! Görüşün ulaştı.':'Thank you! Your feedback arrived.','Şu an gönderilemedi. Yazdıkların bu cihazda duruyor, sonra kendiliğinden gönderilecek.':'Couldn\'t send it right now. Your text is kept on this device and will be sent later on its own.',
+ 'Görüşün alınamadı, yazdıkların kutuda duruyor.':'Your feedback was not accepted. Your text is still in the box.','Şu an gönderilemedi, biraz sonra yeniden dene.':'Couldn\'t send it right now. Try again in a bit.',
  'Bu ölüm tam kliplik. İyi ki yayında değildin.':"That death was clip material. Good thing you weren't live.",'Canlı yayında olsan sohbet bunu aylarca konuşurdu.':'If you were live, chat would talk about this for months.','Ben':'Me','Rakip':'Rival'};
 let LANG='tr';
 const L=(t,...a)=>(LANG==='en'&&EN[t]||t).replace(/\{(\d)\}/g,(_,i)=>a[i]);
@@ -2248,13 +2270,42 @@ const eSendYaz=()=>{$('eSend').textContent=L(G?.rv.gun?'Takvime bak':G?.rem&&!li
 const yuz=n=>LANG==='en'?n+'%':'%'+n,fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
 $('again').onclick=()=>yine(lastW);const don=k=>{menu(k);if(location.hash!==held)fromHash()};$('toMenu').onclick=()=>don('silah'); // run sırasında açılan bağlantı adreste bekler
 
+// ---------- Oyuncunun görüşü ----------
+// Yazı, oyunun sürümü ve o yazıya özel rastgele kod gider; cihazı ya da oyuncuyu gösteren bir şey gitmez. Taslak her harfte saklanır, gidemeyen yazı bekler.
+// {yazi: taslak, bekle: [{kod, metin, surum}], gor: karşılama kapandı}. S'den ayrıdır ("Rakibi sıfırla" silmez) ve her değişiklikten önce yeniden okunur. GORUS_UZUN sunucuyla aynı kalmalı
+const YKEY='dunkuben_gorus',GORUS_UZUN=2000;
+function gorusAl(){let o;try{o=JSON.parse(localStorage.getItem(YKEY))}catch{}
+ return{yazi:typeof o?.yazi==='string'?o.yazi:'',bekle:Array.isArray(o?.bekle)?o.bekle.filter(m=>/^[0-9a-f]{32}$/.test(m?.kod)&&typeof m.metin==='string'):[],gor:o?.gor?1:0}}
+const gorusKaydet=f=>{const o=gorusAl();f(o);try{localStorage.setItem(YKEY,JSON.stringify(o));return true}catch{return false}};
+let gorYol=null,gorTek=false,gorD=''; // süren gönderim; kuyruğa giremeyen yazının gönderimi; son durum: tamam, dur (bekliyor), red, olmadi (kayıt tutmayan tarayıcıda gidemedi)
+const GORM={tamam:'Teşekkürler! Görüşün ulaştı.',dur:'Şu an gönderilemedi. Yazdıkların bu cihazda duruyor, sonra kendiliğinden gönderilecek.',red:'Görüşün alınamadı, yazdıkların kutuda duruyor.',olmadi:'Şu an gönderilemedi, biraz sonra yeniden dene.'};
+function gorusYaz(){const n=$('gorT').value.length;$('gorS').hidden=n<GORUS_UZUN-200;$('gorS').textContent=n+' / '+GORUS_UZUN;
+ const bos=!$('gorT').value.trim(),sur=gorYol&&(bos||gorTek);$('gorG').disabled=bos||gorTek||n>GORUS_UZUN;$('gorG').textContent=L(sur?'Gönderiliyor…':'Gönder');
+ const d=gorYol||gorD==='tamam'&&!bos?'':gorD,m=d?L(GORM[d]):'';if($('gorM').textContent!==m)$('gorM').textContent=m} // kutuda yeni yazı varken eskisinin teşekkürü yazmaz: o da gitti sanılmasın
+function gorusKapat(){$('hosN').hidden=true;gorusKaydet(o=>{o.gor=1})}
+function gorusAc(){gorusKapat();if(!$('gorT').value)$('gorT').value=gorusAl().yazi;if(!gorYol)gorD='';gorusYolla();gorusYaz()}
+const gorusIs=f=>{if(!gorYol){gorYol=(async()=>{await 0;try{gorD=await f()||gorD}catch{}finally{gorYol=null;gorTek=false;gorusYaz()}})();gorusYaz()}return gorYol};
+// Bekleyenleri sırayla gönderir; kuyruk her turda yeniden okunur, gönderirken eklenen yazı da gider. Sunucunun geri çevirdiği yazı kutuya döner, öbür aksiliklerde bekler
+const gorusYolla=()=>gorusAl().bekle.length?gorusIs(async()=>{let d='';for(;;){const m=gorusAl().bekle[0];if(!m)return d;
+ const y=await sor('/gorus',m),red=y.durum===400||y.durum===413;if(!red&&!y.tamam)return d==='red'?d:'dur';
+ if(!gorusKaydet(o=>{const n=o.bekle.length;o.bekle=o.bekle.filter(x=>x.kod!==m.kod);if(red&&o.bekle.length<n)o.yazi=[m.metin,o.yazi].filter(Boolean).join('\n\n')}))return'dur';
+ if(red){d='red';$('gorT').value=gorusAl().yazi}else d||='tamam'}}):gorYol;
+$('gorG').onclick=()=>{const t=$('gorT'),metin=t.value.trim();if(gorTek||!metin||metin.length>GORUS_UZUN)return;
+ const m={kod:kodYap(),metin,surum:$('surum').textContent};
+ if(gorusKaydet(o=>{o.yazi='';o.bekle.push(m)})){t.value='';gorusYolla()}
+ else if(!gorYol){gorTek=true;gorusIs(async()=>{if(!(await sor('/gorus',m)).tamam)return'olmadi';if(t.value.trim()===metin)t.value='';return'tamam'})}
+ gorusYaz();$('gorM').focus({preventScroll:true})};
+$('gorT').oninput=()=>{gorusKaydet(o=>{o.yazi=$('gorT').value});gorusYaz()};
+$('hosB').onclick=()=>$('gorB').click();$('hosX').onclick=()=>{gorusKapat();$('oynaB').focus({preventScroll:true})};
+addEventListener('online',()=>gorusYolla());
+
 // ---------- Menü ----------
 // Ana ekrandaki her tuş (data-ac) aynı adlı ekranı (data-ek) açar; '' ana ekrandır. Yeni ekran: tuş, data-ek'li bölüm ve buraya başlık.
-const EK={silah:'Silahını seç ve başla',duello:'Düello',sira:'Sıralama',yuz:'Yüzünü karaktere koy',nasil:'Nasıl oynanır',hikaye:'Hikâye',ansiklopedi:'Ansiklopedi',gunluk:'Günün gölgesi',gecmis:'İstatistik ve geçmiş',ayar:'Ses ve ayarlar'};
+const EK={silah:'Silahını seç ve başla',duello:'Düello',sira:'Sıralama',yuz:'Yüzünü karaktere koy',nasil:'Nasıl oynanır',hikaye:'Hikâye',ansiklopedi:'Ansiklopedi',gunluk:'Günün gölgesi',gecmis:'İstatistik ve geçmiş',gorus:'Görüşünü yaz',ayar:'Ses ve ayarlar'};
 let ek='',atla=0,atlaS=0; // atla: kendi istediğimiz geri adımın haberi, ekran çoktan değişti
 function goster(k){durdurSes();if(!k&&D?.gun){leave();menu('');return} // ana ekrana dönen günün gölgesinden çıkar
  const yeni=k!==ek;ek=k;for(const e of document.querySelectorAll('.ek'))e.hidden=e.dataset.ek!==k;
- $('ekB').hidden=!k;$('menu').dataset.ekran=k;$('ekT').textContent=k&&L(EK[k]);$('menu').scrollTop=0;if(yeni){sure=false;$('resetB').textContent=L('Rakibi sıfırla')}if(k==='sira'){if(yeni)topAc();else topAl()}if(k==='gunluk'){if(yeni){gunAy='';gunSec=''}gunYaz();if(yeni)gunAl()}if(k==='ansiklopedi')ansYaz(ansS);else $('ansL').innerHTML=''}
+ $('ekB').hidden=!k;$('menu').dataset.ekran=k;$('ekT').textContent=k&&L(EK[k]);$('menu').scrollTop=0;if(yeni){sure=false;$('resetB').textContent=L('Rakibi sıfırla')}if(k==='sira'){if(yeni)topAc();else topAl()}if(k==='gunluk'){if(yeni){gunAy='';gunSec=''}gunYaz();if(yeni)gunAl()}if(k==='gorus')gorusAc();if(k==='ansiklopedi')ansYaz(ansS);else $('ansL').innerHTML=''}
 // Alt ekran tarayıcı geçmişine tek adım yazılır ki telefonun geri düğmesi ana ekrana dönsün. Geçmiş kapalıysa (indirilen dosya) ekranlar yine çalışır
 // biz: adımı biz ekledik demek. Eklemediysek (adreste bağlantı duruyorsa) geri gitmek oyundan çıkarırdı
 function adim(k){try{const h=history.state;if(h?.ek||location.hash)history.replaceState({ek:k,biz:h?.biz},'');else history.pushState({ek:k,biz:1},'')}catch{}}
@@ -3163,7 +3214,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(G&&mode!=='menu'&&dur<3)try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah')}}catch{}
-requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();
+requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();$('hosN').hidden=!!gorusAl().gor;gorusYolla();
 window.__t={KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>

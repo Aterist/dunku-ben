@@ -313,6 +313,31 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     ok(/const FIRST=\{[^}]*\},hp:2400,gen:0\}/.test(html) && (html.match(/old\.hp\*1\.35\)/g) || []).length === 1 && (html.match(/old\.hp\*\.95/g) || []).length === 1 && html.includes('FIRST.hp*1.35**gen') && src.includes('ILK_CAN = 2400, ARTIS = 1.35, CAN = [1500, 20000]') && html.includes('clamp(Math.round(v.hp),1500,20000)'), 'rakip canının başlangıcı ve artışı oyunla aynı');
   }
 
+  console.log('Görüşler');
+  {
+    const { DB, iste, sor, yaz } = kur(), gercek = Date.now, ANAHTAR = gizli(0xabc), src = fs.readFileSync(path.join(__dirname, '..', 'sunucu', 'worker.mjs'), 'utf8');
+    const sayfa = async (a = ANAHTAR) => (await sunucu.fetch(new Request('https://liste.test/sayilar?a=' + a), { DB })).text(), yolla = (n, metin, y, surum = 'v1.0.9') => iste('/gorus', { kod: gizli(n), metin, surum }, y), hep = () => DB.ham.prepare('SELECT metin FROM gorus ORDER BY no').all().map((o) => o.metin);
+    try {
+      Date.now = () => Date.parse('2027-01-05T20:59:00Z');yaz("INSERT INTO ayar (ad, deger) VALUES ('sayilar', ?)", require('crypto').createHash('sha256').update('dunku-ben sayilar ' + ANAHTAR).digest('hex'));
+      ok(/Görüşler: 0<\/a>/.test(await sayfa()) && /Henüz görüş yok/.test(await sayfa()), 'görüş yokken sayfa açılır');
+      const es = await Promise.all([1, 1, 1].map(() => yolla(1, 'Çok güzel')));ok(es.every((x) => x.tamam) && (await yolla(1, 'Çok güzel')).tamam && hep().join('|') === 'Çok güzel', 'yinelenen istek bir kez yazılır');
+      ok(Object.keys(sor('SELECT * FROM gorus')).join() === 'no,kod,zaman,surum,metin' && !/10\.0\./.test(JSON.stringify(sor('SELECT * FROM gorus'))), 'yalnızca yazı, sürüm, saat ve yazının kodu saklanır');
+      const kotu = '<script>alert(1)</script> "&\' <img src=x onerror=a>';await yolla(2, kotu);await yolla(3, '  a\r\nb\n\n\n\nc\u202e\u200b\u0007\td 👩‍🌾  ', {}, '<b>');
+      ok(hep()[2] === 'a\nb\n\nc d 👩‍🌾' && sor('SELECT surum FROM gorus ORDER BY no DESC LIMIT 1').surum === '', 'görünmez ve ters çeviren karakterler atılır, satır ve emoji kalır, bozuk sürüm yazılmaz');
+      const p = await sayfa();ok(!/<script|<img|<b>/.test(p) && p.includes('&#60;script&#62;alert(1)&#60;/script&#62; &#34;&#38;&#39;') && /Görüşler: 3, bugün 3 yeni/.test(p) && p.indexOf('👩‍🌾') < p.indexOf('Çok güzel') && !p.includes(ANAHTAR), 'yazı sayfaya yalnızca düz yazı olarak girer, en yenisi üstte');
+      ok(!/Çok güzel/.test(await sayfa(gizli(5))) && !JSON.stringify(await iste('/liste')).includes('Çok güzel') && (await iste('/gorus')).kod === 405, 'anahtarı bilmeyen görüşleri okuyamaz');
+      ok((await yolla(4, 'x'.repeat(2000))).tamam && (await yolla(4.5 | 0, 'y')).tamam && (await Promise.all([['x'.repeat(2001)], [''], [' \n\u200b\u200d '], [null], [5], [{}]].map(([m], i) => yolla(20 + i, m)))).every((x) => x.kod === 400) && (await iste('/gorus', { kod: 'x', metin: 'a' })).kod === 400 && (await yolla(30, 'x'.repeat(6000))).kod === 413 && hep().length === 4, 'boş, çok uzun ve bozuk istek reddedilir');
+      ok((await yolla(31, '\n'.repeat(1) + '"'.repeat(1990))).tamam, 'kaçış karakterli uzun yazı da sığar');
+      ok(+/GORUS_UZUN=(\d+)/.exec(html)[1] === +/GORUS_UZUN = (\d+)/.exec(src)[1] && html.includes(`id="gorT" maxlength="${/GORUS_UZUN=(\d+)/.exec(html)[1]}"`), 'uzunluk sınırı oyunla aynı');
+      Date.now = () => Date.parse('2027-01-05T21:00:00Z');const q = await sayfa();ok(/Görüşler: 5<\/a>/.test(q) && /5 Oca Sal 2027? ?23:59|5 Oca Sal 23:59/.test(q), 'gün Türkiye saatiyle değişir');
+      const ev = { ip: '5.5.5.5' };let son;for (let i = 0; i < 41; i++) son = await yolla(100 + i, 'a' + i, ev);
+      ok(son.kod === 429 && (await yolla(200, 'başka ağ')).tamam && (await iste('/katil', { gizli: gizli(1), ad: 'Ali' }, ev)).kod === 200, 'bir ağdan günlük sınır, başkaları ve sıralama etkilenmez');
+      yaz("UPDATE ag SET sayi = 500 WHERE ag = 'herkes'");ok((await yolla(201, 'dolu')).kod === 429 && (await yolla(200, 'başka ağ')).tamam, 'herkes için günlük sınır');
+      for (let i = 0; i < 205; i++) yaz("INSERT INTO gorus (kod, zaman, surum, metin) VALUES (?, 0, '', 'çok')", gizli(1000 + i));ok(((await sayfa()).match(/<article/g) || []).length === 200 && /En yeni 200 görüş/.test(await sayfa()), 'sayfada en yeni 200 görüş');
+      const n = hep().length;DB.ham.exec(sema);ok(hep().length === n, 'şema yeniden uygulanınca görüşler kalır');
+    } finally { Date.now = gercek; }
+  }
+
   console.log('Oyuncu sayacı');
   {
     const { DB, iste, sor, yaz } = kur(), gercek = Date.now, an = (s) => { Date.now = () => Date.parse(s); }, ANAHTAR = gizli(0xabc), hep = () => DB.ham.prepare('SELECT gun, run FROM oynama ORDER BY gun, run').all().map((o) => o.gun + ':' + o.run).join();
@@ -634,6 +659,26 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
         Y.__t.gunBitti('2026-12-30', true, { duello: true, uzun: true, kazandi: true, vur: 270000, koru: 150, can: 80, sure: 372 });await dur(80);Y.document.querySelector('[data-ac=gunluk]').click();await dur(40);ok(satirZ()?.puan === 43350 && Y.__t.gunler()['2026-12-30'].join() === '1,2,43350' && !eskiSoz() && !Y.hatalar.length && !Z.hatalar.length, 'güncelleyip yenen, eski skoru daha yüksek olsa da listeye girer '+Z.hatalar.join(';'));yaz("DELETE FROM oyuncu WHERE ad = 'Gece'"); }
       ok(!P.hatalar.length && !P2.hatalar.length && !P3.hatalar.length, 'günlük akışta sayfa hatası yok ' + P.hatalar.join('; '));
      } finally { Date.now = gercek; } }
+    // Oyuncunun görüşü
+    { const hep = () => DB.ham.prepare('SELECT metin, surum FROM gorus ORDER BY no').all().map((o) => o.metin + o.surum).join('|'), kayit = (w) => JSON.parse(w.localStorage.getItem('dunkuben_gorus')), ac1 = (w) => { if (w.$('ekB').hidden === false) w.$('geriB').click();w.$('gorB').click(); };
+      const yazi = (w, m) => { w.$('gorT').value = m;w.$('gorT').dispatchEvent(new w.Event('input')); }, m = (w) => w.$('gorM').textContent, bitti = (w) => olana(() => w.$('gorG').textContent !== 'Gönderiliyor…');
+      const V = await ac(null, { sayfa: html.replace('<small id="surum"></small>', '<small id="surum">v1.0.999</small>') });ok(!V.$('hosN').hidden && !V.document.querySelector('.ana').hidden && !kayit(V), 'ilk açılışta karşılama ana ekranda durur, oyunu kapatmaz');
+      let n = giden.length;V.$('hosB').click();await dur(60);ok(!V.document.querySelector('[data-ek=gorus]').hidden && V.$('ekT').textContent === 'Görüşünü yaz' && V.$('gorG').disabled && giden.length === n, 'karşılamaya dokununca görüş ekranı açılır, boş yazı gönderilmez');
+      yazi(V, '  Silahlar <b>çok</b> iyi\nama ');ok(!V.$('gorG').disabled && kayit(V).yazi === '  Silahlar <b>çok</b> iyi\nama ', 'yazarken taslak saklanır');
+      V.$('gorG').click();V.$('gorG').click();ok(V.$('gorG').disabled && V.$('gorG').textContent === 'Gönderiliyor…', 'gönderirken düğme kapanır');await bitti(V);
+      const g = giden.slice(n).filter((x) => /gorus/.test(x.u));ok(hep() === 'Silahlar <b>çok</b> iyi\namav1.0.999' && g.length === 1 && Object.keys(JSON.parse(g[0].o.body)).join() === 'kod,metin,surum' && /ulaştı/.test(m(V)) && !V.$('gorT').value && !kayit(V).bekle.length, 'yazı, sürüm ve yazının kodu gider, başka bir şey gitmez');
+      V.$('geriB').click();ok(V.$('hosN').hidden, 'görüş ekranı açılınca karşılama kapanır');V.document.querySelector('[data-ac=ayar]').click();V.$('resetB').click();V.$('resetB').click();ac1(V);yazi(V, 'yarım');
+      const V2 = await ac(null, { eski: V });ok(V2.$('hosN').hidden, 'karşılama bir daha çıkmaz');ac1(V2);ok(V2.$('gorT').value === 'yarım' && !m(V2), 'yarım kalan yazı sonraki açılışta kutuda, eski ileti yok');
+      ag = false;yazi(V2, 'çevrimdışı');V2.$('gorG').click();await bitti(V2);ok(/sonra kendiliğinden/.test(m(V2)) && !V2.$('gorT').value && kayit(V2).bekle.length === 1, 'bağlantı yokken yazı cihazda bekler');yazi(V2, 'ikinci');V2.$('gorG').click();await bitti(V2);ok(kayit(V2).bekle.length === 2, 'arkasından yazılan da bekler');
+      const V3 = await ac(null, { eski: V2 });ag = true;V3.dispatchEvent(new V3.Event('online'));await olana(() => !kayit(V3).bekle.length);ok(hep().endsWith('|çevrimdışı|ikinci') && !kayit(V3).bekle.length, 'bağlantı gelince sırayla gider');
+      ag = false;yazi(V3, 'bekleyen');V3.$('gorG').click();await bitti(V3);yazi(V3, 'yeni');ag = true;V3.dispatchEvent(new V3.Event('online'));V3.$('gorG').click();ok(!V3.$('gorT').value && kayit(V3).bekle.length === 2, 'bekleyen giderken yazılan yenisi de kuyruğa girer');await olana(() => !kayit(V3).bekle.length);await bitti(V3);ok(hep().endsWith('|bekleyen|yeni') && /ulaştı/.test(m(V3)), 'ikisi de gider');
+      ag = false;yazi(V3, 'eski');V3.$('gorG').click();await bitti(V3);yazi(V3, 'daha göndermedim');ag = true;V3.dispatchEvent(new V3.Event('online'));await olana(() => !kayit(V3).bekle.length);await dur(60);ok(!m(V3) && V3.$('gorT').value === 'daha göndermedim' && !V3.$('gorG').disabled, 'eski yazı gidince kutudaki yeni yazı gitmiş gibi görünmez');
+      const V4 = await ac(null, { eski: V2 });await olana(() => !kayit(V4).bekle.length);ok(hep().split('|').length === 6, 'sonraki açılışta yeniden denenen aynı yazı ikinci kez yazılmaz');
+      for (const s of [404, 429, 503]) { cevap = () => new Response('{"hata":"x"}', { status: s });ac1(V4);yazi(V4, 's' + s);V4.$('gorG').click();await bitti(V4); }ok(kayit(V4).bekle.length === 3 && /sonra kendiliğinden/.test(m(V4)), 'sunucu eskiyse, doluysa ya da bozuksa yazı bekler');
+      cevap = () => new Response('{"hata":"istek"}', { status: 400 });yazi(V4, 'taslak');ac1(V4);await olana(() => /alınamadı/.test(m(V4)));ok(!kayit(V4).bekle.length && /taslak/.test(V4.$('gorT').value) && ['s404', 's429', 's503'].every((x) => V4.$('gorT').value.includes(x)) && kayit(V4).yazi === V4.$('gorT').value && /alınamadı/.test(m(V4)), 'geri çevrilen yazı kutuya döner, hiçbir şey kaybolmaz');cevap = null;
+      const V5 = await ac(null, { kayitYok: true });V5.$('hosX').click();ok(V5.$('hosN').hidden && V5.document.querySelector('[data-ek=gorus]').hidden, 'çarpı karşılamayı kapatır, başka ekran açmaz');ac1(V5);ag = false;yazi(V5, 'kayıtsız');V5.$('gorG').click();await bitti(V5);ok(V5.$('gorT').value === 'kayıtsız' && /yeniden dene/.test(m(V5)), 'kayıt tutmayan tarayıcıda gidemeyen yazı kutuda kalır');ag = true;V5.$('gorG').click();await bitti(V5);ok(hep().endsWith('|kayıtsız') && !V5.$('gorT').value, 'yeniden deneyince gider');
+      const V6 = await ac(null, { dil: 'en-US' });ok(/^Welcome! Your feedback/.test(V6.$('hosB').textContent) && V6.$('gorB').textContent === 'Ideas', 'İngilizce karşılama');V6.$('hosB').click();yazi(V6, 'x'.repeat(1900));ok(!V6.$('gorS').hidden && V6.$('gorS').textContent === '1900 / 2000' && V6.$('gorG').textContent === 'Send', 'sınıra yaklaşınca sayaç çıkar');
+      ok([V, V2, V3, V4, V5, V6].every((w) => !w.hatalar.length), 'görüşte sayfa hatası yok ' + [V, V2, V3, V4, V5, V6].flatMap((w) => w.hatalar).join('; ')); }
     // Oyuncu sayacı: yalnızca sürüm yazısı basılmış (yayınlanan) sayfa sayar
     { const yayin = html.replace('<small id="surum"></small>', '<small id="surum">v1.0.999</small>'), oyn = (i = 0) => giden.slice(i).filter((x) => /oynandi/.test(x.u)), sat = () => DB.ham.prepare('SELECT run FROM oynama ORDER BY run').all().map((o) => o.run).join(), kayit = (w) => JSON.parse(w.localStorage.getItem('dunkuben_oynama'));
       ok(!oyn().length, 'sürümü basılmamış sayfa ve testler sayılmaz');
