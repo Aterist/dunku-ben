@@ -19,7 +19,7 @@ function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)|
 // kayit: verilirse tuvale basılan her resmi ve değişen her ayarı ona bildirir
 // eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz. zarSay: oynanış zarının kaç kez atıldığını __zar'da sayar
 // yuklu: tarayıcının "bu sayfanın uygulaması yüklü mü" sorusuna yanıtı (null: hata verir, yoksa tarayıcı soruyu bilmez). fare: dokunmatik ekran yok
-function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare}={}){
+function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin}={}){
  const errors=[];
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:'https://example.test/game/'+(hash?'#'+hash:''),
   beforeParse(w){if(zarSay){const z=w.Math.random;w.__zar=0;w.Math.random=()=>{w.__zar++;return w.__zarAt?w.__zarAt():z()}}
@@ -32,7 +32,7 @@ function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare}={}){
    const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});
    // Gerçek tarayıcı gibi: eksi yarıçap hata verir (Dalga'yı donduran hata buydu)
    const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):kayit&&k==='drawImage'?(...a)=>kayit(k,a):noop[k],set:(t,k,v)=>{if(kayit)kayit(k,v);return true}});
-   w.HTMLCanvasElement.prototype.getContext=()=>cizer;w.matchMedia=()=>({matches:false});
+   w.HTMLCanvasElement.prototype.getContext=()=>cizer;w.matchMedia=q=>({matches:!!sakin&&/reduced-motion/.test(q)});
    if(aud)fakeAudio(w);w.addEventListener('error',e=>errors.push(e.message))},virtualConsole:new (require('jsdom').VirtualConsole)()});
  dom.window.errors=errors;return dom.window}
 function play(w,weapon,winIt){const t=w.__t;t.start(weapon);let i=0;
@@ -1357,7 +1357,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const h=e.hp;t.hit(e,80,'silah',false);ok(sayilar(G).length===1&&sayilar(G)[0].yazi===''+Math.round(h-e.hp),'büyük vuruşta gerçekten giden can yazar')}
   t.hit(e,60,'silah',false);ok(sayilar(G).length===1,'hemen arkasından gelen daha küçüğü yazılmaz');t.hit(e,200,'silah',false);ok(sayilar(G).length===2,'daha büyüğü beklemeden yazılır');
   {let en=0,n=0;const g=kur({L:20}),d=yarat(g,'dev'),gor=new Set();adim(g,10,()=>{d.hp=d.max=1e5;for(let i=0;i<3;i++)t.hit(d,60,'silah',false);const s=sayilar(g);en=Math.max(en,s.length);for(const q of s)gor.add(q)});n=gor.size;ok(en<=t.SAYI.cok&&n>=5&&n<=30,'saniyede 180 büyük vuruşta bile ekran sayıyla dolmaz ('+n+' sayı, aynı anda en çok '+en+')')}
-  {const g=kur({L:20});for(let i=0;i<400;i++)t.hit(yarat(g,'yuru',{hp:1,max:1}),50,'mayin',true);ok(g.parts.length<=260,'son seviyede de parça sayısı sınırlı ('+g.parts.length+')');const g2=kur({L:20});for(let i=0;i<20;i++)t.hit(yarat(g2,'yuru',{hp:1,max:1}),50,'mayin',true);ok(g2.parts.filter(q=>q.isi||q.k).length===t.GOS.ayni,'aynı anda en çok '+t.GOS.ayni+' ışık yanar');const z=Q.__zar;t.draw();t.gos();ok(Q.__zar===z,'çizim oynanışın zarını atmaz')}
+  {const g=kur({L:20});for(let i=0;i<400;i++)t.hit(yarat(g,'yuru',{hp:1,max:1}),50,'mayin',true);ok(g.parts.length<=260,'son seviyede de parça sayısı sınırlı ('+g.parts.length+')');const g2=kur({L:20});for(let i=0;i<20;i++)t.hit(yarat(g2,'yuru',{hp:1,max:1}),50,'mayin',true);ok(g2.parts.filter(q=>q.isi||q.k).length===t.GOS.ayni,'aynı anda en çok '+t.GOS.ayni+' ışık yanar');
+   const s=open(null,'tr-TR',false,{sakin:true}).__t;s.S.mute=true;s.S.rival={w:'civi',b:{},hp:2400,gen:0};s.start('civi');Object.assign(s.G,{L:20,t:25,spawn:1e9,olP:[]});s.spawn('yuru',false,{x:s.G.p.x+90,y:s.G.p.y});s.G.E.at(-1).hp=1;s.G.boom.push({x:s.G.p.x+90,y:s.G.p.y,r:60,d:99,t:0});s.step(1/60);ok(s.G.parts.some(q=>q.ring)&&!s.G.E.some(e=>!e.dead)&&!s.G.parts.some(q=>q.isi||q.k),'hareketi azaltılmış ekranda ışık çıkmaz');const z=Q.__zar;t.draw();t.gos();ok(Q.__zar===z,'çizim oynanışın zarını atmaz')}
   ok(!Q.errors.length,'sayfa hatası yok '+Q.errors.join(';'))}
  console.log('Nesille açılan içerik');
  {const P=open(null,'tr-TR',false,{zarSay:true}),t=P.__t,A=t.ACIL,kayit=JSON.stringify(t.S),yeni=o=>{const s=JSON.parse(kayit);delete s.enGen;return {...s,mute:true,omur:{...s.omur,s:{...t.HEDEF}},...o}}; // her şey önceden altın: bitiş ekranındaki satır yalnızca açılan içeriği söyler

@@ -1633,7 +1633,7 @@ const gos=()=>G.L>GOS.bas?Math.min(1,(G.L-GOS.bas+1)/(GOS.dol-GOS.bas+1)):0;
 const korlar=(a,b,n,k)=>{if(!calm&&G.parts.length<GOS.kor)for(let i=0;i<n;i++){const q=V()*TAU,v=(90+V()*220)*(.7+.5*k);G.parts.push({x:a,y:b,vx:Math.cos(q)*v,vy:Math.sin(q)*v,t:.2+V()*.3,c:V()<.5?'#ffa53d':'#ffe066',b:1+GOS.iri*k,drip:1})}};
 const isikVar=()=>G.parts.reduce((n,q)=>n+(q.isi||q.k?1:0),0)<GOS.ayni;
 // Senin patlaman: alanı aynı, ışığı ve saçtığı kor seviyeyle artar (k)
-function patla(m,r,al){const k=gos();G.parts.push({x:m.x,y:m.y,ring:r,t:.22,vx:0,vy:0,c:'#ffa53d',al,k:k&&isikVar()?k:0});if(k)korlar(m.x,m.y,Math.round(9*k),k)}
+function patla(m,r,al){const k=gos();G.parts.push({x:m.x,y:m.y,ring:r,t:.22,vx:0,vy:0,c:'#ffa53d',al,k:k&&!calm&&isikVar()?k:0});if(k)korlar(m.x,m.y,Math.round(9*k),k)}
 // ---------- Hasar sayıları: yalnız o anki gücüne göre büyük vuruşlarda çıkar ----------
 // Her sayı çıtayı o vuruşun biraz üstüne kaldırır, çıta sonra yavaşça iner: hangi silahla olursa olsun saniyede bir iki sayı görünür, daha büyük vuruş beklemeden çıkar
 const SAYI={alt:30,ust:1.15,in:.3,cok:5,boy:17,buyu:13,iri:160}; // çıtanın inemeyeceği hasar; vuruştan ne kadar yukarı kalktığı; saniyede ne hızla indiği; ekrandaki en çok sayı; en küçük yazı boyu, ona eklenen en çok büyüme ve o büyümeye varan hasar
