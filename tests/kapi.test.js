@@ -230,9 +230,9 @@ for (const w of P.oyun.WK) { // iki gölge birden, rakip vurdukça
     ok(!kapali && durunca === n && !ug && [...d].join() === '19', `Rakibin Kumar'ı, oyuncu ${yavas ? 'yavaşlamışken' : 'normal hızda'}: dev mermiden tek adımla kaçılır (kapalı ${kapali}/${n}), duran vurulur (${durunca}/${n}), uğursuz rakip ıskalar (${ug}), hasar ${[...d]}`);
   }
 }
-for (const w of P.oyun.WK) { // dövüş içinde, öbür mermiler havadayken; Testere hep dipte durduğundan yavaşlamış oyuncuya az atar
+for (const w of P.oyun.WK) { // dövüş içinde, öbür mermiler havadayken; oyuncu yavaşken de aynı sıklıkta atar
   const g = { cok: 2, kumar: 3 }, a = devOlc(P, g, w, 1, 40), y = devOlc(P, g, w, 1, 40, 1), i = devOlc(P, { ...g, sekme: 3 }, w, 1, 25, 1), u = a.uzak + y.uzak + i.uzak, k = a.kapali + y.kapali + i.kapali;
-  ok(k <= u * 0.04 && a.atis >= 40 && y.atis >= (w === 'testere' ? 5 : 30), `Rakibin Kumar'ı, ${ad[w]}: dev mermi öbür mermiler iki yanı kapatmışken çıkmaz (kapalı ${k}/${u}), susmaz da (200 sn'de ${a.atis}, oyuncu hep yavaşken ${y.atis})`);
+  ok(k <= u * 0.04 && a.atis >= 40 && y.atis >= 40, `Rakibin Kumar'ı, ${ad[w]}: dev mermi öbür mermiler iki yanı kapatmışken çıkmaz (kapalı ${k}/${u}), susmaz da (200 sn'de ${a.atis}, oyuncu hep yavaşken ${y.atis})`);
 }
 
 console.log('Dövüş içinde, üst üste atışlarla');

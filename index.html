@@ -1781,10 +1781,9 @@ const seri=r=>r>1?1+KAPI.seri*(1-Math.exp((1-r)/KAPI.seri)):r; // hız yükseltm
 // Kapı, rakipten oyuncuya bakan yönün bir yanındadır: duran oyuncu yine vurulur, bir adım yana kayan geçer. Yan nokta duvarın dışına düşüyorsa duvar boyunca kayılacak yer seçilir, böylece köşede de kapı vardır.
 // Oraya yürüyüp beklemek güvenli olmalı: yolu sütun, mayın ya da havadaki mermi kesiyorsa öbür yana bakılır; iki yan da doluysa null döner ve rakip atışını bekletir.
 // Bekleme en çok KAPI.bekle deneme sürer, sonra yalnızca duvar ve sütuna bakılır: hiçbir yer rakibi susturan sığınak olmaz.
-// dev: Kumar'ın dev mermisi (DEV). Kapı onun boyuna göre genişler, yol oyuncunun o anki hızıyla (Buz, çamur) ölçülür, yavaşlamış oyuncunun dibinden atılmaz. Kapı yoksa hiç atılmaz, silahın sayacına da dokunmaz: rakibi susturan yer yine olmaz, çünkü silahı ateş eder.
-const DEV={sp:185,d:19,life:3.4,r:15,yav:.62,bas:[.2,.35]}; // hız, hasar, ömür, yarıçap; bas: oyuncunun kaymaya başladığı an (sn), erken de geç de davransa yol açık olmalı; yav: oyuncu yavaşlamışken merminin hızının ve ömrünün çarpanı (oyuncunun yavaşlamasıyla aynı)
+// dev: Kumar'ın dev mermisi (DEV). Kapı onun boyuna göre genişler, yol oyuncunun o anki hızıyla (Buz, çamur) ölçülür. Kapı yoksa hiç atılmaz, silahın sayacına da dokunmaz: rakibi susturan yer yine olmaz, çünkü silahı ateş eder.
+const DEV={sp:185,d:19,life:3.4,r:15,bas:[.2,.35]}; // hız, hasar, ömür, yarıçap; bas: oyuncunun kaymaya başladığı an (sn), erken de geç de davransa yol açık olmalı
 function kapi(b,dev){const p=G.p,a=Math.atan2(p.y-b.y,p.x-b.x),en=p.r+3+KAPI.pay+(dev?DEV.r-6:0),yv=dev?(p.slow>0?.62:1)*mud(p):1,h=Math.asin(Math.min(.8,en/Math.max(dist(p,b),45))),L=en*1.05,sa=Math.sin(a),ca=Math.cos(a),ic=q=>q.x>=p.r&&q.x<=W-p.r&&q.y>=p.r&&q.y<=W-p.r,zor=!dev&&(b.bk||0)>=KAPI.bekle;
- if(dev&&yv<1&&(dist(p,b)-DEV.r-p.r)/(DEV.sp*(p.slow>0?DEV.yav:1))<.25+(DEV.r+p.r)/(178*yv))return null;
  const bak=(s,kati)=>{let q={x:p.x-sa*s*L,y:p.y+ca*s*L};
   if(!ic(q)){const x=clamp(q.x,p.r,W-p.r),y=clamp(q.y,p.r,W-p.r);q=[{x,y:p.y+(s*L+(x-p.x)*sa)/ca},{x:p.x+((y-p.y)*ca-s*L)/sa,y}].filter(o=>ic(o)&&dist(o,p)<L*2).sort((m,n)=>dist(m,p)-dist(n,p))[0];if(!q)return null}
   if(pil().some(o=>dist(o,q)<o.r+p.r))return null;const l=dist(q,p);
@@ -1871,7 +1870,7 @@ function bossAI(b,dt){
   if(rl('salgin'))G.zone.push({x:p.x,y:p.y,r:50+10*rl('salgin'),t:.8,k:'zehir'});
   if(rl('patlama'))for(let i=0;i<rl('patlama');i++)G.zone.push({x:b.x+R()*260-130,y:b.y+R()*260-130,r:30,t:1.1,k:'bomba'})}
  if(b.sx===3.4){if(rl('kumar')&&R()<.4+.2*rl('kumar')){b.ik=1+(rbir('ikramiye')?RGUC.ikramiye.n:0);b.ikT=b.ikN=0}if(rl('girdap')){const z={x:clamp(p.x+R()*240-120,40,W-40),y:clamp(p.y+R()*240-120,40,W-40),r:95+15*rl('girdap'),t:.7,life:1.6,k:'girdap'};G.zone.push(z);if(rbir('hortum')){const Q=RGUC.hortum;isaret(z.x,z.y,Q.r,Q.t,'ates',{life:Q.life})}}}
- if(b.ik>0&&!sus&&(b.ikT-=dt)<=0){const k=kapi(b,1),q=Math.atan2(p.y-b.y,p.x-b.x)-(k&&k.u?SAP.dev*k.s:0),n=G.F.length;if(k&&!kapida(k,q)){b.ik--;b.ikT=RGUC.ikramiye.ara;foeShot(b.x,b.y,q,DEV.sp,DEV.d,DEV.life,1,0,DEV.r);if(G.F.length>n)G.F[n].dv=1;if(b.ikN++)sfx('uyari',.2)}else b.ikT=.1} // Kumar: dev mermi kapı bulana kadar bekler; İkramiye'de art arda çıkar
+ if(b.ik>0&&!sus&&(b.ikT-=dt)<=0){const k=kapi(b,1),q=Math.atan2(p.y-b.y,p.x-b.x)-(k&&k.u?SAP.dev*k.s:0);if(k&&!kapida(k,q)){b.ik--;b.ikT=RGUC.ikramiye.ara;foeShot(b.x,b.y,q,DEV.sp,DEV.d,DEV.life,1,0,DEV.r);if(b.ikN++)sfx('uyari',.2)}else b.ikT=.1} // Kumar: dev mermi kapı bulana kadar bekler; İkramiye'de art arda çıkar
  if(rbir('varyant')&&d<RGUC.varyant.r)p.po=Math.max(p.po||0,RGUC.varyant.po);
  if(rl('iz')&&!(b.sy>0||b.syS>0)){b.tr=(b.tr||0)-dt;if(b.tr<=0){b.tr=.22;G.zone.push({x:b.x,y:b.y,r:20,t:0,live:1.4+.6*rl('iz'),k:'ates'})}}
  if(d<p.r+b.r&&!(b.sy>0||b.syS>0)){if(ugs(b))iska(b);else hurt(13,'Rakibin gövdesi',1)}
@@ -1998,7 +1997,7 @@ function step(dt){
  for(const f of G.fire){f.t-=dt;f.c=(f.c||0)-dt;if(f.c<=0){f.c=.3;for(const e of G.E)if(!e.dead&&dist(f,e)<f.r+e.r){if(e.ft>G.t)continue;e.ft=G.t+.28;hit(e,6+5*lv('iz'),'iz',false);if(G.over)return}}}
  const bm=G.boom;G.boom=[];for(const x of bm){x.t-=dt;if(x.t>0){G.boom.push(x);continue}if(x.foe)G.parts.push({x:x.x,y:x.y,ring:x.r,t:.22,vx:0,vy:0,c:'#ffa53d'});else patla(x,x.r,altin(x.src||'patlama'));sfx('boom',.12);for(const e of G.E)if(!e.dead&&dist(x,e)<x.r+e.r){hit(e,x.d,x.src||'patlama',false);if(G.over)return}if(x.foe&&dist(x,p)<x.r+p.r-6){hurt(x.foe,'Fitilli');if(G.over)return}}
  // tehlikeler
- for(const f of G.F){const h=dt*(f.dv&&p.slow>0?DEV.yav:1);f.x+=f.vx*h;f.y+=f.vy*h;f.life-=h;if(pil().some(q=>dist(q,f)<q.r))f.life=0;if(f.life<=0)continue;
+ for(const f of G.F){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;if(pil().some(q=>dist(q,f)<q.r))f.life=0;if(f.life<=0)continue;
   if(f.x<0||f.x>W||f.y<0||f.y>W){if(f.b>0){f.b--;if(f.x<0||f.x>W)f.vx*=-1;else f.vy*=-1;f.x=clamp(f.x,1,W-1);f.y=clamp(f.y,1,W-1);f.life+=.8}else f.life=0}
   if(dist(f,p)<f.r+p.r-3){const u=f.ay&&!(p.inv>0)&&!G.sh;hurt(f.d,f.saw?'Rakibin bıçağı':f.yay?'Rakibin dalgası':f.boss?'Rakibin mermisi':'Tükürücü',f.boss,f.o);f.life=0;if(G.over)return;if(u){ugurla(p,RGUC.kirik.sure,RGUC.kirik.ara);kirilAyna(f,p,1)}}}
  for(const r of G.fr){r.r+=195*dt;const d=dist(r,p);if(r.r>0&&!r.hit&&Math.abs(d-r.r)<p.r){let q=Math.atan2(p.y-r.y,p.x-r.x)-r.g;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)>(r.gap||.62)){r.hit=1;hurt(r.d||14,'Rakibin dalgası',1);if(G.over)return}}}

@@ -67,12 +67,12 @@ function kurtaran(G) {
 // Kumar'ın dev mermisi duran oyuncuyu yerinden kaldırır: rakibe dik iki yandan kaçında, tek adım (dev merminin eninden az fazlası) kayıp durmak kurtarır (0..2).
 // Oyuncunun o anki hızıyla ölçülür (Buz %38 yavaşlatır); tepki insan için biraz uzun tutulur. Yalnızca havadaki mermilere bakar.
 const DEV_R = 15, DEV_ADIM = 32, DEV_TEPKI = 0.3;
-function tekAdim(G, yav = 1) {
-  const p = G.p, b = G.boss, r = p.r, a = Math.atan2(p.y - b.y, p.x - b.x), dt = 1 / 30, slow = p.slow > 0, hiz = HIZ * (slow ? 0.62 : 1);
+function tekAdim(G) {
+  const p = G.p, b = G.boss, r = p.r, a = Math.atan2(p.y - b.y, p.x - b.x), dt = 1 / 30, hiz = HIZ * (p.slow > 0 ? 0.62 : 1);
   const yol = [1, -1].map((s) => ({ vx: -Math.sin(a) * s * hiz, vy: Math.cos(a) * s * hiz, x: p.x, y: p.y, ok: true }));
-  const F = G.F.filter((f) => f.life > 0).map((f) => ({ x: f.x, y: f.y, vx: f.vx, vy: f.vy, life: f.life, r: f.r, k: f.dv && slow ? yav : 1 }));
+  const F = G.F.filter((f) => f.life > 0).map((f) => ({ x: f.x, y: f.y, vx: f.vx, vy: f.vy, life: f.life, r: f.r }));
   for (let i = 1; i <= 66; i++) {
-    for (const f of F) { const h = dt * f.k; f.x += f.vx * h; f.y += f.vy * h; f.life -= h; if (f.x < 0 || f.x > W || f.y < 0 || f.y > W) f.life = 0; }
+    for (const f of F) { f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt; if (f.x < 0 || f.x > W || f.y < 0 || f.y > W) f.life = 0; }
     for (const y of yol) {
       if (i * dt > DEV_TEPKI && i * dt <= DEV_TEPKI + DEV_ADIM / hiz) { y.x = kirp(y.x + y.vx * dt, r, W - r); y.y = kirp(y.y + y.vy * dt, r, W - r); }
       if (F.some((f) => f.life > 0 && Math.hypot(f.x - y.x, f.y - y.y) < f.r + r - 3)) y.ok = false;
@@ -93,7 +93,7 @@ function devOlc(P, b, rakipSilah, tohum, sure, yavas) {
       G.spawn = 9; G.xp = 0; if (yavas) G.p.slow = 9;
       if (n % bot.tepki === 0) bot.yuru(G, t.inp, d, bz);
       t.step(ADIM); G.p.hp = G.p.max; G.boss.hp = G.boss.max * 0.6; G.boss.fz = 0; G.over = false;
-      for (const f of G.F) if (f.r === DEV_R && !gor.has(f)) { gor.add(f); o.atis++; if (Math.hypot(G.p.x - G.boss.x, G.p.y - G.boss.y) >= YAKIN) { o.uzak++; if (!tekAdim(G, t.DEV && t.DEV.yav)) o.kapali++; } }
+      for (const f of G.F) if (f.r === DEV_R && !gor.has(f)) { gor.add(f); o.atis++; if (Math.hypot(G.p.x - G.boss.x, G.p.y - G.boss.y) >= YAKIN) { o.uzak++; if (!tekAdim(G)) o.kapali++; } }
     }
     t.inp.x = 0; t.inp.y = 0;
   }
