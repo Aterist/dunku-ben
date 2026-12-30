@@ -5,6 +5,8 @@ const FILE=process.argv[2]||path.join(__dirname,'..','index.html');
 const html=fs.readFileSync(FILE,'utf8');
 let fails=0;const ok=(c,m)=>{if(c)console.log('  ok  '+m);else{fails++;console.log('  FAIL '+m)}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Telefonun geri düğmesi: sabit süre yerine sayfanın haber almasını bekler, yavaş makinede erken bakılmasın. Haber gelmezse 5 saniyede vazgeçer, denetim kalır
+const geriGit=async w=>{let g=0;w.addEventListener('popstate',()=>g=1,{once:true});w.history.back();for(let i=0;i<500&&!g;i++)await wait(10);await wait(20)};
 // Run'ı bitiren tuşlar iki dokunuş ister ve hemen ardından geleni saymaz; bekleme yerine saat ileri alınır
 const birakIki=w=>{const q=w.document.getElementById('quit'),p=w.performance,n=p.now;q.click();p.now=()=>n.call(p)+400;q.click();p.now=n};
 const TRCH=/[ğüşıöçİĞÜŞÖÇ]/;
@@ -176,18 +178,18 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(new Set(tus).size===tus.length&&[...tus].sort().join()===[...bol].sort().join(),'her tuşun ekranı, her ekranın tuşu var: '+tus.join(', '));
   let iyi=true;for(const k of tus){bas(k);if(acik()!==k||!txt(M,'ekT')||d.getElementById('ekB').hidden)iyi=false;d.getElementById('geriB').click();if(acik()!==''||d.getElementById('ekB').hidden!==true)iyi=false}
   ok(iyi,'tuşlar kendi ekranını açar, geri tuşu ana ekrana döner');await wait(500);
-  bas('hikaye');M.history.back();await wait(60);ok(acik()==='','telefonun geri düğmesi alt ekrandan ana ekrana döner');
+  bas('hikaye');await geriGit(M);ok(acik()==='','telefonun geri düğmesi alt ekrandan ana ekrana döner');
   bas('ayar');d.getElementById('geriB').click();bas('duello');await wait(60);ok(acik()==='duello','geri tuşundan hemen sonra açılan ekran kapanmaz');
   const Y=open(null,'tr-TR',false,{eski:M});ok(Y.document.querySelector('.ana').hidden===false,'yeni açılışta ana ekran gelir');
   M.location.hash='d-1200000000000-3-1ul-41796c61-abc123';await wait(60);ok(acik()==='silah'&&/Ayla sana/.test(txt(M,'oynaR')),'düello bağlantısı silah ekranını açar, Oyna tuşunda da yazar');
   d.getElementById('leave').click();ok(acik()==='silah'&&/Yabancı/.test(txt(M,'oynaR')),'düellodan çıkınca silah ekranında kalınır');
-  M.__t.start('civi');M.history.back();await wait(60);ok(M.__t.mode==='pause','run sırasında tarayıcının geri düğmesi oyunu kapatmaz, duraklatır');
+  M.__t.start('civi');await geriGit(M);ok(M.__t.mode==='pause','run sırasında tarayıcının geri düğmesi oyunu kapatmaz, duraklatır');
   birakIki(M);d.getElementById('toMenu').click();ok(acik()==='silah','"Silah değiştir" silah ekranını açar');
   bas('ayar');d.getElementById('resetB').click();d.getElementById('resetB').click();ok(acik()==='ayar'&&txt(M,'resetB')==='Rakip sıfırlandı','rakip sıfırlanınca ayarlarda kalır ve söyler');
   d.getElementById('geriB').click();await wait(60);bas('ayar');ok(txt(M,'resetB')==='Rakibi sıfırla','"Rakip sıfırlandı" yazısı ekrandan çıkınca gider');
-  M.__t.start('civi');let kal=true;for(let i=0;i<3;i++){M.history.back();await wait(60);kal&&=M.__t.mode==='pause';d.getElementById('resume').click();kal&&=M.__t.mode==='play'&&!!M.history.state?.ek}ok(kal,'run sırasında geri düğmesi her seferinde duraklatır');
-  d.getElementById('pauseB').click();for(let i=0;i<2;i++){M.history.back();await wait(60)}ok(M.__t.mode==='pause'&&!!M.history.state?.ek,'duraklatılmışken geri düğmesi run\'ı kaybettirmez');d.getElementById('resume').click();
-  d.getElementById('pauseB').click();birakIki(M);d.getElementById('toMenu').click();bas('yuz');d.getElementById('face').hidden=false;M.history.back();await wait(60);
+  M.__t.start('civi');let kal=true;for(let i=0;i<3;i++){await geriGit(M);kal&&=M.__t.mode==='pause';d.getElementById('resume').click();kal&&=M.__t.mode==='play'&&!!M.history.state?.ek}ok(kal,'run sırasında geri düğmesi her seferinde duraklatır');
+  d.getElementById('pauseB').click();for(let i=0;i<2;i++){await geriGit(M)}ok(M.__t.mode==='pause'&&!!M.history.state?.ek,'duraklatılmışken geri düğmesi run\'ı kaybettirmez');d.getElementById('resume').click();
+  d.getElementById('pauseB').click();birakIki(M);d.getElementById('toMenu').click();bas('yuz');d.getElementById('face').hidden=false;await geriGit(M);
   ok(d.getElementById('face').hidden&&acik()==='yuz','yüz kırpma açıkken geri düğmesi yalnızca onu kapatır');
   // Oyunun geri tuşu, adımı oyun eklemediyse önceki siteye gitmemeli
   {const Z=open('d-0110000','tr-TR'),z=Z.document;ok(!Z.location.hash,'bozuk bağlantı adresten silinir');let n=0;const ge=Z.history.back.bind(Z.history);Z.history.back=()=>{n++;ge()};
@@ -625,7 +627,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ses('muteB').click();ses('musB').click();ok(t.S.mute===true&&t.S.mus===false&&ses('muteB').textContent==='Sesi aç'&&ses('musB').textContent==='Müziği aç','duraklatmada ses ve müzik kapanır, yazıları değişir');ses('muteB').click();ses('musB').click();
   el('pGeri').click();ok(t.mode==='pause'&&!el('pAna').hidden&&el('pAyar').hidden&&t.G===G&&!G.over,'geri tuşu duraklatmaya döner, run durur');
   el('pAyB').click();esc();ok(t.mode==='pause'&&!el('pAna').hidden,'Escape önce ayarları kapatır');esc();ok(t.mode==='play','sonra oyunu sürdürür');
-  el('pauseB').click();el('pAyB').click();P.history.back();await wait(60);ok(t.mode==='pause'&&!el('pAna').hidden&&!!P.history.state?.ek,'telefonun geri düğmesi ayarları kapatır, run durur');
+  el('pauseB').click();el('pAyB').click();await geriGit(P);ok(t.mode==='pause'&&!el('pAna').hidden&&!!P.history.state?.ek,'telefonun geri düğmesi ayarları kapatır, run durur');
   const n=t.S.hist.length;el('pMenu').click();ok(t.mode==='pause'&&/Emin misin/.test(txt(P,'pMenu')),'ana menü önce sorar');el('pMenu').click();ok(t.mode==='pause'&&!G.over,'çift dokunuş run\'ı bitirmez');
   el('quit').click();el('quit').click();ok(t.mode==='pause'&&!G.over&&txt(P,'pMenu')==='Ana menü'&&/Emin misin/.test(txt(P,'quit')),'bırakma tuşu da sorar, soru tek tuşta durur');
   el('resume').click();el('pauseB').click();ok(txt(P,'pMenu')==='Ana menü'&&txt(P,'quit')==="Run'ı bırak",'vazgeçip yeniden duraklatınca soru sıfırlanır');
@@ -970,7 +972,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const Y=open(null,'en-US');await wait(30);const y=Y.document;y.getElementById('oynaB').click();y.querySelector('#weps button').click();
   ok(!y.getElementById('hik').hidden&&!TRCH.test(y.getElementById('hik').textContent),'İngilizcede çevrili');
   y.getElementById('hikG').click();ok(y.getElementById('hik').hidden&&Y.__t.mode==='play'&&Y.__t.S.hik===1,'Geç doğrudan run\'ı başlatır');
-  const Z=open(null,'tr-TR');await wait(30);const z=Z.document;z.getElementById('oynaB').click();await wait(30);z.querySelector('#weps button').click();Z.history.back();await wait(80);
+  const Z=open(null,'tr-TR');await wait(30);const z=Z.document;z.getElementById('oynaB').click();await wait(30);z.querySelector('#weps button').click();await geriGit(Z);
   ok(z.getElementById('hik').hidden&&Z.__t.mode==='menu'&&!Z.__t.S.hik,'geri tuşu hikâyeyi kapatır, görülmüş sayılmaz');
   Z.document.querySelector('#weps button').click();Z.dispatchEvent(new Z.KeyboardEvent('keydown',{code:'Escape'}));ok(z.getElementById('hik').hidden&&Z.__t.mode==='menu'&&!z.querySelector('[data-ek="silah"]').hidden,'Escape yalnız hikâyeyi kapatır');
   {const V=open(null,'tr-TR');await wait(30);V.__t.S.enGen=2;V.document.querySelector('#weps button').click();ok(V.__t.mode==='play','eskiden kazanıp rakibi sıfırlamış oyuncuya çıkmaz')}
