@@ -315,7 +315,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   for(const r of t.WK)for(const [q,en] of [[w,0],[e,1]]){const T=q.__t;T.S.rival={w:r,b:{},gen:0,hp:2400};T.menu('silah');
    const kotu=T.WK.filter(k=>{const c=q.document.querySelector(`#weps [data-w=${k}]`),i=c.querySelector('.ipc');return k===r?!!i:!i||i.classList.contains('up')!==T.BEATS[k].includes(r)||(en?TRCH.test(i.textContent)||i.textContent===T.IPUCU[k][r]:i.textContent!==T.IPUCU[k][r])});ok(!kotu.length,`rakip ${r}: ipuçları doğru kartta${en?', İngilizce':''} ${kotu}`)}
   // Söylenen kural oyunda gerçekten işliyor mu
-  const kur=(silah,rakip)=>{t.S.rival={w:rakip,b:{},hp:2400,gen:0};t.start(silah);const G=t.G;G.spawn=1e9;G.magN=99;G.visDone=true;G.cd=1e9;G.p.inv=1e9;return G};
+  const kur=(silah,rakip,b={})=>{t.S.rival={w:rakip,b,hp:2400,gen:0};t.start(silah);const G=t.G;G.spawn=1e9;G.magN=99;G.visDone=true;G.cd=1e9;G.p.inv=1e9;return G};
   // Rakibin duran mermisi (hv: saçma tanesi) ya da mayını oyuncunun 60 px yanına konur, silah bir süre çalışır
   const mermi=(silah,rakip,hv)=>{const G=kur(silah,rakip);G.F.push({x:G.p.x+60,y:G.p.y,vx:0,vy:0,d:9,life:99,boss:1,b:0,r:6,...(hv&&{hv:1})});if(silah==='dalga')G.cd=0;for(let i=0;i<90;i++)t.step(1/60);return G.F.length>0};
   const mayin=silah=>{const G=kur(silah,'mayin');G.zone.push({x:G.p.x+60,y:G.p.y,r:27,t:0,live:99,k:'mayin',d:1});if(silah==='dalga')G.cd=0;if(silah==='civi')G.B.push({x:G.p.x,y:G.p.y,vx:560,vy:0,d:1,life:.9,r:5,b:0,last:null});for(let i=0;i<90;i++)t.step(1/60);return G.zone.some(z=>z.k==='mayin'&&z.live>0)};
@@ -323,12 +323,13 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(!mayin('civi')&&!mayin('dalga')&&mayin('testere'),'Çivi ve Dalga mayınları siler, Testere temizlemez');
   const benim=(rakip,ek)=>{const G=kur('mayin',rakip);G.mines.push({x:G.p.x+200,y:G.p.y,vx:0,vy:0,f:0,t:99,d:1});ek(G);for(let i=0;i<60;i++)t.step(1/60);return G.mines.length>0};
   ok(!benim('civi',G=>G.F.push({x:G.p.x+100,y:G.p.y,vx:265,vy:0,d:9,life:3,boss:1,b:0,r:6}))&&!benim('dalga',G=>G.fr.push({x:G.p.x,y:G.p.y+300,r:250,g:0,hit:1}))&&benim('sacma',G=>G.F.push({x:G.p.x+100,y:G.p.y,vx:265,vy:0,d:9,life:3,boss:1,b:0,r:6})),'Rakibin çivisi ve halkası senin mayınlarını siler');
-  // Menziller: rakibin saçması Çivi'nin menziline yetişmez, bıçakları da Saçma'nınkine
+  // Rakibin saçması Çivi'nin menzilinde seyrelir (Çoğalma'lı rakipte de), dönen bıçakları Saçma'nın menziline yetişmez
   const enUzak=(silah,rakip,bak,sn)=>{const G=kur(silah,rakip);G.t=G.run;let u=0;for(let i=0;i<60*sn;i++){G.p.hp=G.p.max;t.step(1/60);if(G.boss&&t.mode==='play'){u=Math.max(u,bak(G));G.p.x=300;G.p.y=300}}return u};
-  const cv=(()=>{const G=kur('civi','sacma');G.cd=0;const y={k:'yuru',r:12,hp:1e6,max:1e6,sp:0,d:0,xp:1,cd:99,id:1,h:{}};G.E.push({...y,x:G.p.x+425,y:G.p.y});t.step(1/60);return G.B.length})(),sac=enUzak('civi','sacma',G=>Math.max(0,...G.F.filter(f=>f.hv).map(f=>(f.x0??=f.x,f.y0??=f.y,Math.hypot(f.x-f.x0,f.y-f.y0)))),20);
-  ok(cv>0&&sac>150&&sac<400,'Çivi 425 px öteye atar, rakibin saçması en çok '+Math.round(sac)+' px gider');
+  const sey=m=>{const G=kur('civi','sacma',m?{multi:m}:{});G.t=G.run;const u={100:[],300:[]};for(let i=0;i<60*20;i++){G.p.hp=G.p.max;t.step(1/60);G.p.x=300;G.p.y=300;const F=G.F.filter(f=>f.hv);for(const f of F){f.x0??=f.x;f.y0??=f.y;f.no??=i}for(const f of F)for(const d in u)if(Math.abs(Math.hypot(f.x-f.x0,f.y-f.y0)-d)<4){const k=Math.min(...F.filter(g=>g!==f&&g.no===f.no).map(g=>Math.hypot(g.x-f.x,g.y-f.y)));if(k<1e9)u[d].push(k)}}const o=a=>a.reduce((x,y)=>x+y,0)/a.length;return u[100].length>20&&u[300].length>20?o(u[300])/o(u[100]):0},sy=[0,3].map(sey);
+  const cv=(()=>{const G=kur('civi','sacma');G.cd=0;const y={k:'yuru',r:12,hp:1e6,max:1e6,sp:0,d:0,xp:1,cd:99,id:1,h:{}};G.E.push({...y,x:G.p.x+425,y:G.p.y});t.step(1/60);return G.B.length})();
+  ok(cv>0&&sy.every(x=>x>2),'Çivi 425 px öteye atar, rakibin saçmaları uzakta seyrelir (100 yerine 300 px ötede ara '+sy.map(x=>x.toFixed(1))+' kat açık)');
   const bic=enUzak('sacma','testere',G=>Math.max(0,...(G.boss.bl||[]).map(b=>Math.hypot(b.x-G.boss.x,b.y-G.boss.y)+b.r)),12),sb=(()=>{const G=kur('sacma','testere');G.cd=0;const f={k:'yuru',r:15,hp:1e6,max:1e6,sp:0,d:0,xp:1,cd:99,id:1,h:{},x:G.p.x+200,y:G.p.y};G.E.push(f);for(let i=0;i<30;i++)t.step(1/60);return 1e6-f.hp})();
-  ok(bic>90&&bic<150&&sb>0,'Saçma 200 px öteyi vurur, rakibin bıçakları en çok '+Math.round(bic)+' px uzanır');
+  ok(bic>90&&bic<150&&sb>0,'Saçma 200 px öteyi vurur, rakibin dönen bıçakları en çok '+Math.round(bic)+' px uzanır');
   ok(!w.errors.length&&!e.errors.length,'hata yok '+w.errors.join(';'))}
  console.log('Can çizgisinde sayılan hasar');
  {const w=open(null,'tr-TR'),t=w.__t,top=o=>Object.values(o).reduce((a,b)=>a+b,0),yakin=(a,b)=>Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b));
