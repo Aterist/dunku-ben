@@ -2,7 +2,7 @@
 // Çalıştırma: node tests/kapi.test.js (npm test'in parçası)
 const fs = require('fs'), path = require('path');
 const { pencere, ADIM } = require('../sim/cekirdek');
-const { olc, kurtaran, TEPKI } = require('../sim/kapi');
+const { olc, kurtaran, devOlc, TEPKI } = require('../sim/kapi');
 let hata = 0; const ok = (c, m) => { if (c) console.log('  ok  ' + m); else { hata++; console.log('  FAIL ' + m); } };
 const P = pencere(fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'index.html'), 'utf8')), t = P.t, ad = P.oyun.ad;
 
@@ -212,6 +212,27 @@ for (const w of P.oyun.WK) { // iki gölge birden, rakip vurdukça
     t.inp.x = t.inp.y = 0;
     ok(n >= 25 && kapali <= n * 0.05 && enAz >= t.AYNA.r.ara[3] - 0.05, `Rakibin Aynası, ${ad[w]}: kaçış açık kalır, en sık ${enAz.toFixed(1)} sn'de bir (kapalı ${kapali}/${n})`);
   }
+}
+
+{ // Kumar: dev mermi tek başınayken bir yana tek adım kurtarır, yavaşlamışken de; duran oyuncu vurulur, hasar aynıdır
+  const dev = (m, tohum, yan, yavas, ug) => {
+    const G = kur('civi', { kumar: 3 }, 750, 750, tohum), p = G.p, b = G.boss, q = tohum * 2.4; b.x = 750 + Math.cos(q) * m; b.y = 750 + Math.sin(q) * m; b.ik = 1; b.ikT = 0; if (ug) b.ug = G.t + 9;
+    const a = Math.atan2(p.y - b.y, p.x - b.x), can = p.hp = p.max, hiz = 178 * (yavas ? 0.62 : 1); let f = null, z = 0;
+    for (let i = 0; i < 6 / ADIM; i++) {
+      if (yavas) p.slow = 9; if (f) z += ADIM; const y = yan && f && z >= TEPKI && z < TEPKI + 32 / hiz; t.inp.x = y ? -Math.sin(a) * yan : 0; t.inp.y = y ? Math.cos(a) * yan : 0;
+      G.spawn = 99; G.xp = 0; b.cd = b.sx = 99; G.B = []; t.step(ADIM); f = f || G.F.find((o) => o.r === 15); if (p.hp < can) break; if (f && !(f.life > 0)) break;
+    }
+    t.inp.x = t.inp.y = 0; if (!f) throw new Error('Dev mermi çıkmadı'); return { can: can - p.hp, d: f.d };
+  };
+  for (const yavas of [0, 1]) {
+    let n = 0, kapali = 0, durunca = 0, ug = 0, d = new Set();
+    for (const m of [130, 180, 240, 320, 420]) for (let s = 1; s <= 6; s++) { const T = s * 97 + m; n++; if (dev(m, T, 1, yavas).can && dev(m, T, -1, yavas).can) kapali++; const o = dev(m, T, 0, yavas); if (o.can) durunca++; d.add(o.d); if (dev(m, T, 0, yavas, 1).can) ug++; }
+    ok(!kapali && durunca === n && !ug && [...d].join() === '19', `Rakibin Kumar'ı, oyuncu ${yavas ? 'yavaşlamışken' : 'normal hızda'}: dev mermiden tek adımla kaçılır (kapalı ${kapali}/${n}), duran vurulur (${durunca}/${n}), uğursuz rakip ıskalar (${ug}), hasar ${[...d]}`);
+  }
+}
+for (const w of P.oyun.WK) { // dövüş içinde, öbür mermiler havadayken
+  const g = { cok: 2, kumar: 3 }, a = devOlc(P, g, w, 1, 40), y = devOlc(P, g, w, 1, 40, 1), i = devOlc(P, { ...g, sekme: 3 }, w, 1, 25, 1), u = a.uzak + y.uzak + i.uzak, k = a.kapali + y.kapali + i.kapali;
+  ok(k <= u * 0.04 && a.atis >= 40, `Rakibin Kumar'ı, ${ad[w]}: dev mermi öbür mermiler iki yanı kapatmışken çıkmaz (kapalı ${k}/${u}), susmaz da (200 sn'de ${a.atis})`);
 }
 
 console.log('Dövüş içinde, üst üste atışlarla');
