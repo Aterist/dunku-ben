@@ -1434,6 +1434,19 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const G=kur('meydan',{},{ayna:3},true),b=G.boss;b.x=G.p.x+300;b.y=G.p.y;let c=0;adim(G,4,()=>{b.cd=b.sx=1e9;G.F=[];});c=G.F.length;t.hit(b,10,'silah',false);let v=0;adim(G,.3,()=>{b.cd=b.sx=1e9;v=Math.max(v,G.F.length)});ok(c===0&&v===1,'rakibin Aynası vurulunca tek mermiyle karşılık verir')}
   ok(![P,E1,E2,E3].some(w=>w.errors.length),'nesil içeriğinde sayfa hatası yok '+[P,E1,E2,E3].map(w=>w.errors.join()).join(';'));
   const Q=open(null,'en-US'),q=Q.__t;q.S.yeni=Object.keys(A);const y=q.yeniYaz();ok(y.startsWith('Newly opened: ')&&!TRCH.test(y)&&!/arenası|gücü/.test(y),'duyuru İngilizce de var ('+y+')')}
+ console.log('Yılbaşı şapkası ve kar');
+ {let sap=0,kar=0,alfa;const w=open(null,'tr-TR',false,{zarSay:true,kayit:(k,v)=>{if(k==='fillStyle'&&v==='#d92b34')sap++;if(k==='globalAlpha'&&v===alfa)kar++}}),t=w.__t,kapak=()=>w.document.getElementById('cvSap').style.display!=='none';alfa=t.KAR.alfa;
+  const bak=s=>{saatKur(w,s);t.menu();const k=kapak();t.start('civi');const G=t.G;G.boss={boss:1,k:'boss',x:G.p.x+60,y:G.p.y,vx:0,vy:0,r:22,hp:900,max:1000,cd:9,id:9,b:{},bl:[]};sap=kar=0;const z=w.__zar;t.draw();return [k,sap,kar,w.__zar-z].join()};
+  // Saat dilimi yazılmayan tarih cihazın kendi saatidir. Şapka tek: rakip sahnede ama takmaz
+  ok(bak('2026-12-31T12:00:00')==='true,1,1,0','31 Aralık 2026: şapka kapakta ve yalnızca oyuncuda, kar yağar, oynanış zarı atılmaz');
+  ok(bak('2027-01-01T23:59:30')==='true,1,1,0','1 Ocak 2027 bitene dek durur');
+  ok(bak('2027-01-02T00:00:01')==='false,0,0,0'&&bak('2027-06-15T12:00:00')==='false,0,0,0','2 Ocak 2027\'de ikisi de kendiliğinden kalkar');
+  // Gece yarısı oyun açıkken geçerse: dövüşte sonraki karede, menüde uygulamaya dönünce kalkar
+  saatKur(w,'2027-01-01T23:59:30');t.start('civi');sap=kar=0;t.draw();const once=sap+kar;saatKur(w,'2027-01-02T00:00:01');sap=kar=0;t.draw();ok(once===2&&!sap&&!kar,'gece yarısı run sürerken geçerse kalkar');
+  saatKur(w,'2027-01-01T23:59:30');t.menu();const k1=kapak();saatKur(w,'2027-01-02T00:00:01');w.document.dispatchEvent(new w.Event('visibilitychange'));ok(k1&&!kapak(),'açık kalan menüye dönünce kapaktan da kalkar');
+  saatKur(w,'2026-12-31T12:00:00');t.start('civi');t.G.b.ikiz=3;t.G.twin={x:t.G.p.x-40,y:t.G.p.y};t.G.p.fx=-1;sap=0;t.draw();ok(sap===2,'ikiz de şapkalıdır, sola dönünce de çizilir');
+  t.menu();sap=kar=0;for(const k of Object.keys(t.ARENA))t.resim({width:232,height:232,getContext:()=>w.document.createElement('canvas').getContext('2d')},k);ok(!kar,'ansiklopedi resimlerine kar yağmaz');
+  w.Date=w.__D0;ok(!w.errors.length,'yılbaşı süsünde sayfa hatası yok '+w.errors.join(';'))}
  console.log('Alev ve az can uyarısı');
  {const w=open(null,'tr-TR'),t=w.__t;t.start('civi');const G=t.G;
   // Kaydeden tuval: sahnenin hangi resmi nereye bastığını tutar
