@@ -1344,7 +1344,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   G=kur();t.odul({x:G.p.x+300,y:G.p.y},.9,8);{let en=0;adim(G,3,()=>{G.p.x=Math.max(20,G.p.x-3);en=Math.max(en,...G.gems.filter(g=>!g.h).map(g=>dis(g,G.p)),0)});ok(!G.gems.some(g=>!g.h)&&en<700,'kaçan oyuncuya da yetişir')}
   G=kur();G.gems.push({x:G.p.x+200,y:G.p.y,v:1});adim(G,2);ok(G.gems.length===1&&!G.gems[0].m,'sıradan damla hâlâ yürüyüp toplanır');
   // Çember dolunca uçan süs damlaları XP vermez, karakterde biter
-  G=kur({olP:[{k:'hazine',at:25}]});adim(G,.1);{const o=G.olay;let son=0,xp=0,n=0;adim(G,9,()=>{if(G.olay){G.p.x=o.x;G.p.y=o.y;G.gems=[]}else if(!n){n=G.parts.filter(q=>q.para).length;xp=G.xp}for(const q of G.parts)if(q.para&&q.t<=1/60)son=Math.max(son,dis(q,G.p))});ok(n===t.UC.para&&son<8&&!G.parts.some(q=>q.para)&&G.xp-xp<=G.need,'çember dolunca altınlar karaktere akar ('+n+', '+son.toFixed(1)+' px)')}
+  G=kur({olP:[{k:'hazine',at:25}]});adim(G,.1);{const o=G.olay;let son=0,xp=0,n=0;adim(G,9,()=>{if(G.olay){G.p.x=o.x;G.p.y=o.y;G.gems=[]}else if(!n){n=G.parts.filter(q=>q.para).length;G.gems=[];xp=G.xp}for(const q of G.parts)if(q.para&&q.t<=1/60)son=Math.max(son,dis(q,G.p))});ok(n===t.UC.para&&son<8&&!G.parts.some(q=>q.para)&&G.xp===xp,'çember dolunca altınlar karaktere akar, süs olanı XP vermez ('+n+', '+son.toFixed(1)+' px)')}
   // Damlalar: boy değere göre artar
   ok(t.DAMLA.xp.every((s,i,a)=>s>=4.5&&(!i||s>a[i-1])),'en küçük damla da belirgindir, değerlisi daha büyüktür');
   // Güçlenme: 9. seviyeye kadar hiçbir şey değişmez, sonra büyür ve durur
@@ -1357,7 +1357,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const h=e.hp;t.hit(e,80,'silah',false);ok(sayilar(G).length===1&&sayilar(G)[0].yazi===''+Math.round(h-e.hp),'büyük vuruşta gerçekten giden can yazar')}
   t.hit(e,60,'silah',false);ok(sayilar(G).length===1,'hemen arkasından gelen daha küçüğü yazılmaz');t.hit(e,200,'silah',false);ok(sayilar(G).length===2,'daha büyüğü beklemeden yazılır');
   {let en=0,n=0;const g=kur({L:20}),d=yarat(g,'dev'),gor=new Set();adim(g,10,()=>{d.hp=d.max=1e5;for(let i=0;i<3;i++)t.hit(d,60,'silah',false);const s=sayilar(g);en=Math.max(en,s.length);for(const q of s)gor.add(q)});n=gor.size;ok(en<=t.SAYI.cok&&n>=5&&n<=30,'saniyede 180 büyük vuruşta bile ekran sayıyla dolmaz ('+n+' sayı, aynı anda en çok '+en+')')}
-  {const g=kur({L:20});for(let i=0;i<400;i++)t.hit(yarat(g,'yuru',{hp:1,max:1}),50,'mayin',true);ok(g.parts.length<=260,'son seviyede de parça sayısı sınırlı ('+g.parts.length+')');const z=Q.__zar;t.draw();t.gos();ok(Q.__zar===z,'çizim oynanışın zarını atmaz')}
+  {const g=kur({L:20});for(let i=0;i<400;i++)t.hit(yarat(g,'yuru',{hp:1,max:1}),50,'mayin',true);ok(g.parts.length<=260,'son seviyede de parça sayısı sınırlı ('+g.parts.length+')');const g2=kur({L:20});for(let i=0;i<20;i++)t.hit(yarat(g2,'yuru',{hp:1,max:1}),50,'mayin',true);ok(g2.parts.filter(q=>q.isi||q.k).length===t.GOS.ayni,'aynı anda en çok '+t.GOS.ayni+' ışık yanar');const z=Q.__zar;t.draw();t.gos();ok(Q.__zar===z,'çizim oynanışın zarını atmaz')}
   ok(!Q.errors.length,'sayfa hatası yok '+Q.errors.join(';'))}
  console.log('Nesille açılan içerik');
  {const P=open(null,'tr-TR',false,{zarSay:true}),t=P.__t,A=t.ACIL,kayit=JSON.stringify(t.S),yeni=o=>{const s=JSON.parse(kayit);delete s.enGen;return {...s,mute:true,omur:{...s.omur,s:{...t.HEDEF}},...o}}; // her şey önceden altın: bitiş ekranındaki satır yalnızca açılan içeriği söyler
