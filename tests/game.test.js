@@ -339,6 +339,21 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    ok(b.al>al1*2,'finalin süresini ölçen sayaç vuruşların tamamını görür');b.alt=0;t.hit(b,500,'silah');ok(b.dead&&yakin(top(G.dmg),100),'rakip ölünce sayılan hasar tam canı kadar')}
   ok(!w.errors.length,'hata yok '+w.errors.join(';'))}
  B.__t.D=null;G=play(B,'dalga',true);ok(G.run===330&&B.__t.S.rival.gen>=2,'normal run 5 buçuk dakika, kazanınca rakip olursun');
+ console.log('Son vuruşla aynı anda dolan seviye');
+ {// Rakip düştüğü ya da oyuncu öldüğü adımda seviye de dolar: yerdeki damla o karede toplanmış gibi. Bitiş ekranı yine de açılır.
+  const ARK='d-1200000000000-3-1ul-41796c61-abc123',an=(o,k,bitti,f)=>{let v=o[k];Object.defineProperty(o,k,{configurable:true,enumerable:true,get:()=>v,set(x){v=x;if(bitti(x))f()}})};
+  const DUR=[...['civi','sacma','testere','dalga','mayin'].map(w=>[w+' ile galibiyet',w,true]),['zehirle galibiyet','civi',true,{zehir:1}],['otomatik seçimle galibiyet','testere',true,{oto:1}],['alınacak güç kalmayınca galibiyet','testere',true,{dolu:1}],
+   ['düelloda galibiyet','testere',true,{duello:1}],['kısa düelloda galibiyet','testere',true,{duello:1,kisa:1}],['sürüye yenilgi','civi',false,{sen:'suru'}],['rakibin mermisine yenilgi','civi',false,{sen:'mermi'}],['rakibin zehrine yenilgi','civi',false,{sen:'zehir'}],['düelloda yenilgi','civi',false,{sen:'mermi',duello:1}]];
+  await Promise.all(DUR.map(async([ad,silah,kazan,o={}])=>{const w=open(o.duello?ARK:null,'tr-TR'),t=w.__t,el=i=>w.document.getElementById(i);await wait(30);if(o.kisa)t.D.kisa=1;t.start(silah);const G=t.G;t.setAuto(!!o.oto);
+   if(o.dolu)G.b=Object.fromEntries(Object.keys(t.UP).slice(0,6).map(k=>[k,3]));
+   let sv=0;const dol=()=>{G.xp=G.need;sv=G.L};an(G.p,'hp',h=>h<=0,dol);if(o.sen!=='suru')G.t=G.run;
+   for(let i=0;i<3e3&&!G.over;i++){if(t.mode==='level'){t.take(G.offer[0]);continue}const b=G.boss;G.xp=0;G.spawn=9;if(kazan||!b&&o.sen!=='suru'){G.p.hp=G.p.max;G.p.inv=9}
+    if(b&&!sv&&kazan){if(!b.izle){b.izle=1;an(b,'dead',x=>x,dol)}b.alt=0;b.cd=9;G.F=[];G.fr=[];G.zone=[];if(o.zehir){G.cd=9;G.B=[];b.po=6;b.pt=3;b.hp=.01}else{b.hp=1;G.p.x=b.x+45;G.p.y=b.y}}
+    if(!kazan&&(b||o.sen==='suru')){G.p.inv=0;G.p.hp=.01;if(o.sen==='zehir')G.p.po=1;else if(o.sen==='mermi')G.F.push({x:G.p.x,y:G.p.y,vx:0,vy:0,d:9,life:3,boss:1,b:0,r:6});else G.E.push({k:'yuru',r:12,hp:1e6,max:1e6,sp:0,d:9,xp:1,cd:9,id:1,h:{},x:G.p.x,y:G.p.y})}
+    t.step(1/60)}
+   const m=t.mode;await wait(1300);await wait(450);
+   ok(G.over&&G.win===kazan&&sv>0&&G.L===sv&&m==='end'&&t.mode==='end'&&!el('end').hidden&&el('level').hidden&&el('hud').hidden,`${ad}: bitiş ekranı açılır, seviye ekranı araya girmez (${[m,t.mode,el('end').hidden?'kapalı':'açık']})`);
+   el('again').click();ok(t.mode==='play'&&t.G!==G&&!w.errors.length,ad+': sonra yeni oyun başlar '+w.errors.join(';'));w.close()}))}
  console.log('Rakip kartında denemeler');
  {const N=open(null,'tr-TR'),t=N.__t,kart=w=>(w.document.querySelector('#rival .dene')||{textContent:''}).textContent,ac=(w,l)=>open(null,l||'tr-TR',false,{eski:w});
   // Run'ı istenen yerde bitirir. can: rakibin kalan can oranı (verilmezse finale gelmeden ölür)
