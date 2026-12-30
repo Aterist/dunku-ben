@@ -451,11 +451,11 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     B.__t.start('civi');const G = B.__t.G;while (!G.boss) { G.p.hp = G.p.max;if (B.__t.mode === 'level') B.__t.take(G.offer[0]);else B.__t.step(1 / 60); }
     B.$('quit').click();await new Promise((r) => setTimeout(r, 400));B.$('quit').click();await dur();ok(G.over && G.quit && giden.length === once, 'finalde run\'ı bırakmak gönderilmez');
     await oyna(B, true);ok(giden.length === once, 'finali kazanmak gönderilmez');
-    await oyna(B, false);ok(say() === 1 && giden.length === once + 1, 'finalde yenilince bağlantıyı gönderene bir galibiyet yazılır');
+    await oyna(B, false);await olana(() => !B.__t.T.bekle.length);ok(say() === 1 && giden.length === once + 1, 'finalde yenilince bağlantıyı gönderene bir galibiyet yazılır');
     const g = JSON.parse(giden.at(-1).o.body);
     ok(Object.keys(g).join() === 'kimlik,rakip,kod' && g.kod === 'd-1201000000000-3-2bc' && g.rakip !== B.__t.S.id && giden.at(-1).o.keepalive, 'yalnızca kimlik, rastgele cihaz kodu ve build gider; ad ve yüz gitmez');
     ok(B.__t.T.bekle.length === 0, 'gönderilen sonuç bekleyenlerden silinir');
-    await oyna(B, false);ok(say() === 1, 'aynı kişi yeniden yenilse de sayılmaz');
+    await oyna(B, false);await olana(() => !B.__t.T.bekle.length);ok(say() === 1, 'aynı kişi yeniden yenilse de sayılmaz');
     once = giden.length;const E = await ac(eskiBag);ok(!/Yenilirsen/.test(E.$('rival').textContent), 'katılmamış kişinin düellosunda sıralama satırı yok');
     await oyna(E, false);ok(giden.length === once, 'listeye katılmamış kişinin düellosu gönderilmez');
     A.location.hash = bag;await dur(60);await oyna(A, false);ok(A.__t.D.mine && !giden.slice(once).some((x) => /sonuc/.test(x.u)), 'kendi bağlantına yenilmek gönderilmez');A.$('leave')?.click();
