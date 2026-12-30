@@ -214,6 +214,9 @@ textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:11
 #weps .tag:before{content:'';border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(-45deg);width:6px;height:6px;margin-top:3px}
 #weps .tag.ayni:before{display:none}#weps .tag.eksi:before{transform:rotate(135deg);margin-top:-3px}
 #sesBilgi:empty{display:none}
+#weps .ipc{font-weight:600;color:#d5f26b}#weps .ipc.eksi{color:#ffab99}
+#alK{background:var(--deep);border-radius:14px;padding:10px 12px 12px;display:grid;gap:7px;box-shadow:inset 0 0 0 2px #ff655299}#alK[hidden]{display:none}#alK>b{font-size:16px;color:#ffab98}
+#alK .row{flex-wrap:nowrap;gap:8px}#alK button{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 9px;text-align:start;background:#28716a}#alK button small{display:block;font-size:13px;line-height:1.25;color:#e5ede8}
 @media (max-width:400px){#weps [data-w]{gap:8px;padding:9px}#weps .isaret{width:28px;height:28px}#menu[data-ekran=silah]{padding:0 11px}}
 @media (max-width:380px),(max-height:730px){
  .ek[data-ek=silah]{gap:7px}#weps{gap:6px}#weps [data-w]{padding-block:7px}
@@ -402,6 +405,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
  <p id="intro"></p>
  <div class="rival" id="rival"></div>
  <p id="arena"></p><p id="yeni" hidden></p>
+ <div id="alK" hidden></div>
  <small role="status" id="sesBilgi"></small>
  <div class="cards" id="weps"></div></div>
 <div class="ek in" data-ek="duello" hidden><div class="duo">
@@ -807,6 +811,13 @@ const FIRST={w:'civi',b:{cok:1,sekme:1},hp:2400,gen:0};
 // çivi dalganın menzili dışından vurur, mayınları uzaktan patlatır; dalga saçmacıyı iter, mayınları temizler;
 // saçma testereyi dibinden parçalar, çivicinin üstüne biner; mayın üstüne koşan testereyi ve saçmacıyı yakalar.
 const BEATS={testere:['civi','dalga'],civi:['dalga','mayin'],dalga:['sacma','mayin'],sacma:['testere','civi'],mayin:['testere','sacma']},CYC=['testere','civi','dalga','sacma','mayin'];
+// Silah seçerken kartta yazan kısa ipucu: IPUCU[senin silahın][rakibinki]. Her cümle oyundaki bir kuralı anlatır; o kuralı değiştirirsen cümleyi de değiştir (test ölçer)
+const IPUCU={
+ testere:{civi:'Bıçakların onun çivilerini keser.',dalga:'Halkasının boşluğundan geçip dibine gir.',sacma:'Bıçakların onun saçmalarını kesmez.',mayin:'Bıçakların onun mayınlarını temizlemez.'},
+ civi:{dalga:'Uzak dur, halkasının boşluğu uzakta genişler.',mayin:'Çivilerin onun mayınlarını uzaktan siler.',testere:'Üstüne koşar, aranı hep açık tut.',sacma:'Saçmaları uzağa gitmez, uzaktan vur.'},
+ dalga:{sacma:'Halkan onun saçmalarını siler.',mayin:'Halkan onun mayınlarını siler.',civi:'Halkan onun çivilerini durdurmaz.',testere:'Üstüne koşar, halkan bıçaklarını durdurmaz.'},
+ sacma:{testere:'Bıçakları sana yetişmeden vurabilirsin.',civi:'Dibine gir, en sert yakından vurursun.',dalga:'Yaklaşırken halkasının boşluğundan geç.',mayin:'Yaklaş ama yoluna döşediği mayınlara basma.'},
+ mayin:{testere:'Üstüne koşarken senin mayınlarına basar.',sacma:'Sana yaklaşırken mayınlarına basar.',civi:'Onun çivileri senin mayınlarını siler.',dalga:'Onun halkası senin mayınlarını siler.'}};
 const beatenBy=w=>CYC.filter(k=>BEATS[k].includes(w)),wn=a=>a.map(k=>WEP[k].n).join(', ');
 const EDGE={up:1.3,upTaken:.8,down:.8,downTaken:1.2}; // güçlüyken verdiğin ve aldığın hasar çarpanı, zayıfken tersi
 const vs=(w,rv)=>BEATS[w].includes(rv)?1:BEATS[rv].includes(w)?-1:0;
@@ -885,6 +896,12 @@ const EN={
  'Yürüyen':'Walker','Koşucu':'Runner','Dev':'Giant','Tükürücü':'Spitter','Bölünen':'Splitter','Yavru':'Spawnling','Fitilli':'Fuse','Şifacı':'Healer','Yıldırım':'Lightning','Rakibin mayını':"Rival's mine",'Çevre':'Surroundings','Arena: {0}. {1}':'Arena: {0}. {1}',
  'Seviye {0}: birini seç':'Level {0}: pick one','Nefes al':'Catch your breath','Rakip olursan: {0}.':'As a rival: {0}.',
  'Rakibinde de var, ona karşı %8 az hasar':'Your rival has it too, 8% less damage to it','Yeniden çek ({0})':'Reroll ({0})','Yasakla ({0})':'Banish ({0})','Yasakla: hangi güç bir daha çıkmasın?':'Banish: which power should not come back?','Sende: {0}. En fazla 6 farklı yükseltme.':'You have: {0}. Up to 6 different upgrades.',
+ 'Gölgenle alıştırma':'Practice with your shadow','Yenildiğin run\'daki hâlin: {0}. İkinizde de aynı güçler var. Kısa sürer, bir kez oynanır.':'You from the run you lost: {0}. You both have the same powers. It is short and can be played once.',
+ 'Bıçakların onun çivilerini keser.':'Your blades cut its nails.','Halkasının boşluğundan geçip dibine gir.':'Slip through the gap in its ring and get close.','Bıçakların onun saçmalarını kesmez.':'Your blades do not cut its pellets.','Bıçakların onun mayınlarını temizlemez.':'Your blades do not clear its mines.',
+ 'Uzak dur, halkasının boşluğu uzakta genişler.':'Stay far, the gap in its ring widens with distance.','Çivilerin onun mayınlarını uzaktan siler.':'Your nails clear its mines from afar.','Üstüne koşar, aranı hep açık tut.':'It charges at you, always keep your distance.','Saçmaları uzağa gitmez, uzaktan vur.':'Its pellets do not reach far, shoot from range.',
+ 'Halkan onun saçmalarını siler.':'Your ring wipes out its pellets.','Halkan onun mayınlarını siler.':'Your ring clears its mines.','Halkan onun çivilerini durdurmaz.':'Your ring does not stop its nails.','Üstüne koşar, halkan bıçaklarını durdurmaz.':'It charges at you, your ring does not stop its blades.',
+ 'Bıçakları sana yetişmeden vurabilirsin.':'You can hit it before its blades reach you.','Dibine gir, en sert yakından vurursun.':'Get close, you hit hardest up close.','Yaklaşırken halkasının boşluğundan geç.':'Go through the gap in its ring as you close in.','Yaklaş ama yoluna döşediği mayınlara basma.':'Close in, but avoid the mines it lays in your path.',
+ 'Üstüne koşarken senin mayınlarına basar.':'It steps on your mines as it charges at you.','Sana yaklaşırken mayınlarına basar.':'It steps on your mines as it closes in.','Onun çivileri senin mayınlarını siler.':'Its nails clear your mines.','Onun halkası senin mayınlarını siler.':'Its ring clears your mines.',
  'Gölgen':'Your shadow','Gölgen uyanıyor':'Your shadow is waking up','Kendi gölgeni yendin.':'You beat your own shadow.','Gölgen kazandı':'Your shadow won','Yabancı\'ya dön':'Back to the Stranger','Gölgen uyandı: bu run\'daki hâlin':'Your shadow woke up: you from this run',
  'Bu bir alıştırmaydı. Bir run kazanınca hep böyle olacak: o run\'daki hâlin sıradaki rakibin olur.':'That was practice. Once you win a run it is always like this: the you from that run becomes your next rival.',
  'Bu oyunda asıl rakibin kendinsin. Onunla bir kez dövüş: hemen gelir, güçlerin sende de var.':'In this game your real rival is you. Fight it once: it comes right away, and you keep your powers too.','Ona güçlü iki silah, dokununca kısa dövüş başlar:':'Two weapons strong against it, tap to start a short fight:',
@@ -1168,13 +1185,17 @@ async function oynaYolla(){if(!OYNA||oynaYol)return;oynaYol=true;
   if(!y.durum||y.durum===404||y.durum===429||y.durum>=500||!oynaYaz(g=>{if(g[k])g[k][1]=Math.max(g[k][1],run)}))break}}catch{}finally{oynaYol=false}} // sonraki run'da ya da açılışta yeniden denenir
 
 // ---------- İlk yenilgi: kendi gölgenle kısa dövüş ----------
-// Oyunun asıl fikri (kendi build'inle dövüşmek) ilk galibiyetten sonra başlar; yeni oyuncu ise çoğu kez sürüde düşer ve onu göremez (node sim/yeni.js). Bu yüzden hiç asıl run kazanmamış oyuncu ilk yenilgisinde bitiş ekranında bir kez kendi gölgesiyle dövüşmeyi seçebilir.
-// Sürü beklenmez: iki taraf da kaybedilen run'daki güçlerle başlar, gölge birkaç saniyede gelir. Alıştırmadır: S.rival'e, denemelere, geçmişe, run ve galibiyet sayılarına, skora, sıralamaya yazılmaz (düellodaki gibi vurduğun ve öldürdüğün ömür toplamına ve altına sayılır). Teklif bir kez çıkar (S.ilk), kullanılmasa da geri gelmez; "Rakibi sıfırla" da getirmez.
+// Oyunun asıl fikri (kendi build'inle dövüşmek) ilk galibiyetten sonra başlar; yeni oyuncu ise çoğu kez sürüde düşer ve onu göremez (node sim/yeni.js). Bu yüzden hiç asıl run kazanmamış oyuncu yenilince kendi gölgesiyle bir kez dövüşmeyi seçebilir: bitiş ekranındaki kutudan ya da silah ekranından (`ilkKutu`).
+// Sürü beklenmez: iki taraf da kaybedilen run'daki güçlerle başlar, gölge birkaç saniyede gelir. Alıştırmadır: S.rival'e, denemelere, geçmişe, run ve galibiyet sayılarına, skora, sıralamaya yazılmaz (düellodaki gibi vurduğun ve öldürdüğün ömür toplamına ve altına sayılır). Hak, dövüş başlayınca harcanır (S.ilk 2 olur; eski sürümlerin 1'i yalnızca "gösterildi" demekti, hak sayılır); kullanılmazsa ilk asıl galibiyete kadar durur. Bekleyen gölge son yenilgidekidir (S.ilkB). "Rakibi sıfırla" ikisine de dokunmaz.
 const ILK={bas:4,hp:1200,gen:1}; // gölgenin geldiği saniye; canı ve nesli (vuruş gücünü belirler), botlarla seçildi: 1200'de acemi botun beşte dördü kazanır, dövüş 50 sn kadar sürer
-const ilkGerek=()=>!G.duel&&!G.quit&&!S.ilk&&!S.rival.gen&&!S.enGen&&Object.keys(G.b).length>0;
-const ilkD=()=>({w:G.w,b:{...G.b},gen:ILK.gen,hp:ILK.hp,imza:enCok(),own:true,ilk:1,name:'',id:'',to:'',code:''});
-// Düello gibi başlar ama D'de kalmaz: dövüş bitince menü ve sıradaki run asıl rakibedir, "tekrar" düğmesi de o run'ın silahını hatırlar
-function ilkBasla(w,d){const eski=D,l=lastW;D=d;start(w);D=eski;lastW=l;G.b={...d.b};G.run=ILK.bas;G.L=1+Object.values(G.b).reduce((a,b)=>a+b,0);G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);
+const ilkHak=()=>S.ilk!==2&&!S.rival.gen&&!S.enGen,ilkGerek=()=>!G.duel&&!G.quit&&ilkHak()&&Object.keys(G.b).length>0;
+const ilkD=(k={w:G.w,b:G.b,imza:enCok()})=>({w:k.w,b:{...k.b},gen:ILK.gen,hp:ILK.hp,imza:k.imza,own:true,ilk:1,name:'',id:'',to:'',code:''});
+// Kullanılmamış alıştırma silah ekranında bekler. Kayıt bozuksa ya da tanınmayan bir güç taşıyorsa kutu çıkmaz
+const ilkBekler=()=>{const k=S.ilkB,b=k?.b;return!D&&ilkHak()&&WK.includes(k?.w)&&b&&typeof b==='object'&&Object.keys(b).length>0&&Object.entries(b).every(([u,n])=>UK.includes(u)&&[1,2,3].includes(n))?ilkD(k):null};
+function ilkKutu(){const g=ilkBekler();$('alK').hidden=!g;$('alK').innerHTML=!g?'':`<b>${L('Gölgenle alıştırma')}</b><small>${L('Yenildiğin run\'daki hâlin: {0}. İkinizde de aynı güçler var. Kısa sürer, bir kez oynanır.',WEP[g.w].n+', '+names(g.b))}</small><div class="row">${beatenBy(g.w).map(k=>`<button data-al="${k}">${simge(k)}<span><b>${WEP[k].n}</b><small>${L(IPUCU[k][g.w])}</small></span></button>`).join('')}</div>`;
+ for(const b of $('alK').querySelectorAll('[data-al]'))b.onclick=()=>{durdurSes();ilkBasla(b.dataset.al,g)}}
+// Düello gibi başlar ama D'de kalmaz: dövüş bitince menü ve sıradaki run asıl rakibedir, "tekrar" düğmesi de kaybedilen run'ın silahıyla açar
+function ilkBasla(w,d){S.ilk=2;delete S.ilkB;save();const eski=D;D=d;start(w);D=eski;lastW=d.w;G.b={...d.b};G.run=ILK.bas;G.L=1+Object.values(G.b).reduce((a,b)=>a+b,0);G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);
  const m=10*lv('vampir');G.p.max-=m;G.p.hp-=m;chips();banner(L('Gölgen uyanıyor'))}
 
 // ---------- Ses: müzik ve efektlerin hepsi burada üretilir, ses dosyası yok ----------
@@ -1644,8 +1665,8 @@ function hit(e,d,src,proc=true){
  if(e.fz>0&&lv('kirilma')){kr=1.4+.6*lv('kirilma');d*=kr;if(proc){burst(e.x,e.y,'#cdeeff',3);mark(e,'kir')}}
  if(src!=='zehir')mark(e,src==='silah'||src==='ikiz'||src==='sekme'?{civi:'del',sacma:'del',testere:'kes',dalga:'dalga',mayin:'yan'}[G.w]:{zincir:'sok',iz:'yan',patlama:'yan',cevre:'yan',diken:'del',girdap:'dalga',kalkan:'dalga',ayna:'del',suru:'kes',buz:'kir'}[src],(src==='silah'||src==='ikiz')&&G.w==='sacma'&&V()<.6);
  if(e.boss){if(!e.visit)G.raw+=d/des;const v=vs(G.w,G.rv.w);d*=(1-resist())*(v>0?EDGE.up:v<0?EDGE.down:1);if(src==='silah'||src==='ikiz')d*={civi:1.05,sacma:1,testere:1.35,dalga:1.35,mayin:1.2}[G.w];if(e.shield>0)d*=.3}
- d=Math.min(d,e.hp);e.hp=Math.max(e.hp-d,e.alt||0);if(e===G.boss)e.al=(e.al||0)+d;if(e.boss&&src!=='zehir'&&rl('ayna'))e.ay=1;if(e.boss&&rl('diken')){e.dk=(e.dk||0)+d;if(e.dk>e.max*.09){e.dk=0;const n=8+2*rl('diken');for(let i=0;i<n;i++)foeShot(e.x,e.y,i*TAU/n,200,9,1.7,1,0,5)}}if(src!=='zehir')e.fl=.08; // zehir her karede işler; parlatsaydı zehirli yaratık hep beyaz kalırdı
- G.dmg[src]=(G.dmg[src]||0)+d;omur().d+=d;pay(src,d,cam,ku,kr);
+ d=Math.min(d,e.hp);const h=e.hp;e.hp=Math.max(h-d,e.alt||0);if(e===G.boss)e.al=(e.al||0)+d;if(e.boss&&src!=='zehir'&&rl('ayna'))e.ay=1;if(e.boss&&rl('diken')){e.dk=(e.dk||0)+d;if(e.dk>e.max*.09){e.dk=0;const n=8+2*rl('diken');for(let i=0;i<n;i++)foeShot(e.x,e.y,i*TAU/n,200,9,1.7,1,0,5)}}if(src!=='zehir')e.fl=.08; // zehir her karede işler; parlatsaydı zehirli yaratık hep beyaz kalırdı
+ const y=Math.max(0,h-e.hp);G.dmg[src]=(G.dmg[src]||0)+y;omur().d+=y;pay(src,y,cam,ku,kr); // skora ve istatistiğe yalnız gerçekten giden can yazılır; can çizgide (alt) dururken gelen vuruş finalin süresini ölçen e.al'a tam girer, yoksa dövüşün uzunluğu değişirdi
  if(proc){
   if(lv('zehir')){if(!(e.po>0)){sfx('zehir',.3);e.zs=0}e.po=Math.min(6*lv('zehir'),(e.po||0)+lv('zehir'));e.pt=3}
   if(lv('buz')&&!(e.fz>0)){e.ch=(e.ch||0)+lv('buz');e.ct=2;if(e.ch>=(e.boss?26:6)){e.ch=0;e.fz=e.boss?.8:1.6;sfx('buz',.1)}}
@@ -2176,7 +2197,7 @@ function simge(k){const [renk,d]=SIMGE[k];return `<svg class="isaret" viewBox="0
 const hoparlor=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 9q3 3 0 6m3-10q7 7 0 14"/></svg>`;
 function silahKart(k,r){
  const v=vs(k,r.w),etiket=v?L(v>0?'Bu rakibe karşı güçlü':'Bu rakibe karşı zayıf'):L('Aynı silah · −%20 hasar');
- return `<div class="secenek${altK(k)}"><button data-w="${k}">${simge(k)}<span><span class="satir"><b>${WEP[k].n}${altE(k)}</b><span class="tag ${v>0?'up':v<0?'eksi':'ayni'}">${etiket}</span></span><small>${WEP[k].d}</small></span></button>
+ return `<div class="secenek${altK(k)}"><button data-w="${k}">${simge(k)}<span><span class="satir"><b>${WEP[k].n}${altE(k)}</b><span class="tag ${v>0?'up':v<0?'eksi':'ayni'}">${etiket}</span></span><small>${WEP[k].d}</small>${v?`<small class="ipc ${v>0?'up':'eksi'}">${L(IPUCU[k][r.w])}</small>`:''}</span></button>
   <button data-dinle="${k}" aria-label="${L('{0} sesini dinle',WEP[k].n)}">${hoparlor}</button></div>`
 }
 function gucBas(k,i){
@@ -2237,7 +2258,7 @@ function finish(win){
  if(win&&!G.duel)S.rival={w:G.w,b:{...G.b},gen:old.gen+1,hp:yeniHp,imza:enCok()};
  if(!old.ilk&&(!G.quit||G.t>20)){const o=omur(),q=o.w[G.w]=o.w[G.w]||[0,0];o.r++;q[0]++;if(win){o.z++;q[1]++}else if(!G.quit)o.o++}
  let yeni=[];if(win&&!G.duel){yeni=acilan(S.enGen||0,S.rival.gen);S.enGen=Math.max(S.enGen||0,S.rival.gen)}
- if(!G.duel){if(win)S.dene=deneme0();else if(!G.quit||G.t>20){const d=S.dene;d.n++;d.t=Math.max(d.t,Math.min(RUN-1,Math.round(G.t)));if(G.boss)d.can=Math.min(d.can||100,Math.max(1,Math.ceil(G.boss.hp/G.boss.max*100)))}}
+ if(!G.duel){if(win){S.dene=deneme0();delete S.ilkB}else if(!G.quit||G.t>20){const d=S.dene;d.n++;d.t=Math.max(d.t,Math.min(RUN-1,Math.round(G.t)));if(G.boss)d.can=Math.min(d.can||100,Math.max(1,Math.ceil(G.boss.hp/G.boss.max*100)))}}
  G.rem=null;const fo=G.duel&&!old.own&&old.id?S.foes[old.id]:null;
  if(win&&G.duel&&!old.own&&!old.gun){G.rem={w:G.w,b:{...G.b},gen:old.gen+1,hp:yeniHp,t:ft,imza:enCok()};S.sonD={...G.rem,n:old.name};
   if(fo){fo.rem={...G.rem};const won=fo.won||(fo.won=fo.beat?[fo.beat]:[]);if(!won.some(c=>ayni(c,old.code))){fo.me++;won.push(old.code);fo.won=won.slice(-60)}delete fo.beat}} // aynı build araya başkası girse de, başka skorla ya da başka adla yeniden gönderilse de bir kez sayılır
@@ -2255,11 +2276,11 @@ function finish(win){
  $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=(G.quit||old.ilk?'':`<div class="skr"><small>${L('Skor')}</small><b>${sayi(puan(sk))}</b>${rekor?`<small>${L('Yeni rekorun!')}</small>`:''}</div>`)+kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
  $('eS').textContent=old.ilk?L('Bu bir alıştırmaydı. Bir run kazanınca hep böyle olacak: o run\'daki hâlin sıradaki rakibin olur.'):old.gun?(win?L('Bu gün takvimine dolunay olarak yazıldı.')+' ':'')+L(old.gun!==bugun()?'O gün bitti, yeni gölge seni bekliyor.':win?'Skorunu yükseltmek istersen bir daha dövüşebilirsin.':onceden?'Bugün zaten kazanılmış, bu yenilgi onu değiştirmez.':'Aynı gölge gün bitene kadar burada. İstediğin kadar deneyebilirsin.'):win?(G.duel?[L(old.own?'Bir de başka silahla dene.':listeden(old)?'Listedeki build\'i yendin.':'Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.'),yenerse(old)?L('Onu ilk kez yendiysen Düello listesinde sana bir galibiyet yazılır.'):listeden(old)&&!T.liste?.k&&L('Sıralamaya katılırsan yendiğin build\'ler sana galibiyet yazdırır.')].filter(Boolean).join(' '):''):G.quit?L('Rakibin seni bekliyor.'):L('Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',wn(beatenBy(old.w))):'');
  $('eY').textContent=[G.altin&&L('Altın oldu: {0}.',G.altin.map(k=>(WEP[k]||UP[k]).n).join(', ')),yeni.length&&yeniYaz()].filter(Boolean).join(' ');$('eY').hidden=!$('eY').textContent;
- $('eS').hidden=!$('eS').textContent;const ilk=!win&&ilkGerek()?ilkD():null;if(ilk){S.ilk=1;save()}golgeYaz(win&&!G.duel,ilk);
+ $('eS').hidden=!$('eS').textContent;const ilk=!win&&ilkGerek()?ilkD():null;if(ilk){S.ilkB={w:ilk.w,b:{...ilk.b},imza:ilk.imza};save()}golgeYaz(win&&!G.duel,ilk);
  $('eD').innerHTML=(win&&!G.duel?'':`<b>${WEP[G.w].n}</b><small>${names(G.b)}</small>`)+(top.length?`<small${win&&!G.duel?'':' style="margin-top:10px"'}>${L('Hasarın nereden geldi')}</small><div class="hsr">`+top.map(([k,v])=>{const y=Math.round(v/tot*100);return`<span>${k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L('Çevre')}</span><i style="--y:${Math.max(3,y)}%"></i><b>${yuz(y)}</b>`}).join('')+'</div>':'');
  $('eSend').hidden=!old.gun&&(!win||old.ilk||(G.duel&&!G.rem));eSendYaz();faceUI();setTimeout(()=>{if(mode==='end'){$('hud').hidden=true;$('end').hidden=false;$('end').scrollTop=0;G.sonAt=performance.now();if(kalk){const g=G;for(const h of heceler(L('Kalk')))setTimeout(()=>{if(G===g&&mode==='end')hece(h,'sen')},400+h.t*1000)}}},G.quit?250:1100);
 }
-// Asıl run kazanılınca (yeni): yeni gölgen, imza hamlesi ve ona güçlü iki silah en üste gelir, tekrar düğmeleri onun altına iner. İlk yenilgide (ilk, bkz. ilkBasla) aynı kutu kısa dövüşü teklif eder. Öbür sonuçlarda düğmeler sonda kalır. Aynı silahın cezası (`resist`) her sonuçta düğmenin üstünde yazar
+// Asıl run kazanılınca (yeni): yeni gölgen, imza hamlesi ve ona güçlü iki silah en üste gelir, tekrar düğmeleri onun altına iner. Hiç kazanmamış oyuncu yenilince (ilk, bkz. ilkBasla) aynı kutu kısa dövüşü teklif eder. Öbür sonuçlarda düğmeler sonda kalır. Aynı silahın cezası (`resist`) her sonuçta düğmenin üstünde yazar
 function golgeYaz(yeni,ilk){const r=D||S.rival,g=ilk||r,kutu=yeni||!!ilk;$('eG').hidden=!kutu;if(kutu)$('eG').append($('eA'),$('eY'));else{$('eS').after($('eY'));$('eFace').after($('eA'))}
  $('again').classList.toggle('go',!kutu);$('again').firstElementChild.textContent=L(G.rv.ilk?'Yabancı\'ya dön':'Aynı silahla tekrar');$('againC').hidden=lastW!==r.w;$('againC').textContent=L('Rakibine −%20 hasar');
  $('eGK').innerHTML=kutu?`<b>${L(ilk?'Gölgen uyandı: bu run\'daki hâlin':'Sıradaki rakibin: yeni gölgen')}</b><div class="gk">${simge(g.w)}<span><b>${WEP[g.w].n}</b><small>${names(g.b)}</small></span></div><p>${ilk?L('Bu oyunda asıl rakibin kendinsin. Onunla bir kez dövüş: hemen gelir, güçlerin sende de var.'):L('Canı yarıya inince: {0}.',L(IMZA[imza(g)].n))}</p>
@@ -2344,7 +2365,7 @@ function menu(k=ek){
  const fl=dostlar();
  $('foes').innerHTML=fl.length?'<small>'+L('Rakiplerin, skor senden yana')+'</small>'+fl.map(([k,f])=>`<div class="foe">${/-f[0-9A-Za-z_~]{192}z/.test(f.last)?'<canvas data-px="'+/-f([0-9A-Za-z_~]{192})z/.exec(f.last)[1]+'" width="144" height="144" style="position:static;width:44px;height:44px;flex:none"></canvas>':''}<span>${esc(f.n||L('Arkadaşın'))}<br><b>${f.me} - ${f.them}</b></span><button data-f="${k}">${L("Son build'ine dövüş")}</button><button data-f="${k}" data-kisa="1">${L('Kısa düello')}</button>${f.rem?`<button data-r="${k}"></button>`:''}</div>`).join(''):'';
  for(const c of $('foes').querySelectorAll('[data-px]'))tile(c.getContext('2d'),pixels(c.dataset.px),72,72,66,'#ff6552');gonderYaz();
- $('weps').innerHTML=Object.keys(WEP).sort((a,b)=>vs(b,r.w)-vs(a,r.w)).map(k=>silahKart(k,r)).join('');
+ $('weps').innerHTML=Object.keys(WEP).sort((a,b)=>vs(b,r.w)-vs(a,r.w)).map(k=>silahKart(k,r)).join('');ilkKutu();
  omurYaz();const h=S.hist.slice(0,10),wins=h.filter(x=>x.win).length;
  $('hist').innerHTML=h.length?`<b>${L('Son {0} run: {1} galibiyet',h.length,wins)}</b>`+h.map(x=>`<span><b>${x.win?L('Kazandı'):L('Öldü {0}',fmt(x.t))}</b> ${WEP[x.w].n} · ${names(x.b)}${x.gun?L(' · günün gölgesi'):x.vs?L(' · düello: {0}',esc(x.vs)):''}</span>`).join(''):'<small>'+L('Henüz biten run yok.')+'</small>';
  $('copyB').hidden=!h.length;$('copyB').textContent=L('Sonuçları kopyala');labels();autoUI();$('resetB').textContent=L('Rakibi sıfırla');sure=false;topMsg='';cikSor=false;topYaz();uygYaz();git(k);
@@ -3215,6 +3236,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();$('hosN').hidden=!!gorusAl().gor;gorusYolla();
-window.__t={KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
