@@ -380,6 +380,13 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
     <path d="M59 164Q91 182 142 171Q102 189 59 168" fill="#076478" stroke="none"/>
     <path d="M78 156L89 168L78 182L67 168Z" fill="#ffce66" stroke="#0a1c20" stroke-width="3.8"/>
     <path d="M78 162L83 168L78 174L73 168Z" fill="#155665" stroke="none"/></g>
+   <!-- Yılbaşı şapkası: susle() açar ve kapatır -->
+   <g id="cvSap" style="display:none" stroke="#0a1c20" stroke-width="5" stroke-linejoin="round">
+    <path d="M68 86Q70 40 104 21Q74 14 50 47L39 41Q58 2 104 7Q138 22 144 82Q104 54 68 86Z" fill="#d92b34"/>
+    <path d="M107 13Q131 28 138 70Q124 60 113 60Q122 38 107 13Z" fill="#ff7468" stroke="none"/>
+    <path d="M57 90Q60 74 78 67Q108 52 136 66Q153 73 154 87Q151 97 141 92Q108 68 73 97Q61 101 57 90Z" fill="#fffef8"/>
+    <path d="M66 91Q104 63 146 86" fill="none" stroke="#b7dcd8" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="42" cy="49" r="12" fill="#fffef8"/></g>
   </g>
   <g id="cvKol"><circle cx="190" cy="110" r="66" fill="url(#isSari)"/>
    <path d="M144 178L190 82" stroke="#0a1c20" stroke-width="9" stroke-linecap="round"/>
@@ -721,7 +728,7 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
    <g class="dKol"><circle cx="190" cy="40" r="54" fill="url(#isSari)" stroke="none"/><path d="M176 128L190 12" stroke-width="9"/><g transform="translate(190 12)"><g class="dFnr"><use href="#fnr" fill="#ffd166"/></g></g><path fill="#fffef8" d="M130 138L166 88 190 104 146 172Z"/></g>
    <g class="dPel"><use href="#cvPelerin"/></g>
    <g stroke="none"><use href="#cvB1"/><use href="#cvMe"/><path id="dGoz" fill="none" stroke="#9ff3ff" stroke-width="6" d="M90 118q7-11 14 0M118 118q7-11 14 0"/></g>
-   <g class="dAtk"><use href="#cvUclar"/></g><use href="#cvYaka"/></g></g></g>
+   <g class="dAtk"><use href="#cvUclar"/></g><use href="#cvYaka"/><use href="#cvSap"/></g></g></g>
   <g class="kk"><ellipse class="kkI" cx="308" cy="161" rx="80" ry="12" opacity=".4" fill="#c4baff" style="fill:var(--kz,#c4baff)"/>
    <g class="kkG"><g transform="translate(6 24) scale(.66)"><use href="#cvGolP"/><use href="#cvRv"/><use href="#cvE2"/></g><g class="kkR" transform="translate(6 24) scale(.66)" style="--gz:var(--kz,#c4baff)"><use href="#cvGolP"/><use href="#cvRv"/><use href="#cvE2"/></g></g>
    <g class="kkD"><path d="M236 164Q224 142 239 120 239 138 250 149 254 159 246 164Z"/><path d="M378 163Q388 146 375 128 376 142 366 152 364 159 370 163Z"/><path d="M264 166Q254 134 272 104 272 128 284 144 288 158 278 166Z"/><path d="M346 166Q358 138 341 110 341 132 330 146 326 159 334 166Z"/><path d="M302 168Q290 128 310 92 310 122 322 140 328 158 316 168Z"/></g>
@@ -2384,7 +2391,7 @@ function gonderYaz(){$('sendB').textContent=L('Meydan okumayı kopyala');$('send
 const dostlar=()=>Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6); // bağlantısı olan arkadaşlar, son gelen önce
 function menu(k=ek){
  document.querySelectorAll('.out').forEach(e=>e.remove());
- mode='menu';for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
+ mode='menu';susle();for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
  if(D?.gun)D=gunD(); // dil ya da gün değişmiş olabilir
  const r=D||S.rival;
  setLang(LANG);faceUI();$('intro').textContent=L(kisaMi(D)?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':D?'5 buçuk dakika hayatta kal, sonra bu build\'i yen.':'5 buçuk dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
@@ -2442,7 +2449,7 @@ async function gunAl(){gunYolla();const k=sira().liste?.k,y=await sor('/gunun'+(
 $('gunB').onclick=e=>{if(e.target.id==='gunD'){if(!D?.gun)dBek=D;D=gunD();menu('silah')}};
 $('gunT').onclick=e=>{const a=e.target.closest('[data-ay]'),g=e.target.closest('[data-g]');if(a){const y=gunAy+'-15';gunAy=gunKay(y,30*a.dataset.ay).slice(0,7);gunSec='';gunYaz();const n=$('gunT').querySelector(`[data-ay="${a.dataset.ay}"]`);(n.disabled?$('gunT').querySelector('[data-ay]:not(:disabled)'):n)?.focus({preventScroll:true})}else if(g){gunSec=g.dataset.g;gunYaz();$('gunT').querySelector(`[data-g="${gunSec}"]`)?.focus({preventScroll:true})}};
 $('gunL').onclick=()=>{tur='gunluk';topV=null;menu('sira');$('geriB').focus({preventScroll:true})};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='menu'){if(ek==='gunluk')gunYaz();else if(ek==='sira')topYaz()}}); // uygulama geceyi arka planda geçirmiş olabilir
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='menu'){susle();if(ek==='gunluk')gunYaz();else if(ek==='sira')topYaz()}}); // uygulama geceyi arka planda geçirmiş olabilir
 // ---------- Sıralama paneli: liste yalnızca panel açılınca istenir ----------
 // Liste açılmazsa iki kez daha kendiliğinden denenir (TEKRAR: aradaki bekleme, ms). Son açılan listeler bu cihazda saklanır (TUR.yer), bağlantı yokken o gösterilir.
 // TKEY'den ayrı durur: oraya yazmak açık kalmış öbür sekmede listeyi yeniden istetirdi.
@@ -2581,6 +2588,9 @@ for(const e of document.querySelectorAll('[data-his]'))e.oninput=()=>cubYaz({his
 let vw,vh,dpr,cap=2,slow=0,dur=0;const size=()=>{dur=0;dpr=Math.min(cap,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr};size();addEventListener('resize',size);$('c').addEventListener('contextrestored',()=>dur=0);
 const circ=(a,b,r)=>{x.beginPath();x.arc(a,b,Math.max(0,r),0,TAU)};
 // ---------- Mürekkep stili: lekeler bir kez çizilip saklanır (3 titreşim karesi), sahnede sadece resim basılır ----------
+// Yılbaşı süsü: oyuncunun kırmızı şapkası (sapka, kapakta #cvSap) ve hafif kar (kar). Cihazın kendi takvimiyle 1 Ocak 2027 bitene dek görünür, sonra kendiliğinden kalkar.
+// Yalnızca görüntü: denge, çarpışma alanı ve zar değişmez.
+const YILBASI=+new Date(2027,0,2),yilbasi=()=>Date.now()<YILBASI,susle=()=>{const a=yilbasi();$('cvSap').style.display=a?'':'none';$('yuzModel').setAttribute('transform',a?'translate(49 1) scale(.96)':'translate(24 -51) scale(1.2)')}; // yüz ekranında figür küçülür ki şapka kesilmesin
 const INK='#0a1c20',SKIN={n:INK,fl:'#ffffff',fz:'#cdeeff',po:'#2f5f12',burn:'#7d3012',shock:'#e9ffb0',rk:INK,dost:'#f6fbf4',dostA:'#ffd45e'},SPR={};
 const skin=e=>e.fl>0?'fl':e.fz>0?'fz':e.shock>0&&!calm&&(G.t*30|0)%2?'shock':e.burn>0?'burn':e.po>0?'po':e.rk?'rk':'n'; // rk: rakibin çağırdığı, dost: senin için dövüşen
 const hs=(i,q)=>{const v=Math.sin(i*127.1+q*311.7)*43758.5;return v-Math.floor(v)},frame=o=>calm?0:(G.t*7+(o.id||0))%3|0;
@@ -2780,6 +2790,7 @@ function figure(o,R0,col,line,eye,fx,fy,mv,img,drip,flip){const w=calm?0:Math.si
   else{baslik(x,q,kim,null,0,0,0,drip?F.ic:line);const gx=fx*q*.2,gy=-q*.02+fy*q*.12;if(!drip)x.drawImage(buzBakis(),gx-q,gy-q*.8,2*q,1.6*q);
    else{x.strokeStyle=eye;x.lineWidth=R0*.15;x.beginPath();for(const k of [-1,1]){const ex=gx+k*R0*.22;x.moveTo(ex+k*R0*.12,gy-R0*.1);x.lineTo(ex-k*R0*.1,gy+R0*.05)}x.stroke()}}
   x.restore()}
+ if(!drip&&yilbasi())sapka(R0,yan,w*.05);
  // atkı: iki ucu hareketin tersine savrulur
  {const sc=drip?'#ff6552':'#28b8c9',bk=-yan,ln=mv?1.15:.6,sy=R0*.24;x.fillStyle=sc;x.strokeStyle=drip?'#040d10':INK;x.lineWidth=Math.max(1.4,R0*.08);
   for(const k of [1,0]){x.fillStyle=k&&!drip?'#0f8496':sc;const w2=calm?0:Math.sin(G.t*(mv?14:4)+k*1.3)*R0*.16,ex=bk*R0*(.6+ln*(1-k*.25)),ey=sy+R0*(mv?-.1:.45)+k*R0*.32-fy*R0*.4+w2;x.beginPath();x.moveTo(bk*R0*.45,sy-R0*.12);x.quadraticCurveTo(bk*R0*(.6+ln*.4),sy-R0*.25-w2,ex,ey-R0*.16);x.lineTo(ex-bk*R0*.12,ey+R0*.02);x.lineTo(ex+bk*R0*.02,ey+R0*.2);x.quadraticCurveTo(bk*R0*(.6+ln*.4),sy+R0*.2-w2,bk*R0*.45,sy+R0*.2);x.closePath();x.fill();x.stroke()}
@@ -2984,6 +2995,12 @@ $('dropB').onclick=()=>{yukleme++;face=null;S.sendFace=false;save();faceMsg='';t
 const mine=()=>rivalPic(G.rv,G.rv.own||(!G.duel&&G.rv.gen>0));
 for(const k of ['pxB','eFace'])$(k).onclick=()=>{S.sendFace=!S.sendFace;save();gonderYaz();eSendYaz();document.querySelectorAll('.out').forEach(e=>e.remove());faceUI()};
 
+// Şapka yalnızca oyuncuda (ve ikizlerinde): beyaz kürk alnı sarar, ucu fenerin tersine düşer. q: figürün boyu, sal: ponponun sallanışı
+function sapka(q,yan,sal){x.save();x.scale(yan*q,q);x.lineJoin='round';x.strokeStyle=INK;x.lineWidth=.1;
+ x.fillStyle='#d92b34';x.beginPath();x.moveTo(-.68,-1.02);x.quadraticCurveTo(-.62,-1.72,-.02,-2.02);x.quadraticCurveTo(-.5,-2.06,-.84,-1.5+sal);x.lineTo(-1.06,-1.6+sal);x.quadraticCurveTo(-.72,-2.34,0,-2.28);x.quadraticCurveTo(.6,-1.98,.66,-1.1);x.quadraticCurveTo(0,-1.5,-.68,-1.02);x.closePath();x.fill();x.stroke();
+ x.fillStyle='#ff7468';x.beginPath();x.moveTo(.06,-2.16);x.quadraticCurveTo(.48,-1.86,.55,-1.32);x.quadraticCurveTo(.4,-1.42,.2,-1.42);x.quadraticCurveTo(.3,-1.8,.06,-2.16);x.fill();
+ x.lineCap='round';for(const [c,w] of [[INK,.4],['#fffef8',.24]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(-.72,-.98);x.quadraticCurveTo(0,-1.52,.72,-1.04);x.stroke()}
+ x.fillStyle='#fffef8';x.strokeStyle=INK;x.lineWidth=.1;circ(-.98,-1.44+sal,.22);x.fill();x.stroke();x.restore()}
 function hero(o,rad,c,fx,fy,mv){const b=mv&&!calm?Math.sin(G.t*17):0;
  if(o===G.p)parla('#ffeab8',o.x,o.y,rad*4,.42);x.fillStyle='rgba(10,28,32,.3)';x.beginPath();x.ellipse(o.x,o.y+rad*1.25,rad*1.1,rad*.35,0,0,TAU);x.fill();
  if(Math.abs(fx)>.3)G.flip=fx<0;const y0=o.y-(face?rad*.46:rad*.19)-Math.abs(b)*1.5;
@@ -3079,11 +3096,17 @@ function kanKenar(){const h=kanGuc();if(G.t<kanT)kanA=0;kanA+=(h-kanA)*.12;kanF+
 function fitilUcu(e,c){const on=e.fu>0;x.strokeStyle=c;x.lineWidth=3;x.beginPath();x.moveTo(e.x,e.y-e.r);x.quadraticCurveTo(e.x-3,e.y-e.r-6,e.x+5,e.y-e.r-8);x.stroke();x.fillStyle=on&&(G.t*16|0)%2?'#fff':c;circ(e.x+5,e.y-e.r-9,on?6:3.5);x.fill()}
 function sifaHalka(e,c,r){x.strokeStyle=c;x.lineWidth=4;x.globalAlpha=e.heal*2.5;circ(e.x,e.y,r*(1-e.heal));x.stroke();x.globalAlpha=1}
 // Sahneyi x'e çizer. Ansiklopedi resimleri de aynı işlevi kendi küçük tuvalinde kullanır: G.z yakınlık, G.kam bakılan nokta.
+// Hafif kar: yere yakın yağar; yaratıkların, işaretlerin, damlaların ve mermilerin altında kalır. Yeri numarasından bellidir (hs), zar atmaz. Ekran kadar alanda döner, dünya ile birlikte kayar, haritanın dışına yağmaz.
+const KAR={n:54,hiz:34,alfa:.62};
+function kar(z,kam){const A=vw/z+20,B=vh/z+20,h=calm?.3:1,a=kam.x-A/2,b=kam.y-B/2,sar=(v,m)=>v-Math.floor(v/m)*m;
+ x.fillStyle='#fffef8';x.globalAlpha=KAR.alfa;x.beginPath();
+ for(let i=0;i<KAR.n;i++){const r=1.6+hs(i,2)*1.9,q=G.t*KAR.hiz*h*(.6+r*.2),u=a+sar(hs(i,3)*A+q*.28+(calm?0:Math.sin(G.t*.9+i)*9)-a,A),v=b+sar(hs(i,4)*B+q-b,B);if(u<0||v<0||u>W||v>W)continue;x.moveTo(u+r,v);x.arc(u,v,r,0,TAU)}
+ x.fill();x.globalAlpha=1}
 function sahne(){
  const p=G.p,kam=G.kam||p,z=G.z||clamp(Math.min(vw,vh)/560,.66,1.5);x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=INK;x.fillRect(0,0,vw,vh);
  let sx=0,sy=0;if(G.shake>0&&!calm){sx=(V()-.5)*9;sy=(V()-.5)*9}
  x.translate(vw/2+sx,vh/2+sy);x.scale(z,z);x.translate(-kam.x,-kam.y);
- if(!gr)paint();x.drawImage(gr,0,0,W,W);
+ if(!gr)paint();x.drawImage(gr,0,0,W,W);if(!G.kam&&yilbasi())kar(z,kam);
  const vis=o=>Math.abs(o.x-p.x)<vw/2/z+60&&Math.abs(o.y-p.y)<vh/2/z+60;
  for(const [j,q] of kuyu().entries())if(vis(q)){x.strokeStyle=KUYU[j];x.lineWidth=3;for(let i=0;i<3;i++){const k=1-((G.t*.5+i/3)%1);x.globalAlpha=(1-k*.6)*(p.gT>0?.3:.9);x.beginPath();x.arc(q.x,q.y,q.r*.9*k,-G.t*3+i*2,-G.t*3+i*2+3.6);x.stroke()}x.globalAlpha=1}
  for(const q of G.sky){x.fillStyle=x.strokeStyle='#ffe066';x.globalAlpha=q.t>0?.12+.3*(1-q.t/1.1):.7;circ(q.x,q.y,q.r);x.fill();x.globalAlpha=1;x.lineWidth=2;x.stroke()}
@@ -3276,6 +3299,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();$('hosN').hidden=!!gorusAl().gor;gorusYolla();
-window.__t={DEV,IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,UC,GOS,gos,SAYI,DAMLA,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={DEV,YILBASI,yilbasi,KAR,IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,UC,GOS,gos,SAYI,DAMLA,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
