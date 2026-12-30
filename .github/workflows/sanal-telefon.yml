@@ -14,11 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         api: ['34']
-        no: [1, 2, 3, 4, 5, 6]
-        surum: [[eskitel, 281e17790f633deafc1d9b1d394e5ef1892317dc, '']]
-        include:
-          - {api: '36', no: 1, surum: [eskitel36, 281e17790f633deafc1d9b1d394e5ef1892317dc, '']}
-          - {api: '36', no: 2, surum: [eskitel36, 281e17790f633deafc1d9b1d394e5ef1892317dc, '']}
+        no: ['1', '2', '3', '4']
+        surum: [[olagan, 281e17790f633deafc1d9b1d394e5ef1892317dc, '-gpu swiftshader_indirect'], [swangle, 281e17790f633deafc1d9b1d394e5ef1892317dc, '-gpu swangle_indirect'], [ikicekirdek, 281e17790f633deafc1d9b1d394e5ef1892317dc, '-gpu swiftshader_indirect -cores 2 -memory 4096']]
     env:
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
@@ -34,13 +31,8 @@ jobs:
           node-version: 22
       - name: Android SDK
         run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools" ${{ matrix.surum[0] == 'vulkansiz' && 'emulator' || '' }} "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
-      - name: Önceki sanal telefon programı
-        run: |
-          curl -fsSL --retry 5 -o "$RUNNER_TEMP/emu.zip" https://dl.google.com/android/repository/emulator-linux_x64-13823996.zip
-          sha256sum "$RUNNER_TEMP/emu.zip"; sha1sum "$RUNNER_TEMP/emu.zip"
-          mv "$ANDROID_HOME/emulator/package.xml" "$RUNNER_TEMP/"; rm -rf /usr/local/lib/android/sdk/emulator
-          unzip -q "$RUNNER_TEMP/emu.zip" -d "$ANDROID_HOME"; mv "$RUNNER_TEMP/package.xml" "$ANDROID_HOME/emulator/"
-          cat "$ANDROID_HOME/emulator/source.properties"
+      - name: Makine
+        run: lscpu | grep -E "Model name|Vendor|Hypervisor|Flags" | sed -E 's/Flags:.*(avx512f|amx).*/avx512 var/' | cut -c1-200; uname -r
       - name: Geçici anahtarla derle
         env:
           DENEME: 1
@@ -64,7 +56,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           mkdir -p "$ANDROID_AVD_HOME"; df -h /
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n telefon -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6 --force
-          nohup "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-front emulated -camera-back emulated ${{ matrix.surum[2] }} > "$RUNNER_TEMP/emulator.txt" 2>&1 &
+          ulimit -c 0; nohup bash -c '"$0" "$@"; echo "ÇIKIŞ KODU $? $(date -u +%T)"' "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window ${{ matrix.surum[2] }} -no-snapshot -no-boot-anim -camera-front emulated -camera-back emulated > "$RUNNER_TEMP/emulator.txt" 2>&1 &
           PID=$!
           for i in $(seq 150); do
             kill -0 $PID 2>/dev/null || { echo "Sanal telefon kapandı"; break; }
@@ -79,8 +71,8 @@ jobs:
           YABANCI: ${{ runner.temp }}/yabanci/Dunku-Ben-Deneme-hata.apk
         run: PATH="$ANDROID_HOME/platform-tools:$PATH" node android/deneme.mjs android/cikti/Dunku-Ben-Deneme-hata.apk "$RUNNER_TEMP/ekran"
       - name: Kapandıysa neden
-        if: failure()
+        if: always()
         run: |
           free -m; nproc; pgrep -a qemu || echo "emulator süreci yok"
-          sudo dmesg | grep -i -E "oom|killed|segfault|kvm" | tail -20 || true
-          tail -60 "$RUNNER_TEMP/emulator.txt" || true
+          sudo dmesg | tail -12 || true
+          tail -25 "$RUNNER_TEMP/emulator.txt" || true
