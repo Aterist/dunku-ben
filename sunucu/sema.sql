@@ -1,4 +1,4 @@
--- Düello sıralamasının ve oyuncu sayacının veritabanı (Cloudflare D1). Kurulum ve temizlik komutları: sunucu/README.md
+-- Düello sıralamasının, oyuncu sayacının ve oyuncu görüşlerinin veritabanı (Cloudflare D1). Kurulum ve temizlik komutları: sunucu/README.md
 -- Galibiyet sayısını tetikleyiciler tutar: elle silinen ya da reddedilen galibiyet sayıdan kendiliğinden düşer.
 
 -- durum: 0 açık, 1 gizli (listede görünmez). ad_durum: 0 uygun, 1 bakılacak, 2 reddedildi (1 ve 2 listede "Oyuncu" görünür). ad_red: 1 ise önceki bir adı reddedildi, yenilerine de bakılır
@@ -118,3 +118,12 @@ CREATE INDEX IF NOT EXISTS oynama_gun ON oynama (gun, run);
 
 -- Sunucunun ayarları. 'sayilar': sayı sayfasını açan anahtarın SHA-256 özeti (anahtarın kendisi hiçbir yerde durmaz)
 CREATE TABLE IF NOT EXISTS ayar (ad TEXT PRIMARY KEY, deger TEXT NOT NULL) WITHOUT ROWID;
+
+-- Oyuncuların oyunun içinden yazdığı görüşler. Kimin yazdığı saklanmaz. kod: o yazıya özel rastgele kod, aynı yazı iki kez gelirse bir kez yazılsın diye
+CREATE TABLE IF NOT EXISTS gorus (
+  no INTEGER PRIMARY KEY AUTOINCREMENT, -- silinen yazının numarası yeniden kullanılmaz
+  kod TEXT NOT NULL UNIQUE,
+  zaman INTEGER NOT NULL,
+  surum TEXT NOT NULL,
+  metin TEXT NOT NULL
+);

@@ -2,7 +2,7 @@
 
 Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında bir de en yüksek skor listesi ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
 
-Aynı sunucu oyunu kaç cihazın, kaç run oynadığını da sayar (Oyuncu sayacı).
+Aynı sunucu oyunu kaç cihazın, kaç run oynadığını da sayar (Oyuncu sayacı) ve oyuncuların oyunun içinden yazdığı görüşleri saklar (Görüşler).
 
 Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Veritabanı bağının adı `DB`. Aynı kod aynı veritabanıyla iki adreste çalışır:
 
@@ -49,12 +49,20 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 - Sayaçtan önceki sürümler sayılmaz: uygulamadaki oyuncu, uygulamayı güncelleyince sayılmaya başlar.
 - Sayılmayan: botlar ve testler, otomatik tarayıcılar, sürüm yazısı basılmamış sayfa, kayıt tutmayan tarayıcı, deneme APK'sı (`data-deneme`) ve sonunda `?deneme` olan adres. **Yayındaki oyunu denerken `https://aterist.github.io/dunku-ben/?deneme` aç.**
 - Şişirmeye karşı: bir ağdan günde 500 yeni cihaz, 3000 istek; bir cihazdan günde 300 run. Kod yazmayı bilen biri yine de sayıyı bir miktar şişirebilir.
-- **Sayıların sayfası:** `/sayilar?a=ANAHTAR`. İçinde yalnızca toplamlar vardır. Anahtarın kendisi hiçbir yerde durmaz, veritabanında (`ayar`) yalnızca özeti vardır. Anahtar kaybolur ya da yayılırsa yenisi kurulur (Temizlik'teki komut), eskisi o an geçersiz olur.
+- **Sayıların sayfası:** `/sayilar?a=ANAHTAR`. İçinde sayaçtan yalnızca toplamlar, altında oyuncuların görüşleri vardır; görüşte ad ya da e-posta geçebilir, bağlantıyı kimseyle paylaşma. Anahtarın kendisi hiçbir yerde durmaz, veritabanında (`ayar`) yalnızca özeti vardır. Anahtar kaybolur ya da yayılırsa yenisi kurulur (Temizlik'teki komut), eskisi o an geçersiz olur.
+
+### Görüşler
+
+- Ana ekranın üstündeki konuşma balonundan yazılır, sayıların sayfasının altında okunur (`/sayilar?a=ANAHTAR`, en yeni 200 yazı). Sayfanın başında toplam ve bugün gelen yazar. Listede ya da oyunda kimseye gösterilmez.
+- Yazıyla birlikte oyunun sürümü ve o yazıya özel rastgele kod gelir; kod, bağlantı kopunca yeniden gönderilen yazı iki kez saklanmasın diyedir. Kimin yazdığı bilinmez, yanıt verilemez.
+- Yazı en çok 2000 karakter. Bir ağdan günde 40, herkesten toplam günde 500 yazı alınır; fazlası oyuncunun cihazında bekler, oyun sonra yeniden dener.
+- Yazıları yabancılar yazar: sayfaya yalnızca düz yazı olarak girer, içlerindeki bağlantılar tıklanmaz.
 
 ## Ne saklanır
 
 - Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun ya da yenilen build'in sahibinin kimliğinin özeti ve tarih. En iyi skor için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı, yapıldığı build ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih.
 - Oyuncu sayacı için cihazın yalnızca bu işe yarayan rastgele kodunun özeti, gün ve run sayısı. Sıralamadaki ad ve kimlikle bağı yoktur, kişiyi göstermez.
+- Görüş için yazı, oyunun sürümü, geliş zamanı ve o yazıya özel rastgele kod. Ad, kimlik, cihaz ya da ağ bilgisi yazıyla birlikte saklanmaz.
 - IP adresi saklanmaz. O güne özel tuzla karılmış özeti durur; sonraki gün listeye ilk bakıldığında ya da ilk istek geldiğinde tuzla birlikte silinir.
 - Listeden çıkanın adı, galibiyetleri, skoru ve günlük sonuçları silinir. Başkasına yenildiği düellolarda cihaz kodunun, build'i yenildiyse kimliğinin özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
 - Cloudflare veritabanının son 7 gününü (ücretli planda 30) geri yüklenebilir tutar (D1 Time Travel, kapatılamaz). Silinen bilgi bu yedekten aynı süre sonunda çıkar.
@@ -109,6 +117,11 @@ INSERT INTO yasak (kimlik, neden) VALUES ('KIMLIK', 'hile');
 -- Oyuncu sayacı: günün cihazları, en çok run'dan başlayarak; şüpheli ya da deneme olan cihazı bütün günleriyle silmek
 SELECT cihaz, run FROM oynama WHERE gun = 'GUN' ORDER BY run DESC;
 DELETE FROM oynama WHERE cihaz = 'CIHAZ';
+-- Görüşü sil. NO: sayfada yazının üstünde yazan sayı
+DELETE FROM gorus WHERE no = NO;
+-- Sayfaya sığmayan eski görüşler; bir numara aralığını toplu silmek
+SELECT no, datetime(zaman / 1000 + 10800, 'unixepoch') AS saat, metin FROM gorus WHERE no < NO ORDER BY no DESC LIMIT 200;
+DELETE FROM gorus WHERE no BETWEEN ILK AND SON;
 -- Sayı sayfasına yeni anahtar. ANAHTAR: 32 karakter, 0-9 ve a-f, rastgele. OZET: "dunku-ben sayilar ANAHTAR" metninin SHA-256 özeti (hex)
 INSERT OR REPLACE INTO ayar (ad, deger) VALUES ('sayilar', 'OZET');
 ```

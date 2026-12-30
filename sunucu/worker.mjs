@@ -7,10 +7,11 @@
 //   POST /skor   {gizli, duello, uzun?, kazandi, vur, koru, can, sure, kod?} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur. kod: skorun yapıldığı build
 //   POST /gunluk {gizli, hangi, uzun?, vur, koru, can, sure} hangi (YYYY-AA-GG) gününün gölgesi yenildi; kişinin o günkü en iyisi durur
 //   POST /oynandi {cihaz, hangi, run} oyuncu sayacı: bu cihaz hangi (YYYY-AA-GG) gününde şu ana kadar run kez oynadı
+//   POST /gorus  {kod, metin, surum} oyuncunun yazdığı görüş; kod o yazıya özel rastgele koddur, yinelenen istek ikinci kez yazılmaz
 //   GET  /liste?kimlik=              düello galibiyetleri: ilk 10 ve istenirse kendi sıran
 //   GET  /skorlar?kimlik=            en yüksek skorlar: aynısı; build'i saklanan satırda ayrıca kod ve sahibinin kimlik'i
 //   GET  /gunun?kimlik=              bugünün listesi: aynısı, yanında sunucunun günü (gun), saati (zaman) ve dünün birincisi (dun)
-//   GET  /sayilar?a=                 oyuncu sayacının sayfası (HTML), yalnızca anahtarı bilene
+//   GET  /sayilar?a=                 oyuncu sayacının ve görüşlerin sayfası (HTML), yalnızca anahtarı bilene
 // Yanıtta "hata" varsa aynı istek yeniden denenmez; 429 ve 5xx sonra yeniden denenebilir.
 
 const OYUN = 'https://aterist.github.io';
@@ -26,6 +27,8 @@ const AG_CIHAZ = 500;        // bir ağdan günlük yeni cihaz (reklamdan gelenl
 const RUN_UST = 300;         // bir cihazın bir günde sayılan en çok run'ı
 const SAYAC_ILK = '2026-12-29', SAYAC_GERI = 30; // sayacın başladığı gün; bağlantısız oynanan gün en çok bu kadar geriden gelebilir
 const GOVDE = 1000;          // istek gövdesi, karakter
+const GORUS_UZUN = 2000, GORUS_GOVDE = 5000; // görüş ve onu taşıyan gövde, karakter. Uzunluk oyundaki GORUS_UZUN ile aynı kalmalı
+const AG_GORUS = 40, GUN_GORUS = 500, GORUS_SAYFA = 200; // bir ağdan ve herkesten günlük görüş (yer dolmasın); sayfada görünen en yeni görüş
 
 // ---------- Build denetimi: sayılar index.html ile aynı kalmalı (tests/sunucu.test.js karşılaştırır) ----------
 const SILAH = 5, YUKSELTME = 20, EN_COK = 6;
@@ -278,7 +281,20 @@ async function oynandi({ db, v, gun, ag }) {
   return { tamam: true };
 }
 
-// Sayıları gösteren sayfa. Anahtar yanlışsa böyle bir adres yokmuş gibi yanıt verir. İçinde yalnızca toplamlar vardır
+// Oyuncunun görüşü. Yazı olduğu gibi saklanır; yalnızca görünmez ve yönü ters çeviren karakterler atılır (satır sonu ve bileşik emoji kalır)
+const yaziTemizle = (t) => (typeof t === 'string' ? t : '').replace(/\r\n?/g, '\n').replace(/\t/g, ' ').normalize('NFC').replace(/[^\P{C}\n\u200d]/gu, '').replace(/\n{3,}/g, '\n\n').trim();
+async function gorus({ db, v, gun, zaman }) {
+  const metin = yaziTemizle(v.metin);
+  if (!gizliMi(v.kod) || !metin.replace(/\u200d/g, '') || metin.length > GORUS_UZUN) throw new Hata(400, 'istek');
+  if (await db.prepare('SELECT 1 FROM gorus WHERE kod = ?').bind(v.kod).first()) return { tamam: true };
+  if ((await say(db, gun, 'herkes', 'gorus')) > GUN_GORUS) throw new Hata(429, 'cok_istek');
+  await db.prepare('INSERT OR IGNORE INTO gorus (kod, zaman, surum, metin) VALUES (?, ?, ?, ?)').bind(v.kod, zaman, /^v\d[\d.]{0,14}$/.test(v.surum) ? v.surum : '', metin).run();
+  return { tamam: true };
+}
+
+// Yalnızca oyunun sahibinin gördüğü sayfa: sayaçta toplamlar, altında görüşler. Anahtar yanlışsa böyle bir adres yokmuş gibi yanıt verir.
+// Görüşleri yabancılar yazar: sayfaya yalnızca düz yazı olarak girer (htmlYaz)
+const htmlYaz = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 async function sayilar(db, anahtar) {
   if (!gizliMi(anahtar) || !await db.prepare("SELECT 1 FROM ayar WHERE ad = 'sayilar' AND deger = ?").bind(await ozet('dunku-ben sayilar ' + anahtar)).first()) throw new Hata(404, 'yok');
   const zaman = Date.now(), gun = bugun(zaman), oku = async (s, ...b) => (await db.prepare(s).bind(...b).all()).results;
@@ -286,21 +302,27 @@ async function sayilar(db, anahtar) {
   for (const o of await oku('SELECT ilk, count(*) AS n FROM (SELECT min(gun) AS ilk FROM oynama GROUP BY cihaz) GROUP BY ilk')) if (gunler.has(o.ilk)) gunler.get(o.ilk).yeni = o.n; // iki sorgunun arasında yeni gün başlamış olabilir
   const [hafta] = await oku('SELECT count(DISTINCT cihaz) AS n FROM oynama WHERE gun > ?', gunEkle(gun, -7)), hep = [...gunler.values()], top = (k) => hep.reduce((t, o) => t + o[k], 0);
   const liste = [];for (let g = gun; g >= SAYAC_ILK && liste.length < 30; g = gunEkle(g, -1)) liste.push(gunler.get(g) || { gun: g, oyuncu: 0, run: 0, yeni: 0 });
+  const go = await db.prepare('SELECT count(*) AS hep, coalesce(sum(zaman >= ?), 0) AS yeni FROM gorus').bind(Date.parse(gun) - 3 * 3600e3).first(); // gün Türkiye saatiyle başlar
+  const gorusler = (await db.prepare('SELECT no, zaman, surum, metin FROM gorus ORDER BY no DESC LIMIT ?').bind(GORUS_SAYFA).all()).results;
   const enCok = Math.max(1, ...liste.map((o) => o.oyuncu)), yaz = (n) => n.toLocaleString('tr-TR'), bu = liste[0] || { oyuncu: 0, run: 0, yeni: 0 };
   const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'], HAFTA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-  const ad = (g) => `${+g.slice(8)} ${AY[+g.slice(5, 7) - 1]} ${HAFTA[new Date(Date.parse(g)).getUTCDay()]}`;
+  const ad = (g) => `${+g.slice(8)} ${AY[+g.slice(5, 7) - 1]} ${HAFTA[new Date(Date.parse(g)).getUTCDay()]}`, saat = (z) => new Date(z + 3 * 3600e3).toISOString().slice(11, 16);
   const kutu = (b, n, r, not) => `<section><h2>${b}</h2><p class="n">${yaz(n)}<small> oyuncu</small></p><p class="r">${yaz(r)} run</p><p class="s">${not}</p></section>`;
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Dünkü Ben sayıları</title><style>
 *{box-sizing:border-box}body{margin:0;background:#17130f;color:#f3eadb;font:16px/1.45 system-ui,sans-serif}main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:22px;margin:0}.saat{color:#b5a894;margin:2px 0 16px;font-size:14px}a{color:#f0a35c;display:inline-block;padding:4px 0}
+h1{font-size:22px;margin:0}.saat{color:#b5a894;margin:2px 0 16px;font-size:14px}a{color:#f0a35c;display:inline-block;padding:4px 0}.git{font-size:18px;font-weight:600;padding:0 0 14px}
+article{background:#241e18;border-radius:14px;padding:12px 14px;margin-top:10px}article.yeni{border-left:4px solid #e8743b}article small{color:#b5a894;font-size:13px}article p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}#gorusler{color:inherit;font-size:16px;margin-top:26px}
 .iki{display:grid;grid-template-columns:1fr 1fr;gap:12px}section{background:#241e18;border-radius:14px;padding:14px}h2{font-size:15px;margin:0;color:#b5a894;font-weight:600}
 p{margin:0}.n{font-size:38px;font-weight:700;line-height:1.2}.n small{font-size:15px;font-weight:400}.r{font-size:18px}.s{color:#b5a894;font-size:14px;margin-top:6px}
 table{width:100%;border-collapse:collapse;margin-top:22px;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:600;padding-bottom:6px}th{color:#b5a894;font-size:13px;font-weight:600}th,td{text-align:right;padding:7px 0 7px 10px;border-top:1px solid #382f26}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:nowrap}
 td.c{width:34%}i{display:block;height:10px;border-radius:5px;background:#e8743b;min-width:2px}.not{color:#b5a894;font-size:14px;margin-top:22px}.not p{margin-top:8px}
-</style></head><body><main><h1>Dünkü Ben sayıları</h1><p class="saat">Bugün saat ${new Date(zaman + 3 * 3600e3).toISOString().slice(11, 16)} itibarıyla. <a href="">Yenile</a></p>
+</style></head><body><main><h1>Dünkü Ben sayıları</h1><p class="saat">Bugün saat ${saat(zaman)} itibarıyla. <a href="">Yenile</a></p>
+<a class="git" href="#gorusler">Görüşler: ${yaz(go.hep)}${go.yeni ? `, bugün ${yaz(go.yeni)} yeni` : ''}</a>
 <div class="iki">${kutu('Bugün', bu.oyuncu, bu.run, `${yaz(bu.yeni)} kişi ilk kez`)}${kutu('Toplam', top('yeni'), top('run'), `Son 7 günde ${yaz(hafta.n)} oyuncu`)}</div>
 <table><caption>Son günler</caption><thead><tr><th>Gün</th><th></th><th>Oyuncu</th><th>İlk kez</th><th>Run</th></tr></thead><tbody>${liste.map((o) => `<tr><td>${ad(o.gun)}</td><td class="c">${o.oyuncu ? `<i style="width:${Math.max(3, Math.round(o.oyuncu / enCok * 100))}%"></i>` : ''}</td><td>${yaz(o.oyuncu)}</td><td>${yaz(o.yeni)}</td><td>${yaz(o.run)}</td></tr>`).join('')}</tbody></table>
-<div class="not"><p>Oyuncu: o gün en az bir run oynayan cihaz. Site ile uygulamada oynayan kişi iki oyuncu görünür.</p><p>Run: en az 20 saniye süren ya da sonuna kadar oynanan oyun, düellolar dahil.</p><p>${ad(SAYAC_ILK).slice(0, -4)} ${SAYAC_ILK.slice(0, 4)} günü başladı, öncesi sayılmadı. İnternetsiz oynanan run bağlantı gelince kendi gününe eklenir.</p></div></main></body></html>`;
+<div class="not"><p>Oyuncu: o gün en az bir run oynayan cihaz. Site ile uygulamada oynayan kişi iki oyuncu görünür.</p><p>Run: en az 20 saniye süren ya da sonuna kadar oynanan oyun, düellolar dahil.</p><p>${ad(SAYAC_ILK).slice(0, -4)} ${SAYAC_ILK.slice(0, 4)} günü başladı, öncesi sayılmadı. İnternetsiz oynanan run bağlantı gelince kendi gününe eklenir.</p></div>
+<h2 id="gorusler">Oyuncuların görüşleri</h2>${gorusler.map((o) => { const g = bugun(o.zaman);return `<article${g === gun ? ' class="yeni"' : ''}><small>${g === gun ? 'Bugün' : ad(g) + (g.slice(0, 4) === gun.slice(0, 4) ? '' : ' ' + g.slice(0, 4))} ${saat(o.zaman)}${o.surum ? ' · ' + htmlYaz(o.surum) : ''} · no ${o.no}</small><p dir="auto">${htmlYaz(o.metin)}</p></article>`; }).join('') || '<p class="s">Henüz görüş yok.</p>'}
+<div class="not"><p>${go.hep > gorusler.length ? `En yeni ${yaz(gorusler.length)} görüş görünüyor. ` : ''}Yazılar oyunculardan olduğu gibi gelir, içlerindeki bağlantı ve isteklere dikkatli yaklaş.</p></div></main></body></html>`;
 }
 
 // Bakılmamış ya da reddedilmiş ad boş gider, oyun yerine "Oyuncu" yazar
@@ -321,7 +343,7 @@ async function liste(db, kimlik) {
   return cikti;
 }
 
-const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/yendim': yendim, '/skor': skor, '/gunluk': gunluk, '/oynandi': oynandi }, OKU = { '/liste': liste, '/skorlar': skorlar, '/gunun': gunun }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
+const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/yendim': yendim, '/skor': skor, '/gunluk': gunluk, '/oynandi': oynandi, '/gorus': gorus }, OKU = { '/liste': liste, '/skorlar': skorlar, '/gunun': gunun }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
 async function cevapla(istek, env) {
   const url = new URL(istek.url), db = env.DB, is = YAZ[url.pathname], oku = OKU[url.pathname];
   if (oku && istek.method === 'GET') {
@@ -332,15 +354,17 @@ async function cevapla(istek, env) {
   }
   if (!is) throw new Hata(404, 'yok');
   if (istek.method !== 'POST') throw new Hata(405, 'yontem');
-  if (+istek.headers.get('content-length') > GOVDE * 4) throw new Hata(413, 'istek');
+  const govde = is === gorus ? GORUS_GOVDE : GOVDE;
+  if (+istek.headers.get('content-length') > govde * 4) throw new Hata(413, 'istek');
   const metin = await istek.text();
-  if (metin.length > GOVDE) throw new Hata(413, 'istek');
+  if (metin.length > govde) throw new Hata(413, 'istek');
   let v; try { v = JSON.parse(metin); } catch { v = null; }
   if (!v || typeof v !== 'object') throw new Hata(400, 'istek');
   const zaman = Date.now(), gun = bugun(zaman);
   const ag = (await ozet(await gunTuzu(db, gun) + ' ' + agAdi(istek.headers.get('cf-connecting-ip') || ''))).slice(0, 20);
-  // Silme isteği sınıra takılmaz: kişi her zaman çıkabilmeli. Oyuncu sayacının payı ayrıdır, sıralamanınkini tüketmesin
+  // Silme isteği sınıra takılmaz: kişi her zaman çıkabilmeli. Oyuncu sayacının ve görüşlerin payı ayrıdır, sıralamanınkini tüketmesinler
   if (is === oynandi) { if ((await say(db, gun, ag, 'oyna')) > AG_OYNA) throw new Hata(429, 'cok_istek'); }
+  else if (is === gorus) { if ((await say(db, gun, ag, 'gorus')) > AG_GORUS) throw new Hata(429, 'cok_istek'); }
   else if (is !== ayril && (await say(db, gun, ag, 'istek')) > AG_ISTEK) throw new Hata(429, 'cok_istek');
   return is({ db, v, gun, ag, zaman });
 }
