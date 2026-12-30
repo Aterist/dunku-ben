@@ -1,0 +1,76 @@
+# Geçici: Android 14 sanal telefonunun neden kapandığını bulmak için. Ana dala girmez.
+name: Sanal telefon karşılaştırma
+on:
+  push:
+    branches: [deneme/sanal-telefon]
+permissions:
+  contents: read
+jobs:
+  deneme:
+    name: ${{ matrix.surum[0] }} ${{ matrix.no }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['34']
+        no: [1, 2, 3]
+        surum: [[eski, e31f8cf33e6e477e63a159f6ec4c1b85d27e4ec1], [ana, 20a1dcd22f21fcfb02ad58916f3b13dc54271b58], [yeni, 281e17790f633deafc1d9b1d394e5ef1892317dc]]
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.surum[1] }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Android SDK
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools" "emulator" "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+      - name: Geçici anahtarla derle
+        env:
+          DENEME: 1
+          SURUM: ${{ github.run_number }}
+        run: |
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar" BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          export KEYSTORE="$RUNNER_TEMP/gecici.jks" KEYSTORE_PASS_FILE="$RUNNER_TEMP/gecici-parola"
+          openssl rand -hex 16 > "$KEYSTORE_PASS_FILE"
+          keytool -genkeypair -keystore "$KEYSTORE" -storepass:file "$KEYSTORE_PASS_FILE" -alias deneme -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Dunku Ben Deneme"
+          android/derle.sh
+          export HATA_AYIKLA=1
+          android/derle.sh
+          # Güncelleme denemesi: bir sonraki sürüm, bir de aynısının başka anahtarla imzalanmışı
+          export SURUM=$((SURUM + 1))
+          CIKTI="$RUNNER_TEMP/yeni" android/derle.sh
+          keytool -genkeypair -keystore "$RUNNER_TEMP/yabanci.jks" -storepass:file "$KEYSTORE_PASS_FILE" -alias yabanci -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Yabanci"
+          KEYSTORE="$RUNNER_TEMP/yabanci.jks" CIKTI="$RUNNER_TEMP/yabanci" android/derle.sh
+      - name: Sanal telefonu aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p "$ANDROID_AVD_HOME"; df -h /
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n telefon -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6 --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-front emulated -camera-back emulated > "$RUNNER_TEMP/emulator.txt" 2>&1 &
+          PID=$!
+          for i in $(seq 150); do
+            kill -0 $PID 2>/dev/null || { echo "Sanal telefon kapandı"; break; }
+            if [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then exit 0; fi
+            sleep 4
+          done
+          tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1
+      - name: Dene
+        env:
+          KISA: ${{ matrix.api != '34' && '1' || '' }}
+          YENI: ${{ runner.temp }}/yeni/Dunku-Ben-Deneme-hata.apk
+          YABANCI: ${{ runner.temp }}/yabanci/Dunku-Ben-Deneme-hata.apk
+        run: PATH="$ANDROID_HOME/platform-tools:$PATH" node android/deneme.mjs android/cikti/Dunku-Ben-Deneme-hata.apk "$RUNNER_TEMP/ekran"
+      - name: Kapandıysa neden
+        if: failure()
+        run: |
+          free -m; nproc; pgrep -a qemu || echo "emulator süreci yok"
+          sudo dmesg | grep -i -E "oom|killed|segfault|kvm" | tail -20 || true
+          tail -60 "$RUNNER_TEMP/emulator.txt" || true
