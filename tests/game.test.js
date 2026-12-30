@@ -1596,6 +1596,44 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   let kotu='';for(const s of t.WK){t.S.omur=undefined;for(const k in t.HEDEF)t.omur().s[k]=t.HEDEF[k];t.S.enGen=9;t.start(s);for(const k of t.UK)t.G.b[k]=3;for(let i=0;i<900;i++){t.G.p.hp=t.G.p.max;if(t.mode==='level')t.take(t.G.offer[0]);t.step(1/60);if(i%5===0)try{t.draw()}catch(h){kotu+=s+':'+h.message;break}}}
   ok(!kotu&&!w.errors.length,'hepsi altınken çizim hatasız '+kotu+w.errors.join())}
  ok(K.errors.length===0&&E.errors.length===0,'denge denemesinde sayfa hatası yok '+K.errors.concat(E.errors).join(';'));
+ console.log('Hazine altını ve pelerin renkleri');
+ {const ac=(veri={},lang='tr-TR',sek={})=>{const o=open(null,lang);o.localStorage.setItem('dunkuben1',JSON.stringify({rival:{w:'civi',b:{},gen:3,hp:3000},hist:[],...veri}));return open(null,lang,false,{eski:o,...sek})},kayitli=w=>JSON.parse(w.localStorage.getItem('dunkuben1')),
+   el=(w,i)=>w.document.getElementById(i),dokun=(w,k)=>w.document.querySelector(`#pelL [data-p=${k}]`).click(),yazi=(w,k)=>w.document.querySelector(`#pelL [data-p=${k}] small`).textContent,ekran=w=>w.document.querySelector('[data-ac=yuz]').click(),ton=w=>w.document.documentElement.style.getPropertyValue('--p2');
+  // Eski ve bozuk kayıt beyazla açılır
+  let w=ac({omur:{d:5,k:3,s:{},w:{},u:{}}}),t=w.__t;ok(t.omur().a===0&&t.omur().k===3&&t.pel().k==='beyaz'&&t.kalan()===0&&t.pelRenk()==='#fffef8'&&!ton(w)&&!w.errors.length,'altınsız eski kayıt açılır, pelerin beyazdır');
+  w=ac({omur:{a:'9'},pel:{k:'yok',v:{yok:5,gul:'x',gok:-3,beyaz:0,kestane:null}}});ok(w.__t.kalan()===0&&w.__t.pel().k==='beyaz'&&!Object.keys(w.__t.pel().v).length&&!w.errors.length,'bozuk pelerin kaydı oyunu bozmaz');
+  w=ac({omur:{a:10},pel:{k:'gul',v:{gul:60}}});ok(w.__t.kalan()===0&&w.__t.pel().k==='gul','altın eksiye düşmez, alınan renk kalır');
+  w=ac({omur:{a:500},pel:{k:'gul',v:{gok:50}}});ok(w.__t.pel().k==='beyaz','alınmamış renk giyilemez');
+  // Kazanılan hazine altın verir, kaçan vermez; hareket azaltılmışken de sayılır
+  for(const sakin of [false,true]){w=ac({},'tr-TR',{sakin});t=w.__t;t.start('civi');const G=t.G,ad=n=>{for(let i=0;i<n*60;i++){G.spawn=1e9;G.magN=99;G.visDone=true;G.xp=-1e9;G.p.hp=G.p.max;G.E=G.E.filter(e=>e.kacan);t.step(1/60)}};
+   t.S.tips={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1,goz:1};G.t=99;G.olP=[{k:'hazine',at:G.t}];ad(.1);const o=G.olay;G.p.x=o.x+o.r+120;G.p.y=o.y;if(!(G.p.x<1400))G.p.x=o.x-o.r-120;ad(t.OLAY.hazine.sure+.2);const kacan=t.omur().a;
+   G.olP=[{k:'hazine',at:G.t}];ad(.1);for(let i=0;i<900&&G.olay;i++){G.p.x=G.olay.x;G.p.y=G.olay.y;ad(1/60)}
+   ok(o.k==='hazine'&&kacan===0&&t.omur().a===t.UC.para&&/\+14 altın/.test(G.ban),'hazine dolunca altın yazılır, kaçınca yazılmaz'+(sakin?' (hareket azaltılmış)':'')+' '+[kacan,t.omur().a,G.ban]);
+   if(sakin){w.dispatchEvent(new w.Event('pagehide'));const y=open(null,'tr-TR',false,{eski:w});ok(y.__t.omur().a===14&&/Hazine altını14/.test(txt(y,'omurD')),'altın kaydedilir, istatistikte yazar');
+    y.document.getElementById('resetB').click();y.document.getElementById('resetB').click();ok(y.__t.omur().a===14,'rakibi sıfırlamak altına dokunmaz')}}
+  // Ekran: önce dener, sonra alır
+  w=ac({omur:{a:95}});t=w.__t;ekran(w);ok(txt(w,'pelA')==='95 altının var'&&yazi(w,'beyaz')==='Üstünde'&&yazi(w,'gumus')==='40 altın'&&el(w,'pelL').children.length===Object.keys(t.PEL).length,'ekranda altın, renkler ve fiyatları yazar');
+  dokun(w,'gul');ok(t.kalan()===95&&t.pel().k==='beyaz'&&ton(w)!==''&&/bir daha dokun/.test(txt(w,'pelM')),'ilk dokunuş yalnızca dener');
+  dokun(w,'gumus');ok(t.kalan()===95&&t.pel().k==='beyaz','başka renge geçmek almaz');dokun(w,'gumus');ok(t.kalan()===55&&t.pel().k==='gumus'&&yazi(w,'gumus')==='Üstünde'&&/artık senin/.test(txt(w,'pelM')),'ikinci dokunuş alır ve giydirir');
+  dokun(w,'fusya');dokun(w,'fusya');ok(t.kalan()===55&&t.pel().k==='gumus'&&/Şu an 55 altının var/.test(txt(w,'pelM')),'altın yetmezse denenir ama alınmaz');const dene=ton(w);el(w,'geriB').click();await wait(60);ok(ton(w)!==dene&&ton(w)!=='','ekrandan çıkınca giyilen renge döner');
+  ekran(w);dokun(w,'beyaz');ok(t.pel().k==='beyaz'&&!ton(w)&&yazi(w,'gumus')==='Senin','beyaza bedava dönülür, alınan renk kalır');dokun(w,'gumus');ok(t.kalan()===55&&t.pel().k==='gumus','alınan renk yeniden ödenmeden giyilir');
+  const y=open(null,'tr-TR',false,{eski:w});ok(y.__t.pel().k==='gumus'&&y.__t.kalan()===55&&ton(y)!=='','renk ve kalan altın kaydedilir');
+  t.PEL.gumus.f=400;ok(t.kalan()===55,'fiyat değişse de eski alışverişin altını oynamaz');t.PEL.gumus.f=40;
+  // Renk düello bağlantısına girmez, gölgeye geçmez, zar atmaz
+  const kod=t.enc(t.S.rival);t.pel().k='beyaz';ok(t.enc(t.S.rival)===kod&&!/pel|gumus/.test(kod),'renk düello bağlantısına girmez');
+  {const renk=(k,ek={},rv)=>{const b=[],o=ac({omur:{a:0},pel:{k,v:{[k]:1}}},'tr-TR',{zarSay:true,kayit:(q,v)=>{if(q==='fillStyle')b.push(v)}}),u=o.__t;u.D=null;u.start('civi');const G=u.G;Object.assign(G.p,ek);if(rv)G.boss={boss:1,k:'boss',x:G.p.x+60,y:G.p.y,vx:0,vy:0,r:22,hp:900,max:1000,cd:9,id:9,b:{},bl:[]};G.b.ikiz=2;G.twin={x:G.p.x-40,y:G.p.y};b.length=0;const z=o.__zar;u.draw();return{b,zar:o.__zar-z,h:o.errors.length}},say=(q,c)=>q.b.filter(v=>v===c).length;
+   for(const k of Object.keys(t.PEL).slice(1)){const c=t.PEL[k].c,a=renk(k,{},1);ok(say(a,c)>=2&&!a.zar&&!a.h,k+': oyuncu ve ikizi bu renkte çizilir, oynanış zarı atılmaz')}
+   const d=renk('beyaz',{},1),e=renk('gul',{},1),f=q=>q.b.filter(v=>typeof v==='string'&&v!==t.PEL.gul.c&&v!=='#fffef8'&&v!=='#f6fbf4').join();ok(f(d)===f(e),'başka hiçbir şeyin rengi değişmez, rakip aynı kalır');
+   ok(renk('gul',{slow:1}).b.includes('#cdeeff')&&renk('gul',{po:1}).b.includes('#cfe98a'),'yavaşlama ve zehir pelerinde yine görünür')}
+  // Renkler tehlikeden, gölge sürüsünden, altından, zehirden, arkadaş gölgesinden ve zeminlerden ayrılır (CIEDE2000)
+  {const lab=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),f=v=>v>.008856?Math.cbrt(v):7.787*v+16/116,X=f((.4124*r+.3576*g+.1805*b)/.95047),Y=f(.2126*r+.7152*g+.0722*b),Z=f((.0193*r+.1192*g+.9505*b)/1.08883);return[116*Y-16,500*(X-Y),200*(Y-Z)]},
+    de=(p,q)=>{const R=Math.PI/180,[l1,a1,b1]=lab(p),[l2,a2,b2]=lab(q),cm=(Math.hypot(a1,b1)+Math.hypot(a2,b2))/2,g=.5*(1-Math.sqrt(cm**7/(cm**7+25**7))),A1=a1*(1+g),A2=a2*(1+g),c1=Math.hypot(A1,b1),c2=Math.hypot(A2,b2),h=(a,b)=>(Math.atan2(b,a)/R+360)%360,h1=h(A1,b1),h2=h(A2,b2);let dh=h2-h1;if(dh>180)dh-=360;if(dh<-180)dh+=360;
+     let hm=(h1+h2)/2;if(Math.abs(h1-h2)>180)hm+=180;const L=(l1+l2)/2,C=(c1+c2)/2,T=1-.17*Math.cos((hm-30)*R)+.24*Math.cos(2*hm*R)+.32*Math.cos((3*hm+6)*R)-.2*Math.cos((4*hm-63)*R),sl=1+.015*(L-50)**2/Math.sqrt(20+(L-50)**2),sc=1+.045*C,sh=1+.015*C*T,H=2*Math.sqrt(c1*c2)*Math.sin(dh*R/2),rt=-2*Math.sqrt(C**7/(C**7+25**7))*Math.sin(60*Math.exp(-(((hm-275)/25)**2))*R);
+     return Math.sqrt(((l2-l1)/sl)**2+((c2-c1)/sc)**2+(H/sh)**2+rt*((c2-c1)/sc)*(H/sh))};
+   ok(Math.abs(de('#ff0000','#00ff00')-86.6)<.5,'renk uzaklığı hesabı doğru');
+   const yasak=['#ff6552','#d92b34','#c4baff','#f2b632','#ffc46b','#8df0a0','#b6f06a','#0a1c20'],zemin=Object.values(t.WASH).flat(9).filter(v=>/^#[0-9a-f]{6}$/.test(v)),K=Object.entries(t.PEL);
+   ok(zemin.length>=18,'zemin renkleri okunur ('+zemin.length+')');for(const [k,v] of K){const a=Math.min(...yasak.map(q=>de(v.c,q))),b=Math.min(...zemin.map(q=>de(v.c,q))),c=Math.min(...K.filter(q=>q[0]!==k).map(q=>de(v.c,q[1].c)));ok(a>=15&&b>=20&&c>=15,`${k}: işaret renklerinden ${a.toFixed(0)}, zeminden ${b.toFixed(0)}, öbür pelerinlerden ${c.toFixed(0)} uzak`)}}
+  w=ac({omur:{a:95}},'en-US');ekran(w);for(const k of ['gul','gul','fusya','beyaz'])dokun(w,k);const g=w.document.querySelector('[data-ek=yuz]').textContent;ok(!TRCH.test(g)&&/You have 35 gold/.test(g)&&/Wearing/.test(g)&&!w.errors.length,'pelerin ekranı İngilizce de var '+(g.match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g)||''))}
  console.log('Günün gölgesi');
  {const w=open(null,'tr-TR'),t=w.__t,d=w.document;saatKur(w,'2027-01-10T09:00:00Z');const GUNLER=Array.from({length:800},(_,i)=>t.gunKay('2026-12-20',i)),B=GUNLER.map(t.gunBuild),yaz=g=>{const b=t.gunBuild(g);return b.w+':'+Object.entries(b.b).join(';')+':'+b.hp+':'+b.gen};
   // Donuk liste: bu satırlar kırılırsa eski sürümdeki oyuncu aynı gün başka bir gölgeyle dövüşüyordur. Beklenen değeri değiştirme, ileri tarihli yeni liste yaz (30 Aralık 2026'da böyle yapıldı: uzun günler)
