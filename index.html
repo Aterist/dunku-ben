@@ -1999,7 +1999,7 @@ function step(dt){
  for(const e of G.E)if(!e.boss){e.x=clamp(e.x,e.r,W-e.r);e.y=clamp(e.y,e.r,W-e.r)} // geri çekilen, savrulan ya da itilen yaratık da oyuncu gibi haritada kalır (rakip kendi sınırını bossAI içinde tutar)
  for(const k of ['B','F'])G[k]=G[k].filter(e=>e.life>0);
  for(const k of ['fire','bolts','parts']){if(k!=='fire')for(const e of G[k])flow(e,dt);G[k]=G[k].filter(e=>e.t>0)}
- if(G.xp>=G.need&&!G.gems.some(g=>g.hiz)){G.xp-=G.need;G.L++;G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);levelUp()}
+ if(!G.over&&G.xp>=G.need&&!G.gems.some(g=>g.hiz)){G.xp-=G.need;G.L++;G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);levelUp()}
 }
 
 // ---------- Göz ucu: yeni oyuncu, sonda kiminle dövüşeceğini daha ilk dakikada görsün. Yabancı kısacık belirir, bir söz söyler, dağılır ----------
