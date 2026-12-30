@@ -1,6 +1,6 @@
 # Denge raporu
 
-Mod **kisa**, tohum **1**, **444** run, oyun özeti `4035de511761`.
+Mod **kisa**, tohum **1**, **444** run, oyun özeti `041619b53cad`.
 
 Karşılık döngüsü: Çivi > Dalga ve Mayın; Saçma > Testere ve Çivi; Testere > Çivi ve Dalga; Dalga > Saçma ve Mayın; Mayın > Testere ve Saçma.
 
@@ -88,7 +88,7 @@ Rakip her silahta aynı build'i taşır: Çoğalma 3, Zehir 3, Salgın 3, Patlam
 | Bot | Run | Kazanma | Rakibe ulaşma | Ulaşınca kazanma | Ort. seviye |
 |---|---|---|---|---|---|
 | orta | 50 | %36 (%24-50) | %70 | %51 | 19.4 |
-| iyi | 50 | %64 (%50-76) | %90 | %71 | 20.8 |
+| iyi | 50 | %66 (%52-78) | %90 | %73 | 20.8 |
 
 Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık silahı, ▼ zayıf silah.
 
@@ -108,7 +108,7 @@ Silah eşleşmeleri: satır oyuncunun, sütun rakibin silahı. ▲ karşılık s
 |---|---|---|---|---|---|---|
 | Çivi | %0 | %0 ▼ | %100 ▼ | %100 ▲ | %100 ▲ | %60 |
 | Saçma | %100 ▲ | %100 | %100 ▲ | %100 ▼ | %0 ▼ | %80 |
-| Testere | %100 ▲ | %100 ▼ | %0 | %50 ▲ | %50 ▼ | %60 |
+| Testere | %100 ▲ | %100 ▼ | %0 | %100 ▲ | %50 ▼ | %70 |
 | Dalga | %0 ▼ | %100 ▲ | %0 ▼ | %0 | %100 ▲ | %40 |
 | Mayın | %0 ▼ | %100 ▲ | %100 ▲ | %100 ▼ | %100 | %80 |
 
@@ -121,7 +121,7 @@ Karşılık kenarları (bu kademedeki botlar birlikte). Güçlü taraf: soldaki 
 | Saçma > Testere | %100 (%51-100) | %75 (%30-95) | 25 |
 | Saçma > Çivi | %75 (%30-95) | %0 (%0-49) | 75 |
 | Testere > Çivi | %100 (%51-100) | %50 (%15-85) | 50 |
-| Testere > Dalga | %50 (%15-85) | %0 (%0-49) | 50 |
+| Testere > Dalga | %75 (%30-95) | %0 (%0-49) | 75 |
 | Dalga > Saçma | %75 (%30-95) | %50 (%15-85) | 25 |
 | Dalga > Mayın | %75 (%30-95) | %50 (%15-85) | 25 |
 | Mayın > Testere | %100 (%51-100) | %50 (%15-85) | 50 |
@@ -130,7 +130,7 @@ Karşılık kenarları (bu kademedeki botlar birlikte). Güçlü taraf: soldaki 
 | Bot | Karşılık silahıyla | Aynı silahla | Zayıf silahla |
 |---|---|---|---|
 | orta | %70 (%48-85) | %20 (%6-51) | %10 (%3-30) |
-| iyi | %95 (%76-99) | %40 (%17-69) | %45 (%26-66) |
+| iyi | %100 (%84-100) | %40 (%17-69) | %45 (%26-66) |
 
 Silah gücü (bu kademedeki botlar ve bütün eşleşmeler birlikte):
 
@@ -138,8 +138,8 @@ Silah gücü (bu kademedeki botlar ve bütün eşleşmeler birlikte):
 |---|---|---|---|
 | Çivi | %40 (%22-61) | %60 | %35 (%18-57) |
 | Saçma | %55 (%34-74) | %85 | %60 (%39-78) |
-| Testere | %60 (%39-78) | %75 | %55 (%34-74) |
-| Dalga | %30 (%15-52) | %95 | %45 (%26-66) |
+| Testere | %65 (%43-82) | %75 | %55 (%34-74) |
+| Dalga | %30 (%15-52) | %95 | %50 (%30-70) |
 | Mayın | %65 (%43-82) | %85 | %55 (%34-74) |
 
 ## 3. Yükseltmeler
@@ -149,25 +149,25 @@ Orta bot gibi yürüyen bot, oyunun ilk rakibine karşı, silahlar sırayla. Tab
 | Yükseltme | Öncelik verince kazanma | Tabandan fark (puan) | Ort. düzey | Matriste alanlar | Matriste almayanlar |
 |---|---|---|---|---|---|
 | Ayna | %100 (%51-100) | +50 | 2.25 | - (0) | %62 (250) |
-| Patlama | %100 (%51-100) | +50 | 3 | %73 (130) | %50 (120) |
-| Salgın | %100 (%51-100) | +50 | 1.5 | %87 (68) | %53 (182) |
-| Sekme | %100 (%51-100) | +50 | 1.5 | %62 (81) | %62 (169) |
+| Patlama | %100 (%51-100) | +50 | 3 | %74 (130) | %50 (120) |
+| Salgın | %100 (%51-100) | +50 | 1.5 | %88 (68) | %53 (182) |
+| Sekme | %100 (%51-100) | +50 | 1.5 | %62 (81) | %63 (169) |
 | Vampir | %100 (%51-100) | +50 | 2.25 | %60 (52) | %63 (198) |
-| Buz | %75 (%30-95) | +25 | 2.25 | %55 (75) | %65 (175) |
-| Son Nefes | %75 (%30-95) | +25 | 3 | %50 (60) | %66 (190) |
+| Buz | %75 (%30-95) | +25 | 2.25 | %55 (76) | %66 (174) |
+| Son Nefes | %75 (%30-95) | +25 | 3 | %49 (59) | %66 (191) |
 | Diken | %75 (%30-95) | +25 | 2.25 | %58 (53) | %63 (197) |
-| Girdap | %75 (%30-95) | +25 | 2.25 | %58 (92) | %65 (158) |
-| İkiz | %75 (%30-95) | +25 | 1.5 | %71 (132) | %52 (118) |
-| Ateş İzi | %75 (%30-95) | +25 | 2.25 | %51 (61) | %66 (189) |
-| Kalkan | %75 (%30-95) | +25 | 2.25 | %56 (70) | %64 (180) |
+| Girdap | %75 (%30-95) | +25 | 2.25 | %57 (91) | %65 (159) |
+| Hırs | %75 (%30-95) | +25 | 2.5 | %52 (69) | %66 (181) |
+| İkiz | %75 (%30-95) | +25 | 1.5 | %72 (131) | %52 (119) |
+| Ateş İzi | %75 (%30-95) | +25 | 2.25 | %52 (62) | %66 (188) |
+| Kalkan | %75 (%30-95) | +25 | 2.25 | %56 (70) | %65 (180) |
 | Kumar | %75 (%30-95) | +25 | 2.25 | %40 (67) | %70 (183) |
 | Siper | %75 (%30-95) | +25 | 3 | %38 (55) | %69 (195) |
 | Gölge Sürüsü | %75 (%30-95) | +25 | 3 | - (0) | %62 (250) |
-| Çoğalma | %50 (%15-85) | 0 | 1.5 | %75 (140) | %45 (110) |
-| Hırs | %50 (%15-85) | 0 | 2.5 | %52 (69) | %66 (181) |
-| Kırılma | %50 (%15-85) | 0 | 1.5 | %30 (10) | %63 (240) |
-| Zehir | %50 (%15-85) | 0 | 1.5 | %70 (124) | %54 (126) |
-| Zincir | %50 (%15-85) | 0 | 1.5 | %74 (131) | %49 (119) |
+| Çoğalma | %50 (%15-85) | 0 | 1.5 | %76 (140) | %45 (110) |
+| Kırılma | %50 (%15-85) | 0 | 1.5 | %36 (11) | %64 (239) |
+| Zehir | %50 (%15-85) | 0 | 1.5 | %71 (124) | %54 (126) |
+| Zincir | %50 (%15-85) | 0 | 1.5 | %75 (131) | %49 (119) |
 
 Son iki sütun deney değil ilişkidir: uzun yaşayan run daha çok yükseltme toplar, o yüzden "alanlar" çoğu zaman daha iyi görünür.
 
@@ -179,7 +179,7 @@ Silah matrisindeki (iki kademe birlikte) kaybedilen run'lar: nerede, kaçıncı 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | acemi | 28 | 2 | 0 | 0 | 0 | 4 | 9 | 12 | 4 | 1 | Dev 9, Tükürücü 9, Fitilli 5 |
 | orta | 29 | 0 | 18 | 0 | 0 | 1 | 7 | 11 | 7 | 21 | Dev 14, Rakibin mermisi 6, Yürüyen 6 |
-| iyi | 5 | 0 | 13 | 0 | 0 | 0 | 0 | 5 | 0 | 13 | Rakibin mermisi 4, Dev 3, Rakibin yıldırımı 3 |
+| iyi | 5 | 0 | 12 | 0 | 0 | 0 | 0 | 5 | 0 | 12 | Rakibin mermisi 5, Dev 3, Rakibin yıldırımı 2 |
 
 ## 5. Arenalar
 
@@ -190,7 +190,7 @@ Silah matrisindeki (iki kademe birlikte) kaybedilen run'lar: nerede, kaçıncı 
 | Meydan | %60 (%23-88), ulaşma %60 | %100 (%57-100), ulaşma %100 | %100 (%57-100), ulaşma %100 |
 | Sütunlar | %40 (%12-77), ulaşma %40 | %80 (%38-96), ulaşma %100 | %100 (%57-100), ulaşma %100 |
 | Bataklık | %60 (%23-88), ulaşma %60 | %100 (%57-100), ulaşma %100 | %100 (%57-100), ulaşma %100 |
-| Fırtına | %0 (%0-43), ulaşma %20 | %80 (%38-96), ulaşma %80 | %100 (%57-100), ulaşma %100 |
+| Fırtına | %20 (%4-62), ulaşma %20 | %80 (%38-96), ulaşma %80 | %100 (%57-100), ulaşma %100 |
 | Gece | %60 (%23-88), ulaşma %60 | %100 (%57-100), ulaşma %100 | %100 (%57-100), ulaşma %100 |
 | Geçitler | %60 (%23-88), ulaşma %80 | %80 (%38-96), ulaşma %100 | %100 (%57-100), ulaşma %100 |
 

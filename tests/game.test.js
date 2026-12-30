@@ -1045,6 +1045,21 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const yay=n=>{const G=kur({zehir:3,salgin:n}),a=dusman(G,60,{k:'yuru',hp:1e6}),b=dusman(G,60,{k:'yuru',hp:1e6});a.po=18;a.pt=9;git(G,.3,()=>{b.x=a.x+10;b.y=a.y});return b.po>0};ok(yay(3)&&!yay(2),'Varyant: zehir dokunduğuna bulaşır');
    const G=kur({zehir:3,salgin:3},{},'civi',true);G.boss.po=18;G.boss.pt=99;git(G,4,()=>{G.cd=1e9;G.boss.cd=1e9;G.p.hp=100});ok(G.boss.mu>.3&&G.boss.mu<=t.GUC.varyant.tavan,'Varyant: rakipte zehir giderek sertleşir '+G.boss.mu);
    const r=(n,uz)=>{const G=kur({},{zehir:3,salgin:n},'civi',true);git(G,.2,()=>{G.boss.cd=G.boss.sx=1e9;G.boss.x=G.p.x+uz;G.boss.y=G.p.y;G.p.po=Math.min(G.p.po||0,t.RGUC.varyant.po);G.F=[];G.zone=[]});return G.p.po>0};ok(r(3,60)&&!r(2,60)&&!r(3,200),'rakibin Varyant\'ı: yalnız yakınında zehirlenirsin')}
+  // Varyant: sana değen yaratık, tükürüğü tutan Tükürücü ve vuran rakip de zehirlenir; Salgın 2 iken, uzaktakine ve ıskalayan tükürüğün sahibine olmaz
+  {const Q=t.GUC.varyant,kr=(n,rb,w,final)=>{const G=kur({zehir:3,salgin:n},rb,w,final);G.p.hp=G.p.max=1e6;return G},
+    deg=(n,uz,ex)=>{const G=kr(n),e=dusman(G,uz,{k:'yuru',hp:1e6,d:5,...ex});t.step(1/60);return e},
+    tuk=(n,yan,sh)=>{const G=kr(n),e=dusman(G,150,{k:'tukur',r:13,cd:0,d:5});G.sh=!!sh;git(G,2,i=>{if(yan&&i===2)G.p.y+=90});return[e.po>0,G.p.hp<1e6]};
+   const e=deg(3,25);ok(e.po===Q.deg&&Math.abs(e.pt-Q.sure)<.1&&!e.zs&&!(deg(2,25).po>0)&&!(deg(3,80).po>0),'Varyant: sana değen zehirlenir, uzaktaki zehirlenmez '+[e.po,e.pt]);
+   ok(deg(3,25,{po:24,pt:1}).po===24&&deg(3,25,{po:2,pt:1}).po===Q.deg,'Varyant: az zehri tamamlar, çok zehri azaltmaz');
+   ok(deg(3,25,{fz:2}).po>0&&deg(3,25,{k:'fitil'}).po>0,'Varyant: donmuş yaratık ve Fitilli de değince zehirlenir');
+   ok(tuk(3).join()==='true,true'&&tuk(2).join()==='false,true'&&tuk(3,true).join()==='false,false','Varyant: tükürüğü sana değen Tükürücü zehirlenir, ıskalayan zehirlenmez '+[tuk(3),tuk(2),tuk(3,true)].join(' | '));
+   ok(tuk(3,false,true).join()==='true,false','Varyant: kalkanın tuttuğu tükürüğün sahibi de zehirlenir');
+   const rak=(n,ne)=>{const G=kr(n,{},'civi',true),b=G.boss;b.x=G.p.x+300;b.y=G.p.y;G.p.inv=0;ne(G,b);return b.po||0};
+   const mer=(G,b)=>{G.F=[{x:G.p.x+4,y:G.p.y,vx:-1,vy:0,d:5,life:1,r:6,boss:1,b:0}];b.cd=b.sx=1e9;t.step(1/60)},yil=()=>t.hurt(5,'Yıldırım');
+   ok(rak(3,mer)>0&&!rak(2,mer)&&!rak(3,yil),'Varyant: sana vuran rakip zehirlenir, arenanın yıldırımı kimseyi zehirlemez '+[rak(3,mer),rak(2,mer),rak(3,yil)]);
+   const mu=(n,kac,once)=>{let m;rak(n,(G,b)=>{b.mu=once||0;b.hp=b.max=1e7;for(let i=0;i<kac;i++){G.p.inv=0;mer(G,b)}m=b.mu||0});return m};
+   ok(Math.abs(mu(3,1)-Q.vur)<.02&&mu(3,2)>mu(3,1)+Q.vur*.9&&mu(3,20)===Q.ust&&mu(2,3)===0&&mu(3,1,Q.tavan)>Q.tavan+Q.vur*.9,'Varyant: rakip sana vurdukça zehri sertleşir, sınırı aşmaz '+[mu(3,1),mu(3,2),mu(3,20),mu(2,3),mu(3,1,Q.tavan)]);
+   const G=kur({zehir:3,salgin:3});G.p.hp=G.p.max=1e6;const u=dusman(G,25,{k:'yuru',hp:30,d:5});let an=0;git(G,2,()=>{if(u.dead&&!an)an=G.t});ok(u.dead&&G.dmg.zehir>=29&&!(G.dmg.silah>0),'Varyant: değen yaratığı zehir öldürür, hasarı Zehir satırına yazılır '+an)}
   // İkramiye: tutan atış katlanır, rakipte en çok iki kat
   {const vur=(n,boss)=>{const G=kur({kumar:3,sekme:n},{},'civi',!!boss),e=boss?G.boss:dusman(G,200,{k:'yuru',hp:1e7});e.hp=e.max=1e7;let en=0,ilk=0;for(let i=0;i<600;i++){const h=e.hp;t.hit(e,10,'silah');const v=h-e.hp;if(!ilk||v<ilk)ilk=v;en=Math.max(en,v)}return Math.round(en/ilk*.94/3)};
    const a=[vur(3),vur(2),vur(3,1)];ok(a[0]===4&&a[1]===1&&a[2]===t.GUC.ikramiye.boss,'İkramiye: ×4\'e kadar katlanır, rakipte sınırlı '+a)}
