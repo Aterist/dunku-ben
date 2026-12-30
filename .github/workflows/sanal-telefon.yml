@@ -14,8 +14,11 @@ jobs:
       fail-fast: false
       matrix:
         api: ['34']
-        no: [1, 2, 3]
-        surum: [[hazir, 281e17790f633deafc1d9b1d394e5ef1892317dc, ''], [vulkansiz, 281e17790f633deafc1d9b1d394e5ef1892317dc, '-feature -Vulkan']]
+        no: [1, 2, 3, 4, 5, 6]
+        surum: [[eskitel, 281e17790f633deafc1d9b1d394e5ef1892317dc, '']]
+        include:
+          - {api: '36', no: 1, surum: [eskitel36, 281e17790f633deafc1d9b1d394e5ef1892317dc, '']}
+          - {api: '36', no: 2, surum: [eskitel36, 281e17790f633deafc1d9b1d394e5ef1892317dc, '']}
     env:
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
@@ -29,13 +32,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Hazır gelen
-        run: |
-          cat "$ANDROID_HOME/emulator/source.properties" || echo "hazır emulator yok"
-          ls "$ANDROID_HOME"; "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -i emulator || true
       - name: Android SDK
         run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools" ${{ matrix.surum[0] == 'vulkansiz' && 'emulator' || '' }} "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
-      - run: cat "$ANDROID_HOME/emulator/source.properties"
+      - name: Önceki sanal telefon programı
+        run: |
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/emu.zip" https://dl.google.com/android/repository/emulator-linux_x64-13823996.zip
+          sha256sum "$RUNNER_TEMP/emu.zip"; sha1sum "$RUNNER_TEMP/emu.zip"
+          mv "$ANDROID_HOME/emulator/package.xml" "$RUNNER_TEMP/"; rm -rf /usr/local/lib/android/sdk/emulator
+          unzip -q "$RUNNER_TEMP/emu.zip" -d "$ANDROID_HOME"; mv "$RUNNER_TEMP/package.xml" "$ANDROID_HOME/emulator/"
+          cat "$ANDROID_HOME/emulator/source.properties"
       - name: Geçici anahtarla derle
         env:
           DENEME: 1
