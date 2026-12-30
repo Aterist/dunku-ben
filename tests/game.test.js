@@ -1338,10 +1338,16 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  {const Q=open(null,'tr-TR',false,{zarSay:true}),t=Q.__t,dis=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);t.S.mute=true;
   const kur=(o={})=>{t.D=null;t.S.ar='meydan';t.S.rival={w:'civi',b:{},hp:2400,gen:0};t.start('civi');const G=t.G;Object.assign(G,{spawn:1e9,magN:99,visDone:true,cd:1e9,t:25,olP:[]},o);t.S.tips=new Proxy({},{get:()=>1});t.inp.x=t.inp.y=0;return G},
    adim=(G,sn,fn)=>{for(let i=0;i<sn*60&&!G.over;i++){G.spawn=1e9;G.cd=1e9;G.need=1e9;if(fn)fn(G);t.step(1/60)}},yarat=(G,k,o={})=>{t.spawn(k,false,{x:G.p.x+90,y:G.p.y});return Object.assign(G.E.at(-1),{hp:1e5,max:1e5,sp:0},o)};
-  // Hazine: uzakta kazanılan altın damlalar yürümeden gelir, tam değerinde sayılır; can damlası yerinde kalır
+  // Hazine: uzakta kazanılan altın damlalar yürümeden gelir, tam değerinde sayılır; can damlası da gelir
   let G=kur();const yer={x:G.p.x+300,y:G.p.y-200},nd=G.need;t.odul(yer,.9,8);ok(G.gems.length===9,'ödül 8 altın ve bir can damlasıdır');adim(G,.2);ok(G.gems.every(g=>!g.m),'damlalar önce kazanılan yerde görünür');
-  adim(G,1.6);ok(G.gems.length===1&&G.gems[0].h&&dis(G.gems[0],yer)<1&&Math.abs(G.xp-nd*.9)<1e-6,'hazine damlaları oyuncuya uçar, değeri tamdır; can damlası yerinde bekler ('+G.xp.toFixed(2)+' / '+(nd*.9).toFixed(2)+')');
-  G=kur();t.odul({x:G.p.x+300,y:G.p.y},.9,8);{let en=0;adim(G,3,()=>{G.p.x=Math.max(20,G.p.x-3);en=Math.max(en,...G.gems.filter(g=>!g.h).map(g=>dis(g,G.p)),0)});ok(!G.gems.some(g=>!g.h)&&en<700,'kaçan oyuncuya da yetişir')}
+  adim(G,1.6);ok(!G.gems.length&&Math.abs(G.xp-nd*.9)<1e-6,'hazine damlalarının hepsi oyuncuya uçar, değeri tamdır ('+G.xp.toFixed(2)+' / '+(nd*.9).toFixed(2)+')');
+  G=kur();t.odul({x:G.p.x+300,y:G.p.y},.9,8);{let en=0;adim(G,3,()=>{G.p.x=Math.max(20,G.p.x-3);en=Math.max(en,...G.gems.filter(g=>!g.h).map(g=>dis(g,G.p)),0)});ok(!G.gems.length&&en<700,'kaçan oyuncuya da yetişir')}
+  // Uçan can damlası: can doluyken boşa gitmez, biri saklanır ve 15 can eksilince bir kez kullanılır; can eksikse doğrudan doldurur
+  G=kur();t.odul(yer,.9,8);adim(G,1.8);ok(G.cep===1&&G.p.hp===G.p.max,'can doluyken uçan can damlası saklanır');
+  G.p.hp=G.p.max-10;adim(G,.1);ok(G.cep===1&&G.p.hp===G.p.max-10,'az eksikte harcanmaz');G.p.hp=G.p.max-20;adim(G,.1);ok(!G.cep&&Math.abs(G.p.hp-(G.p.max-5))<1e-6,'15 can eksilince kendiliğinden kullanılır');
+  G=kur();G.p.hp=G.p.max-40;t.odul(yer,.9,8);adim(G,1.8);ok(!G.cep&&Math.abs(G.p.hp-(G.p.max-25))<1e-6,'can eksikken uçan damla hemen doldurur');
+  G=kur();G.gems.push({x:G.p.x+30,y:G.p.y,v:0,h:1});adim(G,.5);ok(!G.gems.length&&!G.cep,'yürüyüp alınan sıradan can damlası saklanmaz');
+  G=kur({olP:[{k:'hazine',at:25}]});adim(G,.1);{const o=G.olay;let git=0;adim(G,7,()=>{if(G.olay){G.p.x=o.x;G.p.y=o.y}else if(!git){git=1;G.p.x=o.x>750?o.x-400:o.x+400}});ok(git&&!G.olay&&!G.gems.length&&G.cep===1,'hazine çemberinin can damlası da yerde kalmaz')}
   G=kur();G.gems.push({x:G.p.x+200,y:G.p.y,v:1});adim(G,2);ok(G.gems.length===1&&!G.gems[0].m,'sıradan damla hâlâ yürüyüp toplanır');
   // Çember dolunca uçan süs damlaları XP vermez, karakterde biter
   G=kur({olP:[{k:'hazine',at:25}]});adim(G,.1);{const o=G.olay;let son=0,xp=0,n=0;adim(G,9,()=>{if(G.olay){G.p.x=o.x;G.p.y=o.y;G.gems=[]}else if(!n){n=G.parts.filter(q=>q.para).length;G.gems=[];xp=G.xp}for(const q of G.parts)if(q.para&&q.t<=1/60)son=Math.max(son,dis(q,G.p))});ok(n===t.UC.para&&son<8&&!G.parts.some(q=>q.para)&&G.xp===xp,'çember dolunca altınlar karaktere akar, süs olanı XP vermez ('+n+', '+son.toFixed(1)+' px)')}
