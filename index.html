@@ -481,6 +481,36 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 </div>
 
 <style>
+/* Yabancı adını sorar: ilk run'dan önce bir kez. Kutu resmin hemen altındadır, ekran klavyesi açılınca resim küçülür (data-dar) ve kutu klavyenin üstünde kalır (--kb, --kt: yabBoy). */
+#yab{display:flex;padding:calc(16px + var(--kt,0px)) 16px calc(16px + var(--kb,0px));background:radial-gradient(ellipse at 50% 30%,#0b3034,#030d11 70%) border-box}
+#yab .in{margin:auto;width:100%;max-width:440px;text-align:center;gap:14px}
+#yabR{display:block;width:100%;height:min(38vh,290px)}
+#yabT{font-size:clamp(19px,5.4vw,24px);line-height:1.4;text-wrap:balance;min-height:1.4em;color:#e3eeea;overflow-wrap:anywhere}#yab[data-e="1"] #yabT{animation:yabYaz .5s both}#yab[data-e="2"] #yabT{animation:yabYaz2 .5s both}
+#yabF{display:grid;gap:10px;animation:belir .5s .35s both}#yab[data-e="0"] #yabF{visibility:hidden;animation:none}
+#yabF .row{flex-wrap:nowrap}#yabF .row>*{margin:0}#yabA{flex:1;min-width:0;min-height:52px;font-size:18px}#yabF .go{flex:none;min-height:52px;font-size:18px}#yabF .go:disabled{opacity:.45}
+#yabG{justify-self:center;min-width:120px;background:none;color:var(--soft);text-align:center}
+#yab[data-e="2"] #yabG,#yab[data-e="3"] #yabG{background:var(--deep);color:var(--ink)}
+#yab[data-dar] .in{gap:8px}#yab[data-dar] #yabR{height:84px}#yab[data-dar="2"] #yabR,#yab[data-dar="2"] #yabF small{display:none}
+@media (max-height:520px) and (min-width:560px){#yab:not([data-dar]) .in{max-width:760px;grid-template-columns:1fr 1fr;align-items:center;gap:6px 20px}#yab:not([data-dar]) #yabR{grid-row:1/4;height:min(76vh,300px)}}
+/* Karanlıktan gelir: önce gözleri yanar, sonra arkasındaki solgun ışıkta gövdesi belirir. Giderken aynı yoldan söner. */
+.yabI{animation:yabI 1.5s .25s both}.yabB{transform-origin:200px 205px;animation:yabB 1.6s cubic-bezier(.2,.6,.3,1) both}.yabS{animation:hSuz 4.6s ease-in-out infinite}
+.yabK{animation:yabI 1s .7s both}.yabZ{transform-origin:200px 104px;animation:yabZ .45s .15s both}
+#yab[data-e="3"] .yabI,#yab[data-e="3"] .yabK{animation:yabO 1s both}#yab[data-e="3"] .yabB{animation:yabC 1.1s ease-in both}#yab[data-e="3"] .yabZ{animation:yabO .45s .65s both}
+@keyframes yabI{from{opacity:0}}@keyframes yabO{to{opacity:0}}
+@keyframes yabB{from{transform:scale(.5) translateY(-26px)}}@keyframes yabC{to{transform:scale(.55) translateY(-22px)}}
+@keyframes yabZ{from{opacity:0;transform:scaleY(.05)}65%{transform:scaleY(1.25)}}@keyframes yabYaz{from{opacity:0;transform:translateY(8px)}}@keyframes yabYaz2{from{opacity:0;transform:translateY(8px)}}
+</style>
+<div id="yab" class="ov" role="dialog" aria-modal="true" aria-label="Yabancı" data-ta hidden><div class="in">
+ <svg id="yabR" viewBox="40 0 320 250" aria-hidden="true"><defs><radialGradient id="yabIs"><stop stop-color="#5fa79f" stop-opacity=".72"/><stop offset=".55" stop-color="#2c6a69" stop-opacity=".34"/><stop offset="1" stop-color="#0b3034" stop-opacity="0"/></radialGradient></defs>
+  <ellipse class="yabI" cx="200" cy="122" rx="158" ry="126" fill="url(#yabIs)"/>
+  <g class="yabB"><g class="yabS"><use class="yabK" href="#hYabanci" transform="translate(200 130) scale(1.42)"/><g class="yabZ"><use href="#hBakis" transform="translate(200 107) scale(1.42)"/></g></g></g>
+  <g class="yabI"><path fill="#030d11" opacity=".9" filter="url(#ink)" d="M30 214Q120 196 206 208T372 204V262H30Z"/></g>
+ </svg>
+ <p id="yabT" aria-live="polite"></p>
+ <form id="yabF" autocomplete="off"><div class="row"><input id="yabA" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Takma adın" aria-label="Takma adın" data-tp data-ta><button class="go" data-t>Söyle</button></div><small data-t>Takma ad yeter. Düello gönderdiğin arkadaşın görür, sıralamaya kendiliğinden girmez.</small></form>
+ <button id="yabG" data-t>Geç</button></div></div>
+
+<style>
 /* Hikâye. Yalnızca görünen sahnenin hareketleri çalışır. Hareket azaltılırsa
    çizimlerin kendi konumları tek başına da aynı olayı anlatır. */
 #hik{display:flex;padding:16px;background:radial-gradient(ellipse at 50% 32%,#1a5554,#09272c 76%) border-box;cursor:pointer}
@@ -701,6 +731,9 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 #eT::after{content:'';display:block;width:min(46%,170px);height:7px;margin:10px auto 0;background:var(--son);border-radius:60% 40% 55% 45%/90% 60% 100% 70%;transform:rotate(-1deg)}
 #eQ{font-size:18px;line-height:1.35;text-wrap:balance}#eS{color:var(--soft);text-wrap:balance}
 #eK{display:grid;gap:8px}#eK div{background:var(--deep);border-radius:12px;padding:9px 6px;display:flex;flex-direction:column;justify-content:center}#eK small{font-size:13px;overflow-wrap:anywhere}#eK .skr{grid-column:1/-1;box-shadow:inset 0 0 0 2px var(--gem)}#eK .skr b{font-size:26px}#eK b{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+/* Listede olmayan oyuncunun skor kutusunda duran düğme (listeDus) ve açtığı kısa katılma formu */
+#eK .skr[data-l]{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:9px 10px 9px 14px;text-align:start}#eK .skr[data-l] small,#eK .skr[data-l] b{grid-column:1}#eK .skr b{white-space:nowrap}#eLB{grid-area:1/2/span 3/3;background:var(--gem);color:#0a1c20;max-width:min(170px,42vw);text-align:center;font-size:15px;padding:8px 12px}@media(max-width:345px){#eK .skr[data-l]{grid-template-columns:1fr;gap:4px}#eLB{grid-area:auto;max-width:none}}
+#eL{background:var(--deep);border-radius:14px;padding:12px 14px 14px;display:grid;gap:9px;text-align:start}#eL>b{font-size:18px}#eLM{color:var(--gem)}#eLM:empty{margin:-4px 0}#eL small{font-size:14px}
 #eD{background:var(--deep);border-radius:14px;padding:12px 16px 14px}#eD>b{font-size:18px}
 #omurD dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}#omurD dl div{background:var(--bg);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column}
 #omurD dt{font-size:14px;color:var(--soft)}#omurD dd{margin:0;font-size:21px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}#omurD .en{margin:0;font-size:15px;line-height:1.4;color:var(--soft)}#omurD .en b{display:block;font-size:18px;color:var(--ink)}
@@ -738,7 +771,9 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
    <g filter="url(#ink)" fill="#0a1c20"><circle cx="78" cy="136" r="20"/><circle cx="122" cy="108" r="15"/><circle cx="322" cy="132" r="21"/><circle cx="286" cy="98" r="14"/><circle cx="204" cy="66" r="16"/></g>
    <g fill="#ff6552"><circle cx="85" cy="134" r="5.5"/><circle cx="127" cy="108" r="4.2"/><circle cx="314" cy="131" r="5.8"/><circle cx="281" cy="98" r="4"/><circle cx="204" cy="71" r="4.6"/></g></g>
  </svg>
- <h2 id="eT"></h2><p id="eQ" hidden><b></b> <span></span></p><div id="eG" hidden><div id="eGK"></div></div><div id="eK"></div><p id="eS"></p><p id="eY" hidden></p><div id="eD"></div>
+ <h2 id="eT"></h2><p id="eQ" hidden><b></b> <span></span></p><div id="eG" hidden><div id="eGK"></div></div><div id="eK"></div>
+ <form id="eL" autocomplete="off" hidden><b data-t>Skor listesine katıl</b><p id="eLS"></p><input id="eLN" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Takma adın" aria-label="Listede görünecek takma ad" data-tp data-ta><small id="eLO"></small><div class="row"><button id="eLJ" class="go" data-t>Listeye katıl</button><button id="eLV" type="button" data-t>Vazgeç</button></div></form><p id="eLM" aria-live="polite"></p>
+ <p id="eS"></p><p id="eY" hidden></p><div id="eD"></div>
  <button id="eSend" class="go">Arkadaşına meydan oku</button><button id="eFace" hidden style="text-align:center"></button>
  <div class="row" id="eA"><button id="again" class="go"><span data-t>Aynı silahla tekrar</span><small id="againC" hidden></small></button><button id="toMenu" data-t>Silah değiştir</button></div></div></div>
 
@@ -864,6 +899,9 @@ const EN_FOE={yuru:'Walker',kos:'Runner',dev:'Giant',tukur:'Spitter',bolu:'Split
 const EN={
  'Fikir: Fırat Yıldırım | ChatGPT ve Claude ile geliştirildi':'Concept by Firat Yildirim | Developed with ChatGPT and Claude',
  '{0} sesini dinle':'Preview {0} sound','Aynı silah · −%20 hasar':'Same weapon · −20% damage','Ses kapalı. Ayarlardan açabilirsin.':'Sound is off. Enable it in settings.','Ses bu cihazda çalınamıyor.':'Audio is unavailable on this device.',
+ 'Kimsin sen?':'Who are you?','{0}... Benim de bir adım vardı. O kadar uzun süredir buradayım ki unuttum.':"{0}... I had a name too. I've been here so long that I forgot it.",
+ 'Söyle':'Tell him','Takma ad yeter. Düello gönderdiğin arkadaşın görür, sıralamaya kendiliğinden girmez.':'A nickname is enough. Friends you send a duel to will see it. It does not go on the leaderboard by itself.',
+ 'Olmadı, biraz sonra yeniden dene.':'That did not work, try again in a moment.','Skorunu listeye ekle':'Add your score to the list','Skor listesine katıl':'Join the score list','Listedesin. En iyi skorun kendiliğinden listeye gider.':'You are on the list. Your best score goes there by itself.',
  'Devam':'Next','Başla':'Start','Kapat':'Close','Geç':'Skip','Hikâyeyi izle':'Watch the story',
  'Kan Bombası':'Blood Bomb','Canın doluyken Vampir\'in iyileştirmesi birikir. Hasar alınca çevrende patlar, yakındakileri iter ve canının bir kısmını geri verir.':'At full health, Vampire\'s healing is stored. When you take damage it bursts around you, pushes nearby enemies away and gives back some of your health.','bombasının parçası sana değerse iyileşir':'heals when a shard of its bomb hits you',
  'Kırık Ayna':'Broken Mirror','Rakibin dalgasını da geri yollarsın. Geri yolladığın cam gibi kırılır. Parçası değen düşman uğursuzlanır, bir süre ıskalar.':'You send back the rival\'s waves too. What you send back shatters like glass. An enemy touched by a shard gets bad luck and misses for a while.','geri yolladığı mermi sana değerse kırılır, kısa süre ıskalarsın':'if the bullet it sends back hits you, it shatters and you miss for a moment','Iska!':'Miss!','Uğursuz!':'Bad luck!',
@@ -1207,7 +1245,7 @@ function ilkKutu(){const g=ilkBekler();$('alK').hidden=!g;$('alK').innerHTML=!g?
 function ilkBasla(w,d){S.ilk=2;delete S.ilkB;save();const eski=D;D=d;start(w);D=eski;lastW=d.w;G.b={...d.b};G.run=ILK.bas;G.L=1+Object.values(G.b).reduce((a,b)=>a+b,0);G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);
  const m=10*lv('vampir');G.p.max-=m;G.p.hp-=m;chips();banner(L('Gölgen uyanıyor'))}
 
-// ---------- Ses: müzik ve efektlerin hepsi burada üretilir, ses dosyası yok ----------
+// ---------- Ses: müzik ve efektlerin hepsi burada üretilir, ses dosyası yok. Yabancı'nın iki cümlesinin kaydı eklenirse dosyanın sonunda metin olarak durur (yabS0, yabS1), bkz. yabKlip ----------
 // Silah, isabet ve davul sesleri bir kez hesaplanıp örnek (ORN) olarak saklanır, çalarken tek düğüm yeter: hem dolgun hem telefona hafif.
 // Telefon hoparlörü 300 Hz altını duyurmaz: her sesin gövdesi 300-2500 Hz arasında da olmalı.
 // Efektler müziğin içinde kalır: perdeli kısımları La ve oktavlarıdır (nota katmanı, kaymaz), çalarken o anki akora taşınır (ton), geri kalanı gürültüdür. Pes, perdesi kayan gövde kullanma: akortsuz davul gibi duyulur.
@@ -1955,7 +1993,7 @@ function sozTick(dt){const s=G.soz;if(!s)return;
  s.t+=dt;while(s.i<s.h.length&&s.h[s.i].t<=s.t)hece(s.h[s.i++]);
  if((s.left-=dt)<=0)G.soz=null}
 // Ses: kelime değil mırıltı. Sözdeki her ünlü, kendi ağız biçimiyle (iki süzgeç) kısa bir hece olur
-const UNLU={a:[750,1250],e:[500,1900],ı:[400,1400],i:[300,2300],o:[480,850],ö:[450,1500],u:[320,750],ü:[300,1800]},PES={ben:98,ilk:98,yab:72,dost:124,sen:110,gun:86};
+const UNLU={a:[750,1250],e:[500,1900],ı:[400,1400],i:[300,2300],o:[480,850],ö:[450,1500],u:[320,750],ü:[300,1800]},PES={derin:58,ben:98,ilk:98,yab:72,dost:124,sen:110,gun:86};
 function heceler(m){const o=[];let t=.05;for(const c of m.toLocaleLowerCase('tr')){if(UNLU[c]){o.push({u:c,t});t+=.115}else if(c===' ')t+=.03;else if('.,?!'.includes(c)){if(c==='?'&&o.length)o[o.length-1].s=1;t+=.17}}return o}
 function hece(h,w=soyleyen()){if(!ac||S.mute||ac.currentTime-(lastS.hece??-9)<.06)return;lastS.hece=ac.currentTime;AUD.fx.hece=(AUD.fx.hece||0)+1;
  try{const t=ac.currentTime+.005,f=j(PES[w],.05)*(h.s?1.3:1),g=ac.createGain();g.bus=fBus;env(g,t,.018,.2,.15);g.connect(fBus);
@@ -2313,7 +2351,7 @@ function finish(win){
  if(win&&fo)kut.push([L('{0} ile skor',esc(old.name)),fo.me+' - '+fo.them]);if(!win&&!G.quit){kut.push([L('Seni öldüren'),L(G.killer)]);if(G.boss)kut.push([L('Rakibin kalan canı'),yuz(Math.ceil(G.boss.hp/G.boss.max*100))])}
  $('end').dataset.son=win?'kazan':G.quit?'birak':G.boss?'rakip':'suru';const kalk=win&&!!lv('suru')&&(kim()==='ben'||kim()==='ilk');$('end').toggleAttribute('data-kalk',kalk);$('end').style.setProperty('--kz',suruC());$('eKalk').textContent=kalk?L('Kalk'):''; // Gölge Sürüsü'yle kendi gölgeni yenince kalkıp yanına gelir; yalnızca resim, hiçbir şey saklanmaz
  $('end').toggleAttribute('data-dans',win&&!kalk&&kim()!=='yab'&&arada('dans',3)); // üç galibiyette bir; Yabancı'nın vedası ciddi kalır
- $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=(G.quit||old.ilk?'':`<div class="skr"><small>${L('Skor')}</small><b>${sayi(puan(sk))}</b>${rekor?`<small>${L('Yeni rekorun!')}</small>`:''}</div>`)+kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+ $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=(G.quit||old.ilk?'':`<div class="skr"><small>${L('Skor')}</small><b>${sayi(puan(sk))}</b>${rekor?`<small>${L('Yeni rekorun!')}</small>`:''}<button id="eLB" hidden>${L('Skorunu listeye ekle')}</button></div>`)+kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');$('eL').hidden=true;eLSoyle('');eLYaz();
  $('eS').textContent=old.ilk?L('Bu bir alıştırmaydı. Bir run kazanınca hep böyle olacak: o run\'daki hâlin sıradaki rakibin olur.'):old.gun?(win?L('Bu gün takvimine dolunay olarak yazıldı.')+' ':'')+L(old.gun!==bugun()?'O gün bitti, yeni gölge seni bekliyor.':win?'Skorunu yükseltmek istersen bir daha dövüşebilirsin.':onceden?'Bugün zaten kazanılmış, bu yenilgi onu değiştirmez.':'Aynı gölge gün bitene kadar burada. İstediğin kadar deneyebilirsin.'):win?(G.duel?[L(old.own?'Bir de başka silahla dene.':listeden(old)?'Listedeki build\'i yendin.':'Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.'),yenerse(old)?L('Onu ilk kez yendiysen Düello listesinde sana bir galibiyet yazılır.'):listeden(old)&&!T.liste?.k&&L('Sıralamaya katılırsan yendiğin build\'ler sana galibiyet yazdırır.')].filter(Boolean).join(' '):''):G.quit?L('Rakibin seni bekliyor.'):L('Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',wn(beatenBy(old.w))):'');
  $('eY').textContent=[G.altin&&L('Altın oldu: {0}.',G.altin.map(k=>(WEP[k]||UP[k]).n).join(', ')),yeni.length&&yeniYaz()].filter(Boolean).join(' ');$('eY').hidden=!$('eY').textContent;
  $('eS').hidden=!$('eS').textContent;const ilk=!win&&ilkGerek()?ilkD():null;if(ilk){S.ilkB={w:ilk.w,b:{...ilk.b},imza:ilk.imza};save()}golgeYaz(win&&!G.duel,ilk);
@@ -2364,7 +2402,7 @@ addEventListener('online',()=>gorusYolla());
 // Ana ekrandaki her tuş (data-ac) aynı adlı ekranı (data-ek) açar; '' ana ekrandır. Yeni ekran: tuş, data-ek'li bölüm ve buraya başlık.
 const EK={silah:'Silahını seç ve başla',duello:'Düello',sira:'Sıralama',yuz:'Yüzünü karaktere koy',nasil:'Nasıl oynanır',hikaye:'Hikâye',ansiklopedi:'Ansiklopedi',gunluk:'Günün gölgesi',gecmis:'İstatistik ve geçmiş',gorus:'Görüşünü yaz',ayar:'Ses ve ayarlar'};
 let ek='',atla=0,atlaS=0; // atla: kendi istediğimiz geri adımın haberi, ekran çoktan değişti
-function goster(k){durdurSes();if(!k&&D?.gun){leave();menu('');return} // ana ekrana dönen günün gölgesinden çıkar
+function goster(k){durdurSes();if(k!=='silah')yabKapat();if(!k&&D?.gun){leave();menu('');return} // ana ekrana dönen günün gölgesinden çıkar
  const yeni=k!==ek;ek=k;for(const e of document.querySelectorAll('.ek'))e.hidden=e.dataset.ek!==k;
  $('ekB').hidden=!k;$('menu').dataset.ekran=k;$('ekT').textContent=k&&L(EK[k]);$('menu').scrollTop=0;if(yeni){sure=false;$('resetB').textContent=L('Rakibi sıfırla')}if(k==='sira'){if(yeni)topAc();else topAl()}if(k==='gunluk'){if(yeni){gunAy='';gunSec=''}gunYaz();if(yeni)gunAl()}if(k==='gorus')gorusAc();if(k==='ansiklopedi')ansYaz(ansS);else $('ansL').innerHTML=''}
 // Alt ekran tarayıcı geçmişine tek adım yazılır ki telefonun geri düğmesi ana ekrana dönsün. Geçmiş kapalıysa (indirilen dosya) ekranlar yine çalışır
@@ -2374,8 +2412,8 @@ const adimVar=()=>{if(!history.state?.ek)adim('silah')}; // run sırasında geri
 function git(k){const h=history.state;goster(k);if(k){if(k!==h?.ek)adim(k)}
  else if(atla);else if(h?.biz){atla=1;clearTimeout(atlaS);atlaS=setTimeout(()=>atla=0,3000);history.back()}else if(h?.ek)try{history.replaceState(null,'')}catch{}}
 addEventListener('popstate',e=>{if(atla){atla--;if(mode!=='menu')adimVar();else if(ek)adim(ek);return}if(location.hash)return; // bağlantıyı fromHash alır
- if(!$('hik').hidden){$('hik').hidden=true;if(ek)adim(ek)}else if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause'){if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();adimVar()}else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
-$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){git(b.dataset.ac);$('geriB').focus({preventScroll:true})}});
+ if(!$('yab').hidden){yabKapat(1);if(ek)adim(ek)}else if(!$('hik').hidden){$('hik').hidden=true;if(ek)adim(ek)}else if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause'){if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();adimVar()}else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){git(b.dataset.ac);$('geriB').focus({preventScroll:true});if(b.dataset.ac==='silah'&&yabGerek())yabAc()}});
 $('geriB').onclick=()=>{const k=ek;git('');document.querySelector(`[data-ac="${k}"]`)?.focus({preventScroll:true})};
 const denemeYaz=({n,t,can})=>!n?'':`<div class="pick dene">${can&&can<100?L('{0} deneme, en iyi: rakibin {1} canı kaldı',n,'<b>'+yuz(can)+'</b>'):can?L('{0} deneme, en iyi: finale ulaştın',n):L('{0} deneme, en iyi: {1} dayandın (final {2})',n,'<b>'+fmt(t)+'</b>',fmt(RUN))}</div>`;
 // Ömür istatistikleri (menüde Geçmiş): toplamlar, tercihler ve altın olma sayaçları. En başarılı silah en az EN_AZ run ister, tek şanslı galibiyet birinci olmasın
@@ -2392,7 +2430,7 @@ function gonderYaz(){$('sendB').textContent=L('Meydan okumayı kopyala');$('send
 const dostlar=()=>Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6); // bağlantısı olan arkadaşlar, son gelen önce
 function menu(k=ek){
  document.querySelectorAll('.out').forEach(e=>e.remove());
- mode='menu';susle();for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
+ mode='menu';susle();yabKapat();for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
  if(D?.gun)D=gunD(); // dil ya da gün değişmiş olabilir
  const r=D||S.rival;
  setLang(LANG);faceUI();$('intro').textContent=L(kisaMi(D)?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':D?'5 buçuk dakika hayatta kal, sonra bu build\'i yen.':'5 buçuk dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
@@ -2487,14 +2525,26 @@ $('topT').onclick=e=>{const k=e.target.dataset?.tur;if(!k||k===tur)return;tur=k;
 addEventListener('storage',e=>{if(e.key===TKEY&&mode==='menu'&&ek==='sira')topAl()});
 $('topE').onclick=()=>{skorEkle();topYaz()};$('topN').oninput=()=>{topMsg='';topYaz()};$('topL').onclick=e=>{if(e.target.id==='topR'){topV=null;topYaz();return topAl()}
  const b=e.target.closest('[data-dl]'),o=b&&topG.find(o=>String(o.sira)===b.dataset.dl),d=o&&satD(o);if(d){leave();adopt(d);menu('silah')}};
-$('topJ').onclick=()=>topIs(async()=>{const yeniUye=!sira().liste?.k;
+// Katılma iki yerden yapılır: Sıralama ekranı ve bitiş ekranındaki düğme. Hata varsa yazısını, yoksa '' döndürür
+async function katil(ad){const yeniUye=!sira().liste?.k;
  if(!siraYaz(t=>{t.liste=t.liste||{g:kodYap()}}))return'Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.'; // gizli kod kaybolursa sonra çıkılamaz
- const y=await sor('/katil',{gizli:T.liste.g,ad:$('topN').value}); // yanıt yolda kaybolursa aynı kodla yeniden denenir, ikinci kayıt oluşmaz
+ const y=await sor('/katil',{gizli:T.liste.g,ad}); // yanıt yolda kaybolursa aynı kodla yeniden denenir, ikinci kayıt oluşmaz
  if(y.durum!==200||!/^[0-9a-f]{16}$/.test(y.kimlik)){if(!y.durum||y.durum>=500)siraYaz(t=>{if(t.liste)t.liste.b=1}); // kayıt oluşmuş olabilir, çıkma düğmesi görünsün
   return{ad_kisa:'En az 2 harflik bir ad yaz.',ad_uygunsuz:'Bu ad listeye alınamaz, başka bir ad dene.',yasakli:'Listeye katılman engellendi.',cok_istek:'Bugün çok istek geldi, yarın yeniden dene.'}[y.hata]||sorHata(y)}
- siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;t.liste.s=1;if(yeniUye||tur==='gunluk')t.liste.d=1;delete t.liste.b}delete t.skorG;if(t.skor)t.skorY=t.skor;const e=gunTut(t);for(const g in e){delete e[g].ok;delete e[g].s}});Promise.all([skorYolla(),gunYolla()]).then(g=>g.some(Boolean)&&mode==='menu'&&ek==='sira'&&topAl());$('topN').value=y.ad;gonderYaz();topAl();return''});
+ siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;t.liste.s=1;if(yeniUye||tur==='gunluk')t.liste.d=1;delete t.liste.b}delete t.skorG;if(t.skor)t.skorY=t.skor;const e=gunTut(t);for(const g in e){delete e[g].ok;delete e[g].s}});Promise.all([skorYolla(),gunYolla()]).then(g=>g.some(Boolean)&&mode==='menu'&&ek==='sira'&&topAl());$('topN').value=y.ad;gonderYaz();return''}
+$('topJ').onclick=()=>topIs(async()=>{const h=await katil($('topN').value);if(!h)topAl();return h});
 $('topX').onclick=()=>{if(!cikSor){cikSor=true;return topYaz()}
  topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;delete t.skorG;delete t.skorY;t.bekle=t.bekle.filter(e=>e.rakip!==g&&e.gizli!==g)});for(const u of Object.values(TUR)){u.son=null;try{localStorage.removeItem(u.yer)}catch{}}topAl();return'Listeden çıktın.'})};
+// Bitiş ekranı: listede olmayan oyuncu skorunu buradan ekler. Düğme skor kutusunun içindedir; form ne gideceğini ve herkese görüneceğini aynı onay yazısıyla söyler, katılmadan hiçbir şey gitmez
+const listeDus=()=>!!G&&!G.quit&&!G.rv.ilk&&!sira().liste?.k&&T.skor?.p>0;
+let eLis=false;
+function eLYaz(){const v=mode==='end'&&listeDus();$('eLB')?.toggleAttribute('hidden',!v||!$('eL').hidden);$('eLB')?.parentNode.toggleAttribute('data-l',v&&$('eL').hidden);if(!v)$('eL').hidden=true;$('eLJ').disabled=eLis}
+function eLSoyle(m){$('eLM').textContent=m&&L(m)}
+$('eK').onclick=e=>{if(!e.target.closest('#eLB')||!listeDus())return;$('eLS').textContent=L('Bu cihazdaki en iyi skorun: {0}.',sayi(T.skor.p));$('eLO').textContent=L($('topOk').dataset.t);
+ $('eLN').value=T.liste?.ad||(S.yab===(S.name||'').trim()?S.name:'');eLSoyle('');$('eL').hidden=false;eLYaz();$($('eLN').value?'eLJ':'eLN').focus({preventScroll:true});$('eL').scrollIntoView?.({block:'nearest'})};
+$('eLN').oninput=()=>eLSoyle('');$('eLV').onclick=()=>{eLSoyle('');$('eL').hidden=true;eLYaz();$('eLB')?.focus({preventScroll:true})};
+$('eL').onsubmit=async e=>{e.preventDefault();if(eLis||!listeDus())return;const g=G;eLis=true;eLSoyle('');eLYaz();let h;try{h=await katil($('eLN').value)||'Listedesin. En iyi skorun kendiliğinden listeye gider.'}catch{h='Olmadı, biraz sonra yeniden dene.'}
+ eLis=false;eLYaz();if(G===g&&mode==='end'){eLSoyle(h);if($('eL').hidden)$('again').focus({preventScroll:true})}};
 let sure=false;
 $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradaki run\'da görünecek')};
 for(const k of['selfB','selfK'])$(k).onclick=()=>{D={...S.rival,own:true,...(k==='selfK'&&{kisa:1})};menu('silah')};
@@ -2522,6 +2572,38 @@ function hikAc(w){hikW=w;hikK=0;hikYaz();$('hik').hidden=false;$('hik').scrollTo
 function hikBit(){const w=hikW;$('hik').hidden=true;hikW=null;if(w){S.hik=1;save();start(w)}}
 $('hik').onclick=e=>{if(e.target.id==='hikG'||hikK===$('loreD').querySelectorAll('p').length-1)return hikBit();hikK++;hikYaz()};
 $('hikB').onclick=()=>hikAc(null);
+// ---------- Yabancı adını sorar ----------
+// Bir kez: hiç asıl run oynamamış ve adı olmayan oyuncu Oyna'ya basınca, silah ekranının üstünde (yabGerek). Geçmek de görülmüş sayılır (S.yab). Düelloda, botta ve testte (__bot) çıkmaz. Zar atmaz, oyuna dokunmaz.
+// Yazılan ad yalnızca S.name olur: düello bağlantısıyla gider, listeye girmez. S.yab o adı da saklar ki bitiş ekranı onu listeye önerebilsin; Düello ekranında yazılan ad gerçek ad olabilir, o önerilmez
+// data-e: 0 geliyor, 1 soruyor, 2 kendi adını anlatıyor, 3 karanlığa dönüyor
+const YAB=['Kimsin sen?','{0}... Benim de bir adım vardı. O kadar uzun süredir buradayım ki unuttum.'],YABS={gel:1100,oku:6300,git:1100,ses:.5};
+let yabZ=[],yabN=null,yabK=[];
+const yabGerek=()=>!window.__bot&&!S.yab&&!(S.name||'').trim()&&hikGerek(),yabSon=(f,ms)=>yabZ.push(setTimeout(f,ms)),yabE=e=>$('yab').dataset.e=e;
+const yabSus=()=>{const n=yabN;yabN=null;if(n)try{n.stop()}catch{}};
+// Kayıt yalnız Türkçe. Çözülemezse ya da dil İngilizceyse alttaki mırıltı konuşur. İkisi de efekt sesinden geçer: ses ayarına ve sessize uyar
+const yabKlip=i=>yabK[i]=yabK[i]||new Promise((ok,no)=>{const m=atob($('yabS'+i).textContent.trim()),b=new Uint8Array(m.length);for(let n=0;n<m.length;n++)b[n]=m.charCodeAt(n);const p=ac.decodeAudioData(b.buffer,ok,no);if(p?.then)p.then(ok,no)});
+function yabDe(i,bitti){yabSus();const k=yabZ,m=()=>{if(k===yabZ&&!$('yab').hidden)for(const h of heceler($('yabT').textContent))yabSon(()=>document.hidden||hece(h,'derin'),h.t*1000)};
+ if(!ac)return;if(LANG!=='tr')return m();
+ yabKlip(i).then(b=>{if(k!==yabZ||$('yab').hidden||document.hidden)return;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=YABS.ses;s.buffer=b;s.connect(g).connect(fBus);s.start(ac.currentTime+.01);yabN=s;AUD.fx.yab=(AUD.fx.yab||0)+1;if(bitti)bitti(b.duration*1000)}).catch(m)}
+const yabTemiz=()=>{yabZ.forEach(clearTimeout);yabZ=[]};
+// Ekran klavyesi tarayıcıda yalnız görünen alanı küçültür (visualViewport), uygulamada sayfanın kendisini
+function yabBoy(){const v=window.visualViewport,h=v?.height||innerHeight,o=$('yab');if(o.hidden)return;o.style.setProperty('--kt',Math.max(0,v?.offsetTop||0)+'px');o.style.setProperty('--kb',Math.max(0,innerHeight-h-(v?.offsetTop||0))+'px');
+ const dar=document.activeElement===$('yabA')&&h<480?h<300?'2':'1':'';if(dar)o.dataset.dar=dar;else delete o.dataset.dar;if(dar)o.scrollTop=0}
+window.visualViewport?.addEventListener('resize',yabBoy);window.visualViewport?.addEventListener('scroll',yabBoy);addEventListener('resize',yabBoy);
+function yabAc(){yabTemiz();$('yabA').value='';$('yabF').querySelector('button').disabled=true;$('yabF').hidden=false;$('yabT').textContent='';$('yabG').textContent=L('Geç');yabE(0);$('yab').hidden=false;$('yab').scrollTop=0;yabBoy();$('yabG').focus({preventScroll:true});
+ if(ac&&LANG==='tr'&&!S.mute)for(const i of [0,1])yabKlip(i).catch(()=>{});
+ yabSon(()=>{$('yabT').textContent=L(YAB[0]);yabE(1);yabDe(0);if(matchMedia('(pointer:fine)').matches)$('yabA').focus({preventScroll:true})},YABS.gel)}
+// Kapanır: geçildi, bitti ya da başka ekran açıldı (o zaman görülmüş sayılmaz)
+function yabKapat(goruldu){if($('yab').hidden)return;yabTemiz();yabSus();$('yab').hidden=true;if(goruldu){S.yab=S.yab||1;save();$('geriB').focus({preventScroll:true})}}
+function yabGit(){if($('yab').dataset.e==='3')return;yabTemiz();yabE(3);yabSon(()=>yabKapat(1),YABS.git)}
+$('yabA').oninput=()=>{$('yabF').querySelector('button').disabled=!$('yabA').value.trim()};
+$('yabA').onfocus=$('yabA').onblur=()=>yabBoy();
+$('yabF').onsubmit=e=>{e.preventDefault();const ad=$('yabA').value.trim();if(!ad||$('yab').dataset.e!=='1')return;
+ yabTemiz();S.name=S.yab=ad;save();$('nick').value=ad;gonderYaz();$('yabA').blur();$('yabF').hidden=true;$('yabT').textContent=L(YAB[1],ad);$('yabG').textContent=L('Devam');yabE(2);yabBoy();$('yabG').focus({preventScroll:true});
+ let bit=setTimeout(yabGit,YABS.oku);yabZ.push(bit);yabDe(1,ms=>{clearTimeout(bit);yabSon(yabGit,Math.max(YABS.oku,ms)-600)})};
+$('yabG').onclick=()=>yabKapat(1);
+// Düğmeye basınca kutu odağı bırakmasın: klavye kapanıp düğmeler kayarsa dokunuş boşa gider
+$('yab').onmousedown=e=>{if(e.target.closest('button'))e.preventDefault()};
 // Dinleme oyun başlatmaz. Önceki sesi ve yanındaki işareti seçim değişince kaldır.
 let onSes=null;
 function durdurSes(){
@@ -2538,7 +2620,7 @@ function dinle(tus){
 }
 $('weps').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.dinle)return dinle(b);
- durdurSes();if(hikGerek())hikAc(b.dataset.w);else start(b.dataset.w)};
+ durdurSes();yabKapat();if(hikGerek())hikAc(b.dataset.w);else start(b.dataset.w)};
 const labels=()=>{cubUI();
  $('sesBilgi').textContent=S.mute?L('Ses kapalı. Ayarlardan açabilirsin.'):'';
  for(const b of document.querySelectorAll('[data-dinle]'))b.disabled=!!S.mute;
@@ -2558,14 +2640,14 @@ $('pAyB').onclick=()=>{labels();pAyar(true);$('pGeri').focus({preventScroll:true
 for(const e of document.querySelectorAll('[data-es]'))e.onclick=()=>$(e.dataset.es).click();
 for(const k in BITIR)$(k).onclick=()=>{if(bitK!==k)bitSor(k);else if(performance.now()-bitS<350)bitS=performance.now();else{G.sus=k==='pMenu';birak();if(G.sus)don('')}};
 $('pauseB').onclick=pause;$('resume').onclick=pause;
-document.addEventListener('visibilitychange',()=>{dur=0;bitSor('');if(document.hidden){omurSakla();if(mode==='play')pause()}sched()});
+document.addEventListener('visibilitychange',()=>{dur=0;bitSor('');if(document.hidden){yabSus();omurSakla();if(mode==='play')pause()}sched()});
 addEventListener('pagehide',omurSakla);
 
 // ---------- Girdi ----------
 const keys={},KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
 const rd=()=>{inp.x=(keys.r?1:0)-(keys.l?1:0);inp.y=(keys.d?1:0)-(keys.u?1:0)};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&!/^(checkbox|range)$/.test(e.target.type)&&!(e.code==='Escape'&&!$('face').hidden))return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
- if(e.code==='Escape'){if(!$('hik').hidden)$('hik').hidden=true;else if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&!/^(checkbox|range)$/.test(e.target.type)&&!(e.code==='Escape'&&!($('face').hidden&&$('yab').hidden)))return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
+ if(e.code==='Escape'){if(!$('yab').hidden)yabKapat(1);else if(!$('hik').hidden)$('hik').hidden=true;else if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
 addEventListener('keyup',e=>{if(KM[e.code]){keys[KM[e.code]]=0;rd()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;rd()});
 const cv=$('c');let x=cv.getContext('2d'),joy=null;
@@ -3300,6 +3382,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah')}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();$('hosN').hidden=!!gorusAl().gor;gorusYolla();
-window.__t={DEV,YILBASI,yilbasi,KAR,IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,UC,GOS,gos,SAYI,DAMLA,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
+window.__t={YABS,yabGerek,yabKlip,listeDus,DEV,YILBASI,yilbasi,KAR,IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,UC,GOS,gos,SAYI,DAMLA,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,hit,hurt,sched,AUD,MU,TARIF,ham,heat};
 }
 </script></body></html>
