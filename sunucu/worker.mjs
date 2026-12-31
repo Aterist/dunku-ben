@@ -31,7 +31,7 @@ const GORUS_UZUN = 2000, GORUS_GOVDE = 5000; // görüş ve onu taşıyan gövde
 const AG_GORUS = 40, GUN_GORUS = 500, GORUS_SAYFA = 200; // bir ağdan ve herkesten günlük görüş (yer dolmasın); sayfada görünen en yeni görüş
 
 // ---------- Build denetimi: sayılar index.html ile aynı kalmalı (tests/sunucu.test.js karşılaştırır) ----------
-const SILAH = 5, YUKSELTME = 20, EN_COK = 6;
+const SILAH = 6, YUKSELTME = 20, EN_COK = 6;
 const GEREK = [[1, 0], [3, 2]]; // salgın zehirsiz, kırılma buzsuz alınamaz
 const ILK_CAN = 2400, ARTIS = 1.35, CAN = [1500, 20000];
 function buildUygun(kod) {

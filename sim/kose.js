@@ -7,7 +7,7 @@ const path = require('path');
 const { pencere, uretec, tohumla, ADIM } = require('./cekirdek');
 const { BOTLAR } = require('./botlar');
 
-const W = 1500, YAKIN = 130, DUVAR = 60, TEPKI = 9, DUR = { civi: 60, sacma: 60, testere: 60, dalga: 60, mayin: 60 };
+const W = 1500, YAKIN = 130, DUVAR = 60, TEPKI = 9, DUR = { civi: 60, sacma: 60, testere: 60, dalga: 60, mayin: 60, mizrak: 60 };
 const kovalayan = {
   basla: () => ({}),
   yuru(G, inp) {

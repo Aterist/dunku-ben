@@ -13,7 +13,7 @@ function tekAtis(w, b, mesafe, tohum, yan, ug) {
   t.start('civi');
   const G = t.G, p = G.p; G.visDone = true; G.magN = 99; G.spawn = 99; G.t = G.run; t.inp.x = t.inp.y = 0; t.step(ADIM);
   const r = G.boss, aci = tohum * 2.4; r.x = p.x + Math.cos(aci) * mesafe; r.y = p.y + Math.sin(aci) * mesafe; r.vx = 0;
-  G.F = []; G.zone = []; G.fr = []; G.spawn = 99; r.cd = w === 'sacma' ? 0.35 : 0; // saçma önce koniyi gösterir
+  G.F = []; G.zone = []; G.fr = []; G.spawn = 99; r.cd = w === 'sacma' ? 0.35 : w === 'mizrak' ? t.MIZRAK.r.nisan : 0; // saçma önce koniyi, mızrak hattını gösterir
   if (ug) r.ug = G.t + 9;
   const a = Math.atan2(p.y - r.y, p.x - r.x), can = p.hp = p.max;
   let atti = false;
@@ -21,7 +21,7 @@ function tekAtis(w, b, mesafe, tohum, yan, ug) {
     const z = i * ADIM, yuru = yan && z >= TEPKI && z < TEPKI + 22 / 178;
     t.inp.x = yuru ? -Math.sin(a) * yan : 0; t.inp.y = yuru ? Math.cos(a) * yan : 0;
     G.spawn = 99; G.xp = 0; t.step(ADIM);
-    if (G.F.length || G.zone.length) { atti = true; r.cd = 99; } // yalnızca bu atış ölçülür
+    if (G.F.length || G.zone.length || (w === 'mizrak' && G.sap.length)) { atti = true; r.cd = 99; } // yalnızca bu atış ölçülür
     if (p.hp < can) return true;
   }
   if (!atti) throw new Error('Atış olmadı: ' + w);
@@ -30,9 +30,9 @@ function tekAtis(w, b, mesafe, tohum, yan, ug) {
 
 console.log('Her atışta bir adımlık kapı');
 // Mesafeler silahın menzili içindedir (saçma tanesi Çoğalma'sız yaklaşık 300, Çoğalma 3'te yaklaşık 400 px gider)
-for (const w of ['civi', 'sacma', 'mayin']) {
+for (const w of ['civi', 'sacma', 'mayin', 'mizrak']) {
   let n = 0, kapali = 0, durunca = 0;
-  for (const cok of [0, 1, 2, 3]) for (const sekme of [0, 3]) for (const m of w === 'sacma' ? [130, 160, 200, 240] : [130, 180, 240, 290]) for (let s = 1; s <= 5; s++) {
+  for (const cok of [0, 1, 2, 3]) for (const sekme of [0, 3]) for (const m of w === 'mizrak' ? [130, 200, 290, 360] : w === 'sacma' ? [130, 160, 200, 240] : [130, 180, 240, 290]) for (let s = 1; s <= 5; s++) {
     n++; const b = { cok, sekme }, T = s * 97 + m + cok;
     if (tekAtis(w, b, m, T, 1) && tekAtis(w, b, m, T, -1)) kapali++;
     if (tekAtis(w, b, m, T, 0)) durunca++;
@@ -51,7 +51,7 @@ for (const w of ['civi', 'sacma', 'mayin']) {
 }
 
 // Uğursuz rakip (Kırık Ayna): duran oyuncuyu ıskalar, bir yana tek adım yine kurtarır
-for (const w of ['civi', 'sacma', 'mayin']) {
+for (const w of ['civi', 'sacma', 'mayin', 'mizrak']) {
   let n = 0, kapali = 0, durunca = 0;
   for (const cok of [0, 3]) for (const sekme of [0, 3]) for (const m of w === 'sacma' ? [130, 200, 240] : [130, 200, 290]) for (let s = 1; s <= 5; s++) {
     n++; const b = { cok, sekme }, T = s * 97 + m + cok;
@@ -70,7 +70,7 @@ function kur(w, b, x, y, tohum) {
   const G = t.G; G.visDone = true; G.magN = 99; G.spawn = 99; G.t = G.run; t.inp.x = t.inp.y = 0; G.p.x = x; G.p.y = y; t.step(ADIM); G.F = []; G.zone = []; G.fr = [];
   return G;
 }
-for (const w of ['civi', 'sacma', 'mayin']) {
+for (const w of ['civi', 'sacma', 'mayin', 'mizrak']) {
   let enAz = 1e9, vuran = 0, yer = 0, n = 0, kapali = 0;
   for (const [x, y] of [[13, 13], [1487, 13], [1487, 1487], [13, 1487], [13, 750], [750, 13], [25, 25]]) {
     const G = kur(w, { cok: 1, sekme: 1 }, x, y, 31); let atis = 0, kayip = 0; yer++;
@@ -79,9 +79,9 @@ for (const w of ['civi', 'sacma', 'mayin']) {
     for (const sekme of [0, 3]) for (let s = 1; s <= 10; s++) { // tek atış: rakip arenanın içinde, silahın menzilinde
       const G = kur(w, { cok: 3, sekme }, x, y, s * 13), m = w === 'sacma' ? 160 : 200; let q = s * 2.4;
       while (Math.min(x + Math.cos(q) * m, y + Math.sin(q) * m) < 30 || Math.max(x + Math.cos(q) * m, y + Math.sin(q) * m) > 1470) q += 0.3;
-      G.boss.x = x + Math.cos(q) * m; G.boss.y = y + Math.sin(q) * m; G.boss.cd = w === 'sacma' ? 0.35 : 0;
-      for (let i = 0; i < 60 && !G.F.length; i++) { G.spawn = 99; t.step(ADIM); }
-      n++; if (!kurtaran(G)) kapali++;
+      G.boss.x = x + Math.cos(q) * m; G.boss.y = y + Math.sin(q) * m; G.boss.cd = w === 'sacma' ? 0.35 : w === 'mizrak' ? t.MIZRAK.r.nisan : 0;
+      for (let i = 0; i < 60 && !G.F.length && !G.boss.mz; i++) { G.spawn = 99; t.step(ADIM); }
+      n++; if (!kurtaran(G, w === 'mizrak' && t.MIZRAK.r)) kapali++;
     }
   }
   ok(enAz >= 8 && vuran === yer, `${ad[w]}: köşe ve duvar sığınak değil, duran oyuncuya ateş edilir (20 sn'de en az ${enAz} atış, ${vuran}/${yer} yerde vuruldu)`);

@@ -206,7 +206,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const dene = async (kod) => (await iste('/sonuc', { kimlik: a, rakip: gizli(r++), kod })).hata === 'build';
     ok(await dene('d-0111111100000-2-20g'), '6\'dan fazla farklı yükseltme reddedilir');
     ok(await dene('d-0010000000000-2-20g') && await dene('d-0000100000000-2-20g'), 'zehirsiz salgın ve buzsuz kırılma reddedilir');
-    ok(await dene('d-5110000000000-2-20g') && await dene('d-0410000000000-2-20g'), 'olmayan silah ve 3\'ten büyük seviye reddedilir');
+    ok(await dene('d-6110000000000-2-20g') && !await dene('d-5110000000000-2-20g') && await dene('d-0410000000000-2-20g'), 'olmayan silah ve 3\'ten büyük seviye reddedilir');
     ok(await dene('d-0110000000000-1-' + (20000).toString(36)) && !await dene('d-0110000000000-9-' + (20000).toString(36)), '1. nesilde 20000 can olmaz, 9. nesilde olur');
     ok(await dene('d-0110000000000-0-1uo') && await dene('d-0110000000000-2-zz') && await dene('merhaba') && await dene(KOD + '-416c69'), 'nesilsiz, canı düşük, bozuk ya da fazlalı kod reddedilir');
     // Oyunun kendi kuralıyla büyüyen can hiçbir nesilde takılmaz

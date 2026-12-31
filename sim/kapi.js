@@ -4,6 +4,7 @@
 // hareketten birini yapar: olduğu yerde kalır, 16 yönden birine ADIMLIK kayıp durur ya da o yöne düz yürür. UFUK boyunca hiçbir şeye
 // değmeyen hareketler sayılır. Hiç yoksa o atış "kapalı"dır. Saçma ateşten 0,35 sn önce koniyi gösterdiği için onda tepki süresi sıfırdır.
 // Rakibe YAKIN'dan daha yakınken yapılan atışlar ayrı sayılır: orada mermi tepki süresinden önce gelir, kaçış rakipten uzak durmaktır.
+// Mızrak saplamadan önce hattını gösterir: hattın göründüğü an da ölçülür, tehlike o hatların saplanacağı andır.
 // Sonraki atışlar ve rakibin kendi hareketi hesaba katılmaz; insan yolda yön de değiştirebilir.
 const fs = require('fs');
 const path = require('path');
@@ -36,8 +37,8 @@ const SENARYO = {
   kis: { ad: 'En üst atış ve beşinci birleşim', b: { ...EN_UST, buz: 3, cam: 3 }, gen: 8, can: 0.15 },
 };
 
-// Atış anındaki tehlikelerden kaçıran hareket sayısı (0..33)
-function kurtaran(G) {
+// Atış anındaki tehlikelerden kaçıran hareket sayısı (0..33). miz: rakip hattını gösterirken MIZRAK.r verilir
+function kurtaran(G, miz) {
   const p = G.p, dt = 1 / 30, n = Math.round(UFUK / dt), r = p.r;
   const yol = [{ vx: 0, vy: 0, x: p.x, y: p.y, dur: 0, ok: true }], tepki = G.rv.w === 'sacma' ? 0 : TEPKI;
   for (let k = 0; k < YON; k++) for (const dur of [ADIMLIK / HIZ, 9]) yol.push({ vx: Math.cos((k * 2 * Math.PI) / YON) * HIZ, vy: Math.sin((k * 2 * Math.PI) / YON) * HIZ, x: p.x, y: p.y, dur, ok: true });
@@ -45,6 +46,7 @@ function kurtaran(G) {
   const H = G.fr.filter((h) => !h.hit).map((h) => ({ x: h.x, y: h.y, r: h.r, g: h.g, gap: h.gap || 0.62, max: h.max || 430 }));
   // 'kis' alanı can götürmez, yalnızca yavaşlatır; bu yüzden kaçılacak tehlike sayılmaz
   const Z = G.zone.filter((z) => z.k !== 'kis').map((z) => ({ x: z.x, y: z.y, r: z.r, k: z.k, t: z.t, live: z.t > 0 ? (z.k === 'yildirim' ? 0.15 : z.k === 'bomba' ? 0.1 : z.life || 3.5) : z.live }));
+  const b = G.boss, HAT = miz && b.mz ? b.mz : [], an = miz ? Math.round(miz.nisan / dt) : -1;
   for (let i = 1; i <= n; i++) {
     for (const f of F) {
       f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt;
@@ -58,6 +60,7 @@ function kurtaran(G) {
       if (!y.ok) continue;
       if (i * dt > tepki && i * dt <= tepki + y.dur) { y.x = kirp(y.x + y.vx * dt, r, W - r); y.y = kirp(y.y + y.vy * dt, r, W - r); }
       if (F.some((f) => f.life > 0 && Math.hypot(f.x - y.x, f.y - y.y) < f.r + r - 3)) { y.ok = false; continue; }
+      if (i === an && HAT.some((a) => { const dx = y.x - b.x, dy = y.y - b.y, on = dx * Math.cos(a) + dy * Math.sin(a), q = r - 3; return on > 0 && on - q < miz.uz && Math.hypot(dx, dy) - q >= miz.ic && Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) < miz.en + q; })) { y.ok = false; continue; }
       if (Z.some((z) => z.t <= 0 && z.live > 0 && z.k !== 'girdap' && Math.hypot(z.x - y.x, z.y - y.y) < z.r + r - (z.k === 'mayin' ? 8 : 6))) { y.ok = false; continue; }
       if (H.some((h) => { if (h.r <= 0 || h.r >= h.max || Math.abs(Math.hypot(h.x - y.x, h.y - y.y) - h.r) >= r) return false; const q = Math.atan2(y.y - h.y, y.x - h.x) - h.g; return Math.abs(Math.atan2(Math.sin(q), Math.cos(q))) > h.gap; })) y.ok = false;
     }
@@ -110,7 +113,7 @@ function dovus(P, senaryo, rakipSilah, silah, tohum, sure) {
   t.start(silah);
   const G = t.G, d = bot.basla(G, bz), K = [], dip = [], ara = [];
   G.visDone = true; G.magN = 99; G.t = G.run;
-  let n = 0, onceki = 9, son = 0, mermi = 0, mermiEn = 0;
+  let n = 0, onceki = 9, son = 0, hat = null, mermi = 0, mermiEn = 0;
   while (n * ADIM < sure) {
     G.spawn = 9; G.xp = 0; // yalnızca rakip
     if (n % bot.tepki === 0) bot.yuru(G, t.inp, d, bz);
@@ -119,7 +122,8 @@ function dovus(P, senaryo, rakipSilah, silah, tohum, sure) {
     G.p.hp = G.p.max; b.hp = b.max * S.can; b.fz = 0; G.over = false;
     mermi += G.F.length; mermiEn = Math.max(mermiEn, G.F.length);
     if (b.cd > onceki + 0.2) { (Math.hypot(G.p.x - b.x, G.p.y - b.y) >= YAKIN ? K : dip).push(kurtaran(G)); if (son) ara.push((n - son) * ADIM); son = n; }
-    onceki = b.cd;
+    if (b.mz && b.mz !== hat) (Math.hypot(G.p.x - b.x, G.p.y - b.y) >= YAKIN ? K : dip).push(kurtaran(G, t.MIZRAK.r)); // hat göründü
+    onceki = b.cd; hat = b.mz;
   }
   t.inp.x = 0; t.inp.y = 0;
   return { K, dip, ara, mermi: mermi / n, mermiEn };
