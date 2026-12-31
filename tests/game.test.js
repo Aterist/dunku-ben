@@ -1320,6 +1320,25 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(open(null,'tr-TR',false,{eski:Q}).document.getElementById('ist').classList.contains('kont'),'yenileyince seçim kalır');$('resume').click();
   const I=open(null,'en-US'),i=I.__t;i.start('mayin');for(const k of ['vur','koru','can'])for(const q of ['silah','cevre','ustun','damla','nefes','yara','final','kalkan'])i.G.ist[k][q]=5;I.document.getElementById('istB').click();
   const iy=txt(I,'istB')+i.istYaz()+i.istYaz([6,3,3])+I.document.querySelector('#menu [data-yazi]').textContent;ok(!TRCH.test(iy)&&!/undefined/.test(iy)&&/Damage dealt/.test(iy)&&/High contrast/.test(iy),'panel İngilizcede çevrili');
+  // DPS: son 5 saniyede giden can / 5
+  G=basla('civi');e=dusman(G);ok(t.dps()===0&&/^<p class="bas"><span>DPS<\/span><b>0</.test(t.istYaz()),'DPS sıfırdan başlar');
+  t.hit(e,500,'silah');ok(yakin(t.dps(),G.dmg.silah/5)&&yakin(G.dps.en,t.dps()),'run\'ın ilk vuruşu da 5 saniyeye bölünür, rekor şişmez ('+t.dps()+')');
+  {const v=t.dps();G.t=4.8;ok(yakin(t.dps(),v),'vuruş 5 saniye boyunca sayılır');G.t=5.05;ok(yakin(t.dps(),0)&&yakin(G.dps.en,v),'5 saniye geçince anlık DPS\'ten düşer, en yüksek kalır')}
+  G=basla('civi');e=dusman(G);{const V=[];let kotu=0,enY=0;for(let i=1;i<=60*40;i++){G.t=i/60;if(i%60<(i>1200&&i<1500?30:4)){const h=e.hp;t.hit(e,7,'silah',false);V.push([G.t,h-e.hp])}
+    t.dps();    const n=V.reduce((q,[z,d])=>q+(z>G.t-4.9?d:0),0)/5,u=V.reduce((q,[z,d])=>q+(z>G.t-5.0001?d:0),0)/5,k=t.dps();enY=Math.max(enY,k);if(k<n-1e-6||k>u+1e-6)kotu++}
+   ok(!kotu&&yakin(enY,G.dps.en)&&enY>3*topla(G.dmg)/G.t,'elle sayılanla aynı, en yüksek değer en yoğun 5 saniyenin ('+Math.round(enY)+')');ok(G.dps.k.length===t.DPS.goz,'vuruş arttıkça kayıt büyümez');G.t+=400;ok(t.dps()===0,'uzun aradan sonra sıfırlanır')}
+  G=basla('civi',{kumar:3});e=dusman(G,{hp:40});for(let i=0;i<30;i++)t.hit(e,5000,'silah');ok(yakin(t.dps(),8),'Kumar\'ın fazlası sayılmaz: 40 canlıya en çok 40 yazılır');
+  e=dusman(G,{alt:1e6-10,id:3});t.hit(e,900,'silah');ok(yakin(t.dps(),10),'canı çizgide duran düşmana giden yalnız gerçek can sayılır');
+  {const R1=Q.Math.random;let z=0;Q.Math.random=()=>{z++;return R1()};G.dps.y+=5;t.dps();Q.Math.random=R1;ok(z===0,'DPS zar atmaz')}
+  ok(/<span>DPS<\/span><b>11</.test(t.istYaz([1,1,1]))&&/<span>DPS<\/span>/.test(t.istYaz()),'DPS panelde, duraklatmada ve seviye ekranında yazar');
+  // Oynanan bir run'da: panel hiç açılmasa da adımlar sayar, son vuruş da girer
+  G=basla('civi');e=dusman(G,{x:G.p.x+120,hp:60,max:60});for(let i=0;i<600&&!e.dead;i++)t.step(1/60);ok(e.dead&&yakin(topla(G.dps.k)+G.dps.y,60)&&G.dps.en>0&&G.dps.en<=12+1e-6,'adımlar kendiliğinden sayar ('+G.dps.en+')');t.dps();ok(yakin(G.dps.en,12),'5 saniyede giden 60 can 12 eder');
+  G=basla('civi');e=dusman(G);t.hit(e,1000,'silah');G.killer='Yürüyen';t.finish(false);ok(yakin(G.dps.en,200),'son vuruş da en yükseğe girer');
+  // Bitiş ekranı: en yüksek ve ortalama
+  const bitir=(w,win,ex={})=>{const g=w.__t;g.D=null;g.S.rival={w:'civi',b:{},hp:2400,gen:1};g.start('civi');const G=g.G;Object.assign(G,ex);G.t=100;G.dmg={silah:9000,cevre:1000};G.dps.en=1234.4;if(win){G.boss={hp:0,max:10};G.bossT=60}else G.killer='Yürüyen';return G};
+  for(const [w,r] of [[Q,/En yüksek DPS \(5 sn\)1\.234Ortalama DPS100/],[I,/Peak DPS \(5 s\)1,234Average DPS100/]]){const c=w.document.getElementById('eD');for(const win of [true,false]){bitir(w,win);w.__t.finish(win);ok(r.test(c.textContent)&&c.querySelectorAll('.dps b').length===2&&(win?c.firstElementChild.className==='dps':c.firstElementChild.tagName==='B'),(win?'kazanınca':'kaybedince')+' en yüksek ve ortalama DPS yazar: '+c.textContent.slice(0,70))}}
+  {const g=bitir(Q,false);g.t=2;g.dmg={silah:300};g.dps.en=60;t.finish(false);ok(/DPS \(5 sn\)60Ortalama DPS60/.test(txt(Q,'eD')),'çok kısa run\'da ortalama en yükseği geçmez')}
+  {const g=bitir(Q,false);g.dmg={};t.finish(false);ok(!d.querySelector('#eD .dps'),'hiç vurmadan biten run\'da DPS yazmaz');const h=JSON.stringify(t.S);ok(!/"dps"/.test(h),'DPS kayda ve geçmişe girmez')}
   ok(Q.errors.length===0&&I.errors.length===0,'panelde sayfa hatası yok '+Q.errors.concat(I.errors).join(';'))}
  console.log('Uzun final ve imza hamlesi');
  {const P=open(null,'tr-TR'),t=P.__t,F=t.FIN,I=t.IMZA,yakin=(a,b)=>Math.abs(a-b)<.02;
