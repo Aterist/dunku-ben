@@ -399,13 +399,14 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       return Object.assign(w, { hatalar, $: (i) => w.document.getElementById(i) });
     };
     // Finale kadar oynatır; kazan: true yener, false finalde yenilir, 'suru' finalden önce ölür
+    // Yenilgi darbesinden önce kalkan iner: kalkana gelseydi 1 milyon hasar önlenmiş sayılır, sunucu o skoru haklı olarak reddederdi
     const oyna = async (w, kazan) => {
       const t = w.__t;t.start('civi');const G = t.G;
       for (let i = 0; i < 40000 && !G.over; i++) {
         if (t.mode === 'level') { t.take(G.offer[0]);continue; }
         G.p.hp = G.p.max;
         if (kazan === 'suru') { G.p.inv = 0;t.hurt(1e6, 'Yürüyen');continue; }
-        if (G.boss && !G.boss.dead) { if (kazan) { G.boss.hp = Math.min(G.boss.hp, 5);G.p.x = G.boss.x + 50;G.p.y = G.boss.y; } else { G.p.inv = 0;t.hurt(1e6, 'Rakibin mermisi', 1);continue; } }
+        if (G.boss && !G.boss.dead) { if (kazan) { G.boss.hp = Math.min(G.boss.hp, 5);G.p.x = G.boss.x + 50;G.p.y = G.boss.y; } else { G.p.inv = 0;G.sh = false;t.hurt(1e6, 'Rakibin mermisi', 1);continue; } }
         t.step(1 / 60);
       }
       await dur();return G;
@@ -578,7 +579,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       const tus = (w) => [...w.document.querySelectorAll('#topL [data-dl]')], cizgi = (w, ad) => [...w.document.querySelectorAll('#topL .tr')].find((e) => e.querySelector('span').textContent === ad), kisalt = async (w, kazan) => { w.__t.D.kisa = 1;return oyna(w, kazan); };yaz('DELETE FROM skor');
       // Build'in sahibi: skor build'iyle gider, eski skorun satırında tuş yoktur
       const P = await ac(), pt = P.__t;await katil(P, 'Sahip');pt.S.rival = { w: 'sacma', b: { zehir: 2, buz: 1 }, gen: 2, hp: 3000 };pt.start('civi');pt.G.b = { zehir: 3, salgin: 1, buz: 2 };n = giden.length;
-      { const G = pt.G;G.ist.vur.silah = 9e4;for (let i = 0; i < 40000 && !G.over; i++) { if (pt.mode === 'level') { pt.take(G.offer[0]);continue; }G.p.hp = G.p.max;if (G.boss) { G.p.inv = 0;pt.hurt(1e6, 'Rakibin mermisi', 1); } else pt.step(1 / 60); }await dur(80);
+      { const G = pt.G;G.ist.vur.silah = 9e4;for (let i = 0; i < 40000 && !G.over; i++) { if (pt.mode === 'level') { pt.take(G.offer[0]);continue; }G.p.hp = G.p.max;if (G.boss) { G.p.inv = 0;G.sh = false;pt.hurt(1e6, 'Rakibin mermisi', 1); } else pt.step(1 / 60); }await dur(80);
         const g = gov('/skor')[0], m = /^d-0([0-3]{12,20})-3-([0-9a-z]+)$/.exec(g.kod);ok(m && pt.UK.every((k, i) => +(m[1][i] || 0) === (G.b[k] || 0)) && parseInt(m[2], 36) >= 2850 && parseInt(m[2], 36) <= 4050 && kodu('Sahip') === g.kod && pt.T.skor.kod === g.kod, 'run bitince skor, yapıldığı build ile gider: silah, güçler, bir sonraki nesil ve can; kaybedilen run da'); }
       yaz("INSERT INTO oyuncu (kimlik, ad, ad_durum, ad_red, katildi, galibiyet, son) VALUES ('d000000000000000', 'Eskisi', 0, 0, 1, 0, 0)");yaz("INSERT INTO skor (kimlik, durum, puan, duello, kazandi, vur, koru, can, sure, gun, zaman) VALUES ('d000000000000000', 1, 99000, 1, 1, 600000, 400, 400, 380, '2026-12-27', 1)");
       const Q = await ac(), qt = Q.__t;await sekme(Q, 'skor');

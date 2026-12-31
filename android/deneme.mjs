@@ -235,7 +235,8 @@ try {
   const cevir = await js('document.documentElement.lang!=="tr"'); if (cevir) await dokun('#langB'); await wait(500);
   await dokun('#oynaB'); ok(await bekle(() => js('!document.getElementById("yab").hidden&&document.getElementById("yab").dataset.e==="1"'), 6), 'Yabancı adını sordu'); await wait(1200); cek('1h-yabanci');
   ok(await js('__t.AUD.fx.yab===1&&!__t.AUD.fx.hece'), 'Yabancı kayıtla konuştu, mırıltıyla değil');
-  await js('Promise.all([0,1].map(__t.yabKlip)).then(k=>window.__sure=k.map(b=>b.duration.toFixed(1)).join())'); ok(await bekle(() => js('window.__sure==="2.4,7.9"'), 10), 'telefon iki kaydı da eksiksiz çözdü (' + await js('window.__sure||"yok"') + ' saniye)');
+  // Dosyaların başlığı 2.38 ve 7.89 sn der; baştaki kodlama boşluğu atılınca sesin kendisi 2.33 ve 7.85 sn'dir
+  await js('Promise.all([0,1].map(__t.yabKlip)).then(k=>window.__sure=k.map(b=>b.duration.toFixed(1)).join())'); ok(await bekle(() => js('window.__sure==="2.3,7.9"'), 10), 'telefon iki kaydı da eksiksiz çözdü (' + await js('window.__sure||"yok"') + ' saniye)');
   const ustte = i => js(`(()=>{const v=window.visualViewport,r=document.getElementById(${JSON.stringify(i)}).getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=Math.min(innerHeight,v?v.offsetTop+v.height:1e9)+1})()`);
   ok(await ustte('yabG') && await js('/listesinde bu adla/.test(document.getElementById("yabF").textContent)'), 'adın listede görüneceği yazıyor, Geç görünüyor');
   await dokun('#yabA'); await wait(1500); cek('1h2-yabanci-klavye'); ok(await ustte('yabA') && await ustte('yabT'), 'klavye açıkken soru ve ad kutusu görünüyor');
