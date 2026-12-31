@@ -2658,7 +2658,7 @@ let boyF=null,boyS=0,boyO=null;
 function boySor(ad,f,bag){boyF=f;boyS=performance.now();boyO=document.activeElement;$('boyS').textContent=ad;$('boyX').hidden=!!bag;$('boy').hidden=false;$('menu').inert=true;$('boy').querySelector('.sec').focus({preventScroll:true})}
 function boyKapat(){const o=!$('boy').hidden&&boyO;boyF=boyO=null;$('boy').hidden=true;$('menu').inert=false;if(D?.sor){delete D.sor;adopt(D,true)}if(o)o.focus?.({preventScroll:true})}
 const boyBag=()=>{D.sor=1;adopt(D,true);boySor($('oynaR').textContent,kisa=>{if(kisa&&D){D.kisa=1;adopt(D,true);menu('silah')}},true)}; // sor: cevaplanmadan sayfa yenilenirse (uygulama uzun süre arkada kalınca da yenilenir) yeniden sorulur
-$('boy').onkeydown=e=>{if(e.repeat)e.preventDefault()}; // basılı tutulan Enter, açtığı soruyu cevaplamasın
+for(const i of['boy','menu'])$(i).addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('button'))e.preventDefault()}); // basılı tutulan Enter, açtığı soruyu cevaplamasın, kapattığını da yeniden açmasın
 $('boy').onclick=e=>{const b=e.target.closest('[data-boy]'),f=boyF;if(e.target.id==='boyX')return boyKapat();if(!b||e.detail&&performance.now()-boyS<350)return;boyKapat();f?.(b.dataset.boy==='1')}; // süre: iki kez basan ikinci dokunuşla seçmiş olmasın
 $('selfB').onclick=()=>boySor(L("Düello: kendi build'in"),kisa=>{D={...S.rival,own:true,...(kisa&&{kisa:1})};menu('silah')});
 $('sendB').onclick=()=>send($('sendB'));$('sendD').onclick=()=>send($('sendD'),S.sonD);$('eSend').onclick=()=>G.rv.gun?don('gunluk'):G.rem&&!listeden(G.rv)?sendRem($('eSend'),G.rem,G.rv):send($('eSend'),G.rem||S.rival);
