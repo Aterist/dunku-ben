@@ -89,6 +89,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   Y.__t.start('civi');Y.location.hash=ARK;await wait(60);ok(Y.__t.mode==='play'&&!Y.__t.D&&Y.location.hash==='#'+ARK,'run sırasında açılan bağlantı run\'ı kesmez');
   ok(yenile(Y).__t.D.name==='Ayla','run sırasında açılan bağlantı yenileyince alınır');
   play(Y,'civi',false);Y.document.getElementById('toMenu').click();await wait(30);ok(Y.__t.D&&Y.__t.D.name==='Ayla'&&!Y.location.hash,'run bitip menüye dönünce bekleyen bağlantı alınır');
+  Y.__t.start('civi');Y.location.hash=ARK2;await wait(60);play(Y,'civi',false);Y.document.getElementById('eMenu').click();await wait(30);ok(Y.__t.mode==='menu'&&Y.__t.D?.name==='Can'&&!Y.location.hash,'"Ana menüye dön" da bekleyen bağlantıyı alır');Y.location.hash=ARK;await wait(60);
   // Kendi bağlantın: adresten ya da yapıştırarak, iki dilde
   setName(P,'Deniz');P.__t.S.rival={w:'dalga',b:{buz:2},gen:2,hp:3000};const own=P.__t.enc(P.__t.S.rival);
   P.location.hash=own;await wait(60);ok(P.__t.D.own&&KENDI.test(txt(P,'rival'))&&/Rövanş gönder/.test(txt(P,'rival'))&&!P.location.hash,'kendi bağlantın geri gelirse oyun bunu söyler');
@@ -655,18 +656,22 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Güç seçimi ve duraklatma pencereleri: duraklatmadan ayarlara girilir, ana menü ikinci dokunuşta run'ı bitirir
  {const P=open(null,'tr-TR'),t=P.__t,D1=P.document,el=i=>D1.getElementById(i),ses=k=>el('pAyar').querySelector('[data-es='+k+']'),esc=()=>P.dispatchEvent(new P.KeyboardEvent('keydown',{code:'Escape',key:'Escape'}));
   ok(['level','pause'].every(i=>el(i).classList.contains('pen')),'güç seçimi ve duraklatma pencere olarak açılır');
-  t.start('civi');const G=t.G;G.t=60;el('pauseB').click();ok(!el('pause').hidden&&!el('pAna').hidden&&el('pAyar').hidden&&txt(P,'pMenu')==='Ana menü','duraklatınca önce tuşlar görünür');
+  t.start('civi');const G=t.G;G.t=60;el('pauseB').click();ok(!el('pause').hidden&&!el('pAna').hidden&&el('pAyar').hidden&&txt(P,'pMenu')==='Ana menüye dön','duraklatınca önce tuşlar görünür');
   el('pAyB').click();ok(t.mode==='pause'&&el('pAna').hidden&&!el('pAyar').hidden&&['muteB','musB','fxB'].every(k=>ses(k).textContent&&ses(k).textContent===txt(P,k)),'Ayarlar duraklatmanın içinde açılır, tuşları menüdekilerle aynı');
   ses('muteB').click();ses('musB').click();ok(t.S.mute===true&&t.S.mus===false&&ses('muteB').textContent==='Sesi aç'&&ses('musB').textContent==='Müziği aç','duraklatmada ses ve müzik kapanır, yazıları değişir');ses('muteB').click();ses('musB').click();
   el('pGeri').click();ok(t.mode==='pause'&&!el('pAna').hidden&&el('pAyar').hidden&&t.G===G&&!G.over,'geri tuşu duraklatmaya döner, run durur');
   el('pAyB').click();esc();ok(t.mode==='pause'&&!el('pAna').hidden,'Escape önce ayarları kapatır');esc();ok(t.mode==='play','sonra oyunu sürdürür');
   el('pauseB').click();el('pAyB').click();await geriGit(P);ok(t.mode==='pause'&&!el('pAna').hidden&&!!P.history.state?.ek,'telefonun geri düğmesi ayarları kapatır, run durur');
   const n=t.S.hist.length;el('pMenu').click();ok(t.mode==='pause'&&/Emin misin/.test(txt(P,'pMenu')),'ana menü önce sorar');el('pMenu').click();ok(t.mode==='pause'&&!G.over,'çift dokunuş run\'ı bitirmez');
-  el('quit').click();el('quit').click();ok(t.mode==='pause'&&!G.over&&txt(P,'pMenu')==='Ana menü'&&/Emin misin/.test(txt(P,'quit')),'bırakma tuşu da sorar, soru tek tuşta durur');
-  el('resume').click();el('pauseB').click();ok(txt(P,'pMenu')==='Ana menü'&&txt(P,'quit')==="Run'ı bırak",'vazgeçip yeniden duraklatınca soru sıfırlanır');
+  el('quit').click();el('quit').click();ok(t.mode==='pause'&&!G.over&&txt(P,'pMenu')==='Ana menüye dön'&&/Emin misin/.test(txt(P,'quit')),'bırakma tuşu da sorar, soru tek tuşta durur');
+  el('resume').click();el('pauseB').click();ok(txt(P,'pMenu')==='Ana menüye dön'&&txt(P,'quit')==="Run'ı bırak",'vazgeçip yeniden duraklatınca soru sıfırlanır');
   el('pMenu').click();await wait(400);el('pMenu').click();await wait(400);ok(t.mode==='menu'&&!el('menu').hidden&&!D1.querySelector('.ana').hidden&&el('end').hidden&&el('pause').hidden&&G.over,'ikinci dokunuş ana ekrana götürür, bitiş ekranı üstüne açılmaz');
   ok(t.S.hist.length===n+1&&t.S.hist[0].k==='bırakıldı'&&!P.history.state?.ek,'bırakılan run geçmişe yazılır, geri düğmesi oyuna dönmez');
   const E=open(null,'en-US');E.__t.start('civi');E.document.getElementById('pauseB').click();E.document.getElementById('pMenu').click();E.document.getElementById('pAyB').click();E.document.getElementById('pGeri').click();E.document.getElementById('pMenu').click();ok(!TRCH.test(txt(E,'pause'))&&/Sure\?/.test(txt(E,'pMenu')),'pencereler İngilizcede çevrili');
+  // Bitiş ekranında da aynı adlı tuş var ve ana ekrana götürür: tek dokunuş yeter, run zaten bitti
+  t.start('civi');t.G.p.inv=0;t.G.t=30;t.hurt(1e6,'Yürüyen');await wait(1300);ok(t.mode==='end'&&!el('end').hidden&&txt(P,'eMenu')==='Ana menüye dön','bitiş ekranında ana menüye dönme tuşu var');
+  const m=t.S.hist.length;el('eMenu').click();await wait(60);ok(t.mode==='menu'&&el('end').hidden&&!el('menu').hidden&&!D1.querySelector('.ana').hidden&&el('ekB').hidden&&t.S.hist.length===m&&!P.history.state?.ek,'bitişten ana ekrana döner, geri düğmesi oyuna dönmez');
+  E.document.getElementById('resume').click();E.__t.G.p.inv=0;E.__t.hurt(1e6,'Yürüyen');await wait(1300);ok(txt(E,'eMenu')==='Back to main menu'&&E.document.getElementById('eMenu').click()===undefined&&E.__t.mode==='menu','bitişteki tuş İngilizcede çevrili');
   ok(!P.errors.length,'sayfa hatası yok '+P.errors.join(';'))}
  // Yasakla: run başına bir hak, iki adımlı; yasaklanan güç o run'da bir daha çıkmaz
  {const P=open(null,'tr-TR'),t=P.__t,el=i=>P.document.getElementById(i),kart=()=>[...el('picks').querySelectorAll('button')],ac=()=>{t.G.xp=t.G.need;for(let i=0;i<5&&t.mode!=='level';i++){t.G.p.hp=t.G.p.max;t.step(1/60)}};

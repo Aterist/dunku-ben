@@ -85,6 +85,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .altk{box-shadow:inset 0 0 0 2px #f2b632,0 0 14px #f2b63266}.secenek.altk{box-shadow:0 0 0 2px #f2b632,0 4px 0 2px #071f23,0 0 16px #f2b63288}#picks button.altk{border-color:#f2b632;box-shadow:0 0 0 1px #f2b632,0 4px 0 1px #092b2d,0 0 14px #f2b63266}.altk .isaret{color:#ffd45e!important}#chips .alt .isaret{color:#0a1c20!important}.alte{display:inline-block;border-radius:6px;padding:1px 9px;font-size:14px;font-weight:600}
 .bir{color:#ffe066!important}
 .row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 140px;text-align:center}
+/* "Ana menüye dön" (duraklatma ve bitiş ekranı): tek başına bir satır, küçük ev işaretiyle. Yatık telefonda öbür tuşların yanına sığar */
+.row>.ev{flex:1 1 100%}.ev::before{content:'';display:inline-block;width:18px;height:17px;margin-inline-end:9px;vertical-align:-2px;background:currentColor;clip-path:polygon(50% 0,100% 50%,86% 50%,86% 100%,61% 100%,61% 64%,39% 64%,39% 100%,14% 100%,14% 50%,0 50%)}
 </style>
 <canvas id="c" aria-label="Oyun alanı" data-ta></canvas>
 <div id="hud" hidden>
@@ -671,8 +673,8 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 .pen>.in{margin:auto;width:100%;max-width:480px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;gap:12px;padding:16px 14px;background:#1a5652;border:3px solid #0a1c20;border-radius:20px 15px 22px 14px/15px 21px 14px 22px;box-shadow:0 8px 0 #0a1c2080;animation:pen .16s ease-out}
 @keyframes pen{from{opacity:0;transform:scale(.95)}}
 .pen h2{font-size:clamp(20px,6vw,26px);text-wrap:balance}#pAna{text-align:center}#pAna .ist{text-align:start}#pAna .chk{text-align:start;justify-content:center}
-.pen .row>*{flex-basis:120px}.pen .emin{color:#ff8f7d}#picks.yasak button{outline:3px dashed #ff8f7d;outline-offset:-3px}#picks.yasak b{text-decoration:line-through #ff8f7d 2px}.pen .bas2{display:flex;align-items:center;gap:14px}
-@media (max-height:520px) and (min-width:560px){.pen{padding:8px}.pen>.in{max-width:900px;gap:8px;padding:10px 14px}#picks{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#picks button{padding:10px}}
+.pen .row>:not(.ev){flex-basis:120px}.pen .emin{color:#ff8f7d}#picks.yasak button{outline:3px dashed #ff8f7d;outline-offset:-3px}#picks.yasak b{text-decoration:line-through #ff8f7d 2px}.pen .bas2{display:flex;align-items:center;gap:14px}
+@media (max-height:520px) and (min-width:560px){.pen{padding:8px}.pen>.in{max-width:900px;gap:8px;padding:10px 14px}#picks{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#picks button{padding:10px}.pen .row>.ev{flex-basis:200px}}
 #picks button{background:#103739;border:1px solid #8dd3ba5c;padding:10px 12px;border-radius:14px;box-shadow:0 3px 0 #092b2d}
 #picks .satir{margin-bottom:5px}#picks .isaret{height:25px;width:25px}
 #picks small{color:#d7ebe5}#picks small.ne{color:var(--gem)}#picks .tag:not(.up){color:#ffa191}
@@ -692,7 +694,7 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 
 <div id="pause" class="ov pen" hidden><div class="in" id="pAna"><h2 data-t>Duraklatıldı</h2><small id="pOwn"></small>
  <button id="resume" class="go" data-t>Devam et</button>
- <div class="row"><button id="pAyB" data-t>Ayarlar</button><button id="pMenu"></button><button id="quit"></button></div>
+ <div class="row"><button id="pMenu" class="ev"></button><button id="pAyB" data-t>Ayarlar</button><button id="quit"></button></div>
  <label class="chk"><input type="checkbox" data-auto><span data-t>Bu run'da sorma, en iyi gücü seç</span></label>
  <div id="pI" class="ist"></div></div>
 <div class="in" id="pAyar" hidden><div class="bas2"><button id="pGeri" class="tus yuvar" aria-label="Geri" data-ta><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><path d="M29 9L14 24l15 15" stroke-width="7"/></svg></button><h2 data-t>Ses ve ayarlar</h2></div>
@@ -746,7 +748,7 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 .oms i{grid-column:1/-1;height:9px;border-radius:5px;background:var(--deep);overflow:hidden;margin-top:3px}.oms i::before{content:'';display:block;height:100%;width:var(--y);border-radius:5px;background:linear-gradient(90deg,#d59524,#f2b632)}.oms.kapali{opacity:.6}.oms.alt small{color:#0a1c20}
 .hsr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;margin-top:8px;font-size:15px;text-align:start}.hsr b{text-align:end}
 .hsr i{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.hsr i::before{content:'';display:block;height:100%;width:var(--y);border-radius:5px;background:var(--ink)}
-#eSend{background:var(--gem)}#end .row>*{flex:1 1 auto}
+#eSend{background:var(--gem)}#end .row>:not(.ev){flex:1 1 auto}
 /* Kazanınca yeni gölgen ve ona güçlü iki silah: oynatan düğmeler kaydırmadan görünsün diye sonuçların üstünde durur */
 #eG{display:grid;gap:12px}#eGK{background:var(--deep);border-radius:14px;padding:11px 12px 12px;display:grid;gap:8px;box-shadow:inset 0 0 0 2px #ff655299}#eGK>b{font-size:15px;line-height:1.3;color:#ffab98}#eGK p{font-size:15px;line-height:1.35}
 #eGK .gk{display:flex;align-items:center;gap:10px;text-align:start}#eGK .gk b{display:block;font-size:20px;line-height:1.2}#eGK .gk small{font-size:13px;line-height:1.3}
@@ -754,7 +756,7 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 #again small{font-size:13px;color:#ffda90}#again.go small{color:#8c2a1b}
 /* Kısa ekranda resim küçülür, yatık ekranda gölge solda, düğmeler sağda durur */
 @media (max-height:700px){#end:has(#eG:not([hidden])) #eArt{height:clamp(56px,10vh,96px)}}
-@media (max-height:520px) and (min-width:560px){#end .in:has(#eG:not([hidden])){max-width:720px;gap:10px}#eGK{grid-template-columns:1fr 1fr;gap:4px 14px;padding:9px 12px 10px}#eGK>b{grid-area:1/1/2/3}#eGK .gk{grid-area:2/1}#eGK p{grid-area:3/1;text-align:start}#eGK>small{grid-area:2/2;align-self:end}#eGK .row{grid-area:3/2}}
+@media (max-height:520px) and (min-width:560px){#eA{flex-wrap:nowrap}#end #eA>*{flex:1 1 auto;padding-inline:6px;font-size:14px}#eA .ev::before{margin-inline-end:6px;scale:.85}#end .in:has(#eG:not([hidden])){max-width:720px;gap:10px}#eGK{grid-template-columns:1fr 1fr;gap:4px 14px;padding:9px 12px 10px}#eGK>b{grid-area:1/1/2/3}#eGK .gk{grid-area:2/1}#eGK p{grid-area:3/1;text-align:start}#eGK>small{grid-area:2/2;align-self:end}#eGK .row{grid-area:3/2}}
 </style>
 <div id="end" class="ov" hidden><div class="in">
  <p class="olum" role="img" hidden></p>
@@ -780,7 +782,7 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
  <form id="eL" autocomplete="off" hidden><b data-t>Skor listesine katıl</b><p id="eLS"></p><input id="eLN" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Takma adın" aria-label="Listede görünecek takma ad" data-tp data-ta><small id="eLO"></small><div class="row"><button id="eLJ" class="go" data-t>Listeye katıl</button><button id="eLV" type="button" data-t>Vazgeç</button></div></form><p id="eLM" aria-live="polite"></p>
  <p id="eS"></p><p id="eY" hidden></p><div id="eD"></div>
  <button id="eSend" class="go">Arkadaşına meydan oku</button><button id="eFace" hidden style="text-align:center"></button>
- <div class="row" id="eA"><button id="again" class="go"><span data-t>Aynı silahla tekrar</span><small id="againC" hidden></small></button><button id="toMenu" data-t>Silah değiştir</button></div></div></div>
+ <div class="row" id="eA"><button id="again" class="go"><span data-t>Aynı silahla tekrar</span><small id="againC" hidden></small></button><button id="toMenu" data-t>Silah değiştir</button><button id="eMenu" class="ev" data-t>Ana menüye dön</button></div></div></div>
 
 <script>
 {
@@ -937,7 +939,7 @@ const EN={
  'Yüzünü çek':'Take your photo','Galeriden seç':'Pick from gallery','Fotoğrafı kaldır':'Remove photo','Yüzü düzenle':'Edit face','Yüzünü hizala':'Line up your face','Fotoğrafı sürükle, iki parmakla yakınlaştır.':'Drag to move, pinch to zoom.',
  'Aynala':'Mirror','Sağa döndür':'Rotate clockwise','Hizalamayı sıfırla':'Reset alignment','Doğal':'Natural','Mürekkep':'Ink','Gözler':'Eyes','Çene':'Chin','Kırpma alanı, sürükleyerek veya ok tuşlarıyla taşı':'Crop area, drag or use the arrow keys to move',
  'Yakınlaştır':'Zoom','Sen':'You','Kalk':'Rise','Bu ben olayım':'Make this me','Vazgeç':'Cancel','Karakterin sen ol. Fotoğrafın aslı hep bu cihazda kalır.':'Become the character. The original photo always stays on this device.','8-bit yüzün bağlantıyla gidiyor':'Your 8-bit face goes with the link','8-bit yüzün gitmiyor, eklemek için dokun':'Your 8-bit face is not sent, tap to add it',
- 'Bu resim açılamadı, başka bir tane dene.':'This picture could not be opened, try another one.','Kaydedilemedi, bu oturumda kullanılacak.':'Could not be saved, it will be used for this session.','Duraklatıldı':'Paused','Ayarlar':'Settings','Ana menü':'Main menu','Emin misin? Run biter':'Sure? This ends the run','Devam et':'Resume',"Run'ı bırak":'Abandon run','Aynı silahla tekrar':'Again with the same weapon','Silah değiştir':'Change weapon',
+ 'Bu resim açılamadı, başka bir tane dene.':'This picture could not be opened, try another one.','Kaydedilemedi, bu oturumda kullanılacak.':'Could not be saved, it will be used for this session.','Duraklatıldı':'Paused','Ayarlar':'Settings','Ana menüye dön':'Back to main menu','Emin misin? Run biter':'Sure? This ends the run','Devam et':'Resume',"Run'ı bırak":'Abandon run','Aynı silahla tekrar':'Again with the same weapon','Silah değiştir':'Change weapon',
  'yükseltme yok':'no upgrades','Kopyalanacak metin':'Text to copy','Alttaki metne uzun basıp kopyala':'Long-press the text below to copy',
  "Dünkü Ben: build'imi yenebilir misin? ":"Yesterday's Me: can you beat my build? ",'Kopyalandı, arkadaşına yapıştır':'Copied, paste it to your friend',
  "Dünkü Ben: {0}, build'ini yendim (süre {1}).":"Yesterday's Me: {0}, I beat your build (time {1}).",' Skor {0}-{1}.':' Score {0}-{1}.',' Rövanş? ':' Rematch? ',
@@ -2433,7 +2435,7 @@ function golgeYaz(yeni,ilk){const r=D||S.rival,g=ilk||r,kutu=yeni||!!ilk;$('eG')
 const yine=(w,ilk)=>{if(performance.now()-(G?.sonAt??-1e9)>400)ilk?ilkBasla(w,ilk):start(w)}; // sonuç ekranı açılır açılmaz gelen dokunuş (dövüşten kalan parmak) run başlatmaz
 const eSendYaz=()=>{$('eSend').textContent=L(G?.rv.gun?'Takvime bak':G?.rem&&!listeden(G.rv)?'Rövanş gönder':'Arkadaşına meydan oku')};
 const yuz=n=>LANG==='en'?n+'%':'%'+n,fmt=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
-$('again').onclick=()=>yine(lastW);const don=k=>{menu(k);if(location.hash!==held)fromHash()};$('toMenu').onclick=()=>don('silah'); // run sırasında açılan bağlantı adreste bekler
+$('again').onclick=()=>yine(lastW);const don=k=>{menu(k);if(location.hash!==held)fromHash()};$('toMenu').onclick=()=>don('silah');$('eMenu').onclick=()=>don(''); // run sırasında açılan bağlantı adreste bekler
 
 // ---------- Oyuncunun görüşü ----------
 // Yazı, oyunun sürümü ve o yazıya özel rastgele kod gider; cihazı ya da oyuncuyu gösteren bir şey gitmez. Taslak her harfte saklanır, gidemeyen yazı bekler.
@@ -2722,7 +2724,7 @@ $('copyB').onclick=()=>{const s=S.hist.map((x,i)=>`${i+1}. ${L(x.win?'KAZANDI':'
  copy(s,$('copyB'),L('Kopyalandı'))};
 const pause=()=>{if(mode==='play'){mode='pause';$('pOwn').textContent=[WEP[G.w].n,names(G.b),...birlesen(G.b).filter(k=>!gizli(k)).map(k=>L(BIR[k].n))].join(' · ');$('pI').innerHTML=istYaz();$('pO').innerHTML=istYaz([0,0,0]);autoUI();pAyar(false);$('pause').hidden=false;$('pAna').scrollTop=0}else if(mode==='pause'){mode='play';$('pause').hidden=true;adimVar()}};
 // Duraklatmanın ayarları run'ı bozmadan aynı pencerede açılır. Run'ı bitiren iki tuş ikinci dokunuş ister; hemen ardından gelen dokunuş sayılmaz. Ana menüye dönerken yenilgi sesi çalmaz (G.sus): menü müziğinin üstüne binerdi
-const BITIR={pMenu:'Ana menü',quit:"Run'ı bırak"};let bitK='',bitS=0;const bitSor=k=>{bitK=k;bitS=performance.now();for(const i in BITIR){$(i).textContent=L(i===k?'Emin misin? Run biter':BITIR[i]);$(i).classList.toggle('emin',i===k)}};
+const BITIR={pMenu:'Ana menüye dön',quit:"Run'ı bırak"};let bitK='',bitS=0;const bitSor=k=>{bitK=k;bitS=performance.now();for(const i in BITIR){$(i).textContent=L(i===k?'Emin misin? Run biter':BITIR[i]);$(i).classList.toggle('emin',i===k)}};
 const pAyar=v=>{$('pAyar').hidden=!v;$('pAna').hidden=v;bitSor('')},birak=()=>{G.quit=true;G.killer='bırakıldı';$('pause').hidden=true;finish(false)};
 $('pAyB').onclick=()=>{labels();pAyar(true);$('pGeri').focus({preventScroll:true})};$('pGeri').onclick=()=>{pAyar(false);$('pAyB').focus({preventScroll:true})};
 for(const e of document.querySelectorAll('[data-es]'))e.onclick=()=>$(e.dataset.es).click();
@@ -3179,11 +3181,13 @@ function hero(o,rad,c,fx,fy,mv){const b=mv&&!calm?Math.sin(G.t*17):0;
 function shade(o,rad,sk,fx,fy){const m=mine();x.fillStyle='rgba(10,28,32,.35)';x.beginPath();x.ellipse(o.x,o.y+rad*1.2,rad*1.3,rad*.4,0,0,TAU);x.fill();if(Math.abs(fx)>.3)o.flip=fx<0;figure({x:o.x,y:o.y-rad*.2,id:2,sf:o.sf},rad*(m?1.5:1.3),SKIN[sk],'#ff6552',sk==='fl'?INK:'#ff6552',fx,fy,true,m,true,o.flip)}
 // Atış anının yeri saklanır. Oyuncu başka yöne koşsa da parıltı namluda kalır.
 // Mızrak saplaması: sap gerçek hat boyunca uzar, ucu vurduğu en uzak yerde biter. foe: rakibinki; ikiz ve sekme biraz küçük ve soluk
-function mizrakCiz(s){const g=s.t/SAP_T,u=1-g,l=s.ic+(s.uz-s.ic)*Math.min(1,.45+u*2),kk=s.src==='ikiz'||s.src==='sekme',b=kk?.7:1,al=!s.foe&&altin(kk?s.src:'mizrak'),c=s.foe?'#ff6552':al?ALT:'#f6fbf4',dip=Math.max(s.ic,l-120*b);if(l-s.ic<12)return;
- x.save();x.translate(s.x,s.y);x.rotate(s.a);x.globalAlpha=(s.foe?.35:.26)*g*b;x.fillStyle=c;x.beginPath();x.moveTo(s.ic,0);x.lineTo(l-14,-12*b);x.lineTo(l,0);x.lineTo(l-14,12*b);x.fill();
- x.globalAlpha=Math.min(1,g*2.2)*(kk?.75:1);x.lineCap='round';for(const [k,w] of [[INK,8*b],[s.foe?'#ffb3a6':al?'#ffe88a':'#d8b98a',4*b]]){x.strokeStyle=k;x.lineWidth=w;x.beginPath();x.moveTo(dip,0);x.lineTo(l-22*b,0);x.stroke()}x.lineCap='butt';
- mizrakUcu(l,b*1.25,c);x.restore();if(al)piril(s.x+Math.cos(s.a)*l,s.y+Math.sin(s.a)*l,14,g)}
-function mizrakUcu(l,b,c){x.beginPath();x.moveTo(l,0);x.lineTo(l-18*b,-8*b);x.lineTo(l-25*b,0);x.lineTo(l-18*b,8*b);x.closePath();x.strokeStyle=INK;x.lineWidth=3;x.stroke();x.fillStyle=c;x.fill()}
+// MIZ yalnız görüntüdür, vuruşu değiştirmez. sap: görünen sapın boyu, kalin ve cizgi: ahşabın ve mürekkebin eni, uc: ucun katı, iz: arkasındaki soluk izin yarı eni (px)
+const MIZ={sap:62,kalin:2.4,cizgi:5,uc:.8,iz:6};
+function mizrakCiz(s){const g=s.t/SAP_T,u=1-g,l=s.ic+(s.uz-s.ic)*Math.min(1,.45+u*2),kk=s.src==='ikiz'||s.src==='sekme',b=kk?.8:1,al=!s.foe&&altin(kk?s.src:'mizrak'),c=s.foe?'#ff6552':al?ALT:'#f6fbf4',uc=MIZ.uc*b,dip=Math.max(s.ic,l-MIZ.sap*b);if(l-s.ic<12)return;
+ x.save();x.translate(s.x,s.y);x.rotate(s.a);x.globalAlpha=(s.foe?.35:.26)*g*b;x.fillStyle=c;x.beginPath();x.moveTo(s.ic,0);x.lineTo(l-14,-MIZ.iz*b);x.lineTo(l,0);x.lineTo(l-14,MIZ.iz*b);x.fill();
+ x.globalAlpha=Math.min(1,g*2.2)*(kk?.75:1);x.lineCap='round';for(const [k,w] of [[INK,MIZ.cizgi*b],[s.foe?'#ffb3a6':al?'#ffe88a':'#d8b98a',MIZ.kalin*b]]){x.strokeStyle=k;x.lineWidth=w;x.beginPath();x.moveTo(dip,0);x.lineTo(l-22*uc,0);x.stroke()}x.lineCap='butt';
+ mizrakUcu(l,uc,c);x.restore();if(al)piril(s.x+Math.cos(s.a)*l,s.y+Math.sin(s.a)*l,10,g)}
+function mizrakUcu(l,b,c){x.beginPath();x.moveTo(l,0);x.lineTo(l-18*b,-8*b);x.lineTo(l-25*b,0);x.lineTo(l-18*b,8*b);x.closePath();x.strokeStyle=INK;x.lineWidth=2.6;x.stroke();x.fillStyle=c;x.fill()}
 // Rakibin nişan hattı: dolan şerit saplamaya kalan süreyi, başladığı yer dibindeki güvenli boşluğu gösterir. Eni gerçek vuruş enidir
 function mizrakHat(o,a,T,dol){const uz=kesik(o,a,T.uz),l=uz-T.ic;if(l<=0)return;x.save();x.translate(o.x,o.y);x.rotate(a);x.fillStyle='#ff655244';x.fillRect(T.ic,-T.en,l,T.en*2);x.fillStyle='#ff655266';x.fillRect(T.ic,-T.en,l*clamp(dol,0,1),T.en*2);x.strokeStyle='#ff6552';x.lineWidth=2;x.setLineDash([9,7]);x.beginPath();x.moveTo(T.ic,-T.en);x.lineTo(uz,-T.en);x.moveTo(T.ic,T.en);x.lineTo(uz,T.en);x.stroke();x.setLineDash([]);x.restore()}
 function atisIzi(){
@@ -3342,7 +3346,7 @@ function sahne(){
  }
  x.lineCap='round';for(const r of G.fr)if(r.r>0){x.globalAlpha=r.hit?.25:1;for(const [c,w] of [[INK,13],['#ff6552',8]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(r.x,r.y,r.r,r.g+(r.gap||.62),r.g+TAU-(r.gap||.62));x.stroke()}}x.lineCap='butt';x.globalAlpha=1;
  for(const f of G.F){if(f.saw){gear({x:f.x,y:f.y,r:Math.max(11,f.r+2)},'#ff6552',-12);continue}
-  if(f.uc){x.save();x.translate(f.x,f.y);x.rotate(Math.atan2(f.vy,f.vx));mizrakUcu(12,1,'#ff6552');x.restore();continue}
+  if(f.uc){x.save();x.translate(f.x,f.y);x.rotate(Math.atan2(f.vy,f.vx));mizrakUcu(10,MIZ.uc,'#ff6552');x.restore();continue}
   if(f.yay){const a=Math.atan2(f.vy,f.vx);x.lineCap='round';for(const [c,w] of [[INK,11],['#ff6552',7],['#ffb3a6',2]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(f.x-Math.cos(a)*12,f.y-Math.sin(a)*12,14,a-.85,a+.85);x.stroke()}x.lineCap='butt';continue}x.fillStyle=INK;circ(f.x,f.y,f.r+3);x.fill();x.fillStyle='#ff6552';circ(f.x,f.y,f.r+1);x.fill();x.fillStyle='#fff';circ(f.x-f.r*.25,f.y-f.r*.25,f.r*.38);x.fill();if(f.ay){x.strokeStyle='#e8f8ff';x.lineWidth=2;circ(f.x,f.y,f.r+4.5);x.stroke()}if(f.kan){x.strokeStyle='#ffd0c9';x.lineWidth=2;circ(f.x,f.y,f.r+3.5);x.stroke()}}
  if(G.twin2&&lv('ikiz')){x.globalAlpha=.3;hero({...G.twin2,sf:.3},p.r*.9,alti('ikiz',pel().k==='beyaz'?'#f6fbf4':pelRenk()),p.fx,p.fy,p.still===0);x.globalAlpha=1;if(altin('ikiz'))parilda(G.twin2,p.r*1.3,2,5)}
  if(G.twin&&lv('ikiz')){x.globalAlpha=.45;hero({...G.twin,sf:.45},p.r*.9,alti('ikiz',pel().k==='beyaz'?'#f6fbf4':pelRenk()),p.fx,p.fy,p.still===0);x.globalAlpha=1;if(altin('ikiz'))parilda(G.twin,p.r*1.3,2,4)}
