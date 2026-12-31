@@ -1841,8 +1841,8 @@ function mayinAt(p,e,m,ug){const H=[e],yan=G.my=-(G.my||1),Y=[[.4*yan,1],[-.4*ya
 // Mızrağın hedefi: değebildiği en yakın birkaçından, hattına en çok yaratık dizileni; eşitlikte yakını. Dibindekine ve sütunun arkasındakine değemez.
 function dizi(p){const M=MIZRAK,L=[];for(const e of G.E){if(e.dead)continue;const d=dist(p,e)-e.r;if(d>=M.ic&&d<M.uz)L.push({e,d})}
  L.sort((m,n)=>m.d-n.d);let b=null,bp=-1;for(const q of L.slice(0,M.bak)){const a=Math.atan2(q.e.y-p.y,q.e.x-p.x),uz=kesik(p,a,M.uz);let s=0;for(const o of L)if(hatta(p,a,M,uz,o.e,o.e.r))s+=o.e.boss?3:1;if(!s)continue;s-=q.d/M.uz*M.yakin;if(s>bp){bp=s;b=q.e}}return b}
-const MIZRAK={cd:.52,d:29,uz:225,ic:18,en:18,it:26,itR:14,duv:.6,duvR:.3,ara:2.5,yel:.17,boss:1.05,bak:8,yakin:1.5,
- r:{cd:1.8,d:16,uz:380,ic:62,en:10,nisan:.5,ara:.38,it:12,duv:.2,sek:.3,dur:125,kos:1.7,ucu:190,ucK:1.6}};
+const MIZRAK={cd:.52,d:29,uz:225,ic:18,en:18,it:26,itR:14,duv:.6,duvR:.3,ara:2.5,yel:.2,boss:1.05,bak:8,yakin:1.5,
+ r:{cd:1.65,d:16,uz:380,ic:62,en:10,nisan:.5,ara:.28,it:12,duv:.2,sek:.3,dur:125,kos:1.7,ucu:190,ucK:1.6}};
 const kesik=(o,a,uz)=>{for(const q of pil()){const x=q.x-o.x,y=q.y-o.y,s=x*Math.cos(a)+y*Math.sin(a),n=Math.abs(y*Math.cos(a)-x*Math.sin(a));if(s>0&&n<q.r)uz=Math.min(uz,Math.max(0,s-Math.sqrt(q.r*q.r-n*n)))}return uz}; // sütunun önünde biten uzunluk
 const hatta=(o,a,T,uz,q,r)=>{const x=q.x-o.x,y=q.y-o.y,s=x*Math.cos(a)+y*Math.sin(a);return s>0&&s-r<uz&&Math.hypot(x,y)-r>=T.ic&&Math.abs(y*Math.cos(a)-x*Math.sin(a))<T.en+r}; // q hattın üstünde mi
 const sapIz=(o,a,ic,uz,o2)=>G.sap.push({x:o.x,y:o.y,a,ic,uz,t:SAP_T,...o2}),SAP_T=.18; // saplamanın görüntüsü ve süresi
