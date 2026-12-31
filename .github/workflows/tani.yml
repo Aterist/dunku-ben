@@ -12,9 +12,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ['36'] #
-        kopya: [1, 2, 3] # 36'da yalnızca sıralama, güncelleme ve tarayıcıdan geçiş denenir: telefonlardaki daha yeni tarayıcıya yakın
+        api: ['36'] # 
+        kopya: [1, 2, 3, 4] # 36'da yalnızca sıralama, güncelleme ve tarayıcıdan geçiş denenir: telefonlardaki daha yeni tarayıcıya yakın
+        include:
+          - { api: '34', kopya: 5 }
     env:
+      TUR: ${{ matrix.api == '34' && '2' || '30' }}
       ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@v4
