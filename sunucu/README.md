@@ -1,6 +1,6 @@
 # Sıralama sunucusu
 
-Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında bir de en yüksek skor listesi ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
+Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında en yüksek skor listesi, kısa düelloların kendi skor listesi ("Kısa ve hızlı") ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
 
 Aynı sunucu oyunu kaç cihazın, kaç run oynadığını da sayar (Oyuncu sayacı) ve oyuncuların oyunun içinden yazdığı görüşleri saklar (Görüşler).
 
@@ -26,7 +26,10 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 ### Skor
 
 - Run'ın istatistikleri katsayıyla çarpılıp toplanır: normal run'da verdiğin hasar × 0,1, önlenen × 10, dolan can × 5; kısa düelloda ve 29 Aralık 2026'ya kadarki günün gölgesinde × 1,5, × 50, × 25. Normal süreli düello (`uzun: true`) normal run gibi sayılır; `uzun` göndermeyen düello (kısa düello ve eski sürümler) 2 dakikalıktır, galibiyeti 120. saniyeden önce olamaz. Kazananınki 1,5 katı sayılır. Katsayılar oyunda `SKOR`, burada `KATSAYI`; test ikisini karşılaştırır. Nereden geldikleri: `node sim/skor.js`.
-- Oyun sayıları gönderir, puanı sunucu hesaplar. Kişinin yalnızca en iyi skoru durur.
+- Kısa düellonun skoru ayrı listededir (`/kisalar`, tablosu `skor_kisa`, build'leri `skor_kisa_build`): katsayıları başka olduğu için iki boy yan yana sıralanmaz. Aşağıdaki kuralların hepsi iki listede de geçerlidir.
+- v1.0.402 ve öncesi kısa düelloda `uzun` göndermez ve tek liste bilir. Skoru kısa listesine yazılır, yanıt `ayri` der; böylece eski sürüm bu puanı normal listedeki en iyisi sanmaz.
+- Tek liste günlerinden kalan kısa skorlar `tasi-kisa.sql` ile taşınır: satırda boy yazmaz ama puan hangi katsayıyla çıktıysa düello o boydadır, iki katsayı 5 ile 15 kat ayrı olduğu için karışmaz. O günlerde kişinin yalnızca en yüksek satırı tutulduğundan, kısa skoru yüksek olanın normal skoru hiç saklanmamıştır; normal listeye bir sonraki skoruyla girer.
+- Oyun sayıları gönderir, puanı sunucu hesaplar. Kişinin her listede yalnızca en iyi skoru durur.
 - Skorla birlikte yapıldığı build de gelir (`kod`: silah, güçler, nesil, can) ve listede o build'le düello tuşu çıkar. Build de `buildUygun` denetiminden geçer; uygun değilse yalnızca build atılır, skor yine sayılır. Build saklanmadan önce yapılmış skorun satırında tuş yoktur. Oyun, geçmişinde o skora uyan tek bir run bulursa oyuncuya sorar; onaylarsa aynı skoru build'iyle bir kez daha yollar ve satır tamamlanır.
 - Build ayrı tablodadır (`skor_build`) ve skora puanıyla bağlanır: bakılacak skor aşağıdaki komutla onaylanınca build'i de listeye geçer.
 - Bir run'da olamayacak sayılar reddedilir, botların ulaştığının epey üstündekiler (`TAVAN`) bakılacaklara düşer; kişinin sayılmış skoru yerinde kalır.
@@ -38,7 +41,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 - Gün herkes için Türkiye saatiyle (UTC+3) gece yarısı değişir ve listede sunucunun saati geçerlidir. Cihazın saati yanlışsa oyun sunucunun gününe uyar.
 - Yalnızca galibiyet gelir. 30 Aralık 2026'dan (`GUN_UZUN`) beri düello normal sürelidir: sonuç `uzun: true` ile gelir, puanı ve sınırları normal run'ınkidir. Önceki günlerinki kısa düellonunkidir, `uzun` göndermez. Günle uyuşmayan sonuç `surum` hatası (400) alır: o günlerde hâlâ 2 dakika ve daha kolay build'le oynayan eski sürümler listeye girmez, oyun da sonucu yeniden göndermez. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
 - Bugünün ve dünün sonucu kabul edilir (gece yarısını geçen dövüş, bağlantısız oynayan). Daha eskisi ve ileri tarih reddedilir.
-- `/gunluk` öbür iki listeye dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır.
+- `/gunluk` öbür listelere dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır.
 - Eski günler silinmez, oyun yalnızca bugünü ve dünü gösterir. Yer açmak gerekirse: `DELETE FROM gunluk WHERE gun < 'YYYY-AA-GG';`
 
 ### Oyuncu sayacı
@@ -60,7 +63,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ## Ne saklanır
 
-- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun ya da yenilen build'in sahibinin kimliğinin özeti ve tarih. En iyi skor için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı, yapıldığı build ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih.
+- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun ya da yenilen build'in sahibinin kimliğinin özeti ve tarih. Normal ve kısa listedeki en iyi skoru için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı, yapıldığı build ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih.
 - Oyuncu sayacı için cihazın yalnızca bu işe yarayan rastgele kodunun özeti, gün ve run sayısı. Sıralamadaki ad ve kimlikle bağı yoktur, kişiyi göstermez.
 - Görüş için yazı, oyunun sürümü, geliş zamanı ve o yazıya özel rastgele kod. Ad, kimlik, cihaz ya da ağ bilgisi yazıyla birlikte saklanmaz.
 - IP adresi saklanmaz. O güne özel tuzla karılmış özeti durur; sonraki gün listeye ilk bakıldığında ya da ilk istek geldiğinde tuzla birlikte silinir.
@@ -72,7 +75,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ## Kurulum
 
-1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 7 vermeli. Var olan veritabanına da aynı dosya uygulanır: komutların hepsi `IF NOT EXISTS`, kayıtlara dokunmaz.
+1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 8 vermeli. Var olan veritabanına da aynı dosya uygulanır: komutların hepsi `IF NOT EXISTS`, kayıtlara dokunmaz.
 2. Workers'ta `liste` betiğini `worker.mjs` ile aç, veritabanını `DB` adıyla bağla, workers.dev adresini aç.
 3. Yedek için Pages projesinin üretim ayarında veritabanını `DB` adıyla bağla, aynı dosyayı `_worker.js` adıyla yükle.
 
@@ -96,7 +99,7 @@ UPDATE oyuncu SET ad_durum = 0 WHERE kimlik = 'KIMLIK';
 UPDATE galibiyet SET durum = 1 WHERE kimlik = 'KIMLIK' AND durum = 0;
 -- Listeden gizle, geri alınabilir (0 geri açar)
 UPDATE oyuncu SET durum = 1 WHERE kimlik = 'KIMLIK';
--- Bakılacak skorlar, hangi sayılardan çıktıklarıyla. duello = 1 iki boyu da kapsar: puan, hasarın 0,1 katı dolayındaysa düello normal boydadır, 1,5 katıysa kısa
+-- Bakılacak skorlar, hangi sayılardan çıktıklarıyla. Kısa düellonunkiler için bu bölümdeki skor tablolarının adına _kisa ekle: bakilacak_skor_kisa, skor_kisa, skor_kisa_build
 SELECT * FROM bakilacak_skor;
 -- Bekleyen skoru onayla (ikisi birlikte) ya da yalnızca son satırla reddet
 INSERT OR REPLACE INTO skor SELECT kimlik, 1, puan, duello, kazandi, vur, koru, can, sure, gun, zaman FROM skor b WHERE kimlik = 'KIMLIK' AND durum = 0

@@ -45,7 +45,7 @@ Karşılık silahıyla rakibe %30 fazla vurursun, ondan %20 az yersin. Zayıf si
 
 - 6 silah, 20 yükseltme (bir run'da en fazla 6 farklısı), 7 düşman türü ve bölünenden çıkan yavrular.
 - 6 arena: Meydan, Sütunlar, Bataklık, Fırtına, Gece (yalnızca çevreni görürsün) ve Geçitler (iki kuyudan birine giren öbüründen çıkar). Arena her run'dan sonra değişir ve menüde silah seçmeden önce görünür. Düello hep Meydan'da oynanır.
-- Düello normal run kadar sürer. İstersen Düello ekranındaki Kısa düello tuşuyla 2 dakikalık, hızlı seviyeli olanı oynarsın. Günün gölgesi de 30 Aralık 2026'dan beri normal süreli, öncekiler kısaydı.
+- Düelloya basınca oyun boyunu sorar. Tam düello normal run kadar sürer. Kısa ve hızlı olanda final 2. dakikada gelir, seviyeler çok daha hızlı atlanır. İkisinin skor listesi ayrıdır. Günün gölgesi de 30 Aralık 2026'dan beri normal süreli, öncekiler kısaydı.
 - Nesil ilerledikçe dört içerik açılır: 1. nesilde Gece arenası, 3. nesilde Ayna gücü, 5. nesilde Geçitler arenası, 7. nesilde Gölge Sürüsü gücü. Ulaşılan en yüksek nesil sayılır, rakibi sıfırlamak açılanı kapatmaz. Düelloda arkadaşının henüz açmadığın gücü o run'da sana da çıkar. Açılmayanlar Ansiklopedi'de gölge hâlinde durur.
 - Hepsi `index.html` başındaki `WEP`, `UP`, `FOE` ve `ARENA` tablolarında.
 

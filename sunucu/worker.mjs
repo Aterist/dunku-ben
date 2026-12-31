@@ -4,12 +4,13 @@
 //   POST /ayril  {gizli}             adı, galibiyetleri, skoru ve günlük sonuçları sil
 //   POST /sonuc  {kimlik, rakip, kod} kimlik'in build'i, bağlantıyı açan rakip'i finalde yendi. rakip kimlik'in kendi gizli koduysa kişi dünkü halini yenmiştir
 //   POST /yendim {gizli, kimlik, kod} gizli kodun sahibi, listedeki kimlik'in build'ini finalde yendi
-//   POST /skor   {gizli, duello, uzun?, kazandi, vur, koru, can, sure, kod?} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur. kod: skorun yapıldığı build
+//   POST /skor   {gizli, duello, uzun?, kazandi, vur, koru, can, sure, kod?} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur. kod: skorun yapıldığı build. Kısa düellonun skoru kendi listesine yazılır
 //   POST /gunluk {gizli, hangi, uzun?, vur, koru, can, sure} hangi (YYYY-AA-GG) gününün gölgesi yenildi; kişinin o günkü en iyisi durur
 //   POST /oynandi {cihaz, hangi, run} oyuncu sayacı: bu cihaz hangi (YYYY-AA-GG) gününde şu ana kadar run kez oynadı
 //   POST /gorus  {kod, metin, surum} oyuncunun yazdığı görüş; kod o yazıya özel rastgele koddur, yinelenen istek ikinci kez yazılmaz
 //   GET  /liste?kimlik=              düello galibiyetleri: ilk 10 ve istenirse kendi sıran
 //   GET  /skorlar?kimlik=            en yüksek skorlar: aynısı; build'i saklanan satırda ayrıca kod ve sahibinin kimlik'i
+//   GET  /kisalar?kimlik=            kısa düello skorları: /skorlar ile aynı biçimde, kendi listesi
 //   GET  /gunun?kimlik=              bugünün listesi: aynısı, yanında sunucunun günü (gun), saati (zaman) ve dünün birincisi (dun)
 //   GET  /sayilar?a=                 oyuncu sayacının ve görüşlerin sayfası (HTML), yalnızca anahtarı bilene
 // Yanıtta "hata" varsa aynı istek yeniden denenmez; 429 ve 5xx sonra yeniden denenebilir.
@@ -46,11 +47,13 @@ function buildUygun(kod) {
 // ---------- Skor ----------
 // Oyundaki SKOR ile aynı olmalı (test karşılaştırır). [verdiğin hasar, önlenen hasar, dolan can] katsayıları; kazananın toplamı KAZANAN katı sayılır.
 const KATSAYI = { kosu: [.1, 10, 5], duello: [1.5, 50, 25] }, KAZANAN = 1.5;
-// Finalin başladığı saniye (sure) ve bir run'da görülebilecek en yüksek sayılar. Botların ulaştığı en yüksekler (sim/skor.js, 800 run): run 424 bin / 3064 / 2656, kısa düello 30 bin / 399 / 214.
+// Finalin başladığı saniye (sure) ve bir run'da görülebilecek en yüksek sayılar. Botların ulaştığı en yüksekler (sim/skor.js, 800 run): run 424 bin / 3064 / 2656, kısa düello 44 bin / 389 / 179.
 // Üstüne çıkan skor kaybolmaz, bakılacaklara düşer; iki katını aşan ya da süresine sığmayan reddedilir.
-const TAVAN = { kosu: { sure: 330, en: [600e3, 6000, 6000] }, duello: { sure: 120, en: [45e3, 1200, 800] } }, EN_UZUN = 3600;
+const TAVAN = { kosu: { sure: 330, en: [600e3, 6000, 6000] }, duello: { sure: 120, en: [65e3, 1200, 800] } }, EN_UZUN = 3600;
 // Düellonun iki boyu var: uzun olan normal run kadar sürer ve onun gibi sayılır. uzun göndermeyen (kısa düello ve eski sürümler) 2 dakikalıktır
 const tur = (v) => v.duello && !v.uzun ? 'duello' : 'kosu';
+// Kısa düellonun skorları ayrı listededir. İki listenin tabloları aynı biçimdedir (build'ler adı _build ile bitende), sorgular da ortaktır
+const TABLO = { kosu: 'skor', duello: 'skor_kisa' };
 const puan = (v) => Math.round([v.vur, v.koru, v.can].reduce((t, n, i) => t + n * KATSAYI[tur(v)][i], 0) * (v.kazandi ? KAZANAN : 1));
 // '' uygun, 'bak' bakılacak, 'red' oyunda olamaz
 function skorBak(v) {
@@ -192,35 +195,37 @@ async function galibiyetYaz({ db, gun, zaman }, kimlik, rakip, agDolu) {
 // Bakılacak skor ayrı satırda bekler (durum 0), sayılmış olanın (durum 1) yerine geçmez
 async function skor({ db, v, gun, zaman }) {
   if (!gizliMi(v.gizli) || typeof v.duello !== 'boolean' || v.uzun !== undefined && typeof v.uzun !== 'boolean' || typeof v.kazandi !== 'boolean') throw new Hata(400, 'istek');
-  const bak = skorBak(v), kimlik = await kimlikYap(v.gizli), p = puan(v);
+  const bak = skorBak(v), kimlik = await kimlikYap(v.gizli), p = puan(v), t = TABLO[tur(v)];
   if (bak === 'red' || !p) throw new Hata(400, 'skor');
   if (!await db.prepare('SELECT 1 FROM oyuncu WHERE kimlik = ?').bind(kimlik).first()) return { sayildi: false, neden: 'kayitsiz' };
   // Karar ekleme ile aynı komutta verilir: aynı anda gelen iki skordan yükseği kalır, kişi bu arada ayrıldıysa satır eklenmez
-  const r = await db.prepare(`INSERT INTO skor (kimlik, durum, puan, duello, kazandi, vur, koru, can, sure, gun, zaman)
+  const r = await db.prepare(`INSERT INTO ${t} (kimlik, durum, puan, duello, kazandi, vur, koru, can, sure, gun, zaman)
     SELECT kimlik, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11 FROM oyuncu WHERE kimlik = ?1
-    ON CONFLICT (kimlik, durum) DO UPDATE SET puan = excluded.puan, duello = excluded.duello, kazandi = excluded.kazandi, vur = excluded.vur, koru = excluded.koru, can = excluded.can, sure = excluded.sure, gun = excluded.gun, zaman = excluded.zaman WHERE excluded.puan > skor.puan
+    ON CONFLICT (kimlik, durum) DO UPDATE SET puan = excluded.puan, duello = excluded.duello, kazandi = excluded.kazandi, vur = excluded.vur, koru = excluded.koru, can = excluded.can, sure = excluded.sure, gun = excluded.gun, zaman = excluded.zaman WHERE excluded.puan > ${t}.puan
     RETURNING puan`).bind(kimlik, bak ? 0 : 1, p, +v.duello, +v.kazandi, v.vur, v.koru, v.can, v.sure, gun, zaman).first();
   // Skorun build'i. Uygun değilse skor yine durur, yalnızca build'i olmaz. Aynı puan yeniden gelirse eksik build tamamlanır, saklanmış olan değişmez
   if (typeof v.kod === 'string' && buildUygun(v.kod)) await db.batch([
-    db.prepare('INSERT INTO skor_build (kimlik, puan, kod) SELECT kimlik, puan, ?3 FROM skor WHERE kimlik = ?1 AND durum = ?4 AND puan = ?2 ON CONFLICT DO NOTHING').bind(kimlik, p, v.kod, bak ? 0 : 1),
-    db.prepare('DELETE FROM skor_build WHERE kimlik = ?1 AND puan NOT IN (SELECT puan FROM skor WHERE kimlik = ?1)').bind(kimlik), // geçilmiş skorların build'leri
+    db.prepare(`INSERT INTO ${t}_build (kimlik, puan, kod) SELECT kimlik, puan, ?3 FROM ${t} WHERE kimlik = ?1 AND durum = ?4 AND puan = ?2 ON CONFLICT DO NOTHING`).bind(kimlik, p, v.kod, bak ? 0 : 1),
+    db.prepare(`DELETE FROM ${t}_build WHERE kimlik = ?1 AND puan NOT IN (SELECT puan FROM ${t} WHERE kimlik = ?1)`).bind(kimlik), // geçilmiş skorların build'leri
   ]);
+  // v1.0.402 ve öncesi tek liste bilir ve kısa düelloda "uzun" göndermez: yazılan puanı listedeki en iyisi sayıp ondan düşük normal skorlarını bir daha yollamazdı. Skoru yazılır, yanıt onu saydırmaz
+  if (v.duello && v.uzun === undefined && !bak) return { sayildi: false, neden: 'ayri', puan: p };
   return bak ? { sayildi: false, neden: 'bakilacak', puan: p } : r ? { sayildi: true, puan: p } : { sayildi: false, neden: 'dusuk', puan: p };
 }
 
 // Build'i olan satırda sahibinin kimliği de gider: o build'e yenilen, galibiyeti sahibine yazdırabilsin (düello bağlantısındaki -k ile aynı bilgi)
 const buildEk = (kod, kimlik) => kod ? { kod, kimlik } : {};
-async function skorlar(db, kimlik) {
-  const ilk = (await db.prepare(`SELECT s.kimlik, CASE WHEN o.ad_durum = 0 THEN o.ad ELSE '' END AS ad, s.puan, s.duello, d.kod FROM skor s JOIN oyuncu o ON o.kimlik = s.kimlik LEFT JOIN skor_build d ON d.kimlik = s.kimlik AND d.puan = s.puan WHERE s.durum = 1 AND o.durum = 0 ORDER BY s.puan DESC, s.zaman, s.kimlik LIMIT ${LISTE}`).all()).results;
+async function skorlar(db, kimlik, gun, t = TABLO.kosu) {
+  const ilk = (await db.prepare(`SELECT s.kimlik, CASE WHEN o.ad_durum = 0 THEN o.ad ELSE '' END AS ad, s.puan, s.duello, d.kod FROM ${t} s JOIN oyuncu o ON o.kimlik = s.kimlik LEFT JOIN ${t}_build d ON d.kimlik = s.kimlik AND d.puan = s.puan WHERE s.durum = 1 AND o.durum = 0 ORDER BY s.puan DESC, s.zaman, s.kimlik LIMIT ${LISTE}`).all()).results;
   const cikti = { ilk: ilk.map((o, i) => ({ sira: i + 1, ad: o.ad, puan: o.puan, duello: !!o.duello, ben: o.kimlik === kimlik, ...buildEk(o.kod, o.kimlik) })), ben: null };
   if (!kimlikMi(kimlik)) return cikti;
-  const b = await db.prepare(`SELECT o.ad, o.ad_durum, o.durum, s.puan, s.duello, s.zaman, (SELECT kod FROM skor_build WHERE kimlik = s.kimlik AND puan = s.puan) AS kod, (SELECT puan FROM skor WHERE kimlik = o.kimlik AND durum = 0) AS bekleyen
-    FROM oyuncu o LEFT JOIN skor s ON s.kimlik = o.kimlik AND s.durum = 1 WHERE o.kimlik = ?`).bind(kimlik).first();
+  const b = await db.prepare(`SELECT o.ad, o.ad_durum, o.durum, s.puan, s.duello, s.zaman, (SELECT kod FROM ${t}_build WHERE kimlik = s.kimlik AND puan = s.puan) AS kod, (SELECT puan FROM ${t} WHERE kimlik = o.kimlik AND durum = 0) AS bekleyen
+    FROM oyuncu o LEFT JOIN ${t} s ON s.kimlik = o.kimlik AND s.durum = 1 WHERE o.kimlik = ?`).bind(kimlik).first();
   if (!b) return cikti;
   let sira = null;
   if (!b.durum && b.puan) {
     const yer = ilk.findIndex((o) => o.kimlik === kimlik);
-    sira = yer >= 0 ? yer + 1 : 1 + (await db.prepare(`SELECT count(*) AS n FROM (SELECT 1 FROM skor s JOIN oyuncu o ON o.kimlik = s.kimlik
+    sira = yer >= 0 ? yer + 1 : 1 + (await db.prepare(`SELECT count(*) AS n FROM (SELECT 1 FROM ${t} s JOIN oyuncu o ON o.kimlik = s.kimlik
       WHERE s.durum = 1 AND o.durum = 0 AND (s.puan > ?1 OR (s.puan = ?1 AND (s.zaman, s.kimlik) < (?2, ?3))) LIMIT ${SIRA_SON})`).bind(b.puan, b.zaman, kimlik).first()).n;
   }
   cikti.ben = { sira: sira > SIRA_SON ? SIRA_SON + '+' : sira, ad: b.ad_durum ? '' : b.ad, puan: b.puan || 0, duello: !!b.duello, gizli: !!b.durum, bekliyor: (b.bekleyen || 0) > (b.puan || 0), ...buildEk(b.kod, kimlik) };
@@ -343,7 +348,7 @@ async function liste(db, kimlik) {
   return cikti;
 }
 
-const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/yendim': yendim, '/skor': skor, '/gunluk': gunluk, '/oynandi': oynandi, '/gorus': gorus }, OKU = { '/liste': liste, '/skorlar': skorlar, '/gunun': gunun }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
+const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/yendim': yendim, '/skor': skor, '/gunluk': gunluk, '/oynandi': oynandi, '/gorus': gorus }, OKU = { '/liste': liste, '/skorlar': skorlar, '/kisalar': (db, kimlik, gun) => skorlar(db, kimlik, gun, TABLO.duello), '/gunun': gunun }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
 async function cevapla(istek, env) {
   const url = new URL(istek.url), db = env.DB, is = YAZ[url.pathname], oku = OKU[url.pathname];
   if (oku && istek.method === 'GET') {

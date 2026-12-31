@@ -83,6 +83,36 @@ CREATE TABLE IF NOT EXISTS skor_build (
 
 CREATE TRIGGER IF NOT EXISTS oyuncu_sil_build AFTER DELETE ON oyuncu BEGIN DELETE FROM skor_build WHERE kimlik = OLD.kimlik; END;
 
+-- Kısa düello skorları: skor ile aynı biçimde ayrı liste, çünkü kısa düellonun katsayıları başkadır. v1.0.402'ye kadar iki boy tek listedeydi, o günlerin kısa skorlarını tasi-kisa.sql buraya taşıdı
+CREATE TABLE IF NOT EXISTS skor_kisa (
+  kimlik TEXT NOT NULL,
+  durum INTEGER NOT NULL,
+  puan INTEGER NOT NULL,
+  duello INTEGER NOT NULL,
+  kazandi INTEGER NOT NULL,
+  vur INTEGER NOT NULL,
+  koru INTEGER NOT NULL,
+  can INTEGER NOT NULL,
+  sure INTEGER NOT NULL,
+  gun TEXT NOT NULL,
+  zaman INTEGER NOT NULL,
+  PRIMARY KEY (kimlik, durum)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS skor_kisa_sira ON skor_kisa (puan DESC, zaman, kimlik) WHERE durum = 1;
+
+CREATE TABLE IF NOT EXISTS skor_kisa_build (
+  kimlik TEXT NOT NULL,
+  puan INTEGER NOT NULL,
+  kod TEXT NOT NULL,
+  PRIMARY KEY (kimlik, puan)
+) WITHOUT ROWID;
+
+CREATE TRIGGER IF NOT EXISTS oyuncu_sil_kisa AFTER DELETE ON oyuncu BEGIN DELETE FROM skor_kisa WHERE kimlik = OLD.kimlik; DELETE FROM skor_kisa_build WHERE kimlik = OLD.kimlik; END;
+
+CREATE VIEW IF NOT EXISTS bakilacak_skor_kisa AS
+  SELECT b.kimlik, o.ad, b.puan, s.puan AS sayilan, b.duello, b.kazandi, b.vur, b.koru, b.can, b.sure, b.gun FROM skor_kisa b JOIN oyuncu o ON o.kimlik = b.kimlik LEFT JOIN skor_kisa s ON s.kimlik = b.kimlik AND s.durum = 1 WHERE b.durum = 0;
+
 -- Günün gölgesi: gün ve kişi başına en iyi galibiyet. durum ve sütunlar skor tablosundaki gibi, puan düello katsayılarıyla
 CREATE TABLE IF NOT EXISTS gunluk (
   gun TEXT NOT NULL,

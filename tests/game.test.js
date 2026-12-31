@@ -96,7 +96,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   Y=yenile(P);await wait(30);ok(KENDI.test(txt(Y,'rival')),'uyarı yenileyince de durur');
   Y.document.getElementById('langB').click();ok(/This is your own link/.test(txt(Y,'rival'))&&!TRCH.test(txt(Y,'rival')),'uyarı İngilizcede çevrili');
   P.document.getElementById('leave').click();const c=P.document.getElementById('code');c.value='Selam https://example.test/game/#'+own;c.oninput();ok(KENDI.test(txt(P,'rival')),'kendi bağlantını yapıştırınca da söyler');
-  P.document.getElementById('leave').click();P.document.getElementById('selfB').click();ok(P.__t.D.own&&!KENDI.test(txt(P,'rival'))&&/Düello: kendi build'in/.test(txt(P,'rival')),'"Kendi build\'inle düello" uyarı göstermez');
+  P.document.getElementById('leave').click();P.document.getElementById('selfB').click();P.document.querySelector('[data-boy="0"]').click();ok(P.__t.D.own&&!KENDI.test(txt(P,'rival'))&&/Düello: kendi build'in/.test(txt(P,'rival')),'"Kendi build\'inle düello" uyarı göstermez');
   // Sekme kaydı kapalıysa eski davranış: adres kalır ki yenileyince düello sürsün, çıkınca temizlenir
   const Z=open(ARK,'tr-TR',false,{kapali:true});await wait(30);ok(Z.__t.D&&Z.location.hash==='#'+ARK&&yenile(Z,{kapali:true}).__t.D,'sekme kaydı kapalıysa düello adresten sürer');
   const zc=Z.document.getElementById('code');zc.value=ARK2;zc.oninput();play(Z,'civi',false);Z.document.getElementById('toMenu').click();await wait(30);ok(Z.__t.D.name==='Can','sekme kaydı kapalıyken adreste kalan eski bağlantı, sonradan seçilen düellonun yerine geçmez');
@@ -137,16 +137,22 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const h=[E,F,K].flatMap(w=>w.errors);ok(!h.length,'sayfa hatası yok '+h.join(';'))}
  console.log('Düellonun süresi');
  {const ac=(w,h)=>open(h||null,'tr-TR',false,w?{eski:w}:{}),el=(w,i)=>w.document.getElementById(i),A=ac(),t=A.__t,intro=()=>txt(A,'intro');setName(A,'Fırat');t.S.rival={w:'sacma',b:{zehir:2,buz:1},gen:3,hp:3000};const c=t.enc(t.S.rival);
-  const bak=(w,ad)=>{const t=w.__t;t.start('civi');const g=t.G;return[g.run,g.xm,!!g.kisa,g.rv.hp,g.rv.gen,g.duel].join()},UZUN=[t.RUN,1,false,3000,3,true].join(),KISA=[120,2.6,true,3000,3,true].join();
-  el(A,'selfB').click();ok(/5 buçuk/.test(intro())&&bak(A)===UZUN,'kendi build\'inle düello normal run kadar sürer, seviye hızı da onunkidir, rakip olduğu gibidir '+bak(A));
-  el(A,'leave').click();el(A,'selfK').click();ok(/^2 dakika/.test(intro())&&bak(A)===KISA,'kısa düello ayrı tuştadır: 2 dakika, hızlı seviye, rakip yine olduğu gibi '+bak(A));el(A,'leave').click();t.start('civi');ok(t.G.run===t.RUN&&!t.G.duel,'düellodan çıkınca normal run gelir');
-  let B=ac(null,c);await wait(30);ok(B.__t.D&&bak(B)===UZUN,'bağlantıyla gelen düello (eski bağlantılar da) normal run kadar sürer');
-  const dug=k=>[...B.document.querySelectorAll('#foes [data-f]')].filter(b=>!!b.dataset.kisa===k);const Y=w=>{const n=open(null,'tr-TR',false,{eski:w});return n};
-  B.__t.D=null;el(B,'code').value='x';el(B,'code').value=c;el(B,'code').oninput();ok(dug(true).length===1&&dug(false).length===1&&/Kısa düello/.test(dug(true)[0].textContent),'rakip satırında iki tuş var');
-  dug(true)[0].click();ok(/^2 dakika/.test(txt(B,'intro'))&&bak(B)===KISA,'arkadaşa kısa düello');B=Y(B);await wait(30);ok(B.__t.D&&bak(B)===KISA,'kısa düello yenileyince de kısa kalır');
-  dug(false)[0].click();ok(bak(B)===UZUN,'aynı rakibe normal süreli düello');B=Y(B);await wait(30);ok(bak(B)===UZUN,'normal süreli olan yenileyince de öyle kalır');
+  const bak=(w,ad)=>{const t=w.__t;t.start('civi');const g=t.G;return[g.run,g.xm,!!g.kisa,g.rv.hp,g.rv.gen,g.duel].join()},UZUN=[t.RUN,1,false,3000,3,true].join(),KISA=[120,t.KISA.xm,true,3000,3,true].join(),sor=w=>!el(w,'boy').hidden,sec=(w,k,o)=>{const b=el(w,'boy').querySelector(`[data-boy="${k}"]`);o?b.dispatchEvent(new w.MouseEvent('click',{bubbles:true,...o})):b.click()};
+  el(A,'selfB').click();ok(sor(A)&&!t.D&&/Kısa ve hızlı.*Tam düello/.test(el(A,'boy').textContent.replace(/\s+/g,' '))&&/kendi build/.test(txt(A,'boyS')),'düelloya basınca boyu sorulur, seçilmeden düello açılmaz');
+  sec(A,1,{detail:1});ok(sor(A)&&!t.D,'iki kez basan ikinci dokunuşla seçmiş olmaz');el(A,'boyX').click();ok(!sor(A)&&!t.D,'vazgeçince düello açılmaz');
+  el(A,'selfB').click();A.dispatchEvent(new A.KeyboardEvent('keydown',{code:'Escape'}));ok(!sor(A)&&!t.D,'Escape de vazgeçer');
+  A.document.querySelector('[data-ac="duello"]').click();await wait(30);el(A,'selfB').click();A.history.back();await wait(60);ok(!sor(A)&&!t.D&&!A.document.querySelector('.ek[data-ek="duello"]').hidden,'geri düğmesi yalnız soruyu kapatır, Düello ekranında kalınır');
+  el(A,'selfB').click();sec(A,0);ok(!sor(A)&&/5 buçuk/.test(intro())&&bak(A)===UZUN,'kendi build\'inle tam düello normal run kadar sürer, seviye hızı da onunkidir, rakip olduğu gibidir '+bak(A));
+  el(A,'leave').click();el(A,'selfB').click();sec(A,1);ok(/^2 dakika/.test(intro())&&bak(A)===KISA,'kısa ve hızlı seçilince 2 dakika, hızlı seviye, rakip yine olduğu gibi '+bak(A));el(A,'leave').click();t.start('civi');ok(t.G.run===t.RUN&&!t.G.duel,'düellodan çıkınca normal run gelir');
+  let B=ac(null,c);await wait(30);ok(B.__t.D&&sor(B)&&el(B,'boyX').hidden&&txt(B,'boyS')===txt(B,'oynaR')&&/meydan okuyor/.test(txt(B,'boyS')),'bağlantıyla gelen düelloda da boyu sorulur, kimin meydan okuduğu yazar');
+  B.dispatchEvent(new B.KeyboardEvent('keydown',{code:'Escape'}));ok(!sor(B)&&B.__t.D&&bak(B)===UZUN,'seçmeden kapatılan bağlantı düellosu tamdır');
+  {const Z=ac(null,c);await wait(30);sec(Z,1);ok(!sor(Z)&&/^2 dakika/.test(txt(Z,'intro'))&&bak(Z)===KISA&&Object.keys(Z.__t.S.foes).length===Object.keys(B.__t.S.foes).length,'bağlantıyla gelen düello kısa da oynanır');const R=ac(Z);await wait(30);ok(!sor(R)&&bak(R)===KISA&&!Z.errors.length,'yenileyince yeniden sorulmaz, kısa kalır')}
+  const dug=()=>[...B.document.querySelectorAll('#foes [data-f]')];const Y=w=>{const n=open(null,'tr-TR',false,{eski:w});return n};
+  B.__t.D=null;el(B,'code').value='x';el(B,'code').value=c;el(B,'code').oninput();ok(sor(B)&&dug().length===1,'yapıştırılan kodda da sorulur, rakip satırında tek düello tuşu var');sec(B,0);
+  dug()[0].click();ok(sor(B),'arkadaşın satırında da sorulur');sec(B,1);ok(/^2 dakika/.test(txt(B,'intro'))&&bak(B)===KISA,'arkadaşa kısa düello');B=Y(B);await wait(30);ok(B.__t.D&&bak(B)===KISA,'kısa düello yenileyince de kısa kalır');
+  B.__t.menu('duello');dug()[0].click();sec(B,0);ok(bak(B)===UZUN,'aynı rakibe normal süreli düello');B=Y(B);await wait(30);ok(bak(B)===UZUN,'normal süreli olan yenileyince de öyle kalır');
   {const gun=(s,g)=>{saatKur(B,s);const t=B.__t;t.D=t.gunD();t.start('civi');return t.D.gun===g&&[t.G.run,t.G.xm,!!t.G.kisa].join()};
-   ok(gun('2026-12-29T20:59:30Z','2026-12-29')==='120,2.6,true'&&gun('2026-12-29T21:00:00Z','2026-12-30')===[t.RUN,1,false].join()&&gun('2027-06-15T09:00:00Z','2027-06-15')===[t.RUN,1,false].join(),'günün gölgesi 29 Aralık 2026\'ya kadar 2 dakikalıktır, 30 Aralık\'tan beri normal run kadar sürer');B.Date=B.__D0}
+   ok(gun('2026-12-29T20:59:30Z','2026-12-29')==='120,2.6,true'&&gun('2026-12-29T21:00:00Z','2026-12-30')===[t.RUN,1,false].join()&&gun('2027-06-15T09:00:00Z','2027-06-15')===[t.RUN,1,false].join()&&el(B,'boy').hidden,'günün gölgesi 29 Aralık 2026\'ya kadar 2 dakikalıktır, 30 Aralık\'tan beri normal run kadar sürer');B.Date=B.__D0}
   // Yoklama ve çekim noktaları: normal süreli düelloda run'daki gibi, kısa olanda yok
   const vis=k=>{t.D={w:'sacma',b:{},hp:3000,gen:3,name:'X',id:'',to:'',code:'',...(k&&{kisa:1})};t.start('civi');t.G.t=k?119:t.VIS.at;t.G.olP=[];for(const q of['yuru','damla','can','halka','yokla'])t.S.tips[q]=1;for(let i=0;i<90;i++){t.G.p.inv=9;t.step(1/60)}const soz=t.G.vis&&t.G.soz?.m;return t.G.vis?soz||'sus':''};ok(/^(X senden|Asıl dövüş)/.test(vis(0))&&!vis(1),'rakip normal süreli düelloda yarı yolda yoklar, kısa olanda yoklamaz');
   // Geçmiş hangi saniyede final başladığını yazar: kaybolan galibiyetin dövüş süresi iki boyda da doğru bulunur
@@ -165,10 +171,11 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(t.S.foes.abc123.at===30&&t.S.foes.abc456.at===10&&t.S.foes.abc123.me===2,'ok arkadaşların sırasını ve skoru değiştirmez');
   ok(/Ayla/.test(el('rival').textContent)&&(t.start('civi'),t.G.duel&&!t.G.kisa&&t.G.run===t.RUN&&t.G.rv.name==='Ayla'),'okla seçilen arkadaşla normal süreli düello başlar');
   {const Y=open(null,'tr-TR',false,{eski:W});ok(Y.__t.D?.name==='Ayla'&&Y.__t.S.foes.abc456.at===10&&Y.__t.S.foes.abc123.at===30,'seçim yenileyince durur, sıra yine değişmez')}
-  // Kısa düello ve kendi build'in okun sırasında yok
-  el('toMenu').click();el('leave').click();W.document.querySelector('#foes [data-f="abc123"][data-kisa]').click();el('geriB').click();await wait(60);ok(t.D.kisa&&txt(W,'oynaS')==='Yaklaşık 3 dakika','Düello ekranından seçilen kısa düelloda süre kısalır');
+  // Kısa düello ve kendi build'in okun sırasında yok, ok boyunu da sormaz
+  const boy=k=>el('boy').querySelector(`[data-boy="${k}"]`).click();ok(el('boy').hidden,'okla seçilen rakipte boyu sorulmaz');
+  el('toMenu').click();el('leave').click();W.document.querySelector('#foes [data-f="abc123"]').click();boy(1);el('geriB').click();await wait(60);ok(t.D.kisa&&txt(W,'oynaS')==='Yaklaşık 3 dakika','Düello ekranından seçilen kısa düelloda süre kısalır');
   ok2();ok(t.D.name==='Can'&&!t.D.kisa&&txt(W,'oynaS')==='Yaklaşık 6 dakika','ok kısa düellodan normal süreli olana geçer');
-  for(const k of['selfB','selfK']){el(k).click();el('geriB').click();await wait(60);ok2();ok(!t.D&&/Dünkü sen/.test(kim()),'kendi build\'inle düellodan ok asıl rakibe döndürür')}
+  for(const k of[0,1]){el('selfB').click();boy(k);el('geriB').click();await wait(60);ok2();ok(!t.D&&/Dünkü sen/.test(kim()),'kendi build\'inle düellodan ok asıl rakibe döndürür')}
   t.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px:PX8};el('langB').click();ok(!vs()&&txt(W,'oynaS')==='About 6 minutes'&&el('rakB').getAttribute('aria-label')==='Change rival','dünkü sen senin yüzünü taşır, yazılar İngilizcede çevrili');
   t.S.rival={w:'civi',b:{},gen:0,hp:2400};el('langB').click();ok(vs()&&el('cvE1').style.display==='none','Yabancı senin yüzünü taşımaz, VS yazar');
   ok(!W.document.querySelector('#cvG #cvVs')&&!W.errors.length,'VS yalnızca kapaktadır, hikâyedeki gölgeye karışmaz; sayfa hatası yok '+W.errors.join(';'))}
@@ -213,7 +220,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(tus(w).length===1&&tus(w)[0].parentNode.matches('.ana .ust')&&tus(w)[0].textContent==='Uygulamada aç'&&d.getElementById('apkB').hidden,'uygulama yüklüyse ana ekranda tek tuş çıkar, APK tuşu gider');
   {const c=coz(tus(w)[0]),l=JSON.parse(decodeURIComponent(d.querySelector('link[rel=manifest]').href.split(',')[1]));ok(c.adres===site&&c.paket===UYG&&c.yedek===site&&l.related_applications[0].id===UYG,'tuş oyunun adresini uygulamaya yollar, açılamazsa sayfaya döner')}
   d.getElementById('langB').click();ok(tus(w).length===1&&tus(w)[0].textContent==='Open in the app','dil değişince yazısı da değişir, tuş çoğalmaz');
-  d.getElementById('selfB').click();ok(w.__t.D?.own&&tus(w).length===1&&coz(tus(w)[0]).adres===site,'kendi build\'iyle düello bağlantı sayılmaz');
+  d.getElementById('selfB').click();d.querySelector('[data-boy="0"]').click();ok(w.__t.D?.own&&tus(w).length===1&&coz(tus(w)[0]).adres===site,'kendi build\'iyle düello bağlantı sayılmaz');
   const v=ac(kod,var1);await wait(20);ok(!v.location.hash&&tus(v).length===2&&tus(v)[1].nextElementSibling.id==='leave'&&tus(v).every(a=>{const c=coz(a);return c.adres===site+'#'+kod&&c.yedek===site+'#'+kod}),'adres temizlense de düello kartındaki ve ana ekrandaki tuş düelloyu taşır');
   const n=v.__t.dec(new URL(coz(tus(v)[1]).adres).hash);ok(n.name==='Ali'&&n.w==='sacma'&&n.b.zehir===2,'uygulamaya giden kod aynı düello');
   const y=ac(null,var1,{eski:v});await wait(20);ok(y.__t.D?.name==='Ali'&&tus(y).length===2&&coz(tus(y)[1]).adres===site+'#'+kod,'sayfa yenilenince de tuş düelloyu taşır');
