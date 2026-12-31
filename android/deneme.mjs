@@ -225,7 +225,20 @@ try {
     await dokun(`[data-ac=${k}]`); const acti = await js(`!document.querySelector('.ek[data-ek=${k}]').hidden&&document.querySelector('.ana').hidden`); if (i % 2 === 0) cek('1' + 'abcdefgij'[i] + '-' + k);
     geri(); ok(acti && await bekle(() => js('!document.querySelector(".ana").hidden'), 5) && onde().includes(PAKET), `${k} tuşu ekranını açtı, geri düğmesi ana ekrana döndü`); await wait(500);
   }
-  await dokun('#oynaB'); cek('1h-silah'); await dokun('#weps button');
+  // Yabancı ilk Oyna'da adını sorar; kutu gerçek klavyenin üstünde kalmalı
+  // Sahne Türkçe denenir: ses kaydı yalnız Türkçede çalar, gerçek WebView onu çözebilmeli
+  const cevir = await js('document.documentElement.lang!=="tr"'); if (cevir) await dokun('#langB'); await wait(500);
+  await dokun('#oynaB'); ok(await bekle(() => js('!document.getElementById("yab").hidden&&document.getElementById("yab").dataset.e==="1"'), 6), 'Yabancı adını sordu'); await wait(1200); cek('1h-yabanci');
+  ok(await js('__t.AUD.fx.yab===1&&!__t.AUD.fx.hece'), 'Yabancı kayıtla konuştu, mırıltıyla değil');
+  await js('Promise.all([0,1].map(__t.yabKlip)).then(k=>window.__sure=k.map(b=>b.duration.toFixed(1)).join())'); ok(await bekle(() => js('window.__sure==="2.4,7.9"'), 10), 'telefon iki kaydı da eksiksiz çözdü (' + await js('window.__sure||"yok"') + ' saniye)');
+  const ustte = i => js(`(()=>{const v=window.visualViewport,r=document.getElementById(${JSON.stringify(i)}).getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=Math.min(innerHeight,v?v.offsetTop+v.height:1e9)+1})()`);
+  await dokun('#yabA'); await wait(1500); cek('1h2-yabanci-klavye'); ok(await ustte('yabA') && await ustte('yabT'), 'klavye açıkken soru ve ad kutusu görünüyor');
+  console.log('     klavye açıkken görünen yükseklik ' + await js('Math.round(visualViewport.height)+", dar "+(document.getElementById("yab").dataset.dar||"-")'));
+  await js('__t.YABS.oku=60000'); sh('input text Can'); await wait(400); await dokun('#yabF button'); await wait(600); cek('1h3-yabanci-cevap');
+  ok(await js('__t.S.name==="Can"&&/^Can\\.\\.\\. /.test(document.getElementById("yabT").textContent)&&!__t.T.liste'), 'adı söyledi, sakladı, listeye yazmadı');
+  ok(await js('__t.AUD.fx.yab===2'), 'ikinci cümle de kayıtla');
+  geri(); ok(await bekle(() => js('document.getElementById("yab").hidden&&!document.querySelector(".ek[data-ek=silah]").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi yalnız Yabancı\'yı kapattı'); await wait(700);
+  cek('1h4-silah'); await dokun('#weps button');
   ok(await js('!document.getElementById("hik").hidden&&__t.mode==="menu"'), 'ilk silah seçiminde giriş hikâyesi geldi'); cek('1i-hikaye');
   geri(); ok(await bekle(() => js('document.getElementById("hik").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi hikâyeyi kapattı'); await wait(500);
   await dokun('#weps button'); await dokun('#hikG');
@@ -280,6 +293,15 @@ try {
   geri(); ok(await bekle(() => js('__t.mode==="menu"'), 5), 'bitiş ekranında geri: menüye döndü');
   ok(await js('document.getElementById("surum").hasAttribute("data-deneme")&&!localStorage.dunkuben_oynama'), 'deneme paketinin run\'ı oyuncu sayacına yazılmadı');
   geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden'), 5), 'silah ekranında geri: ana ekrana döndü'); await wait(600);
+
+  console.log('Bitiş ekranından listeye katılma');
+  await js('(()=>{__t.start("civi");const G=__t.G;G.t=95;G.dmg.silah=G.ist.vur.silah=7400;G.p.inv=0;G.p.sh=0;__t.hurt(1e7,"Yürüyen")})()');
+  ok(await bekle(() => js('!document.getElementById("end").hidden&&!!document.getElementById("eLB")&&!document.getElementById("eLB").hidden'), 8), 'listede olmayan oyuncuya düğme çıktı'); await wait(2500); cek('3b-bitis');
+  await dokun('#eLB'); await wait(500); cek('3c-bitis-katil'); ok(await js('document.getElementById("eLN").value==="Can"&&!document.getElementById("eL").hidden&&document.getElementById("eLO").textContent.length>60'), 'Yabancı\'ya söylenen ad ve onay yazısı formda');
+  await dokun('#eLN'); await wait(1500); cek('3d-bitis-klavye'); ok(await ustte('eLN'), 'klavye açıkken takma ad kutusu görünüyor');
+  await js('document.activeElement.blur()'); await wait(900); await dokun('#eLV'); ok(await js('document.getElementById("eL").hidden&&!document.getElementById("eLB").hidden&&!__t.T.liste'), 'vazgeçince hiçbir şey yazılmadı');
+  geri(); await bekle(() => js('__t.mode==="menu"'), 5); await wait(500); geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden'), 5), 'bitişten ana ekrana döndü'); await wait(600);
+  if (cevir) await dokun('#langB'); await wait(500); // sonraki bölümler telefonun kendi dilinde
 
   console.log('Kayıt');
   await dokun('#langB'); const dil = await js('document.documentElement.lang'), kimlik = await js('__t.S.id'), gecmis = await js('__t.S.hist.length');
