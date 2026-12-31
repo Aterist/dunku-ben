@@ -258,7 +258,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const sonda=m=>ok(el('eG').hidden&&!gs().length&&el('again').classList.contains('go')&&once(el('eK'),el('again'))&&once(el('eSend'),el('again'))&&once(el('eS'),el('eY'))&&once(el('eY'),el('eD')),m+': kutu yok, düğmeler eski yerinde');
   play(w,'testere',true);await wait(1300);const a=gs()[1],k=a.dataset.gs;a.click();ok(t.mode==='end','sonuç ekranı açılır açılmaz gelen dokunuş run başlatmaz');el('again').click();ok(t.mode==='end','aynısı "Aynı silahla tekrar" için de geçerli');
   await wait(450);a.click();ok(t.mode==='play'&&t.G.w===k&&t.G.rv.w==='testere'&&!t.G.duel&&el('end').hidden,'güçlü silaha dokununca o silahla yeni gölgeye karşı run başlar');
-  play(w,k,false);sonda('yenilgi');ok(el('againC').hidden,'başka silahla ceza yazmaz');play(w,'testere',false);ok(!el('againC').hidden,'rakiple aynı silahla yenilince de ceza yazar');
+  play(w,k,false);sonda('yenilgi');ok(el('againC').hidden,'başka silahla ceza yazmaz');play(w,'testere',false);ok(!el('againC').hidden,'rakiple aynı silahla yenilince de ceza yazar');{const r=t.S.rival;t.S.rival={...r,w:'mizrak'};play(w,'mizrak',false);ok(el('againC').hidden,'Mızrak\'lı rakibe Mızrak\'la yenilince ceza yazmaz, çünkü yoktur');t.S.rival=r}
   t.start('testere');el('pauseB').click();birakIki(w);sonda('bırakılan run');
   for(const g of ['2026-12-29','2026-12-30']){saatKur(w,g+'T09:00:00Z');t.D=t.gunD();play(w,t.D.w,true);sonda('günün gölgesi '+g)}w.Date=w.__D0;ok(!el('againC').hidden&&!!txt(w,'eS'),'günün gölgesinde de aynı silahın cezası yazar');
   t.D=t.dec('d-1200000000000-3-1ul-41796c61-abc123');play(w,'dalga',true);sonda('arkadaş düellosu');ok(/Dalga/.test(txt(w,'eD'))&&!el('eS').hidden,'düelloda build ve açıklama eskisi gibi');
@@ -478,6 +478,9 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  const up=duel('testere','civi'),wk=duel('mayin','civi'),nt=duel('civi','civi').taken;
  ok(Math.abs(up.dealt-130)<.01&&Math.abs(up.taken-nt*.8)<.01,'karşılık silahı rakibe %30 fazla vurur, %20 az yer');
  ok(Math.abs(wk.dealt-80)<.01&&Math.abs(wk.taken-nt*1.2)<.01,'zayıf silah rakibe %20 az vurur, %20 fazla yer');
+ // Aynı silah rakibe %20 az vurur; döngünün dışındaki Mızrak'ta bu kesinti yoktur, ortak gücün %8'i ise herkeste sürer
+ {const p=w=>duel(w,w).dealt;ok(DNG.every(w=>Math.abs(p(w)-80)<.01)&&Math.abs(p('mizrak')-100)<.01,'rakibin silahının aynısı %20 az vurur, Mızrak Mızrak\'a tam vurur');
+  const ortak=w=>{k.S.rival={w,b:{hirs:1},hp:2400,gen:0};k.start(w);const G=k.G;G.visDone=true;G.t=G.run;k.step(1/60);G.b={hirs:1};const h0=G.boss.hp;k.hit(G.boss,100,'x');return h0-G.boss.hp};ok(Math.abs(ortak('mizrak')-92)<.01&&Math.abs(ortak('civi')-72)<.01,'ortak gücün kesintisi Mızrak\'ta da sürer')}
  // Rakibin vuruşu nesille yavaş artar ve tavanı vardır: ilk rakip güçsüz, eski bir rakip geçilmez olmasın
  {const v=g=>{k.S.rival={w:'civi',b:{},hp:2400,gen:g};k.start('civi');return k.rakipD(10)},d=[0,1,3,7,30].map(v);ok(Math.abs(d[0]-8.4)<.01&&Math.abs(d[3]-9.45)<.01&&d.every((x,i)=>!i||x>d[i-1])&&d[4]<=10.5+.01,'rakibin vuruşu nesille artar, tavanı aşmaz: '+d.map(x=>x.toFixed(1)))}
  // Testere dibine yapışan düşmanı da keser
@@ -530,7 +533,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(['civi','sacma','testere','dalga','mayin'].every((w,i)=>t.dec('d-'+i+'100000000000-2-1uo--070707')?.w===w)&&t.dec('d-5100000000000-2-1uo--070707')&&!t.dec('d-6100000000000-2-1uo--070707'),'eski bağlantılar aynı silahı açar, olmayan silah açılmaz');
   ok(!t.GUN.silah.includes('mizrak'),'günün gölgesinin silah sırası değişmedi');
   // Yazılar: kimseye güçlü ya da zayıf demez
-  for(const [w,en] of [[M,0],[open(null,'en-US'),1]]){const u=w.__t,x=w.document;u.D=null;u.S.rival={w:'mizrak',b:{},gen:0,hp:2400};u.menu('silah');const k=[...x.querySelectorAll('#weps [data-w] .tag')].map(e=>e.textContent);ok(k.length>=6&&k.filter(s=>s===(en?'Even against this rival':'Bu rakiple denk')).length===5&&!k.some(s=>en?/Strong|Weak/.test(s):/güçlü|zayıf/i.test(s)),'Mızrak\'lı rakibe karşı hiçbir silah güçlü ya da zayıf görünmez '+(en?'en':'tr'))}
+  for(const [w,en] of [[M,0],[open(null,'en-US'),1]]){const u=w.__t,x=w.document;u.D=null;u.S.rival={w:'mizrak',b:{},gen:0,hp:2400};u.menu('silah');const k=[...x.querySelectorAll('#weps [data-w] .tag')].map(e=>e.textContent);ok(k.length>=6&&k.filter(s=>s===(en?'Even against this rival':'Bu rakiple denk')).length===6&&!k.some(s=>en?/Strong|Weak|20/.test(s):/güçlü|zayıf|20/i.test(s))&&!/(The same weapon deals|aynısı) .*20/.test(x.getElementById('menu').textContent),'Mızrak\'lı rakibe karşı Mızrak dahil her silah denk görünür '+(en?'en':'tr'))}
   ok(!M.errors.length,'Mızrak sayfa hatası vermez '+M.errors.join('; '))}
  console.log('Yeni içerik');
  const N=open(null,'tr-TR'),n=N.__t,quiet=()=>{const G=n.G;G.spawn=1e9;G.magN=99;G.visDone=true;return G};
