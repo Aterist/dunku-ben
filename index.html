@@ -2438,18 +2438,20 @@ function omurYaz(){const o=omur(),en=(a,f)=>a.reduce((m,k)=>f(k)>(m?f(m):0)?k:m,
  const sira=a=>[...a].sort((p,q)=>acik(q)-acik(p)||(o.s[q]||0)/HEDEF[q]-(o.s[p]||0)/HEDEF[p]),sr=k=>{const v=Math.floor(o.s[k]||0),a=altin(k);return`<div class="oms${a?' alt':''}${acik(k)?'':' kapali'}" data-k="${k}"><b>${(WEP[k]||UP[k]).n}</b><span>${a?L('Altın')+' · '+sayi(v):sayi(v)+' / '+sayi(HEDEF[k])}</span>${!acik(k)?`<small>${L('{0}. nesilde açılır',ACIL[k])}</small>`:SAYIM[k]?`<small>${L(SAYIM[k])}</small>`:''}${a?'':`<i style="--y:${Math.min(100,100*v/HEDEF[k]).toFixed(1)}%"></i>`}</div>`};
  const n=Object.keys(HEDEF).filter(altin).length;$('altinD').innerHTML=`<b>${L('Altın: {0} / {1}',n,Object.keys(HEDEF).length)}</b><p>${L('Hedefe ulaşan silah ya da güç altın olup parıldar. Yalnızca görünüşü değişir, gücü aynı kalır.')}</p><h3>${L('Silahlar')}</h3>${sira(WK).map(sr).join('')}<h3>${L('Güçler')}</h3>${sira(UK).map(sr).join('')}`}
 // Pelerin ekranı: dokununca figürde dener, altın yetiyorsa ikinci dokunuş alır. Alınmayan renk ekrandan çıkınca üstte kalmaz
-let pelD='',pelS=''; // denenen renk; alttaki satır
+let pelD='',pelS='',pelT=0; // denenen renk; alttaki satır; denendiği an (ms)
 const karis=(a,b,u)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-u)+parseInt(b.slice(i,i+2),16)*u).toString(16).padStart(2,'0')).join('');
 // Menü, hikâye ve bitiş çizimlerindeki pelerin (#keten, #cvPelerin): tonlar tek renkten çıkar, beyazda çizimin kendi renkleri kalır
-function pelGiy(k){const c=PEL[k].c,t=k==='beyaz'?[]:[karis(c,'#0a1c20',.38),karis(c,'#0a1c20',.08),karis(c,'#ffffff',.1),karis(c,'#ffdc94',.5),karis(c,'#0a1c20',.5),karis(c,'#ffffff',.5),karis(c,'#fff3c0',.6),karis(c,'#0a1c20',.6)],s=document.documentElement.style;for(let i=0;i<8;i++)t[i]?s.setProperty('--p'+i,t[i]):s.removeProperty('--p'+i)}
+function pelGiy(k){const c=PEL[k].c,t=k==='beyaz'?[]:[karis(c,'#0a1c20',.38),karis(c,'#0a1c20',.08),karis(c,'#ffffff',.1),karis(c,'#ffdc94',.5),karis(c,'#0a1c20',.5),karis(c,'#ffffff',.5),karis(c,'#fff3c0',.6),karis(c,'#0a1c20',.6)],s=document.documentElement.style,eski=s.getPropertyValue('--p2');for(let i=0;i<8;i++)t[i]?s.setProperty('--p'+i,t[i]):s.removeProperty('--p'+i);
+ if(eski!==s.getPropertyValue('--p2')){const u=$('yuzModel');u.replaceWith(u.cloneNode(true))}} // bazı WebView sürümleri <use> içindeki çizimin eski rengini tutuyor
 function pelYaz(){const n=kalan(),b=document.activeElement?.dataset?.p;pelGiy(pelD||pel().k);$('pelA').textContent=L('{0} altının var',sayi(n));
  $('pelL').innerHTML=Object.keys(PEL).map(k=>`<button class="${k===pelD?'sec':''}" data-p="${k}" aria-pressed="${k===pel().k}"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="${PEL[k].c}" d="M24 4c11 0 16 8 16 18 0 8 1 14 4 20l-7-2-5 4-8-3-8 3-5-4-7 2c3-6 4-12 4-20C8 12 13 4 24 4z"/><circle cx="25" cy="22" r="10" fill="#0a1c20"/></svg>${L(PEL[k].n)}<small>${k===pel().k?L('Üstünde'):pelVar(k)?L('Senin'):L('{0} altın',PEL[k].f)}</small></button>`).join('');
  $('pelM').textContent=pelS||L('Altın, oyundaki hazine çemberini doldurunca gelir. Renk yalnızca görünüştür, güç katmaz.');if(b)$('pelL').querySelector(`[data-p="${b}"]`)?.focus({preventScroll:true})}
 function pelSec(k){const f=PEL[k].f,al=()=>{pel().k=k;pelD='';parcaSakla({pel:pel()})};
  if(pelVar(k)){al();pelS=''}
  else if(f>kalan()){pelD=k;pelS=L('{0}: {1} altın. Şu an {2} altının var.',L(PEL[k].n),f,sayi(kalan()))}
+ else if(pelD===k&&performance.now()-pelT<350)pelT=performance.now(); // hızlı çift dokunuş altını harcamaz
  else if(pelD===k){pel().v[k]=f;al();pelS=L('{0} artık senin.',L(PEL[k].n))}
- else{pelD=k;pelS=L('{0}: {1} altın. Almak için bir daha dokun.',L(PEL[k].n),f)}
+ else{pelD=k;pelT=performance.now();pelS=L('{0}: {1} altın. Almak için bir daha dokun.',L(PEL[k].n),f)}
  pelYaz()}
 $('pelL').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pelSec(b.dataset.p)};
 // Gönderme düğmelerinin yazısı: "Kopyalandı" olan da, gidecek şey (ad, yüz) değişince ilk hâline döner
