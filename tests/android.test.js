@@ -63,6 +63,7 @@ const sabit=ad=>(new RegExp('\\b'+ad+' = "([^"]*)"').exec(ana+yeni)||[])[1];
  w.document.querySelector('[data-ac=ayar]').click();ok(!$('ekB').hidden&&bas()===1&&$('ekB').hidden&&w.__t.mode==='menu','alt ekranda: ana ekrana döner');await wait(30);ok(bas()===0,'ana ekranda yine arka plana geçer');
  {const s=w.document.createElement('style');s.textContent=css;ok(w.getComputedStyle($('apkB')).display!=='none',"web'de APK tuşu görünür");w.document.head.append(s);ok(w.getComputedStyle($('apkB')).display==='none','uygulamanın içinde APK tuşu gizli');
   const u=w.document.createElement('a');u.className='tus uyg';w.document.querySelector('.ana .ust').append(u);ok(w.getComputedStyle(u).display==='none','uygulamanın içinde "Uygulamada aç" tuşu görünmez');u.remove();s.remove()}
+ $('oynaB').click();ok(!$('yab').hidden&&bas()===1&&$('yab').hidden&&!$('ekB').hidden,'Yabancı adını sorarken: yalnız sahne kapanır');ok(bas()===1&&$('ekB').hidden,'sonra silah ekranından ana ekrana döner');await wait(30);
  $('hik').hidden=false;ok(bas()===1&&$('hik').hidden&&w.__t.mode==='menu','giriş hikâyesi kapanır');
  $('face').hidden=false;ok(bas()===1&&$('face').hidden,'yüz kırpma ekranı kapanır');
  w.document.querySelector('[data-ac="ansiklopedi"]').click();ok($('ansL').children.length>0&&bas()===1&&!$('ansL').children.length,'ansiklopedi kapanır');

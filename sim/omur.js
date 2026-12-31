@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Ömür sayaçlarının hızı: bir run'da hangi silah ve güç kaç sayar? index.html'deki HEDEF (altın olma sayıları) buradan seçildi:
-// günde 2-3 run oynayan biri 25 altının hepsini bir haftada (14-21 run) toplar, hiçbiri tek run'da dolmaz.
+// günde 2-3 run oynayan biri 26 altının hepsini bir haftada (14-21 run) toplar, hiçbiri tek run'da dolmaz.
 // Kullanım: node sim/omur.js [bot başına run=20] [tohum=1]        run başına sayılar. Yalnızca o silahla ya da o güç varken oynanan run'lar sayılır;
 //                                                   "run": hedefe ortalama kaç run'da varılır, "tek run": hedefi tek başına dolduran run'ların payı.
 //           node sim/omur.js hafta [kişi=6] [tohum=1]   sıfırdan başlayıp hepsi altın olana dek art arda run oynar, kaç run sürdüğünü yazar.

@@ -9,19 +9,20 @@ const kirp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // eklenmezse bot VARSAYILAN ile oynar ve tests/sim.test.js "bot bu içeriği tanımıyor" diye hata verir.
 const VARSAYILAN = { mesafe: 150, kacis: 100 };
 // Rakiple dövüşürken tutulan mesafe, oyuncunun silahına göre
-const MESAFE_ORTA = { civi: 300, sacma: 95, testere: 60, dalga: 105, mayin: 160 };
+const MESAFE_ORTA = { civi: 300, sacma: 95, testere: 60, dalga: 105, mayin: 160, mizrak: 145 };
 // İyi bot rakibin silahını da hesaba katar: [oyuncu silahı][rakip silahı]
 const MESAFE_IYI = {
-  civi: { civi: 370, sacma: 380, testere: 330, dalga: 360, mayin: 370 },
-  sacma: { civi: 80, sacma: 80, testere: 165, dalga: 80, mayin: 80 },
-  testere: { civi: 60, sacma: 60, testere: 60, dalga: 60, mayin: 60 },
-  dalga: { civi: 105, sacma: 110, testere: 125, dalga: 105, mayin: 105 },
-  mayin: { civi: 200, sacma: 200, testere: 175, dalga: 190, mayin: 200 },
+  civi: { civi: 370, sacma: 380, testere: 330, dalga: 360, mayin: 370, mizrak: 370 },
+  sacma: { civi: 80, sacma: 80, testere: 165, dalga: 80, mayin: 80, mizrak: 80 },
+  testere: { civi: 60, sacma: 60, testere: 60, dalga: 60, mayin: 60, mizrak: 60 },
+  dalga: { civi: 105, sacma: 110, testere: 125, dalga: 105, mayin: 105, mizrak: 105 },
+  mayin: { civi: 200, sacma: 200, testere: 175, dalga: 190, mayin: 200, mizrak: 200 },
+  mizrak: { civi: 150, sacma: 170, testere: 170, dalga: 150, mayin: 170, mizrak: 160 },
 };
 // Sürüden ne kadar uzak durulur: yakın silahlar düşmanı yanına ister
-const KACIS = { civi: 150, sacma: 105, testere: 62, dalga: 95, mayin: 120 };
+const KACIS = { civi: 150, sacma: 105, testere: 62, dalga: 95, mayin: 120, mizrak: 105 };
 // İyi botun yükseltme önceliği: önce silaha özel ikisi, sonra genel sıra (botu yazanın tahmini; ölçüm değil)
-const ONCELIK_SILAH = { civi: ['cok', 'sekme'], sacma: ['cok', 'patlama'], testere: ['cok', 'zincir'], dalga: ['cok', 'zehir'], mayin: ['cok', 'patlama'] };
+const ONCELIK_SILAH = { civi: ['cok', 'sekme'], sacma: ['cok', 'patlama'], testere: ['cok', 'zincir'], dalga: ['cok', 'zehir'], mayin: ['cok', 'patlama'], mizrak: ['cok', 'zincir'] };
 const ONCELIK_GENEL = ['cok', 'zincir', 'zehir', 'salgin', 'patlama', 'ikiz', 'kalkan', 'girdap', 'suru', 'sekme', 'buz', 'kirilma', 'hirs', 'kumar', 'ayna', 'iz', 'cam', 'diken', 'vampir', 'sabit'];
 const oncelik = (w) => [...new Set([...(ONCELIK_SILAH[w] || []), ...ONCELIK_GENEL])];
 const mesafeOrta = (G) => MESAFE_ORTA[G.w] || VARSAYILAN.mesafe;
@@ -65,6 +66,15 @@ function alan(G, d, A) {
   if (A.bolge) {
     for (const z of G.zone) { const l = uz(p, z); if (l < z.r + p.r + 22) it(z, 2.4); }
     for (const z of G.sky || []) { if (z.hit) continue; const l = uz(p, z); if (l < z.r + p.r + 18) it(z, 2.6); }
+  }
+  // Rakibin ve gölgesinin mızrak hattı: önceden görünür, hatta duran yana çekilir
+  if (A.bolge && G.rv.w === 'mizrak') {
+    const r = G.boss || G.vis;
+    for (const [o, H] of r ? [[r, r.mz || []], ...[r.cl, r.cl2].map((c) => [c, c && c.aim != null ? [c.aim] : []])] : []) for (const a of H) {
+      const dx = p.x - o.x, dy = p.y - o.y, on = dx * Math.cos(a) + dy * Math.sin(a), yan = dy * Math.cos(a) - dx * Math.sin(a);
+      if (on < 0 || on > 400 || Math.abs(yan) > p.r + 18) continue;
+      const s = yan < 0 ? -1 : 1; x += -Math.sin(a) * s * 3; y += Math.cos(a) * s * 3;
+    }
   }
   // Sütunlar arenası: sütuna yapışma, yanından dolan
   if (A.bolge && G.ar === 'sutun') for (const q of G.obs || []) {

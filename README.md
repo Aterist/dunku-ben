@@ -8,7 +8,7 @@ Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretili
 
 - Müzik elektronik bir ritimdir. Sekiz ölçülük dört bölüm döner; bas, arpej ve ezgi bölümden bölüme değişir. Run kızıştıkça dakikada 104 vuruştan 144'e hızlanır, katmanlar eklenir, rakip gelince 150 üstüne çıkıp kendi ezgisiyle sertleşir. Can azalınca ve seviye seçerken boğuklaşır.
 - Ana ekranda aynı akorların sakin hali çalar (`menuNota`), tarayıcı izin vermediği için ilk dokunuşta başlar. Kazanınca bitiş ekranında zafer müziği çalar (`zaferNota`). Hangisinin çalacağına `tema()` karar verir.
-- Beş silahın atış, isabet ve ölüm sesleri ayrıdır; rakip aynı silahın dört ses pesini ve kısığını çıkarır. Perdeli kısımları o anda çalan akora uyar (`ton`), böylece atışlar müziğin içinde kalır. Bu sesler bir kez hesaplanıp örnek olarak saklanır (`TARIF`), telefon hoparlöründe de duyulacak biçimde yazılmıştır.
+- Altı silahın atış, isabet ve ölüm sesleri ayrıdır; rakip aynı silahın dört ses pesini ve kısığını çıkarır. Perdeli kısımları o anda çalan akora uyar (`ton`), böylece atışlar müziğin içinde kalır. Bu sesler bir kez hesaplanıp örnek olarak saklanır (`TARIF`), telefon hoparlöründe de duyulacak biçimde yazılmıştır.
 - Efektler hasar türüne göre değişir: çivi ve saçma delme, testere kesme, ateş izi ve patlama yanma, zincir elektrik sesi çıkarır. Efektler müzikten kısıktır ve müziği kısmaz, menüdeki düğmeyle kısık, orta veya yüksek seçilir.
 - Aynı türler karakterin üstünde de görünür: kesik izi, delik, alev, elektrik kıvılcımı, zehir kabarcıkları ve buz dikenleri. Hareketi azaltma ayarı açıksa titreme yapılmaz.
 
@@ -22,7 +22,7 @@ Buradan çıkmanın tek yolu içeride bekleyen gölgeyi yenmektir; çıkanın ke
 
 ## Silahlar ve karşılık döngüsü
 
-Her silah ikisini yener, ikisine yenilir:
+Beş silahın her biri ikisini yener, ikisine yenilir. Altıncısı Mızrak döngünün dışındadır: kimseye üstün değildir, kimse de ona.
 
 | Silah | Yener |
 |---|---|
@@ -37,12 +37,13 @@ Her silah ikisini yener, ikisine yenilir:
 - Dalga halkaları rakibi geri iter; saçma tanelerini, tükürüğü ve mayınları siler.
 - Saçma taneleri testerenin bıçaklarından geçer, dipten vurunca daha sert.
 - Mayın düşmanın önüne atılır, üstüne koşanı yakalar.
+- Mızrak aynı hatta dizilenleri deler ve biraz iter, duvara çarpanı kısa süre oraya saplar. Yanındakine ve dibindekine değmez. Rakibinki hattını önce gösterir: yana bir adım kurtarır. Sayıları `MIZRAK` içinde.
 
 Karşılık silahıyla rakibe %30 fazla vurursun, ondan %20 az yersin. Zayıf silahla %20 az vurur, %20 fazla yersin. Rakibin silahının aynısı %20 daha az hasar demek. Menüde her silahın düğmesi o rakibe karşı güçlü mü zayıf mı yazar. Değerler `index.html` içinde `BEATS` ve `EDGE`.
 
 ## İçerik
 
-- 5 silah, 20 yükseltme (bir run'da en fazla 6 farklısı), 7 düşman türü ve bölünenden çıkan yavrular.
+- 6 silah, 20 yükseltme (bir run'da en fazla 6 farklısı), 7 düşman türü ve bölünenden çıkan yavrular.
 - 6 arena: Meydan, Sütunlar, Bataklık, Fırtına, Gece (yalnızca çevreni görürsün) ve Geçitler (iki kuyudan birine giren öbüründen çıkar). Arena her run'dan sonra değişir ve menüde silah seçmeden önce görünür. Düello hep Meydan'da oynanır.
 - Düello normal run kadar sürer. İstersen Düello ekranındaki Kısa düello tuşuyla 2 dakikalık, hızlı seviyeli olanı oynarsın. Günün gölgesi de 30 Aralık 2026'dan beri normal süreli, öncekiler kısaydı.
 - Nesil ilerledikçe dört içerik açılır: 1. nesilde Gece arenası, 3. nesilde Ayna gücü, 5. nesilde Geçitler arenası, 7. nesilde Gölge Sürüsü gücü. Ulaşılan en yüksek nesil sayılır, rakibi sıfırlamak açılanı kapatmaz. Düelloda arkadaşının henüz açmadığın gücü o run'da sana da çıkar. Açılmayanlar Ansiklopedi'de gölge hâlinde durur.

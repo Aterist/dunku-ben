@@ -25,7 +25,7 @@ function olc(b, bas, adim) {
       if (rakip.gen && s.sure >= t.VIS.at) { k.runGolge = r; k.sureGolge = sure + t.VIS.at; break; } // gölge ilk kez yoklamada görünür
       sure += s.sure; arena = s.sonrakiArena;
       if (s.kazandi) { if (!rakip.gen) { k.runGal = r; k.sureGal = sure; } rakip = s.yeniRakip; enGen = Math.max(enGen, rakip.gen); ilk = false; continue; }
-      if (ilk) { ilk = false; kayip.push(s); const g = Object.keys(s.build).length ? t.ilkD() : null, W = oyun.WK.filter((w) => oyun.BEATS[w].includes(silah)), w = W[(z() * W.length) | 0];
+      if (ilk) { ilk = false; kayip.push(s); const g = Object.keys(s.build).length ? t.ilkD() : null, W = t.karsi(silah), w = W[(z() * W.length) | 0];
         if (g) canlar.forEach((hp, c) => dovus[c].push(oyna(P, { silah: w, rakip: oyun.FIRST, ilk: { ...g, hp }, tohum: tohumla(tohum, `yeni/${b}/${i}/golge`) }, BOTLAR[b]))); }
     }
     kisi.push(k);

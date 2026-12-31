@@ -54,6 +54,11 @@ for (const w of UZAK) {
   }
   ok(n > 60 && !kac && !hasar && sonra > 0, `sıyrılırken Ayna, Kirpi, Gölge Sürüsü ve Ateş İzi de bekler (${kac}, ${hasar}; ${n} adım), sonra sürer (${sonra})`);
 }
+{ // Hızlanmış Mızrak da sıyrılırken nişana girip durmaz
+  const G = kur('mizrak', { hirs: 3, cam: 3, cok: 1 }), b = G.boss; let n = 0, nis = 0, yol = 0, sonra = 0;
+  for (let i = 0; i < 20 / ADIM; i++) { const s = b.sy > 0, x = b.x, y = b.y; kapat(G); if (s) { G.p.x += 90; G.p.y += 90; } G.p.hp = G.p.max; G.p.inv = 0; b.hs = 6; G.rv.gen = 8; adim(G); b.hp = b.max * 0.3; if (s) { n++; if (b.mz) nis++; yol += Math.hypot(b.x - x, b.y - y); } else if (b.mz) sonra++; }
+  ok(n > 60 && !nis && yol > 240 && sonra > 0, `hızlanmış Mızrak sıyrılırken nişan almaz (${nis}/${n}, ${Math.round(yol)} px), sonra yine alır`);
+}
 { // İşaretten önce oyuncunun gerçekten sıkıştırması gerekir, uzaktan yürüyünce başlamaz
   const G = kur('civi'), b = G.boss; let n = 0; for (let i = 0; i < 6 / ADIM; i++) { b.x = 40; b.y = 40; G.p.x = 40 + 220; G.p.y = 40; G.p.hp = G.p.max; adim(G); if (b.sy > 0) n++; } ok(!n, 'oyuncu uzaktayken sıyrılma başlamaz');
   const g = kur('civi'), c = g.boss; let m = 0; for (let i = 0; i < 6 / ADIM; i++) { c.x = 40; c.y = 40; kapat(g); c.fz = 1; g.p.hp = g.p.max; adim(g); if (c.sy > 0) m++; } ok(!m, 'donmuş rakip sıyrılamaz');

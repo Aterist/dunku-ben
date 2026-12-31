@@ -81,7 +81,7 @@ const puan = (a, b) => (a.n && b.n ? Math.round((a.k / a.n - b.k / b.n) * 100) :
 function markdown(R) {
   const { BEATS, WK: SILAH, UK: YUK, ARENA, ad: AD } = R.oyun;
   const c = [];
-  c.push(`# Denge raporu`, '', `Mod **${R.mod}**, tohum **${R.tohum}**, **${R.runSayisi}** run, oyun özeti \`${R.oyun.ozet}\`.`, '', `Karşılık döngüsü: ${SILAH.map((w) => `${AD[w]} > ${BEATS[w].map((z) => AD[z]).join(' ve ')}`).join('; ')}.`, '',
+  c.push(`# Denge raporu`, '', `Mod **${R.mod}**, tohum **${R.tohum}**, **${R.runSayisi}** run, oyun özeti \`${R.oyun.ozet}\`.`, '', `Karşılık döngüsü: ${SILAH.map((w) => BEATS[w].length ? `${AD[w]} > ${BEATS[w].map((z) => AD[z]).join(' ve ')}` : `${AD[w]} döngünün dışında`).join('; ')}.`, '',
     '**Ölçülen:** aşağıdaki sayılar, sabit kurallarla oynayan botların bu oyun sürümündeki sonuçlarıdır. Parantez içi %95 güven aralığıdır; run sayısı azsa aralık geniştir.', '',
     '**Tahmin:** botlar insan değildir. "Acemi", "orta" ve "iyi" birer kural setidir, gerçek oyuncuların dağılımı değildir. İyi botun yükseltme sırası botu yazanın tahminidir. Oyunun eğlenceli olup olmadığını bu rapor söylemez.', '');
 

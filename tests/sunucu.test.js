@@ -206,7 +206,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const dene = async (kod) => (await iste('/sonuc', { kimlik: a, rakip: gizli(r++), kod })).hata === 'build';
     ok(await dene('d-0111111100000-2-20g'), '6\'dan fazla farklı yükseltme reddedilir');
     ok(await dene('d-0010000000000-2-20g') && await dene('d-0000100000000-2-20g'), 'zehirsiz salgın ve buzsuz kırılma reddedilir');
-    ok(await dene('d-5110000000000-2-20g') && await dene('d-0410000000000-2-20g'), 'olmayan silah ve 3\'ten büyük seviye reddedilir');
+    ok(await dene('d-6110000000000-2-20g') && !await dene('d-5110000000000-2-20g') && await dene('d-0410000000000-2-20g'), 'olmayan silah ve 3\'ten büyük seviye reddedilir');
     ok(await dene('d-0110000000000-1-' + (20000).toString(36)) && !await dene('d-0110000000000-9-' + (20000).toString(36)), '1. nesilde 20000 can olmaz, 9. nesilde olur');
     ok(await dene('d-0110000000000-0-1uo') && await dene('d-0110000000000-2-zz') && await dene('merhaba') && await dene(KOD + '-416c69'), 'nesilsiz, canı düşük, bozuk ya da fazlalı kod reddedilir');
     // Oyunun kendi kuralıyla büyüyen can hiçbir nesilde takılmaz
@@ -399,13 +399,14 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       return Object.assign(w, { hatalar, $: (i) => w.document.getElementById(i) });
     };
     // Finale kadar oynatır; kazan: true yener, false finalde yenilir, 'suru' finalden önce ölür
+    // Yenilgi darbesinden önce kalkan iner: kalkana gelseydi 1 milyon hasar önlenmiş sayılır, sunucu o skoru haklı olarak reddederdi
     const oyna = async (w, kazan) => {
       const t = w.__t;t.start('civi');const G = t.G;
       for (let i = 0; i < 40000 && !G.over; i++) {
         if (t.mode === 'level') { t.take(G.offer[0]);continue; }
         G.p.hp = G.p.max;
         if (kazan === 'suru') { G.p.inv = 0;t.hurt(1e6, 'Yürüyen');continue; }
-        if (G.boss && !G.boss.dead) { if (kazan) { G.boss.hp = Math.min(G.boss.hp, 5);G.p.x = G.boss.x + 50;G.p.y = G.boss.y; } else { G.p.inv = 0;t.hurt(1e6, 'Rakibin mermisi', 1);continue; } }
+        if (G.boss && !G.boss.dead) { if (kazan) { G.boss.hp = Math.min(G.boss.hp, 5);G.p.x = G.boss.x + 50;G.p.y = G.boss.y; } else { G.p.inv = 0;G.sh = false;t.hurt(1e6, 'Rakibin mermisi', 1);continue; } }
         t.step(1 / 60);
       }
       await dur();return G;
@@ -578,7 +579,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       const tus = (w) => [...w.document.querySelectorAll('#topL [data-dl]')], cizgi = (w, ad) => [...w.document.querySelectorAll('#topL .tr')].find((e) => e.querySelector('span').textContent === ad), kisalt = async (w, kazan) => { w.__t.D.kisa = 1;return oyna(w, kazan); };yaz('DELETE FROM skor');
       // Build'in sahibi: skor build'iyle gider, eski skorun satırında tuş yoktur
       const P = await ac(), pt = P.__t;await katil(P, 'Sahip');pt.S.rival = { w: 'sacma', b: { zehir: 2, buz: 1 }, gen: 2, hp: 3000 };pt.start('civi');pt.G.b = { zehir: 3, salgin: 1, buz: 2 };n = giden.length;
-      { const G = pt.G;G.ist.vur.silah = 9e4;for (let i = 0; i < 40000 && !G.over; i++) { if (pt.mode === 'level') { pt.take(G.offer[0]);continue; }G.p.hp = G.p.max;if (G.boss) { G.p.inv = 0;pt.hurt(1e6, 'Rakibin mermisi', 1); } else pt.step(1 / 60); }await dur(80);
+      { const G = pt.G;G.ist.vur.silah = 9e4;for (let i = 0; i < 40000 && !G.over; i++) { if (pt.mode === 'level') { pt.take(G.offer[0]);continue; }G.p.hp = G.p.max;if (G.boss) { G.p.inv = 0;G.sh = false;pt.hurt(1e6, 'Rakibin mermisi', 1); } else pt.step(1 / 60); }await dur(80);
         const g = gov('/skor')[0], m = /^d-0([0-3]{12,20})-3-([0-9a-z]+)$/.exec(g.kod);ok(m && pt.UK.every((k, i) => +(m[1][i] || 0) === (G.b[k] || 0)) && parseInt(m[2], 36) >= 2850 && parseInt(m[2], 36) <= 4050 && kodu('Sahip') === g.kod && pt.T.skor.kod === g.kod, 'run bitince skor, yapıldığı build ile gider: silah, güçler, bir sonraki nesil ve can; kaybedilen run da'); }
       yaz("INSERT INTO oyuncu (kimlik, ad, ad_durum, ad_red, katildi, galibiyet, son) VALUES ('d000000000000000', 'Eskisi', 0, 0, 1, 0, 0)");yaz("INSERT INTO skor (kimlik, durum, puan, duello, kazandi, vur, koru, can, sure, gun, zaman) VALUES ('d000000000000000', 1, 99000, 1, 1, 600000, 400, 400, 380, '2026-12-27', 1)");
       const Q = await ac(), qt = Q.__t;await sekme(Q, 'skor');
@@ -659,6 +660,36 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
         Y.__t.gunBitti('2026-12-30', true, { duello: true, uzun: true, kazandi: true, vur: 270000, koru: 150, can: 80, sure: 372 });await dur(80);Y.document.querySelector('[data-ac=gunluk]').click();await dur(40);ok(satirZ()?.puan === 43350 && Y.__t.gunler()['2026-12-30'].join() === '1,2,43350' && !eskiSoz() && !Y.hatalar.length && !Z.hatalar.length, 'güncelleyip yenen, eski skoru daha yüksek olsa da listeye girer '+Z.hatalar.join(';'));yaz("DELETE FROM oyuncu WHERE ad = 'Gece'"); }
       ok(!P.hatalar.length && !P2.hatalar.length && !P3.hatalar.length, 'günlük akışta sayfa hatası yok ' + P.hatalar.join('; '));
      } finally { Date.now = gercek; } }
+    // Bitiş ekranından listeye katılma: aynı onay, aynı kapı, aynı süzgeç
+    { const J = await ac(null, {}), jt = J.__t, lb = () => J.$('eLB'), yolla = async (ad) => { J.$('eLN').value = ad;J.$('eLN').dispatchEvent(new J.Event('input'));J.$('eL').dispatchEvent(new J.Event('submit', { bubbles: true, cancelable: true }));await olana(() => !J.$('eLJ').disabled);await dur(60); };
+      const say = (ad) => sor('SELECT COUNT(*) n FROM oyuncu WHERE ad = ?', ad)?.n || 0;let n = giden.length;jt.S.name = jt.S.yab = 'Bitisci';J.localStorage.setItem('dunkuben_sira', '{"oto":1}');
+      jt.start('civi');jt.G.dmg.silah = 5e3;jt.G.ist.vur.silah = 5e3;jt.G.p.inv = 0;jt.hurt(1e6, 'Yürüyen');await dur(1200);ok(lb() && !lb().hidden && giden.length === n, 'listede olmayana düğme çıkar, sunucuya bir şey gitmez');
+      lb().click();await dur(60);ok(J.$('eLN').value === 'Bitisci' && giden.length === n && !say('Bitisci'), 'form açılınca ad hazır, yine bir şey gitmez');
+      await yolla('orospu');ok(!jt.T.liste?.k && !say('orospu') && J.$('eLM').textContent.length > 5 && !J.$('eL').hidden, 'uygunsuz ad burada da geri çevrilir: ' + J.$('eLM').textContent);
+      ag = false;await yolla('Bitisci');ok(!jt.T.liste?.k && J.$('eLM').textContent.length > 5 && !J.$('eL').hidden, 'bağlantı yokken söyler, form kalır: ' + J.$('eLM').textContent);ag = true;
+      await yolla('Bitisci');ok(jt.T.liste?.ad === 'Bitisci' && say('Bitisci') === 1 && J.$('eL').hidden && lb().hidden && /^Listedesin/.test(J.$('eLM').textContent), 'katılınca listede, düğme ve form gider: ' + J.$('eLM').textContent);
+      await olana(() => satir('Bitisci'));ok(satir('Bitisci')?.puan === jt.T.skor.p, 'az önceki skor listeye kendiliğinden gider');
+      J.$('toMenu').click();await dur();jt.start('civi');jt.G.dmg.silah = 5e3;jt.G.ist.vur.silah = 5e3;jt.G.p.inv = 0;jt.hurt(1e6, 'Yürüyen');await dur(1200);ok(!lb() || lb().hidden, 'sonraki run\'da düğme çıkmaz');
+      const J2 = await ac(null, { kayitYok: true });J2.__t.start('civi');J2.__t.G.ist.vur.silah = 5e3;J2.__t.G.p.inv = 0;J2.__t.hurt(1e6, 'Yürüyen');await dur(1200);n = giden.length;J2.$('eLB').click();J2.$('eLN').value = 'Kayitsiz2';J2.$('eL').dispatchEvent(new J2.Event('submit', { bubbles: true, cancelable: true }));await olana(() => J2.$('eLM').textContent);ok(/kayıt tutmuyor/.test(J2.$('eLM').textContent) && giden.length === n && !J2.$('eL').hidden, 'kayıt tutmayan tarayıcıda katılamadığını söyler: ' + J2.$('eLM').textContent);
+      ok(!J.hatalar.length && !J2.hatalar.length, 'bitişten katılmada sayfa hatası yok ' + [J, J2].flatMap((w) => w.hatalar).join('; ')); }
+    // Yabancı'ya adını söyleyen kendiliğinden katılır
+    { const say = (ad) => sor('SELECT COUNT(*) n FROM oyuncu WHERE ad = ?', ad)?.n || 0, lb = (w) => !!w.$('eLB') && !w.$('eLB').hidden, L = (w) => w.$('eLM').textContent, kat = (i) => giden.slice(i).filter((x) => x.u.endsWith('/katil')).length, T = (w) => JSON.parse(w.localStorage.getItem('dunkuben_sira'));
+      const olur = async (w, ms = 250) => { if (w.__t.mode === 'end') { w.$('toMenu').click();await dur(); }const t = w.__t;t.start('civi');t.G.dmg.silah = 5e3;t.G.ist.vur.silah = 5e3;t.G.p.inv = 0;t.hurt(1e6, 'Yürüyen');const hemen = lb(w);await dur(ms);return hemen; };
+      const yeni = async (S, ek = {}) => { const w = await ac(null, ek);Object.assign(w.__t.S, S);return w; };let n = giden.length;
+      const A = await yeni({ name: 'Sahneden', yab: 'Sahneden' });ok(!(await olur(A)) && !lb(A) && A.$('eL').hidden && say('Sahneden') === 1 && /^Listedesin/.test(L(A)), 'adını söyleyen run bitince düğmesiz listede: ' + L(A));
+      await olana(() => satir('Sahneden'));ok(satir('Sahneden')?.puan === A.__t.T.skor.p && !T(A).liste.d && kat(n) === 1, 'skoru da gider, günün gölgesi sonuçları kendi listesi açılana dek bekler');
+      n = giden.length;await olur(A);ok(!lb(A) && !L(A) && !kat(n), 'sonraki run\'da yeniden katılmaz');
+      A.$('toMenu').click();await dur();A.document.querySelector('[data-ac=sira]').click();await dur(80);A.$('topX').click();A.$('topX').click();await dur(100);ok(!T(A).liste && !say('Sahneden'), 'listeden çıkar');A.$('geriB').click();await dur();
+      n = giden.length;await olur(A);ok(lb(A) && !kat(n) && !say('Sahneden'), 'çıkan kendiliğinden geri katılmaz, düğmesi durur');const A2 = await ac(null, { eski: A });n = giden.length;await olur(A2);ok(lb(A2) && !kat(n), 'uygulama yeniden açılınca da katılmaz');
+      const B = await yeni({ name: 'Gercek Ad', yab: 1 });n = giden.length;await olur(B);ok(lb(B) && !kat(n) && !say('Gercek Ad'), 'Düello ekranında yazılan ad kendiliğinden girmez, düğme çıkar');
+      const C = await yeni({ name: 'Baska', yab: 'Sahneden' });n = giden.length;await olur(C);ok(lb(C) && !kat(n), 'adını sonradan Düello ekranında değiştiren de girmez');
+      const D = await yeni({ name: '', yab: 1 });n = giden.length;await olur(D);ok(lb(D) && !kat(n), 'Geç diyen düğmeyi görür');
+      const E = await yeni({ name: 'orospu', yab: 'orospu' });n = giden.length;await olur(E);ok(lb(E) && /başka bir ad/.test(L(E)) && !say('orospu') && T(E).oto === 1, 'uygunsuz ad geri çevrilir, düğme kalır: ' + L(E));n = giden.length;await olur(E);ok(lb(E) && !L(E) && !kat(n), 'geri çevrilen ad yeniden gönderilmez');
+      const F = await yeni({ name: 'Kopuk', yab: 'Kopuk' });ag = false;await olur(F);ok(lb(F) && !L(F) && !T(F).oto && !say('Kopuk'), 'bağlantı yokken sessizce düğmeye döner');ag = true;await olur(F);ok(!lb(F) && say('Kopuk') === 1 && /^Listedesin/.test(L(F)), 'bağlantı gelince sonraki run\'ın sonunda girer');
+      const H = await yeni({ name: 'Birakan', yab: 'Birakan' });n = giden.length;H.__t.start('civi');H.__t.G.quit = true;H.__t.finish(false);await dur(150);ok(!kat(n) && !lb(H), 'bırakılan run kimseyi listeye sokmaz');
+      const K = await yeni({ name: 'Kayitsiz', yab: 'Kayitsiz' }, { kayitYok: true });n = giden.length;await olur(K);ok(lb(K) && !kat(n), 'kayıt tutmayan tarayıcıda girmez');
+      const M = await yeni({ name: 'Denek', yab: 'Denek' });M.$('surum').setAttribute('data-deneme', '');n = giden.length;await olur(M);ok(lb(M) && !kat(n), 'deneme paketi herkese açık listeye ad yazmaz');
+      const hep = [A, A2, B, C, D, E, F, H, K, M];ok(hep.every((w) => !w.hatalar.length), 'kendiliğinden katılmada sayfa hatası yok ' + hep.flatMap((w) => w.hatalar).join('; '));yaz("DELETE FROM oyuncu WHERE ad = 'Kopuk'"); }
     // Oyuncunun görüşü
     { const hep = () => DB.ham.prepare('SELECT metin, surum FROM gorus ORDER BY no').all().map((o) => o.metin + o.surum).join('|'), kayit = (w) => JSON.parse(w.localStorage.getItem('dunkuben_gorus')), ac1 = (w) => { if (w.$('ekB').hidden === false) w.$('geriB').click();w.$('gorB').click(); };
       const yazi = (w, m) => { w.$('gorT').value = m;w.$('gorT').dispatchEvent(new w.Event('input')); }, m = (w) => w.$('gorM').textContent, bitti = (w) => olana(() => w.$('gorG').textContent !== 'Gönderiliyor…');
