@@ -1337,6 +1337,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // Bitiş ekranı: en yüksek ve ortalama
   const bitir=(w,win,ex={})=>{const g=w.__t;g.D=null;g.S.rival={w:'civi',b:{},hp:2400,gen:1};g.start('civi');const G=g.G;Object.assign(G,ex);G.t=100;G.dmg={silah:9000,cevre:1000};G.dps.en=1234.4;if(win){G.boss={hp:0,max:10};G.bossT=60}else G.killer='Yürüyen';return G};
   for(const [w,r] of [[Q,/En yüksek DPS \(5 sn\)1\.234Ortalama DPS100/],[I,/Peak DPS \(5 s\)1,234Average DPS100/]]){const c=w.document.getElementById('eD');for(const win of [true,false]){bitir(w,win);w.__t.finish(win);ok(r.test(c.textContent)&&c.querySelectorAll('.dps b').length===2&&(win?c.firstElementChild.className==='dps':c.firstElementChild.tagName==='B'),(win?'kazanınca':'kaybedince')+' en yüksek ve ortalama DPS yazar: '+c.textContent.slice(0,70))}}
+  {const g=bitir(Q,false);g.t=2;g.dmg={silah:300};g.dps.en=60;t.finish(false);ok(/DPS \(5 sn\)60Ortalama DPS60/.test(txt(Q,'eD')),'çok kısa run\'da ortalama en yükseği geçmez')}
   {const g=bitir(Q,false);g.dmg={};t.finish(false);ok(!d.querySelector('#eD .dps'),'hiç vurmadan biten run\'da DPS yazmaz');const h=JSON.stringify(t.S);ok(!/"dps"/.test(h),'DPS kayda ve geçmişe girmez')}
   ok(Q.errors.length===0&&I.errors.length===0,'panelde sayfa hatası yok '+Q.errors.concat(I.errors).join(';'))}
  console.log('Uzun final ve imza hamlesi');
