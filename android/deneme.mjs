@@ -39,7 +39,12 @@ const onde = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActi
 const ac = (...e) => sh(['am start -W -n', ANA, ...e].join(' '));
 // Ana ekrana çık, sonra Android'in bellek açmak için yaptığı gibi uygulamayı arka planda öldür
 const oldur = () => { sh('input keyevent HOME; sleep 1.5'); const pid = sh(`pidof ${PAKET}`); sh(`run-as ${PAKET} kill -9 ${pid}; sleep 1`); if (sh(`pidof ${PAKET} || true`).split(' ').includes(pid)) throw new Error('uygulama kapanmadı'); };
-const menude = async () => { await baglan(); await bekle(() => js('window.__t&&__t.mode==="menu"')); };
+const menude = async () => {
+  await baglan(); await bekle(() => js('window.__t&&__t.mode==="menu"'));
+  // Sanal telefon ilk kareyi yazılımla çizerken ekran 5-15 sn donabiliyor, oysa sayfa çoktan yanıt veriyor. O arada basılan tuşu Android "uygulama yanıt vermiyor" deyip
+  // iptal ediyor: ilk dokunuş kayboluyordu. Kareler düzenli akana dek beklenir
+  if (!await bekle(() => js('new Promise(r=>{let n=0,s=performance.now();const f=t=>{n=t-s<250?n+1:0;s=t;n>5?r(true):requestAnimationFrame(f)};requestAnimationFrame(f)})'), 40)) console.log('     ekran düzenli çizmeye başlamadı');
+};
 const durumYaz = async () => { console.log('     önde: ' + onde() + '\n     sayfa: ' + await js('document.visibilityState+", "+__t.mode+", "+document.getElementById("faceMsg").textContent').catch(e => e.message)); return false; };
 const baglantiyla = u => sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${u}' -p ${PAKET}`);
 // Ekrandaki bir düğmeyi adıyla ya da kimliğiyle bulup basar (galeri ve kamera uygulaması için)
