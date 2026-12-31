@@ -2371,14 +2371,15 @@ const chips=()=>{$('chips').innerHTML=(G.got?`<span class="got">${G.got}</span>`
 const YAZI={beyaz:'Beyaz',sari:'Sarı',kont:'Yüksek kontrast'},DIGER={cevre:'Çevre',ustun:'Silah üstünlüğü',damla:'Can damlası',nefes:'Nefes al',yara:'Rakibi yaralamak',final:'Final öncesi',diger:'Diğer'};
 const sayi=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,LANG==='en'?',':'.'),ad=k=>k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L(DIGER[k]);
 // n: her bölümde en çok kaç satır; sığmayanlar "Diğer"de toplanır, tek satırlık yerde yalnızca en büyüğü yazılır
-function istYaz(n){return`<p class="bas"><span>${L('DPS')}</span><b>${sayi(dps())}</b></p>`+[['vur','Verdiğin hasar'],['koru','Önlenen hasar'],['can','Dolan can']].map(([t,b],i)=>{const m=n?n[i]:99,h=Object.entries(G.ist[t]),top=h.reduce((q,e)=>q+e[1],0),a=h.filter(e=>e[1]>=.5).sort((a,b)=>b[1]-a[1]),r=a.length>m?a.splice(m>1?m-1:m):[];
+function istYaz(n){return`<p class="bas"><span>${L('DPS')}</span><b>${sayi(dps())}</b></p>`+[['vur','Verdiğin hasar'],['koru','Önlenen hasar'],['can','Dolan can']].slice(0,n?n.length:3).map(([t,b],i)=>{const m=n?n[i]:99,h=Object.entries(G.ist[t]),top=h.reduce((q,e)=>q+e[1],0),a=h.filter(e=>e[1]>=.5).sort((a,b)=>b[1]-a[1]),r=a.length>m?a.splice(m>1?m-1:m):[];
  if(r.length&&m>1)a.push(['diger',r.reduce((q,e)=>q+e[1],0)]);return`<p class="bas"><span>${L(b)}</span><b>${sayi(top)}</b></p>`+a.map(([k,v])=>`<p><span>${ad(k)}</span><b>${sayi(v)}</b></p>`).join('')}).join('')}
-// Liste karakterin, altyazının ve güç listesinin üstünde biter: önce kalan yere sığacak satırlar sırayla dağıtılır, taşarsa sondan eksiltilir
+// Liste karakterin, altyazının ve güç listesinin üstünde biter: önce kalan yere sığacak satırlar sırayla dağıtılır, taşarsa sondan eksiltilir.
+// Küçük ekranda başlıklar da sığmazsa sondan başlayarak onlar da gizlenir (bos -1: Dolan can, -2: Önlenen hasar); DPS ile Verdiğin hasar hep kalır
 function istTik(hemen){if(!G.istA||!hemen&&G.t-G.istT<.25)return;G.istT=G.t; // saniyede dört kez, yalnızca değişince
  const L0=$('istL'),p=L0.getBoundingClientRect();let alt=innerHeight;if(p.right>innerWidth/2-26)alt=innerHeight/2-34;
  for(const i of['soz','chips']){const q=$(i).getBoundingClientRect();if(q.height&&q.left<p.right)alt=Math.min(alt,q.top-6)}
- for(let bos=clamp(Math.floor((alt-p.top-20)/19)-4,0,9);;bos--){const n=[0,0,0];for(const i of[0,1,2,0,0,1,2,0,0].slice(0,bos))n[i]++;
-  const h=istYaz(n);if(h!==G.istH)L0.innerHTML=G.istH=h;if(bos<1||L0.getBoundingClientRect().bottom<=alt)return}}
+ for(let bos=clamp(Math.floor((alt-p.top-20)/19)-4,0,9);;bos--){const n=[0,0,0].slice(0,3+Math.min(bos,0));for(const i of[0,1,2,0,0,1,2,0,0].slice(0,Math.max(bos,0)))n[i]++;
+  const h=istYaz(n);if(h!==G.istH)L0.innerHTML=G.istH=h;if(bos<-1||L0.getBoundingClientRect().bottom<=alt)return}}
 const istDeg=()=>{S.istA=!G.istA;parcaSakla({istA:S.istA});istAc(S.istA)}; // son hâli kayıtta durur, sonraki run öyle başlar
 function istAc(v){G.istA=v;$('ist').classList.toggle('acik',v);$('istL').hidden=!v;$('istB').setAttribute('aria-expanded',v);istTik(true)}
 // Bir parmak yürürken ikinci parmakla da açılsın diye dokunuşa hemen bakar; ardından gelen click sayılmaz, tek başına gelen (klavye, ekran okuyucu) sayılır

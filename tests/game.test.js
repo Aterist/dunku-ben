@@ -1364,6 +1364,15 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   e=dusman(G,{alt:1e6-10,id:3});t.hit(e,900,'silah');ok(yakin(t.dps(),10),'canı çizgide duran düşmana giden yalnız gerçek can sayılır');
   {const R1=Q.Math.random;let z=0;Q.Math.random=()=>{z++;return R1()};G.dps.y+=5;t.dps();Q.Math.random=R1;ok(z===0,'DPS zar atmaz')}
   ok(/<span>DPS<\/span><b>11</.test(t.istYaz([1,1,1]))&&/<span>DPS<\/span>/.test(t.istYaz()),'DPS panelde, duraklatmada ve seviye ekranında yazar');
+  // Küçük ekran: satırlar bitince başlıklar da sondan gizlenir. Ölçüler 14 px yazının satır boyu; binlik sayıda "Verdiğin hasar" iki satıra iner
+  {G=basla('civi');const L=$('istL'),W=Q.innerWidth,H=Q.innerHeight,kutu=(x,y,w,h)=>({x,y,left:x,top:y,width:w,height:h,right:x+w,bottom:y+h}),olc=(gen,yuk,x,y,w,soz)=>{Q.innerWidth=gen;Q.innerHeight=yuk;L.getBoundingClientRect=()=>kutu(x,y,w,8+L.querySelectorAll('p').length*18.9+Math.max(0,L.querySelectorAll('.bas').length-1)*4+(/hasar<\/span><b>\d{3}\./.test(L.innerHTML)?18.9:0));
+    $('soz').getBoundingClientRect=()=>soz?kutu(90,soz,460,58):kutu(0,0,0,0);t.istAc(true);return{alt:L.getBoundingClientRect().bottom,bas:[...L.querySelectorAll('.bas span')].map(e=>e.textContent).join()}};
+   G.ist.vur={silah:123456,zehir:98765,zincir:54321};G.ist.koru={kalkan:1200,ustun:800};G.ist.can={damla:300,vampir:200};
+   const dik=olc(360,640,12,182,166),yan=olc(640,360,46,149,180,236),genis=olc(412,915,12,171,180);
+   ok(dik.alt<=286&&dik.bas==='DPS,Verdiğin hasar,Önlenen hasar','360×640: açık panel karakterin üstünde biter ('+dik.alt.toFixed(0)+' '+dik.bas+')');
+   ok(yan.alt<=230&&/^DPS,Verdiğin hasar/.test(yan.bas),'640×360: açık panel iki satırlık altyazının üstünde biter ('+yan.alt.toFixed(0)+' '+yan.bas+')');
+   ok(genis.alt<=423.5&&genis.bas==='DPS,Verdiğin hasar,Önlenen hasar,Dolan can'&&L.querySelectorAll('p').length>8,'geniş telefonda bütün başlıklar ve satırlar durur');
+   delete L.getBoundingClientRect;delete $('soz').getBoundingClientRect;Q.innerWidth=W;Q.innerHeight=H;t.istAc(false)}
   // Oynanan bir run'da: panel hiç açılmasa da adımlar sayar, son vuruş da girer
   G=basla('civi');e=dusman(G,{x:G.p.x+120,hp:60,max:60});for(let i=0;i<600&&!e.dead;i++)t.step(1/60);ok(e.dead&&yakin(topla(G.dps.k)+G.dps.y,60)&&G.dps.en>0&&G.dps.en<=12+1e-6,'adımlar kendiliğinden sayar ('+G.dps.en+')');t.dps();ok(yakin(G.dps.en,12),'5 saniyede giden 60 can 12 eder');
   G=basla('civi');e=dusman(G);t.hit(e,1000,'silah');G.killer='Yürüyen';t.finish(false);ok(yakin(G.dps.en,200),'son vuruş da en yükseğe girer');
