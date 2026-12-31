@@ -126,7 +126,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     let k = await iste('/kisalar?kimlik=' + a), l = await iste('/skorlar?kimlik=' + a);
     ok(k.kod === 200 && k.ilk.map((o) => o.ad + o.puan).join() === 'Oyun247850,Oyun143350' && k.ben.sira === 2 && k.ben.kod === K1 && k.ilk[1].kimlik === a && l.ilk.length === 1 && l.ilk[0].puan === 44250 && l.ben.kod === K2, 'iki liste ayrıdır, her birinde kendi sırası ve kendi build\'i');
     ok((await yolla(1, { ...KISA, vur: 10000 })).neden === 'dusuk' && (await iste('/kisalar')).ilk[1].puan === 43350, 'düşük kısa skor eskisinin yerine geçmez');
-    ok((await yolla(1, { ...KISA, vur: 70000, koru: 1100, can: 700 })).neden === 'bakilacak' && (await iste('/kisalar?kimlik=' + a)).ben.bekliyor && !(await iste('/skorlar?kimlik=' + a)).ben.bekliyor && sor('SELECT * FROM bakilacak_skor_kisa').sayilan === 43350 && !sor('SELECT * FROM bakilacak_skor'), 'görülmemiş kadar yüksek kısa skor kendi bakılacaklarına düşer');
+    ok((await yolla(1, { ...KISA, vur: 95000, koru: 1100, can: 700 })).neden === 'bakilacak' && (await iste('/kisalar?kimlik=' + a)).ben.bekliyor && !(await iste('/skorlar?kimlik=' + a)).ben.bekliyor && sor('SELECT * FROM bakilacak_skor_kisa').sayilan === 43350 && !sor('SELECT * FROM bakilacak_skor'), 'görülmemiş kadar yüksek kısa skor kendi bakılacaklarına düşer');
     // Eski sürüm uzun göndermez, kısa düelloyu tek listenin skoru sanır
     { const { uzun, ...ESKI } = KISA, y = await yolla(2, { ...ESKI, vur: 21000 });ok(y.kod === 200 && !y.sayildi && y.neden === 'ayri' && (await iste('/kisalar')).ilk[0].puan === 50100 && !(await iste('/skorlar?kimlik=' + b)).ben.puan, 'eski sürümün kısa skoru kısa listesine yazılır, yanıt normal listeye sayıldı demez'); }
     await iste('/ayril', { gizli: gizli(1) });ok(say('skor_kisa') === 1 && say('skor_kisa_build') === 0 && say('skor') === 0 && say('skor_build') === 0, 'listeden çıkanın iki listedeki skoru ve build\'leri silinir');
@@ -135,7 +135,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const c = await kat(3), d = await kat(4), e = await kat(5), tasi = fs.readFileSync(path.join(__dirname, '..', 'sunucu', 'tasi-kisa.sql'), 'utf8');
     const koy = (n, durum, puan, duello, kazandi, vur, koru, can, sure, kod) => { yaz("INSERT INTO skor VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '2026-12-28', 7)", n, durum, puan, duello, kazandi, vur, koru, can, sure);if (kod) yaz('INSERT INTO skor_build VALUES (?, ?, ?)', n, puan, kod); };
     yaz('DELETE FROM skor_kisa');koy(a, 1, 1, 0, 0, 10, 0, 0, 40);yaz('DELETE FROM skor');
-    koy(b, 1, 43350, 1, 1, 18000, 30, 16, 170, K1);koy(b, 0, Math.round((1.5 * 70001 + 50 * 1100 + 25 * 701) * 1.5), 1, 1, 70001, 1100, 701, 175, K2); // kısa: sayılmış ve bakılacak
+    koy(b, 1, 43350, 1, 1, 18000, 30, 16, 170, K1);koy(b, 0, Math.round((1.5 * 95001 + 50 * 1100 + 25 * 701) * 1.5), 1, 1, 95001, 1100, 701, 175, K2); // kısa: sayılmış ve bakılacak
     koy(c, 1, 44250, 1, 1, 270000, 150, 200, 390, K1); // tam düello
     koy(d, 1, 44250, 0, 1, 270000, 150, 200, 390, K2); // run
     koy(e, 1, Math.round(1.5 * 12001 + 50 * 7 + 25 * 3), 1, 0, 12001, 7, 3, 130, K1);yaz("INSERT INTO skor_kisa VALUES (?, 1, 50000, 1, 1, 1, 1, 1, 170, '2026-12-31', 9)", e); // kısa, yenilgi; bu arada yeni listede daha yükseği var
@@ -203,7 +203,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       l = await iste('/gunun?kimlik=' + k[11]);ok(l.ilk.length === 10 && l.ilk[0].ad === 'Oyun1' && l.ilk[1].ad === 'Oyun0' && l.ben.sira === 12, 'ilk 10 gelir, eşitlikte önce ulaşan üstte, dışındaki sırasını görür');
       yaz('UPDATE oyuncu SET durum = 1 WHERE kimlik = ?', k[1]);yaz('UPDATE oyuncu SET ad_durum = 1 WHERE kimlik = ?', k[0]);l = await iste('/gunun?kimlik=' + k[1]);
       ok(l.ilk[0].ad === '' && l.ben.gizli && l.ben.sira === null && (await iste('/gunun?kimlik=' + k[11])).ben.sira === 11, 'gizlenen kişi günün listesinden düşer, bakılmamış ad boş gider');
-      const yuksek = await yolla(1, '2026-12-29', { vur: 60000, koru: 200, can: 200, sure: 180 });l = await iste('/gunun?kimlik=' + a);
+      const yuksek = await yolla(1, '2026-12-29', { vur: 100000, koru: 200, can: 200, sure: 180 });l = await iste('/gunun?kimlik=' + a);
       ok(yuksek.neden === 'bakilacak' && l.ben.bekliyor && l.ben.sira === null && sor('SELECT count(*) AS n FROM bakilacak_gunluk').n === 1, 'görülmemiş kadar yüksek sonuç listeye girmez, bakılacaklara düşer');
       await iste('/ayril', { gizli: gizli(1) });yaz('INSERT INTO yasak (kimlik) VALUES (?)', k[2]);
       ok(sor('SELECT count(*) AS n FROM gunluk WHERE kimlik IN (?, ?)', a, k[2]).n === 0 && sor('SELECT count(*) AS n FROM gunluk').n === 11, 'çıkanın ve yasaklananın günleri silinir, başkalarınınki durur');
@@ -605,6 +605,8 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       // v1.0.402'den kalan kayıt: cihazdaki tek rekor kısa düellonunkiyse kendi yerine geçer
       const T0 = t.T, Tk = { ...T0, skor: { ...k1, p: 43350, kod: 'x' }, skorG: 43350, skorY: { ...k1, vur: 20000, p: t.puan({ ...k1, vur: 20000 }) } };delete Tk.kisa;delete Tk.kisaG;delete Tk.kisaY;S3.localStorage.setItem('dunkuben_sira', JSON.stringify(Tk));const T1 = t.T;
       ok(!T1.skor && !T1.skorG && !T1.skorY && T1.kisa.p === 43350 && T1.kisa.kod === 'x' && T1.kisaG === 43350 && T1.kisaY.vur === 20000, 'eski kısa rekor ve gönderilmeyi bekleyen skor kaybolmaz, kısa listenin olur');S3.localStorage.setItem('dunkuben_sira', JSON.stringify(T0));t.T; }
+    { const Z = await ac();Z.__t.skorYaz(yeni);Z.__t.skorYaz({ duello: true, kazandi: true, vur: 21000, koru: 30, can: 16, sure: 170 });Z.document.querySelector('[data-ac=sira]').click();await sekme(Z, 'kisa');yazAd(Z, 'Ikiboy');Z.$('topJ').click();await dur(150);
+      ok([...Z.document.querySelectorAll('#topL .tr.me')].some((r) => r.textContent.includes((50100).toLocaleString('tr'))) && sor("SELECT 1 FROM skor s JOIN oyuncu o ON o.kimlik = s.kimlik WHERE o.ad = 'Ikiboy'") && !Z.hatalar.length, 'iki boyda da skoru olan kısa sekmesinden katılınca iki skoru da gider, kendi satırını hemen görür');yaz("DELETE FROM oyuncu WHERE ad = 'Ikiboy'"); }
     // Daha önce yalnızca düello için katılmış kişi: skoru, skor listesini açıp okumadan gitmez
     { const t = S3.__t.T;delete t.liste.s;delete t.skorG;t.skor = t.skorY = { ...yeni, p: S.__t.puan(yeni) };S3.localStorage.setItem('dunkuben_sira', JSON.stringify(t));yaz('DELETE FROM skor');once = giden.length;
       const D = await ac(null, { eski: S3 });await dur(60);D.__t.skorYaz({ ...yeni, vur: 445000 });await sekme(D, 'duello');ok(!skorlar().length && !sor('SELECT 1 FROM skor'), 'eski üyenin skoru haberi olmadan listeye çıkmaz');

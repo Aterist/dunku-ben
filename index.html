@@ -1104,7 +1104,7 @@ const names=b=>Object.keys(b).map(k=>UP[k].n+' '+b[k]).join(', ')||L('yükseltme
 const URL0=/(^|\.)github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://aterist.github.io/dunku-ben/',WK=['civi','sacma','testere','dalga','mayin','mizrak'],UK=['zehir','salgin','buz','kirilma','zincir','patlama','cok','sekme','cam','vampir','sabit','iz','kalkan','ikiz','kumar','hirs','diken','girdap','ayna','suru']; // yeni güç hep sona: sıra değişirse eski bağlantılar bozulur
 // Düello normal run kadar sürer ve onun gibi ilerler: yoklama, çekim noktaları, seviye hızı aynıdır. Kısa olanlar: başlarken seçilen "Kısa ve hızlı" düello (D.kisa, boySor), ilk yenilgideki dövüş (D.ilk) ve GUN.uzun.ilk'ten önceki günlerin gölgesi (D.gun)
 const KISA={run:120,xm:8},kisaMi=d=>!!(d&&(d.kisa||d.ilk||d.gun&&!gunUz(d.gun))); // finalin geldiği saniye; Düello ekranından seçilen kısa düellonun XP çarpanı, botlarla seçildi (node sim/kisa.js): gölge bitmiş build'le geldiği için oyuncu da finale altı gücü tam girsin. Öbür ikisi ILK.xm ile ilerler
-const DKEY='dunkuben_duello',KISAK='|kisa';let D=null,held=''; // held: alındığı hâlde adreste kalan bağlantı
+const DKEY='dunkuben_duello',KISAK='|kisa',SORK='|sor';let D=null,held=''; // held: alındığı hâlde adreste kalan bağlantı
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hex=t=>[...new TextEncoder().encode((t||'').trim())].map(c=>c.toString(16).padStart(2,'0')).join('');
 // Eski bağlantılar da çalışır. Sona eklenenler: gönderenin kimliği, rövanşsa alıcının kimliği, yenme süresi, gönderene göre skor, 8-bit yüz ve sıralamaya katıldıysa sıralamadaki kimliği (-k)
@@ -1131,7 +1131,7 @@ kurtar();
 // eski: bağlantı yeni gelmedi (ana ekrandaki ok ya da sayfa yenilemesi seçti), arkadaşların sırası değişmez
 const listeden=d=>!!(d&&!d.own&&d.liste&&!d.id); // skor listesinden seçilen build: sahibi bağlantı göndermedi, rövanş yollanamaz. Arkadaşların arasına yazılmaz
 function adopt(d,eski){
- let kept=false;try{sessionStorage.setItem(DKEY,d.raw+(d.kisa?KISAK:''));kept=true}catch{}
+ let kept=false;try{sessionStorage.setItem(DKEY,d.raw+(d.kisa?KISAK:d.sor?SORK:''));kept=true}catch{}
  if(d.id&&d.id===S.id){D={...d,own:true,mine:true};return kept}
  if(!d.id&&d.liste&&d.liste===sira().liste?.k){D={...d,own:true};return kept} // skor listesindeki kendi satırın
  if(d.id){const f=S.foes[d.id]||(S.foes[d.id]={me:0,them:0});f.n=d.name;f.last=d.raw;if(!eski||!f.at)f.at=Date.now();
@@ -1214,7 +1214,7 @@ let skorYol=false;
 async function skorYolla(){const l=sira().liste,k=T.skorY?'skor':'kisa',v=T[k+'Y'];if(skorYol||!l?.k||!l.s||!v)return false;skorYol=true;
  try{const{p,...g}=v,y=await sor('/skor',{gizli:l.g,...g,...(k==='kisa'&&{uzun:false})});if(!y.durum||y.durum===404||y.durum===429||y.durum>=500)return false; // sonraki açılışta yeniden denenir. uzun: false, sunucuya bu sürümün kısa listeyi ayrı tuttuğunu söyler
   siraYaz(t=>{if(t.liste?.g!==l.g)return;if(t[k+'Y']?.p===p)delete t[k+'Y'];if(y.sayildi||y.neden==='dusuk')t[k+'G']=Math.max(t[k+'G']||0,p)})}finally{skorYol=false}
- if(sira().skorY||T.kisaY)skorYolla();return true}
+ if(sira().skorY||T.kisaY)await skorYolla();return true}
 
 // ---------- Günün gölgesi: o gün herkes aynı build'le dövüşür (30 Aralık 2026'dan beri normal süreli düello, öncesi kısa) ----------
 // Build tarihten hesaplanır, sunucu gerekmez. Buradaki listeler ve sayılar DONUKTUR: biri değişirse eski sürümdeki oyuncu aynı gün başka bir gölgeyle dövüşür. Yeni silah ya da güç eklemek için ileri bir tarihten geçerli ikinci bir liste yaz.
@@ -2656,8 +2656,9 @@ $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradak
 // Sorulmaz: ana ekrandaki ok (hep tam), günün gölgesi (herkese aynı), ilk yenilgideki dövüş, sayfa yenilenince ve "Tekrar oyna"da (seçilen boy sürer)
 let boyF=null,boyS=0,boyO=null;
 function boySor(ad,f,bag){boyF=f;boyS=performance.now();boyO=document.activeElement;$('boyS').textContent=ad;$('boyX').hidden=!!bag;$('boy').hidden=false;$('menu').inert=true;$('boy').querySelector('.sec').focus({preventScroll:true})}
-function boyKapat(){const o=!$('boy').hidden&&boyO;boyF=boyO=null;$('boy').hidden=true;$('menu').inert=false;if(o)o.focus?.({preventScroll:true})}
-const boyBag=()=>boySor($('oynaR').textContent,kisa=>{if(kisa&&D){D.kisa=1;adopt(D,true);menu('silah')}},true);
+function boyKapat(){const o=!$('boy').hidden&&boyO;boyF=boyO=null;$('boy').hidden=true;$('menu').inert=false;if(D?.sor){delete D.sor;adopt(D,true)}if(o)o.focus?.({preventScroll:true})}
+const boyBag=()=>{D.sor=1;adopt(D,true);boySor($('oynaR').textContent,kisa=>{if(kisa&&D){D.kisa=1;adopt(D,true);menu('silah')}},true)}; // sor: cevaplanmadan sayfa yenilenirse (uygulama uzun süre arkada kalınca da yenilenir) yeniden sorulur
+$('boy').onkeydown=e=>{if(e.repeat)e.preventDefault()}; // basılı tutulan Enter, açtığı soruyu cevaplamasın
 $('boy').onclick=e=>{const b=e.target.closest('[data-boy]'),f=boyF;if(e.target.id==='boyX')return boyKapat();if(!b||e.detail&&performance.now()-boyS<350)return;boyKapat();f?.(b.dataset.boy==='1')}; // süre: iki kez basan ikinci dokunuşla seçmiş olmasın
 $('selfB').onclick=()=>boySor(L("Düello: kendi build'in"),kisa=>{D={...S.rival,own:true,...(kisa&&{kisa:1})};menu('silah')});
 $('sendB').onclick=()=>send($('sendB'));$('sendD').onclick=()=>send($('sendD'),S.sonD);$('eSend').onclick=()=>G.rv.gun?don('gunluk'):G.rem&&!listeden(G.rv)?sendRem($('eSend'),G.rem,G.rv):send($('eSend'),G.rem||S.rival);
@@ -3508,7 +3509,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  dur=mode==='level'||mode==='pause'?dur+1:0; // pencerenin arkasında son kare durur: sarsıntı ve kıvılcım titremesin, pil harcanmasın
  if(G&&mode!=='menu'&&dur<3)try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
  requestAnimationFrame(loop)}
-menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah')}}catch{}
+menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah');if(k.endsWith(SORK))boyBag()}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();$('hosN').hidden=!!gorusAl().gor;gorusYolla();
 window.__t={MIZRAK,karsi,sapla,rakipSapla,WASH,PEL,pel,kalan,pelSec,pelRenk,YABS,yabGerek,yabKlip,listeDus,DEV,YILBASI,yilbasi,KAR,IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,UC,GOS,gos,SAYI,DAMLA,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,DPS,dps,hit,hurt,finish,sched,AUD,MU,TARIF,ham,heat};
 }

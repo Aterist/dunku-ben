@@ -47,9 +47,9 @@ function buildUygun(kod) {
 // ---------- Skor ----------
 // Oyundaki SKOR ile aynı olmalı (test karşılaştırır). [verdiğin hasar, önlenen hasar, dolan can] katsayıları; kazananın toplamı KAZANAN katı sayılır.
 const KATSAYI = { kosu: [.1, 10, 5], duello: [1.5, 50, 25] }, KAZANAN = 1.5;
-// Finalin başladığı saniye (sure) ve bir run'da görülebilecek en yüksek sayılar. Botların ulaştığı en yüksekler (sim/skor.js, 800 run): run 424 bin / 3064 / 2656, kısa düello 44 bin / 389 / 179.
+// Finalin başladığı saniye (sure) ve bir run'da görülebilecek en yüksek sayılar. Botların ulaştığı en yüksekler (sim/skor.js, 800 run): run 424 bin / 3064 / 2656, kısa düello 44 bin / 389 / 179. İnsan botu geçebiliyor: kısa düelloda seviye 2,6 kat hızlıyken bot 30 bin, listedeki en iyi 45 bin vurmuştu.
 // Üstüne çıkan skor kaybolmaz, bakılacaklara düşer; iki katını aşan ya da süresine sığmayan reddedilir.
-const TAVAN = { kosu: { sure: 330, en: [600e3, 6000, 6000] }, duello: { sure: 120, en: [65e3, 1200, 800] } }, EN_UZUN = 3600;
+const TAVAN = { kosu: { sure: 330, en: [600e3, 6000, 6000] }, duello: { sure: 120, en: [90e3, 1200, 800] } }, EN_UZUN = 3600;
 // Düellonun iki boyu var: uzun olan normal run kadar sürer ve onun gibi sayılır. uzun göndermeyen (kısa düello ve eski sürümler) 2 dakikalıktır
 const tur = (v) => v.duello && !v.uzun ? 'duello' : 'kosu';
 // Kısa düellonun skorları ayrı listededir. İki listenin tabloları aynı biçimdedir (build'ler adı _build ile bitende), sorgular da ortaktır
