@@ -241,7 +241,9 @@ try {
   ok(await ustte('yabG') && await js('/listesinde bu adla/.test(document.getElementById("yabF").textContent)'), 'adın listede görüneceği yazıyor, Geç görünüyor');
   await dokun('#yabA'); await wait(1500); cek('1h2-yabanci-klavye'); ok(await ustte('yabA') && await ustte('yabT'), 'klavye açıkken soru ve ad kutusu görünüyor');
   console.log('     klavye açıkken görünen yükseklik ' + await js('Math.round(visualViewport.height)+", dar "+(document.getElementById("yab").dataset.dar||"-")'));
-  await js('__t.YABS.oku=60000'); sh('input text Can'); await wait(400); await dokun('#yabF button'); await wait(600); cek('1h3-yabanci-cevap');
+  await js('__t.YABS.oku=60000'); sh('input text C'); await wait(1200); cek('1h3a-yabanci-kisa');
+  ok(await js('document.getElementById("yabU").textContent==="En az 2 harflik bir ad yaz."&&document.querySelector("#yabF button").disabled') && await ustte('yabU'), 'tek harfte uyarı klavyenin üstünde görünüyor, Söyle kapalı');
+  sh('input text an'); await wait(400); await dokun('#yabF button'); await wait(600); cek('1h3-yabanci-cevap');
   ok(await js('__t.S.name==="Can"&&/^Can\\.\\.\\. /.test(document.getElementById("yabT").textContent)&&!__t.T.liste'), 'adı söyledi, sakladı, listeye yazmadı');
   ok(await js('__t.AUD.fx.yab===2'), 'ikinci cümle de kayıtla');
   geri(); ok(await bekle(() => js('document.getElementById("yab").hidden&&!document.querySelector(".ek[data-ek=silah]").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi yalnız Yabancı\'yı kapattı'); await wait(700);
