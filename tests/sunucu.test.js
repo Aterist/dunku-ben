@@ -661,7 +661,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
      } finally { Date.now = gercek; } }
     // Bitiş ekranından listeye katılma: aynı onay, aynı kapı, aynı süzgeç
     { const J = await ac(null, {}), jt = J.__t, lb = () => J.$('eLB'), yolla = async (ad) => { J.$('eLN').value = ad;J.$('eLN').dispatchEvent(new J.Event('input'));J.$('eL').dispatchEvent(new J.Event('submit', { bubbles: true, cancelable: true }));await olana(() => !J.$('eLJ').disabled);await dur(60); };
-      const say = (ad) => sor('SELECT COUNT(*) n FROM oyuncu WHERE ad = ?', ad)?.n || 0;let n = giden.length;jt.S.name = jt.S.yab = 'Bitisci';
+      const say = (ad) => sor('SELECT COUNT(*) n FROM oyuncu WHERE ad = ?', ad)?.n || 0;let n = giden.length;jt.S.name = jt.S.yab = 'Bitisci';J.localStorage.setItem('dunkuben_sira', '{"oto":1}');
       jt.start('civi');jt.G.dmg.silah = 5e3;jt.G.ist.vur.silah = 5e3;jt.G.p.inv = 0;jt.hurt(1e6, 'Yürüyen');await dur(1200);ok(lb() && !lb().hidden && giden.length === n, 'listede olmayana düğme çıkar, sunucuya bir şey gitmez');
       lb().click();await dur(60);ok(J.$('eLN').value === 'Bitisci' && giden.length === n && !say('Bitisci'), 'form açılınca ad hazır, yine bir şey gitmez');
       await yolla('orospu');ok(!jt.T.liste?.k && !say('orospu') && J.$('eLM').textContent.length > 5 && !J.$('eL').hidden, 'uygunsuz ad burada da geri çevrilir: ' + J.$('eLM').textContent);
@@ -671,6 +671,24 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       J.$('toMenu').click();await dur();jt.start('civi');jt.G.dmg.silah = 5e3;jt.G.ist.vur.silah = 5e3;jt.G.p.inv = 0;jt.hurt(1e6, 'Yürüyen');await dur(1200);ok(!lb() || lb().hidden, 'sonraki run\'da düğme çıkmaz');
       const J2 = await ac(null, { kayitYok: true });J2.__t.start('civi');J2.__t.G.ist.vur.silah = 5e3;J2.__t.G.p.inv = 0;J2.__t.hurt(1e6, 'Yürüyen');await dur(1200);n = giden.length;J2.$('eLB').click();J2.$('eLN').value = 'Kayitsiz2';J2.$('eL').dispatchEvent(new J2.Event('submit', { bubbles: true, cancelable: true }));await olana(() => J2.$('eLM').textContent);ok(/kayıt tutmuyor/.test(J2.$('eLM').textContent) && giden.length === n && !J2.$('eL').hidden, 'kayıt tutmayan tarayıcıda katılamadığını söyler: ' + J2.$('eLM').textContent);
       ok(!J.hatalar.length && !J2.hatalar.length, 'bitişten katılmada sayfa hatası yok ' + [J, J2].flatMap((w) => w.hatalar).join('; ')); }
+    // Yabancı'ya adını söyleyen kendiliğinden katılır
+    { const say = (ad) => sor('SELECT COUNT(*) n FROM oyuncu WHERE ad = ?', ad)?.n || 0, lb = (w) => !!w.$('eLB') && !w.$('eLB').hidden, L = (w) => w.$('eLM').textContent, kat = (i) => giden.slice(i).filter((x) => x.u.endsWith('/katil')).length, T = (w) => JSON.parse(w.localStorage.getItem('dunkuben_sira'));
+      const olur = async (w, ms = 250) => { if (w.__t.mode === 'end') { w.$('toMenu').click();await dur(); }const t = w.__t;t.start('civi');t.G.dmg.silah = 5e3;t.G.ist.vur.silah = 5e3;t.G.p.inv = 0;t.hurt(1e6, 'Yürüyen');const hemen = lb(w);await dur(ms);return hemen; };
+      const yeni = async (S, ek = {}) => { const w = await ac(null, ek);Object.assign(w.__t.S, S);return w; };let n = giden.length;
+      const A = await yeni({ name: 'Sahneden', yab: 'Sahneden' });ok(!(await olur(A)) && !lb(A) && A.$('eL').hidden && say('Sahneden') === 1 && /^Listedesin/.test(L(A)), 'adını söyleyen run bitince düğmesiz listede: ' + L(A));
+      await olana(() => satir('Sahneden'));ok(satir('Sahneden')?.puan === A.__t.T.skor.p && !T(A).liste.d && kat(n) === 1, 'skoru da gider, günün gölgesi sonuçları kendi listesi açılana dek bekler');
+      n = giden.length;await olur(A);ok(!lb(A) && !L(A) && !kat(n), 'sonraki run\'da yeniden katılmaz');
+      A.$('toMenu').click();await dur();A.document.querySelector('[data-ac=sira]').click();await dur(80);A.$('topX').click();A.$('topX').click();await dur(100);ok(!T(A).liste && !say('Sahneden'), 'listeden çıkar');A.$('geriB').click();await dur();
+      n = giden.length;await olur(A);ok(lb(A) && !kat(n) && !say('Sahneden'), 'çıkan kendiliğinden geri katılmaz, düğmesi durur');const A2 = await ac(null, { eski: A });n = giden.length;await olur(A2);ok(lb(A2) && !kat(n), 'uygulama yeniden açılınca da katılmaz');
+      const B = await yeni({ name: 'Gercek Ad', yab: 1 });n = giden.length;await olur(B);ok(lb(B) && !kat(n) && !say('Gercek Ad'), 'Düello ekranında yazılan ad kendiliğinden girmez, düğme çıkar');
+      const C = await yeni({ name: 'Baska', yab: 'Sahneden' });n = giden.length;await olur(C);ok(lb(C) && !kat(n), 'adını sonradan Düello ekranında değiştiren de girmez');
+      const D = await yeni({ name: '', yab: 1 });n = giden.length;await olur(D);ok(lb(D) && !kat(n), 'Geç diyen düğmeyi görür');
+      const E = await yeni({ name: 'orospu', yab: 'orospu' });n = giden.length;await olur(E);ok(lb(E) && /başka bir ad/.test(L(E)) && !say('orospu') && T(E).oto === 1, 'uygunsuz ad geri çevrilir, düğme kalır: ' + L(E));n = giden.length;await olur(E);ok(lb(E) && !L(E) && !kat(n), 'geri çevrilen ad yeniden gönderilmez');
+      const F = await yeni({ name: 'Kopuk', yab: 'Kopuk' });ag = false;await olur(F);ok(lb(F) && !L(F) && !T(F).oto && !say('Kopuk'), 'bağlantı yokken sessizce düğmeye döner');ag = true;await olur(F);ok(!lb(F) && say('Kopuk') === 1 && /^Listedesin/.test(L(F)), 'bağlantı gelince sonraki run\'ın sonunda girer');
+      const H = await yeni({ name: 'Birakan', yab: 'Birakan' });n = giden.length;H.__t.start('civi');H.__t.G.quit = true;H.__t.finish(false);await dur(150);ok(!kat(n) && !lb(H), 'bırakılan run kimseyi listeye sokmaz');
+      const K = await yeni({ name: 'Kayitsiz', yab: 'Kayitsiz' }, { kayitYok: true });n = giden.length;await olur(K);ok(lb(K) && !kat(n), 'kayıt tutmayan tarayıcıda girmez');
+      const M = await yeni({ name: 'Denek', yab: 'Denek' });M.$('surum').setAttribute('data-deneme', '');n = giden.length;await olur(M);ok(lb(M) && !kat(n), 'deneme paketi herkese açık listeye ad yazmaz');
+      const hep = [A, A2, B, C, D, E, F, H, K, M];ok(hep.every((w) => !w.hatalar.length), 'kendiliğinden katılmada sayfa hatası yok ' + hep.flatMap((w) => w.hatalar).join('; '));yaz("DELETE FROM oyuncu WHERE ad = 'Kopuk'"); }
     // Oyuncunun görüşü
     { const hep = () => DB.ham.prepare('SELECT metin, surum FROM gorus ORDER BY no').all().map((o) => o.metin + o.surum).join('|'), kayit = (w) => JSON.parse(w.localStorage.getItem('dunkuben_gorus')), ac1 = (w) => { if (w.$('ekB').hidden === false) w.$('geriB').click();w.$('gorB').click(); };
       const yazi = (w, m) => { w.$('gorT').value = m;w.$('gorT').dispatchEvent(new w.Event('input')); }, m = (w) => w.$('gorM').textContent, bitti = (w) => olana(() => w.$('gorG').textContent !== 'Gönderiliyor…');

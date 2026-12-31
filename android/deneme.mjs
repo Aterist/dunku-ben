@@ -237,6 +237,7 @@ try {
   ok(await js('__t.AUD.fx.yab===1&&!__t.AUD.fx.hece'), 'Yabancı kayıtla konuştu, mırıltıyla değil');
   await js('Promise.all([0,1].map(__t.yabKlip)).then(k=>window.__sure=k.map(b=>b.duration.toFixed(1)).join())'); ok(await bekle(() => js('window.__sure==="2.4,7.9"'), 10), 'telefon iki kaydı da eksiksiz çözdü (' + await js('window.__sure||"yok"') + ' saniye)');
   const ustte = i => js(`(()=>{const v=window.visualViewport,r=document.getElementById(${JSON.stringify(i)}).getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=Math.min(innerHeight,v?v.offsetTop+v.height:1e9)+1})()`);
+  ok(await ustte('yabG') && await js('/listesinde bu adla/.test(document.getElementById("yabF").textContent)'), 'adın listede görüneceği yazıyor, Geç görünüyor');
   await dokun('#yabA'); await wait(1500); cek('1h2-yabanci-klavye'); ok(await ustte('yabA') && await ustte('yabT'), 'klavye açıkken soru ve ad kutusu görünüyor');
   console.log('     klavye açıkken görünen yükseklik ' + await js('Math.round(visualViewport.height)+", dar "+(document.getElementById("yab").dataset.dar||"-")'));
   await js('__t.YABS.oku=60000'); sh('input text Can'); await wait(400); await dokun('#yabF button'); await wait(600); cek('1h3-yabanci-cevap');

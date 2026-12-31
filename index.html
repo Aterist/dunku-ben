@@ -508,7 +508,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
   <g class="yabI"><path fill="url(#yabYr)" filter="url(#ink)" d="M30 214Q120 196 206 208T372 204V262H30Z"/></g>
  </svg>
  <p id="yabT" aria-live="polite"></p>
- <form id="yabF" autocomplete="off"><div class="row"><input id="yabA" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Takma adın" aria-label="Takma adın" data-tp data-ta><button class="go" data-t>Söyle</button></div><small data-t>Takma ad yeter. Düello gönderdiğin arkadaşın görür, sıralamaya kendiliğinden girmez.</small></form>
+ <form id="yabF" autocomplete="off"><div class="row"><input id="yabA" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Takma adın" aria-label="Takma adın" data-tp data-ta><button class="go" data-t>Söyle</button></div><small data-t>Takma ad yeter. Skor listesinde bu adla görünürsün.</small></form>
  <button id="yabG" data-t>Geç</button></div></div>
 
 <style>
@@ -910,7 +910,7 @@ const EN={
  'Fikir: Fırat Yıldırım | ChatGPT ve Claude ile geliştirildi':'Concept by Firat Yildirim | Developed with ChatGPT and Claude',
  '{0} sesini dinle':'Preview {0} sound','Aynı silah · −%20 hasar':'Same weapon · −20% damage','Bu rakiple denk':'Even against this rival','Bütün silahlarla denk':'Even with every weapon','Denk':'Even','{0} hepsiyle denktir.':'{0} is even with all of them.','Silahı {0}. Bütün silahlarla denk.':'Its weapon is {0}. Even with every weapon.','Ona hiçbir silah fazla vurmaz, o da hiçbirine fazla vurmaz. Onun silahının aynısı %20 az vurur.':'No weapon hits it harder and it hits none harder. The same weapon deals 20% less.','Ona karşı iki seçenek, dokununca kısa dövüş başlar:':'Two options against it, tap to start a short fight:','Ona karşı iki seçenek, dokununca run başlar:':'Two options against it, tap to start:','Rakibin mızrağı':"Rival's spear",'Dibine girersen mızrağı sana değmez.':'Get right on it, its spear cannot touch you there.','Hattını görünce yana kay, uzaktan vur.':'Sidestep its line and hit it from afar.','Halkan onu iter, hattını görünce yana kay.':'Your ring shoves it, sidestep when you see its line.','Hattından kaç, dibine girince sana değemez.':'Dodge its line, up close it cannot touch you.','Nişan alırken durur, o an yana kay.':'It stands still to aim, sidestep then.','Üstüne koşar, her saplaman onu geri iter.':'It charges, each thrust shoves it back.','Seni uzakta tutar, çivilerin arasından yaklaş.':'It keeps you away, close in between the nails.','Halkasının boşluğundan geçip sapla.':'Pass the gap in its ring, then thrust.','Koniyi görünce yana kay, sonra sapla.':'Sidestep when you see the cone, then thrust.','Mızrağın onun mayınlarını temizlemez.':'Your spear does not clear its mines.','Silahlarımız denk. Geriye bir tek ellerimiz kaldı.':'Our weapons are even. Only our hands are left.','Ses kapalı. Ayarlardan açabilirsin.':'Sound is off. Enable it in settings.','Ses bu cihazda çalınamıyor.':'Audio is unavailable on this device.',
  'Kimsin sen?':'Who are you?','{0}... Benim de bir adım vardı. O kadar uzun süredir buradayım ki unuttum.':"{0}... I had a name too. I've been here so long that I forgot it.",
- 'Söyle':'Tell him','Takma ad yeter. Düello gönderdiğin arkadaşın görür, sıralamaya kendiliğinden girmez.':'A nickname is enough. Friends you send a duel to will see it. It does not go on the leaderboard by itself.',
+ 'Söyle':'Tell him',"Takma ad yeter. Skor listesinde bu adla görünürsün.":'A nickname is enough. It is the name you will appear under on the score list.',
  'Olmadı, biraz sonra yeniden dene.':'That did not work, try again in a moment.','Skorunu listeye ekle':'Add your score to the list','Skor listesine katıl':'Join the score list','Listedesin. En iyi skorun kendiliğinden listeye gider.':'You are on the list. Your best score goes there by itself.',
  'Devam':'Next','Başla':'Start','Kapat':'Close','Geç':'Skip','Hikâyeyi izle':'Watch the story',
  'Kan Bombası':'Blood Bomb','Canın doluyken Vampir\'in iyileştirmesi birikir. Hasar alınca çevrende patlar, yakındakileri iter ve canının bir kısmını geri verir.':'At full health, Vampire\'s healing is stored. When you take damage it bursts around you, pushes nearby enemies away and gives back some of your health.','bombasının parçası sana değerse iyileşir':'heals when a shard of its bomb hits you',
@@ -1150,6 +1150,7 @@ const sendRem=(btn,r,o)=>{const f=o.id&&S.foes[o.id];
 const SIRA='https://liste.dunku-ben.workers.dev',YEDEK='https://dunku-ben-liste.pages.dev';let siraA=[SIRA,YEDEK]; // çalışan başa geçer
 // T.liste: {g: yalnızca bu cihazda duran gizli kod, k: listedeki kimlik, ad, b: katılma yanıtı gelmedi}. T.cihaz: yenilince gönderilen rastgele kod. T.bekle: gönderilememiş sonuçlar (yenilgide rakip, build yenmede gizli taşır)
 // T.skor: bu cihazdaki en iyi skor ve çıktığı sayılar. T.skorY: gönderilecek skor. T.skorG: listeye yazılmış en iyi skor; geri çevrilen ya da incelenen skor bunu değiştirmez, sonraki skorların önünü kesmez. T.liste.s: kişi skorunun da görüneceğini gördü (katılırken ya da skor listesini açınca)
+// T.oto: kendiliğinden katılma bir daha denenmez (katıldı, listeden çıktı ya da sunucu geri çevirdi)
 // S'den ayrı saklanır ve her değişiklikten önce yeniden okunur: açık kalmış ikinci bir sekme gizli kodu silerse kişi listeden çıkamaz
 const TKEY='dunkuben_sira';let T={bekle:[]};
 function sira(){try{const t=localStorage.getItem(TKEY);if(t)T=JSON.parse(t)||{}}catch{}
@@ -2416,7 +2417,7 @@ function finish(win){
  if(win&&fo)kut.push([L('{0} ile skor',esc(old.name)),fo.me+' - '+fo.them]);if(!win&&!G.quit){kut.push([L('Seni öldüren'),L(G.killer)]);if(G.boss)kut.push([L('Rakibin kalan canı'),yuz(Math.ceil(G.boss.hp/G.boss.max*100))])}
  $('end').dataset.son=win?'kazan':G.quit?'birak':G.boss?'rakip':'suru';const kalk=win&&!!lv('suru')&&(kim()==='ben'||kim()==='ilk');$('end').toggleAttribute('data-kalk',kalk);$('end').style.setProperty('--kz',suruC());$('eKalk').textContent=kalk?L('Kalk'):''; // Gölge Sürüsü'yle kendi gölgeni yenince kalkıp yanına gelir; yalnızca resim, hiçbir şey saklanmaz
  $('end').toggleAttribute('data-dans',win&&!kalk&&kim()!=='yab'&&arada('dans',3)); // üç galibiyette bir; Yabancı'nın vedası ciddi kalır
- $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=(G.quit||old.ilk?'':`<div class="skr"><small>${L('Skor')}</small><b>${sayi(puan(sk))}</b>${rekor?`<small>${L('Yeni rekorun!')}</small>`:''}<button id="eLB" hidden>${L('Skorunu listeye ekle')}</button></div>`)+kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');$('eL').hidden=true;eLSoyle('');eLYaz();
+ $('eK').style.gridTemplateColumns=`repeat(${kut.length>3?2:kut.length},1fr)`;$('eK').innerHTML=(G.quit||old.ilk?'':`<div class="skr"><small>${L('Skor')}</small><b>${sayi(puan(sk))}</b>${rekor?`<small>${L('Yeni rekorun!')}</small>`:''}<button id="eLB" hidden>${L('Skorunu listeye ekle')}</button></div>`)+kut.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');$('eL').hidden=true;eLSoyle('');eLYaz();if(!eLis&&otoDus())eLGir(S.yab,1);
  $('eS').textContent=old.ilk?L('Bu bir alıştırmaydı. Bir run kazanınca hep böyle olacak: o run\'daki hâlin sıradaki rakibin olur.'):old.gun?(win?L('Bu gün takvimine dolunay olarak yazıldı.')+' ':'')+L(old.gun!==bugun()?'O gün bitti, yeni gölge seni bekliyor.':win?'Skorunu yükseltmek istersen bir daha dövüşebilirsin.':onceden?'Bugün zaten kazanılmış, bu yenilgi onu değiştirmez.':'Aynı gölge gün bitene kadar burada. İstediğin kadar deneyebilirsin.'):win?(G.duel?[L(old.own?'Bir de başka silahla dene.':listeden(old)?'Listedeki build\'i yendin.':'Bu build\'le ona rövanş gönder, sırayla birbirinizi yenmeye çalışın.'),yenerse(old)?L('Onu ilk kez yendiysen Düello listesinde sana bir galibiyet yazılır.'):listeden(old)&&!T.liste?.k&&L('Sıralamaya katılırsan yendiğin build\'ler sana galibiyet yazdırır.')].filter(Boolean).join(' '):''):G.quit?L('Rakibin seni bekliyor.'):L('Aynı rakip seni bekliyor.')+(G.boss&&vs(G.w,old.w)<1?L(' Karşılığı: {0}.',wn(beatenBy(old.w))):'');
  $('eY').textContent=[G.altin&&L('Altın oldu: {0}.',G.altin.map(k=>(WEP[k]||UP[k]).n).join(', ')),yeni.length&&yeniYaz()].filter(Boolean).join(' ');$('eY').hidden=!$('eY').textContent;
  $('eS').hidden=!$('eS').textContent;const ilk=!win&&ilkGerek()?ilkD():null;if(ilk){S.ilkB={w:ilk.w,b:{...ilk.b},imza:ilk.imza};save()}golgeYaz(win&&!G.duel,ilk);
@@ -2608,25 +2609,30 @@ addEventListener('storage',e=>{if(e.key===TKEY&&mode==='menu'&&ek==='sira')topAl
 $('topE').onclick=()=>{skorEkle();topYaz()};$('topN').oninput=()=>{topMsg='';topYaz()};$('topL').onclick=e=>{if(e.target.id==='topR'){topV=null;topYaz();return topAl()}
  const b=e.target.closest('[data-dl]'),o=b&&topG.find(o=>String(o.sira)===b.dataset.dl),d=o&&satD(o);if(d){leave();adopt(d);menu('silah')}};
 // Katılma iki yerden yapılır: Sıralama ekranı ve bitiş ekranındaki düğme. Hata varsa yazısını, yoksa '' döndürür
-async function katil(ad){const yeniUye=!sira().liste?.k;
+async function katil(ad,oto){const yeniUye=!sira().liste?.k;
  if(!siraYaz(t=>{t.liste=t.liste||{g:kodYap()}}))return'Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.'; // gizli kod kaybolursa sonra çıkılamaz
  const y=await sor('/katil',{gizli:T.liste.g,ad}); // yanıt yolda kaybolursa aynı kodla yeniden denenir, ikinci kayıt oluşmaz
  if(y.durum!==200||!/^[0-9a-f]{16}$/.test(y.kimlik)){if(!y.durum||y.durum>=500)siraYaz(t=>{if(t.liste)t.liste.b=1}); // kayıt oluşmuş olabilir, çıkma düğmesi görünsün
+  else if(oto&&y.durum>=400&&y.durum!==429)siraYaz(t=>{t.oto=1});
   return{ad_kisa:'En az 2 harflik bir ad yaz.',ad_uygunsuz:'Bu ad listeye alınamaz, başka bir ad dene.',yasakli:'Listeye katılman engellendi.',cok_istek:'Bugün çok istek geldi, yarın yeniden dene.'}[y.hata]||sorHata(y)}
- siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;t.liste.s=1;if(yeniUye||tur==='gunluk')t.liste.d=1;delete t.liste.b}delete t.skorG;if(t.skor)t.skorY=t.skor;const e=gunTut(t);for(const g in e){delete e[g].ok;delete e[g].s}});Promise.all([skorYolla(),gunYolla()]).then(g=>g.some(Boolean)&&mode==='menu'&&ek==='sira'&&topAl());$('topN').value=y.ad;gonderYaz();return''}
+ siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;t.liste.s=1;if(!oto&&(yeniUye||tur==='gunluk'))t.liste.d=1;delete t.liste.b}t.oto=1;delete t.skorG;if(t.skor)t.skorY=t.skor;const e=gunTut(t);for(const g in e){delete e[g].ok;delete e[g].s}});Promise.all([skorYolla(),gunYolla()]).then(g=>g.some(Boolean)&&mode==='menu'&&ek==='sira'&&topAl());$('topN').value=y.ad;gonderYaz();return''}
 $('topJ').onclick=()=>topIs(async()=>{const h=await katil($('topN').value);if(!h)topAl();return h});
 $('topX').onclick=()=>{if(!cikSor){cikSor=true;return topYaz()}
- topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;delete t.skorG;delete t.skorY;t.bekle=t.bekle.filter(e=>e.rakip!==g&&e.gizli!==g)});for(const u of Object.values(TUR)){u.son=null;try{localStorage.removeItem(u.yer)}catch{}}topAl();return'Listeden çıktın.'})};
-// Bitiş ekranı: listede olmayan oyuncu skorunu buradan ekler. Düğme skor kutusunun içindedir; form ne gideceğini ve herkese görüneceğini aynı onay yazısıyla söyler, katılmadan hiçbir şey gitmez
+ topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;t.oto=1;delete t.skorG;delete t.skorY;t.bekle=t.bekle.filter(e=>e.rakip!==g&&e.gizli!==g)});for(const u of Object.values(TUR)){u.son=null;try{localStorage.removeItem(u.yer)}catch{}}topAl();return'Listeden çıktın.'})};
+// Bitiş ekranı: listede olmayan oyuncu skorunu buradan ekler. Düğme skor kutusunun içindedir; form ne gideceğini ve herkese görüneceğini aynı onay yazısıyla söyler, katılmadan hiçbir şey gitmez.
+// Yabancı'ya adını söyleyen (S.yab hâlâ adıysa) düğmesiz, kendiliğinden katılır: sahnedeki not bunu ad yazılmadan söyler. Not günün gölgesini saymaz, o sonuçlar (liste.d) günün listesi açılınca gider. Bağlantı yoksa düğme çıkar, sonraki run'ın sonunda yeniden denenir
 const listeDus=()=>!!G&&!G.quit&&!G.rv.ilk&&!sira().liste?.k&&T.skor?.p>0;
+const otoDus=()=>listeDus()&&!T.oto&&S.yab===(S.name||'').trim()&&navigator.onLine!==false&&!window.__bot&&!navigator.webdriver&&!$('surum').hasAttribute('data-deneme')&&!/[?&]deneme\b/.test(location.search); // denemeler herkese açık listeye ad yazmasın
 let eLis=false;
-function eLYaz(){const v=mode==='end'&&listeDus();$('eLB')?.toggleAttribute('hidden',!v||!$('eL').hidden);$('eLB')?.parentNode.toggleAttribute('data-l',v&&$('eL').hidden);if(!v)$('eL').hidden=true;$('eLJ').disabled=eLis}
+function eLYaz(){const v=mode==='end'&&listeDus()&&!(eLis&&$('eL').hidden);$('eLB')?.toggleAttribute('hidden',!v||!$('eL').hidden);$('eLB')?.parentNode.toggleAttribute('data-l',v&&$('eL').hidden);if(!v)$('eL').hidden=true;$('eLJ').disabled=eLis}
 function eLSoyle(m){$('eLM').textContent=m&&L(m)}
 $('eK').onclick=e=>{if(!e.target.closest('#eLB')||!listeDus())return;$('eLS').textContent=L('Bu cihazdaki en iyi skorun: {0}.',sayi(T.skor.p));$('eLO').textContent=L($('topOk').dataset.t);
  $('eLN').value=T.liste?.ad||(S.yab===(S.name||'').trim()?S.name:'');eLSoyle('');$('eL').hidden=false;eLYaz();$($('eLN').value?'eLJ':'eLN').focus({preventScroll:true});$('eL').scrollIntoView?.({block:'nearest'})};
 $('eLN').oninput=()=>eLSoyle('');$('eLV').onclick=()=>{eLSoyle('');$('eL').hidden=true;eLYaz();$('eLB')?.focus({preventScroll:true})};
-$('eL').onsubmit=async e=>{e.preventDefault();if(eLis||!listeDus())return;const g=G;eLis=true;eLSoyle('');eLYaz();let h;try{h=await katil($('eLN').value)||'Listedesin. En iyi skorun kendiliğinden listeye gider.'}catch{h='Olmadı, biraz sonra yeniden dene.'}
- eLis=false;eLYaz();if(G===g&&mode==='end'){eLSoyle(h);if($('eL').hidden)$('again').focus({preventScroll:true})}};
+// Ekran hâlâ aynı run'ınsa sonucu yazar ve true döndürür. Kendiliğinden denenip bağlanılamadıysa bir şey söylemez, oyuncu istememişti
+async function eLGir(ad,oto){const g=G;eLis=true;eLSoyle('');eLYaz();let h;try{h=await katil(ad,oto)||'Listedesin. En iyi skorun kendiliğinden listeye gider.'}catch{h='Olmadı, biraz sonra yeniden dene.'}
+ eLis=false;eLYaz();if(G!==g||mode!=='end')return false;eLSoyle(oto&&!T.oto?'':h);return true}
+$('eL').onsubmit=async e=>{e.preventDefault();if(eLis||!listeDus())return;if(await eLGir($('eLN').value)&&$('eL').hidden)$('again').focus({preventScroll:true})};
 let sure=false;
 $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradaki run\'da görünecek')};
 for(const k of['selfB','selfK'])$(k).onclick=()=>{D={...S.rival,own:true,...(k==='selfK'&&{kisa:1})};menu('silah')};
@@ -2656,7 +2662,7 @@ $('hik').onclick=e=>{if(e.target.id==='hikG'||hikK===$('loreD').querySelectorAll
 $('hikB').onclick=()=>hikAc(null);
 // ---------- Yabancı adını sorar ----------
 // Bir kez: hiç asıl run oynamamış ve adı olmayan oyuncu Oyna'ya basınca, silah ekranının üstünde (yabGerek). Geçmek de görülmüş sayılır (S.yab). Düelloda, botta ve testte (__bot) çıkmaz. Zar atmaz, oyuna dokunmaz.
-// Yazılan ad yalnızca S.name olur: düello bağlantısıyla gider, listeye girmez. S.yab o adı da saklar ki bitiş ekranı onu listeye önerebilsin; Düello ekranında yazılan ad gerçek ad olabilir, o önerilmez
+// Yazılan ad S.name olur, düello bağlantısıyla gider. S.yab o adı da saklar: ilk run'ın sonunda oyuncu bu adla kendiliğinden listeye girer (otoDus). Düello ekranında yazılan ad gerçek ad olabilir, o ne girer ne önerilir
 // data-e: 0 geliyor, 1 soruyor, 2 kendi adını anlatıyor, 3 karanlığa dönüyor
 const YAB=['Kimsin sen?','{0}... Benim de bir adım vardı. O kadar uzun süredir buradayım ki unuttum.'],YABS={gel:1100,oku:6300,git:1100,ses:.5};
 let yabZ=[],yabN=null,yabK=[];

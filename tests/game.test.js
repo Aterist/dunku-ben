@@ -1022,10 +1022,11 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    ok(!W.acik(),dil+': menüde kendiliğinden açılmaz');await W.oyna();
    ok(W.acik()&&txt(W,'yabT')===SORU[dil]&&W.$('yab').dataset.e==='1'&&!W.document.querySelector('[data-ek="silah"]').hidden,dil+': Oyna\'ya basınca sorar, silah ekranı arkasında bekler: '+txt(W,'yabT'));
    ok(dil==='tr'||!TRCH.test(W.$('yab').textContent+W.$('yabA').placeholder+W.$('yab').getAttribute('aria-label')),dil+': bütün yazıları çevrili');
+   ok(txt(W,'yabF').includes(dil==='tr'?'Skor listesinde bu adla görünürsün.':'appear under on the score list.')&&!W.$('yabG').disabled,dil+': adın listede görüneceği yazılmadan önce söylenir, Geç yanında durur');
    const dus=W.$('yabF').querySelector('button');ok(dus.disabled,'ad yokken düğme kapalı');W.yaz('   ');W.soyle();ok(dus.disabled&&W.$('yab').dataset.e==='1'&&!W.__t.S.name,'boşluk ad sayılmaz');
    W.yaz(' $&<b>x ');ok(!dus.disabled,'ad yazılınca düğme açılır');W.soyle();
    ok(txt(W,'yabT')===SOYLE[dil].split('{0}').join('$&<b>x')&&!W.$('yabT').querySelector('b')&&W.$('yabF').hidden,dil+': adı düz yazıyla söyler: '+txt(W,'yabT'));
-   ok(W.kayit().name==='$&<b>x'&&W.$('nick').value==='$&<b>x'&&!W.localStorage.getItem('dunkuben_sira'),'ad saklanır, Düello ekranında da odur, listeye katmaz');
+   ok(W.kayit().name==='$&<b>x'&&W.$('nick').value==='$&<b>x'&&!W.localStorage.getItem('dunkuben_sira'),'ad saklanır, Düello ekranında da odur, sahnede listeye bir şey gitmez');
    ok(W.__t.enc({w:'civi',b:{},gen:1,hp:2400}).includes('-'+Buffer.from('$&<b>x').toString('hex')),'meydan okuma bağlantısı bu adla gider');
    await W.sonu();ok(!W.acik()&&W.__t.mode==='menu','karanlığa kendiliğinden döner, silah ekranı kalır');
    await W.oyna();ok(!W.acik(),'ikinci kez çıkmaz');ok(W.__zar===zar&&!W.errors.length,'oynanış zarı atılmaz, hata yok '+W.errors.join(';'));
@@ -1049,7 +1050,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const W=await ac('tr-TR',{aud:false});await W.oyna();W.yaz('Can');W.soyle();await W.sonu();ok(!W.acik()&&W.__t.S.name==='Can'&&!W.errors.length,'ses hiç yokken de akış biter');W.close()}}
  console.log('Bitiş ekranından listeye katılma');
  {const son=async(w,f)=>{f(w.__t);await wait(1200)},ol=t=>{t.start('civi');t.G.dmg.silah=5e3;t.G.ist.vur.silah=5e3;t.G.p.inv=0;t.hurt(1e5,'Yürüyen')},dus=w=>w.document.getElementById('eLB'),gor=w=>!!dus(w)&&!dus(w).hidden;
-  for(const [dil,ad] of [['tr-TR','Skorunu listeye ekle'],['en-US','Add your score to the list']]){const W=open(null,dil),$=i=>W.document.getElementById(i),t=W.__t;await wait(30);Object.assign(t.S,{name:'Can',yab:'Can'});await son(W,ol);
+  for(const [dil,ad] of [['tr-TR','Skorunu listeye ekle'],['en-US','Add your score to the list']]){const W=open(null,dil),$=i=>W.document.getElementById(i),t=W.__t;await wait(30);Object.assign(t.S,{name:'Can',yab:'Can'});W.localStorage.setItem('dunkuben_sira','{"oto":1}');await son(W,ol);
    ok(gor(W)&&dus(W).textContent===ad&&$('eL').hidden,'listede olmayana skorun yanında çıkar: '+dus(W)?.textContent);
    dus(W).click();ok(!$('eL').hidden&&!gor(W)&&$('eLN').value==='Can'&&txt(W,'eLO')===txt(W,'topOk')&&txt(W,'eLO').length>60,'form Yabancı\'ya söylenen adı ve Sıralama ekranının onay yazısını gösterir');
    ok(!W.__t.T.liste,'form açılınca hiçbir şey kaydedilmez');ok(dil==='tr-TR'||!TRCH.test($('eL').textContent+$('eLN').getAttribute('aria-label')),'form çevrili');
