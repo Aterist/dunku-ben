@@ -73,12 +73,25 @@ jobs:
             sleep 4
           done
           tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1
+      - name: Bilgisayarın belleğini izle
+        run: nohup sh -c 'while :; do echo "$(date -u +%T) $(free -m | awk "/Mem/{printf \"boş bellek %s MB\",\$7} /Swap/{printf \", takas %s MB\",\$3}") yük $(cut -d" " -f1 /proc/loadavg) telefon $(ps -eo rss=,comm= | awk "/qemu/{t+=\$1} END{print int(t/1024)\" MB\"}")"; sleep 5; done' > "$RUNNER_TEMP/bellek.txt" 2>&1 &
       - name: Dene
         env:
           KISA: ${{ matrix.api != '34' && '1' || '' }}
           YENI: ${{ runner.temp }}/yeni/Dunku-Ben-Deneme-hata.apk
           YABANCI: ${{ runner.temp }}/yabanci/Dunku-Ben-Deneme-hata.apk
         run: PATH="$ANDROID_HOME/platform-tools:$PATH" node android/deneme.mjs android/cikti/Dunku-Ben-Deneme-hata.apk "$RUNNER_TEMP/ekran"
+      # Sanal telefon bazen denemenin ortasında kopuyor: nedeni kayıtta görünsün
+      - name: Sanal telefon neden koptu
+        if: failure()
+        run: |
+          set +e
+          echo "== süreç"; ps -eo pid,etime,rss,stat,args | grep -i "[q]emu-system\|[e]mulator/emulator" | cut -c1-160 || true
+          echo "== adb"; "$ANDROID_HOME/platform-tools/adb" devices
+          echo "== bellek, son 2 dakika"; tail -24 "$RUNNER_TEMP/bellek.txt"; df -h / | tail -1
+          echo "== çekirdek"; sudo dmesg -T | grep -iE "out of memory|oom|killed process|segfault|qemu|general protection" | tail -20
+          echo "== sanal telefonun sürümü ve kaydı"; grep -i "version" "$RUNNER_TEMP/emulator.txt" | head -3; tail -60 "$RUNNER_TEMP/emulator.txt" | cut -c1-400
+          exit 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -87,6 +100,7 @@ jobs:
             android/cikti/Dunku-Ben-Deneme.apk
             ${{ runner.temp }}/ekran
             ${{ runner.temp }}/emulator.txt
+            ${{ runner.temp }}/bellek.txt
 
   test:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
