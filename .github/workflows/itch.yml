@@ -1,0 +1,67 @@
+# Oyunu itch.io sayfasına yükler: main'de APK yayınlanınca kendiliğinden, istenince elle (Actions > itch.io > Run workflow).
+# Hep en yeni Releases sürümünü yükler: oyunun dosyası o sürümün etiketinden, APK Releases'ten gelir, ikisi hep aynı sürümdür.
+# Gerekli gizli değer (Settings > Secrets and variables > Actions): BUTLER_API_KEY (itch.io hesabındaki API anahtarı). Yoksa hiçbir şey yüklemez.
+# Yükleyen araç itch.io'nun kendi aracıdır (butler). "html" kanalını sayfada tarayıcıda oynanan dosya olarak işaretlemek bir kez, elle yapılır.
+name: itch.io
+
+on:
+  workflow_run:
+    workflows: [APK]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch
+  cancel-in-progress: false
+
+jobs:
+  yukle:
+    name: itch.io'ya yükle
+    # Pull request'in APK denemesi de "APK" adını taşır (çatallanan depoda dalın adı main olabilir): yalnız main'in kendi yayını sayılır
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANAHTAR_VAR: ${{ secrets.BUTLER_API_KEY != '' }}
+      SAYFA: aterist/yesterdays-me
+    steps:
+      - name: Anahtar kontrolü
+        if: env.ANAHTAR_VAR != 'true'
+        run: echo "::notice::BUTLER_API_KEY eklenmemiş; itch.io'ya yüklenmedi."
+      - uses: actions/checkout@v4
+        if: env.ANAHTAR_VAR == 'true'
+        with:
+          fetch-depth: 0
+      - name: En yeni sürümü hazırla
+        if: env.ANAHTAR_VAR == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(gh release view --json tagName -q .tagName)
+          git checkout -q "$V"
+          [ "$V" = "v1.0.$(git rev-list --count HEAD)" ] || { echo "::error::$V etiketi sürüm sayısını tutmuyor"; exit 1; }
+          mkdir -p itch/html
+          sed "s|<small id=\"surum\"></small>|<small id=\"surum\">$V</small>|" index.html > itch/html/index.html
+          grep -q "id=\"surum\">$V<" itch/html/index.html
+          gh release download "$V" --pattern Dunku-Ben.apk --dir itch
+          ls -l itch itch/html
+          echo "V=$V" >> "$GITHUB_ENV"
+      - name: butler'ı indir
+        if: env.ANAHTAR_VAR == 'true'
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/butler.zip" https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          "$RUNNER_TEMP/butler/butler" -V
+      - name: Yükle
+        if: env.ANAHTAR_VAR == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          "$RUNNER_TEMP/butler/butler" push itch/html "$SAYFA:html" --userversion "${V#v}"
+          "$RUNNER_TEMP/butler/butler" push itch/Dunku-Ben.apk "$SAYFA:android" --userversion "${V#v}"
+          echo "$V itch.io'ya yüklendi: $SAYFA" >> "$GITHUB_STEP_SUMMARY"

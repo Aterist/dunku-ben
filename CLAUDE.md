@@ -121,4 +121,5 @@ Simülasyon seçenekleri: `npm run sim -- --tohum 7 --grup matris --cikti /tmp/x
 - `tests/sunucu.test.js`: sunucu testleri (sayma, hile ve ad süzgeci, gizlilik, oyunla uyum) ve oyunun sunucuyla birlikte denendiği testler (katılma, bağlantı, sonuç gönderme, panel).
 - `android/`: Android uygulaması (`src/Ana.java`), uygulama içi güncelleme (`src/Guncelle.java`, tuşu `assets/guncelle.js`), derleme (`derle.sh`), sanal telefon denemesi (`deneme.mjs`), açıklama (`README.md`). `tests/android.test.js`: uygulamanın oyunla uyumu.
 - `.github/workflows/apk.yml`: PR'da sanal telefon denemesi, `main`'de imzalı APK'yı Releases'e koyma.
+- `.github/workflows/itch.yml`: APK yayınlanınca en yeni sürümü (oyun ve APK) itch.io sayfasına yükler; elle de başlatılır.
 - `.github/workflows/pages.yml`: test ve yayın. `.github/workflows/denge.yml`: PR'da kısa simülasyon ve fark yorumu; elle uzun simülasyon.
