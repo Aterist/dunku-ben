@@ -1,6 +1,6 @@
 # Sıralama sunucusu
 
-Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında en yüksek skor listesi, kısa düelloların kendi skor listesi ("Kısa ve hızlı") ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
+Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında en yüksek skor listesi, kısa düelloların kendi skor listesi (oyunda "Kısa düello") ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
 
 Aynı sunucu oyunu kaç cihazın, kaç run oynadığını da sayar (Oyuncu sayacı) ve oyuncuların oyunun içinden yazdığı görüşleri saklar (Görüşler).
 
