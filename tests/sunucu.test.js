@@ -117,6 +117,34 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const n = () => JSON.stringify(['oyuncu', 'galibiyet', 'skor'].map((t) => DB.ham.prepare('SELECT * FROM ' + t).all())), once = n();DB.ham.exec(sema);ok(n() === once, 'şema yeniden uygulanınca kayıtlar aynı kalır');
   }
 
+  console.log('Sınırsız mod listesi');
+  {
+    const { DB, iste, sor, yaz } = kur(), a = (await iste('/katil', { gizli: gizli(1), ad: 'Ali' })).kimlik, yolla = (n, v, y) => iste('/sinirsiz', { gizli: gizli(n), ...v }, y), durum = (k) => sor('SELECT * FROM sinirsiz WHERE kimlik = ? AND durum = 1', k);
+    const obur = async () => JSON.stringify([await iste('/liste?kimlik=' + a), await iste('/skorlar?kimlik=' + a), await iste('/kisalar?kimlik=' + a), await iste('/gunun?kimlik=' + a)].map((x) => ({ ...x, zaman: 0 }))), eski = await obur();
+    let y = await yolla(1, { sure: 420, kesilen: 3100, puan: 9e9 });ok(y.sayildi && y.puan === 7300 && durum(a).puan === 7300, 'puanı sunucu hesaplar: 420 × 10 + 3100');
+    ok((await yolla(1, { sure: 400, kesilen: 3000 })).neden === 'dusuk' && (await yolla(1, { sure: 420, kesilen: 3100 })).neden === 'dusuk' && durum(a).sure === 420, 'düşük ve yinelenen skor eskisinin yerine geçmez');
+    ok((await Promise.all([3300, 3500, 3400].map((kesilen) => yolla(1, { sure: 430, kesilen })))).some((x) => x.sayildi) && durum(a).puan === 7800 && sor('SELECT count(*) AS n FROM sinirsiz').n === 1, 'aynı anda gelenlerin en yükseği kalır, tek satır');
+    let l = await iste('/sinirsizlar?kimlik=' + a);
+    ok(l.kod === 200 && JSON.stringify(l.ilk) === '[{"sira":1,"ad":"Ali","puan":7800,"sure":430,"kesilen":3500,"ben":true}]' && l.ben.sira === 1 && l.ben.sure === 430 && l.ben.kesilen === 3500 && !l.ben.bekliyor && !JSON.stringify(l).includes(a), 'listede ad, puan, süre ve kesilen yaratık, kimlik yok');
+    ok(await obur() === eski, 'öbür listelerin hiçbirine dokunmaz');
+    ok((await yolla(2, { sure: 300, kesilen: 900 })).neden === 'kayitsiz' && !(await iste('/sinirsizlar?kimlik=' + 'f'.repeat(16))).ben, 'listeye katılmamış kişinin skoru yazılmaz');
+    const red = async (v) => (await yolla(1, v)).kod === 400;
+    ok(await red({ sure: 1.5, kesilen: 1 }) && await red({ sure: -1, kesilen: 1 }) && await red({ sure: 60, kesilen: '5' }) && await red({ sure: 60 }) && await red({ sure: 60, kesilen: null }) && await red({ sure: 3601, kesilen: 10 }) && await red({ sure: 0, kesilen: 0 }) && (await iste('/sinirsiz', { gizli: 'x', sure: 60, kesilen: 5 })).kod === 400, 'bozuk, eksik ve aşırı uzun sonuç reddedilir');
+    ok(await red({ sure: 60, kesilen: 500 }) && await red({ sure: 300, kesilen: 5000 }) && await red({ sure: 900, kesilen: 30000 }), 'o süreye gelen yaratıktan çok fazlasını kesen reddedilir');
+    y = await yolla(1, { sure: 300, kesilen: 3300 });ok(y.neden === 'bakilacak' && sor('SELECT * FROM bakilacak_sinirsiz').sayilan === 7800, 'gelen yaratıktan biraz fazlası bakılacaklara düşer');
+    y = await yolla(1, { sure: 1500, kesilen: 9000 });l = await iste('/sinirsizlar?kimlik=' + a);ok(y.neden === 'bakilacak' && l.ilk[0].puan === 7800 && l.ben.bekliyor && sor('SELECT * FROM bakilacak_sinirsiz').puan === 24000, '20 dakikadan uzun süren de bakılacaklara düşer, sayılmış skor durur');
+    // Ölçülen en yüksek sayılar ve en iyi bot sınırın altında kalır (sim/sinirsiz.js)
+    for (const [sure, kesilen] of [[20, 31], [60, 131], [180, 868], [300, 2092], [420, 4478], [540, 6667], [700, 9651], [900, 13922]]) { const n = 100 + sure;await iste('/katil', { gizli: gizli(n), ad: 'Oyun' + sure });y = await yolla(n, { sure, kesilen });if (!y.sayildi) break; }ok(y.sayildi, 'oyunda görülen en yüksek sayılar sınıra takılmaz');
+    const onay = fs.readFileSync(path.join(__dirname, '..', 'sunucu', 'README.md'), 'utf8').match(/INSERT OR REPLACE INTO sinirsiz[^;]*;\nDELETE[^;]*;/)[0];DB.ham.exec(onay.replaceAll('KIMLIK', a));
+    l = await iste('/sinirsizlar?kimlik=' + a);ok(l.ben.puan === 24000 && !l.ben.bekliyor && l.ben.sira === 1, 'README\'deki onay komutu bekleyen skoru listeye geçirir');
+    for (let i = 0; i < 6; i++) { await iste('/katil', { gizli: gizli(50 + i), ad: 'Son' + i });await yolla(50 + i, { sure: 30 + i, kesilen: 1 }); }
+    const son = sor("SELECT kimlik FROM oyuncu WHERE ad = 'Son0'").kimlik;l = await iste('/sinirsizlar?kimlik=' + son);ok(l.ilk.length === 10 && l.ben.sira === 14, 'ilk 10 gelir, dışındaki kendi sırasını görür');
+    yaz('UPDATE oyuncu SET durum = 1 WHERE kimlik = ?', a);l = await iste('/sinirsizlar?kimlik=' + a);ok(l.ilk[0].ad === 'Oyun900' && l.ben.gizli && l.ben.sira === null, 'gizlenen listeden düşer');
+    yaz('INSERT INTO yasak (kimlik) VALUES (?)', son);await iste('/ayril', { gizli: gizli(51) });ok(!durum(son) && sor('SELECT count(*) AS n FROM sinirsiz').n === 13, 'yasaklananın ve listeden çıkanın skoru silinir');
+    ok((await iste('/sinirsiz')).kod === 405 && (await iste('/sinirsizlar', undefined, { koken: 'https://baska.example' })).kod === 403, 'yollar da yalnızca oyundan ve doğru yöntemle açılır');
+    const once = JSON.stringify(DB.ham.prepare('SELECT * FROM sinirsiz').all());DB.ham.exec(sema);ok(JSON.stringify(DB.ham.prepare('SELECT * FROM sinirsiz').all()) === once && DB.ham.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'trigger'").get().n === 9, 'şema yeniden uygulanınca kayıtlar durur, tetikleyici sayısı README\'dekiyle aynı');
+  }
+
   console.log('Kısa düello listesi');
   {
     const { DB, iste, sor, yaz } = kur(), kat = async (n) => (await iste('/katil', { gizli: gizli(n), ad: 'Oyun' + n })).kimlik, a = await kat(1), b = await kat(2);
@@ -351,6 +379,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const S = /const SKOR=\{kosu:(\[[^\]]*\]),duello:(\[[^\]]*\]),kazanan:([\d.]+),/.exec(html);
     ok(S && src.includes(`KATSAYI = { kosu: ${S[1].replace(/,/g, ', ')}, duello: ${S[2].replace(/,/g, ', ')} }, KAZANAN = ${S[3]};`), 'skor katsayıları oyunla aynı');
     ok(src.includes(`kosu: { sure: ${/\bRUN=(\d+)/.exec(html)[1]},`) && /\brun:kisaMi\(D\)\?KISA\.run:RUN,/.test(html) && src.includes(`duello: { sure: ${/\bKISA=\{run:(\d+),/.exec(html)[1]},`), 'finalin başladığı saniye oyunla aynı');
+    ok(src.includes(`SINIRSIZ = { puan: ${/\bSNZ=\{puan:(\[[^\]]*\])/.exec(html)[1].replace(/,/g, ', ')},`), 'sınırsız modun puan katsayıları oyunla aynı');
     ok(src.includes(`GUN_UZUN = '${/uzun:\{ilk:'([\d-]+)'/.exec(html)[1]}'`), 'günün gölgesinin uzadığı gün oyunla aynı');
     ok(src.includes(`GUN_KISA = '${/kisa:\{ilk:'([\d-]+)'/.exec(html)[1]}'`), 'günün gölgesinin kısa ve hızlı olduğu gün oyunla aynı');
     ok(/const FIRST=\{[^}]*\},hp:2400,gen:0\}/.test(html) && (html.match(/old\.hp\*1\.35\)/g) || []).length === 1 && (html.match(/old\.hp\*\.95/g) || []).length === 1 && html.includes('FIRST.hp*1.35**gen') && src.includes('ILK_CAN = 2400, ARTIS = 1.35, CAN = [1500, 20000]') && html.includes('clamp(Math.round(v.hp),1500,20000)'), 'rakip canının başlangıcı ve artışı oyunla aynı');
@@ -620,6 +649,22 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       ok(!T1.skor && !T1.skorG && !T1.skorY && T1.kisa.p === 43350 && T1.kisa.kod === 'x' && T1.kisaG === 43350 && T1.kisaY.vur === 20000, 'eski kısa rekor ve gönderilmeyi bekleyen skor kaybolmaz, kısa listenin olur');S3.localStorage.setItem('dunkuben_sira', JSON.stringify(T0));t.T; }
     { const Z = await ac();Z.__t.skorYaz(yeni);Z.__t.skorYaz({ duello: true, kazandi: true, vur: 21000, koru: 30, can: 16, sure: 170 });Z.document.querySelector('[data-ac=sira]').click();await sekme(Z, 'kisa');yazAd(Z, 'Ikiboy');Z.$('topJ').click();await dur(150);
       ok([...Z.document.querySelectorAll('#topL .tr.me')].some((r) => r.textContent.includes((50100).toLocaleString('tr'))) && sor("SELECT 1 FROM skor s JOIN oyuncu o ON o.kimlik = s.kimlik WHERE o.ad = 'Ikiboy'") && !Z.hatalar.length, 'iki boyda da skoru olan kısa sekmesinden katılınca iki skoru da gider, kendi satırını hemen görür');yaz("DELETE FROM oyuncu WHERE ad = 'Ikiboy'"); }
+    // Sınırsız modun skoru: kendi kaydı, kendi adresi, kendi sekmesi
+    { const Z = await ac(), t = Z.__t, mod = () => giden.slice(once).filter((x) => /\/sinirsiz$/.test(x.u)).map((x) => JSON.parse(x.o.body)), satirZ = () => sor("SELECT s.* FROM sinirsiz s JOIN oyuncu o ON o.kimlik = s.kimlik WHERE o.ad = 'Dalgaci'");once = giden.length;
+      const oynaZ = (sn) => { t.D = t.snzD();t.start('civi');while (t.G.t < sn) { t.G.p.hp = t.G.p.max;if (t.mode === 'level') t.take(t.G.offer[0]);else t.step(1 / 60); }while (!t.G.over) { t.G.p.inv = 0;t.G.sh = false;t.hurt(1e6, 'Yürüyen'); } };
+      oynaZ(40);await dur(60);const z = t.T.snz;ok(z.p === z.sure * 10 + z.kesilen && z.kesilen > 0 && !t.T.skor && !t.T.kisa && !mod().length, 'sınırsız modun skoru cihazda ayrı durur, listede olmayanınki gönderilmez');
+      Z.$('toMenu').click();await dur();if (Z.$('ekB').hidden === false) Z.$('geriB').click();await dur(30);Z.document.querySelector('[data-ac=sira]').click();await sekme(Z, 'snz');yazAd(Z, 'Dalgaci');Z.$('topJ').click();await dur(150);
+      ok(mod().length === 1 && Object.keys(mod()[0]).sort().join() === 'gizli,kesilen,sure' && satirZ().puan === z.p && satirZ().sure === z.sure && satirZ().kesilen === z.kesilen && !skorlar().length && !sor("SELECT 1 FROM skor s JOIN oyuncu o ON o.kimlik = s.kimlik WHERE o.ad = 'Dalgaci'"), 'katılınca yalnız süre ve yaratık sayısı gider, sunucu aynı puanı bulur, öbür listelere yazılmaz');
+      const r = Z.document.querySelector('#topL .tr.me').textContent;ok(r.includes('Dalgaci') && r.includes(z.p.toLocaleString('tr')) && r.includes('0:' + String(z.sure).padStart(2, '0')) && r.includes(z.kesilen + ' yaratık') && !Z.document.querySelector('#topL [data-dl]'), 'sekmede puan, süre ve yaratık sayısı yazar: ' + r);
+      Z.$('langB').click();await dur(80);ok(!/[ğüşıöçİĞÜŞÖÇ]/.test(Z.$('topD').textContent), 'sınırsız mod sekmesi İngilizcede tamamen İngilizce');Z.$('langB').click();await dur(80);
+      ag = false;once = giden.length;t.skorYaz({ snz: 1, sure: 90, kesilen: 150 });await dur(60);ok(satirZ().puan === z.p, 'ağ yokken bekler');ag = true;const Z2 = await ac(null, { eski: Z });await dur(80);ok(satirZ().puan === 1050 && Z2.__t.T.snz.p === 1050, 'sonraki açılışta gider');
+      Z2.document.querySelector('[data-ac=sira]').click();await sekme(Z2, 'snz');Z2.$('topX').click();Z2.$('topX').click();await dur(80);ok(!sor('SELECT 1 FROM sinirsiz') && Z2.__t.T.snz.p === 1050 && !Z.hatalar.length && !Z2.hatalar.length, 'listeden çıkınca silinir, cihazdaki rekorun durur');
+      // Yalnızca düello için katılmış eski üye: bu sekme yalnız bu modun skorunu gönderir, öbür skor kendi listesi okunmadan gitmez
+      const E = await ac();yazAd(E, 'Eskiuye');E.document.querySelector('[data-ac=sira]').click();await dur();yazAd(E, 'Eskiuye');E.$('topJ').click();await dur(150);
+      { const T = E.__t.T;delete T.liste.s;T.skor = T.skorY = { ...yeni, p: S.__t.puan(yeni) };T.snz = T.snzY = { snz: 1, sure: 70, kesilen: 90, p: 790 };E.localStorage.setItem('dunkuben_sira', JSON.stringify(T)); }
+      const E2 = await ac(null, { eski: E });once = giden.length;await dur(60);ok(!mod().length && !skorlar().length, 'eski üyenin skorları haberi olmadan gitmez');
+      E2.document.querySelector('[data-ac=sira]').click();await sekme(E2, 'snz');await dur(80);ok(mod().length === 1 && !skorlar().length && !E2.__t.T.liste.s && E2.__t.T.skorY, 'Sınırsız mod sekmesi yalnız bu modun skorunu gönderir');
+      await sekme(E2, 'skor');await dur(80);ok(skorlar().length === 1 && E2.__t.T.liste.s === 1, 'öbür skor kendi sekmesi açılınca gider');yaz("DELETE FROM oyuncu WHERE ad = 'Eskiuye'"); }
     // Daha önce yalnızca düello için katılmış kişi: skoru, skor listesini açıp okumadan gitmez
     { const t = S3.__t.T;delete t.liste.s;delete t.skorG;t.skor = t.skorY = { ...yeni, p: S.__t.puan(yeni) };S3.localStorage.setItem('dunkuben_sira', JSON.stringify(t));yaz('DELETE FROM skor');once = giden.length;
       const D = await ac(null, { eski: S3 });await dur(60);D.__t.skorYaz({ ...yeni, vur: 445000 });await sekme(D, 'duello');ok(!skorlar().length && !sor('SELECT 1 FROM skor'), 'eski üyenin skoru haberi olmadan listeye çıkmaz');
@@ -658,7 +703,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
       n = giden.length;P.$('toMenu').click();await dur();P.$('geriB').click();await dur();await sekme(P, 'skor');const kendi = cizgi(P, 'Sahip').querySelector('button');ok(kendi.getAttribute('aria-label') === "Kendi build'inle düello", 'kendi satırında da tuş var');kendi.click();boy(P);await dur();ok(pt.D.own && !pt.D.mine && /kendi build'in/.test(P.$('oynaR').textContent) && !/galibiyet al/.test(P.$('rival').textContent), 'kendi build\'in kendine karşı düello sayılır');
       // Build saklanmadan önce yapılmış rekor: geçmişte ona uyan tek run varsa oyuncuya sorulur, kendiliğinden eklenmez
       { const eskit = (w, f) => { const T = w.__t.T, s = w.__t.S;delete T.skor.kod;delete T.skorY;f?.(s.hist, T.skor);w.localStorage.setItem('dunkuben_sira', JSON.stringify(T));w.localStorage.setItem('dunkuben1', JSON.stringify(s)); };
-        eskit(P);yaz('DELETE FROM skor_build');n = giden.length;const R = await ac(null, { eski: P });await sekme(R, 'skor');const E = R.$('topE');
+        eskit(P, (h, k) => h.push({ ...h.find((x) => !!x.win === !!k.kazandi && (x.t === k.sure || x.t === k.sure + 1)), snz: 5 }));/* aynı süren sınırsız mod run'ı adaydan sayılmaz */yaz('DELETE FROM skor_build');n = giden.length;const R = await ac(null, { eski: P });await sekme(R, 'skor');const E = R.$('topE');
         ok(!gov('/skor').length && !tus(R).length && !E.hidden && /^Rekorunu \d+:\d\d sonra biten Çivi run'ında mı yaptın\? Build'ini ekle$/.test(E.textContent), 'eski rekorun build\'i kendiliğinden eklenmez, oyuncuya sorulur');
         E.click();await dur(100);ok(gov('/skor').length === 1 && kodu('Sahip')?.split('-').slice(0, 3).join('-') === sk.split('-').slice(0, 3).join('-') && E.hidden && tus(R).length === 1, 'onaylayınca build eklenir ve tuş çıkar');
         n = giden.length;const R2 = await ac(null, { eski: R });await sekme(R2, 'skor');ok(!gov('/skor').length && R2.$('topE').hidden, 'tamamlanan build yeniden sorulmaz');

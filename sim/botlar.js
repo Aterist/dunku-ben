@@ -65,6 +65,7 @@ function alan(G, d, A) {
   // Yerdeki tehlike alanları (yıldırım, bomba, ateş, birikinti, mayın, girdap) ve Fırtına arenasında düşecek yıldırımlar
   if (A.bolge) {
     for (const z of G.zone) { const l = uz(p, z); if (l < z.r + p.r + 22) it(z, 2.4); }
+    for (const z of G.vurgu || []) { const l = uz(p, z); if (l < z.r + p.r + 18) it(z, 2.6); } // Azman'ın işaretlediği yer (sınırsız mod)
     for (const z of G.sky || []) { if (z.hit) continue; const l = uz(p, z); if (l < z.r + p.r + 18) it(z, 2.6); }
   }
   // Rakibin ve gölgesinin mızrak hattı: önceden görünür, hatta duran yana çekilir

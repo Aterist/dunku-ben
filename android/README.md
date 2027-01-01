@@ -19,7 +19,9 @@
 
 `main`'de oyun ya da bu klasör değişince `.github/workflows/apk.yml` testleri çalıştırır, APK'yı imzalar ve Releases'e `v1.0.<sayı>` olarak koyar. Sayı commit sayısıdır, kendiliğinden büyür.
 
-Gereken iki gizli değer (Settings > Secrets and variables > Actions), TPIC Maaş deposundakilerin aynısı: `KEYSTORE_B64` (key.jks'in base64 metni) ve `KEYSTORE_PASS` (parola). Eklenmemişse APK yayınlanmaz, geri kalan her şey çalışır. İmza beklenen anahtarın değilse derleme durur. Anahtar kaybolursa telefondaki uygulama güncellenemez, silinip yeniden kurulur.
+Gereken iki gizli değer (Settings > Secrets and variables > Actions): `OYUN_KEYSTORE_B64` (oyun.p12'nin base64 metni) ve `OYUN_KEYSTORE_PASS` (parola). Anahtar yalnız bu oyunundur. Eklenmemişse APK yayınlanmaz, geri kalan her şey çalışır. İmza beklenen anahtarın değilse derleme durur. Anahtar kaybolursa telefondaki uygulama güncellenemez, silinip yeniden kurulur.
+
+1.0.405 ve öncesi başka bir anahtarla imzalıydı. O sürümler yenisini kuramaz: "Güncelle" tuşları "İnen dosya doğru değil" der. Uygulama silinip yeniden kurulur, içindeki kayıtlar gider.
 
 ## Deneme
 

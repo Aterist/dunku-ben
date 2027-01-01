@@ -136,6 +136,25 @@ CREATE TRIGGER IF NOT EXISTS oyuncu_sil_gunluk AFTER DELETE ON oyuncu BEGIN DELE
 CREATE VIEW IF NOT EXISTS bakilacak_gunluk AS
   SELECT b.gun, b.kimlik, o.ad, b.puan, s.puan AS sayilan, b.vur, b.koru, b.can, b.sure FROM gunluk b JOIN oyuncu o ON o.kimlik = b.kimlik LEFT JOIN gunluk s ON s.gun = b.gun AND s.kimlik = b.kimlik AND s.durum = 1 WHERE b.durum = 0;
 
+-- Sınırsız mod: kişinin en iyi skoru. durum skor tablosundaki gibi, puan = saniye × 10 + kesilen yaratık
+CREATE TABLE IF NOT EXISTS sinirsiz (
+  kimlik TEXT NOT NULL,
+  durum INTEGER NOT NULL,
+  puan INTEGER NOT NULL,
+  sure INTEGER NOT NULL,
+  kesilen INTEGER NOT NULL,
+  gun TEXT NOT NULL,
+  zaman INTEGER NOT NULL,
+  PRIMARY KEY (kimlik, durum)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS sinirsiz_sira ON sinirsiz (puan DESC, zaman, kimlik) WHERE durum = 1;
+
+CREATE TRIGGER IF NOT EXISTS oyuncu_sil_sinirsiz AFTER DELETE ON oyuncu BEGIN DELETE FROM sinirsiz WHERE kimlik = OLD.kimlik; END;
+
+CREATE VIEW IF NOT EXISTS bakilacak_sinirsiz AS
+  SELECT b.kimlik, o.ad, b.puan, s.puan AS sayilan, b.sure, b.kesilen, b.gun FROM sinirsiz b JOIN oyuncu o ON o.kimlik = b.kimlik LEFT JOIN sinirsiz s ON s.kimlik = b.kimlik AND s.durum = 1 WHERE b.durum = 0;
+
 -- Oyuncu sayacı: cihaz ve gün başına tek satır. cihaz: oyunun yalnızca bunun için ürettiği rastgele kodun özeti (sıralamadaki kimlikle bağı yoktur), run: o gün oynadığı run sayısı
 CREATE TABLE IF NOT EXISTS oynama (
   cihaz TEXT NOT NULL,

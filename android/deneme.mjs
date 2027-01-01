@@ -46,6 +46,10 @@ const menude = async () => {
   if (!await bekle(() => js('new Promise(r=>{let n=0,s=performance.now();const f=t=>{n=t-s<250?n+1:0;s=t;n>5?r(true):requestAnimationFrame(f)};requestAnimationFrame(f)})'), 40)) console.log('     ekran düzenli çizmeye başlamadı');
 };
 const durumYaz = async () => { console.log('     önde: ' + onde() + '\n     sayfa: ' + await js('document.visibilityState+", "+__t.mode+", "+document.getElementById("faceMsg").textContent').catch(e => e.message)); return false; };
+// Seçilen resim açılmazsa nedeni kalsın: dosya okunabiliyor mu, çözülebiliyor mu, telefon ne yazmış
+const resimIzle = () => js('document.addEventListener("change",e=>{if(e.target.files)window.__secilen=e.target.files[0]},{capture:true,once:true})');
+const resimYaz = async () => { await durumYaz(); console.log('     dosya: ' + await js('(async()=>{const f=window.__secilen,de=e=>e.name+" "+e.message;if(!f)return"sayfaya dosya gelmedi";const o=await f.arrayBuffer().then(b=>b.byteLength+" bayt okundu",de),c=await createImageBitmap(f).then(b=>b.width+"x"+b.height+" açıldı",de);return[f.type,f.size,o,c].join(", ")})()').catch(e => e.message)
+  + '\n' + sh(`logcat -d -b main,system | grep -iE "photopicker|MediaProvider|PickerUri|chromium|FileNotFound|SecurityException|EACCES|skia" | tail -25 || true`)); return false; };
 const baglantiyla = u => sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${u}' -p ${PAKET}`);
 // Ekrandaki bir düğmeyi adıyla ya da kimliğiyle bulup basar (galeri ve kamera uygulaması için)
 async function uiBas(re, sn = 15) {
@@ -191,7 +195,7 @@ async function tarayici() {
     ok(await bekle(duello, 30), 'uygulama yüklü değilken de bağlantı düelloyu getirdi'); await wait(4000); ok(await tus() === 0, 'uygulama yüklü değilse tuş çıkmıyor'); cek('13c-tarayici-yuklu-degil');
     // Tuş çıktıktan sonra uygulama silinmiş olsa: tarayıcının yanıtı "yüklü" diye değiştirilir
     await y('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getInstalledRelatedApps=()=>Promise.resolve([{platform:'play',id:'${paket}'}])` });
-    await y('Page.navigate', { url: ADRES + '?silindi#' + kod }); ok(await bekle(async () => await js('location.search') === '?silindi' && await tus() === 2, 30), 'silinmiş uygulama için tuş hazır'); await bas(y, '#rival .uyg');
+    await y('Page.navigate', { url: ADRES + '?silindi#' + kod }); ok(await bekle(async () => await js('location.search') === '?silindi' && await tus() === 2, 30), 'silinmiş uygulama için tuş hazır'); await js('document.querySelector("[data-boy=\\"0\\"]").click()'); await wait(300); await bas(y, '#rival .uyg');
     ok(await bekle(() => js('location.search===""'), 40) && await bekle(duello, 20) && onde().includes(CH), 'uygulama açılamazsa tarayıcı oyuna düelloyla dönüyor (' + await js('location.href') + ')');
 
     sh(`pm set-app-links-user-selection --user 0 --package ${PAKET} true aterist.github.io`); sh(`am force-stop ${PAKET}`);
@@ -253,7 +257,7 @@ try {
   await dokun('#weps button'); await dokun('#hikG');
   ok(await js('__t.mode') === 'play', 'hikâye geçilince run başladı');
   ok(await bekle(() => js('__t.ac&&__t.ac.state==="running"&&__t.ac.currentTime>0')), 'ses çalışıyor');
-  const p0 = await js('__t.G.p.x'); sh('input swipe 500 1500 900 1500 1500');
+  const p0 = await js('__t.G.p.x'); sh('input swipe 250 750 450 750 1500');
   ok(await js('__t.G.p.x') > p0 + 20, 'sürükleyince oyuncu yürüdü');
   await wait(2500); if (await js('__t.mode') === 'level') await js('document.querySelector("#picks button").click()');
   const z0 = await js('__t.G.t'); await wait(3000); console.log('     3 saniyede oyun saati ' + (await js('__t.G.t') - z0).toFixed(2) + ' sn ilerledi'); cek('2-oyun');
@@ -278,12 +282,12 @@ try {
   await kesik('dik ekran, oyun', ['clock', 'pauseB', 'istB'], 'ku');
   await wait(12000); cek('2b-panel-acik');
   const pr = await js('(()=>{const r=document.getElementById("istL").getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2].map(v=>Math.round(v*devicePixelRatio))})()'), px = await js('__t.G.p.x');
-  sh(`input swipe ${pr[0]} ${pr[1]} ${pr[0] + 400} ${pr[1]} 1200`); ok(Math.abs(await js('__t.G.p.x') - px) > 20 && await js('!document.getElementById("istL").hidden'), 'panelin üstünden sürükleyince oyuncu yürüdü, panel açık kaldı');
+  sh(`input swipe ${pr[0]} ${pr[1]} ${pr[0] + 200} ${pr[1]} 1200`); ok(Math.abs(await js('__t.G.p.x') - px) > 20 && await js('!document.getElementById("istL").hidden'), 'panelin üstünden sürükleyince oyuncu yürüdü, panel açık kaldı');
   await js('__t.G.t=Math.max(__t.G.t,150)'); await wait(900); cek('2c-panel-rakip');
   await js('document.querySelector("#pause [data-y=sari]").click()'); await wait(2500); cek('2d-panel-sari');
   await js('document.querySelector("#pause [data-y=kont]").click()'); await wait(400); cek('2e-panel-kontrast');
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); cek('2f-panel-yatay'); await yer('yatay ekran'); await kesik('yatay ekran, oyun', ['clock', 'pauseB', 'istB'], 'ky');
-  sh('wm size 945x1680'); await wait(2500); await yer('küçük telefon, yatay'); sh('settings put system user_rotation 0'); await wait(2500); await yer('küçük telefon, dik'); cek('2h-panel-kucuk-telefon');
+  sh('wm size 473x840'); await wait(2500); await yer('küçük telefon, yatay'); sh('settings put system user_rotation 0'); await wait(2500); await yer('küçük telefon, dik'); cek('2h-panel-kucuk-telefon');
   sh('wm size reset'); await wait(2500); await js('document.querySelector("#pause [data-y=beyaz]").click()');
   await js('(()=>{const G=__t.G;G.xp=G.need=1})()'); ok(await bekle(() => js('__t.mode==="level"'), 5), 'seviye ekranı açıldı'); await wait(500); cek('2g-seviye');
   await js('__t.G.need=1e9;document.querySelector("#picks button").click()'); await dokun('#istB');
@@ -311,6 +315,18 @@ try {
   await js('document.activeElement.blur()'); await wait(900); await dokun('#eLV'); ok(await js('document.getElementById("eL").hidden&&!document.getElementById("eLB").hidden&&!__t.T.liste'), 'vazgeçince hiçbir şey yazılmadı');
   geri(); await bekle(() => js('__t.mode==="menu"'), 5); await wait(500); geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden'), 5), 'bitişten ana ekrana döndü'); await wait(600);
   if (cevir) await dokun('#langB'); await wait(500); // sonraki bölümler telefonun kendi dilinde
+
+  console.log('Sınırsız mod ve beş sekme');
+  ok(await ustte('snzA') && await js('(()=>{const a=document.getElementById("oynaB").getBoundingClientRect(),b=document.getElementById("snzA").getBoundingClientRect();return b.height>=44&&b.top>=a.bottom-1&&b.left>=0&&b.right<=innerWidth+1})()'), 'ana ekranda sınırsız modun tuşu Oyna\'nın altında, ekrana sığıyor'); cek('3e-ana');
+  await dokun('[data-ac=sira]'); await wait(900);
+  for (const t of ['skor', 'snz']) { await dokun(`[data-tur=${t}]`); await wait(900);
+    ok(await js('(()=>{const B=[...document.querySelectorAll("#topT button")].map(b=>[b,b.getBoundingClientRect()]);return B.length===5&&B.every(([b,r],i)=>r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+1&&B.every(([,q],j)=>j<=i||q.left>=r.right-1||q.top>=r.bottom-1))})()'), `beş sekme yan yana sığıyor, üst üste binmiyor, yazıları kesilmiyor (${t})`); cek('3f-sekme-' + t); }
+  geri(); await bekle(() => js('!document.querySelector(".ana").hidden'), 5); await wait(600);
+  await dokun('#snzA'); await wait(900); ok(await js('!!__t.D&&!!__t.D.snz'), 'tuş modun silah ekranını açtı'); cek('3g-silah');
+  await js('(()=>{__t.start("civi");const G=__t.G;G.t=395;G.p.max=G.p.hp=1e5;G.need=1e9;__t.spawn("azman",0,{x:G.p.x+90,y:G.p.y-150});G.E[G.E.length-1].cd=.2})()');
+  await bekle(() => js('__t.G.vurgu.length>0'), 20); cek('3h-oyun'); ok(await js('__t.G.snz&&!__t.G.boss&&/^6:/.test(document.getElementById("clock").textContent)'), 'mod oynanıyor, saat dayanılan süreyi gösteriyor');
+  await js('(()=>{const G=__t.G;G.p.inv=0;G.p.sh=0;__t.hurt(1e7,"Azman")})()'); ok(await bekle(() => js('!document.getElementById("end").hidden&&!document.getElementById("eSend").hidden'), 8), 'bitiş ekranı açıldı'); await wait(2500); cek('3i-bitis');
+  geri(); await bekle(() => js('__t.mode==="menu"'), 5); await wait(500); if (await js('!!document.querySelector(".ana").hidden')) geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden&&!__t.D'), 5), 'moddan ana ekrana döndü'); await wait(600);
 
   console.log('Kayıt');
   await dokun('#langB'); const dil = await js('document.documentElement.lang'), kimlik = await js('__t.S.id'), gecmis = await js('__t.S.hist.length');
@@ -346,10 +362,10 @@ try {
   console.log('Yüz fotoğrafı');
   cek('6-resim'); sh('mkdir -p /sdcard/Pictures');
   adb('push', `${EKRAN}/6-resim.png`, '/sdcard/Pictures/deneme-yuz.png'); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/deneme-yuz.png > /dev/null'); await wait(2000);
-  await dokun('#pickB'); ok(await bekle(() => !onde().includes(PAKET), 8), 'galeri seçici açıldı'); await wait(2500); cek('7-galeri');
+  await resimIzle(); await dokun('#pickB'); ok(await bekle(() => !onde().includes(PAKET), 8), 'galeri seçici açıldı'); await wait(2500); cek('7-galeri');
   let secildi = false; for (let i = 0; i < 4 && !secildi; i++) secildi = await uiBas(/deneme-yuz|Photo taken|content-desc="[^"]*(photo|Photo|image|Image)[^"]*"[^>]*clickable="true"|thumbnail/) && await bekle(() => onde().includes(PAKET), 6);
   if (!secildi) cek('7-galeri-kaldi'); ok(secildi, 'galeriden resim seçildi');
-  ok(await bekle(() => js('!document.getElementById("face").hidden'), 15) || await durumYaz(), 'seçilen resim kırpma ekranına geldi'); await wait(500); cek('8-kirpma');
+  ok(await bekle(() => js('!document.getElementById("face").hidden'), 15) || await resimYaz(), 'seçilen resim kırpma ekranına geldi'); await wait(500); cek('8-kirpma');
   geri(); ok(await bekle(() => js('document.getElementById("face").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi kırpma ekranını kapattı');
   await dokun('#snapB'); ok(await bekle(() => /camera/i.test(onde()), 10), 'kamera açıldı'); await wait(4000); cek('9-kamera');
   for (let i = 0; i < 4 && !(await uiBas(/resource-id="[^"]*(shutter_button|done_button)"/, 3) && await bekle(() => onde().includes(PAKET), 6)); i++) await uiBas(/text="(NEXT|Next|While using the app|WHILE USING THE APP|OK)"|resource-id="[^"]*(confirm_button|permission_allow_foreground_only_button|done_button)"/, 3);

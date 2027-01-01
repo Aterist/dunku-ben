@@ -8,6 +8,7 @@
     "sim": "node sim/calistir.js",
     "sim:uzun": "node sim/calistir.js --mod uzun --cikti sim/uzun",
     "sim:esik": "node sim/esik.js",
+    "sim:sinirsiz": "node sim/sinirsiz.js",
     "sim:kapi": "node sim/kapi.js",
     "sim:kose": "node sim/kose.js",
     "sim:fark": "node sim/fark.js"
