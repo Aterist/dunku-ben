@@ -16,12 +16,13 @@ function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)|
  w.__now=0;w.__src=0;
  w.AudioContext=class{constructor(){this.sampleRate=8000;this.destination={}}get currentTime(){return w.__now}resume(){}createOscillator(){w.__src++;return node()}createGain(){return node()}createBiquadFilter(){return node()}createBufferSource(){w.__src++;return node()}createDynamicsCompressor(){return node()}createDelay(){return node()}createWaveShaper(){return node()}createStereoPanner(){return node()}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}}}
 // zarSay ile açılan sekmede __zarAt verilirse zar oradan gelir (aynı run'ı iki kez oynatmak için).
+// yer: sayfanın açıldığı adres (verilmezse example.test)
 // kayit: verilirse tuvale basılan her resmi ve değişen her ayarı ona bildirir
 // eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz. zarSay: oynanış zarının kaç kez atıldığını __zar'da sayar
 // yuklu: tarayıcının "bu sayfanın uygulaması yüklü mü" sorusuna yanıtı (null: hata verir, yoksa tarayıcı soruyu bilmez). fare: dokunmatik ekran yok
-function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin}={}){
+function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin,yer}={}){
  const errors=[];
- const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:'https://example.test/game/'+(hash?'#'+hash:''),
+ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:(yer||'https://example.test/game/')+(hash?'#'+hash:''),
   beforeParse(w){if(zarSay){const z=w.Math.random;w.__zar=0;w.Math.random=()=>{w.__zar++;return w.__zarAt?w.__zarAt():z()}}
    if(eski)for(const k of kapali?['localStorage']:['localStorage','sessionStorage'])for(let i=0;i<eski[k].length;i++)w[k].setItem(eski[k].key(i),eski[k].getItem(eski[k].key(i)));
    if(kapali)Object.defineProperty(w,'sessionStorage',{get(){throw new Error('kapalı')}});
@@ -901,6 +902,13 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(ls.getItem('dunkuben_yuz')==='data:image/jpeg;base64,192'&&!JSON.stringify(t.S).includes('data:image'),'yalnızca küçük kare cihazda tutulur');
   $('dropB').click();ok(!ls.getItem('dunkuben_yuz')&&!ls.getItem('dunkuben_yuz_dogal')&&$('editB').hidden&&!$('cvMe').hasAttribute('href')&&!Q.errors.length,'kaldırma portreyi, biçimi ve düzenleme seçeneğini temizler '+Q.errors.join(';'));
   Q.close()}
+ // itch.io'da tarayıcı kaydı bütün oyunlarla ortaktır: fotoğraf o oturumda çalışır ama saklanmaz
+ {const Q=open(null,'tr-TR',false,{yer:'https://html-classic.itch.zone/html/1/index.html'}),d=Q.document,t=Q.__t,$=k=>d.getElementById(k),kare=d.createElement('canvas');kare.width=kare.height=192;
+  const ctx=kare.getContext('2d');Q.HTMLCanvasElement.prototype.getContext=()=>new Proxy(ctx,{get:(c,k)=>k==='getImageData'||k==='createImageData'?(...a)=>({data:new Q.Uint8ClampedArray(a.at(-2)*a.at(-1)*4).fill(128)}):c[k]});
+  Q.HTMLCanvasElement.prototype.toDataURL=()=>'data:image/jpeg;base64,YUZ';t.face={me:{},rv:{},px,kare};d.querySelector('[data-ac=yuz]').click();
+  $('editB').click();$('zoom').value=2;$('zoom').oninput();$('faceOk').click();
+  ok(t.face&&t.face.kare&&!$('editB').hidden&&/bu oturumda/.test($('faceMsg').textContent)&&!JSON.stringify({...Q.localStorage}).includes('YUZ')&&!Q.localStorage.getItem('dunkuben_yuz'),'itch.io\'da yüz fotoğrafı saklanmaz, yalnız o oturumda kullanılır ve oyuncuya söylenir');
+  ok(!Q.errors.length,'itch.io adresinde sayfa hatası yok '+Q.errors.join(';'));Q.close()}
  console.log('Hikâye ve altyazı');
  {const Q=open(null,'tr-TR',true);await wait(30);const t=Q.__t,d=Q.document,TUM={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1};
   const sozler=Object.entries(t.SOZ).flatMap(([k,v])=>k==='silah'?v:Object.values(v).flat());
