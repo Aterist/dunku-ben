@@ -253,7 +253,7 @@ try {
   await dokun('#weps button'); await dokun('#hikG');
   ok(await js('__t.mode') === 'play', 'hikâye geçilince run başladı');
   ok(await bekle(() => js('__t.ac&&__t.ac.state==="running"&&__t.ac.currentTime>0')), 'ses çalışıyor');
-  const p0 = await js('__t.G.p.x'); sh('input swipe 500 1500 900 1500 1500');
+  const p0 = await js('__t.G.p.x'); sh('input swipe 250 750 450 750 1500');
   ok(await js('__t.G.p.x') > p0 + 20, 'sürükleyince oyuncu yürüdü');
   await wait(2500); if (await js('__t.mode') === 'level') await js('document.querySelector("#picks button").click()');
   const z0 = await js('__t.G.t'); await wait(3000); console.log('     3 saniyede oyun saati ' + (await js('__t.G.t') - z0).toFixed(2) + ' sn ilerledi'); cek('2-oyun');
@@ -278,12 +278,12 @@ try {
   await kesik('dik ekran, oyun', ['clock', 'pauseB', 'istB'], 'ku');
   await wait(12000); cek('2b-panel-acik');
   const pr = await js('(()=>{const r=document.getElementById("istL").getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2].map(v=>Math.round(v*devicePixelRatio))})()'), px = await js('__t.G.p.x');
-  sh(`input swipe ${pr[0]} ${pr[1]} ${pr[0] + 400} ${pr[1]} 1200`); ok(Math.abs(await js('__t.G.p.x') - px) > 20 && await js('!document.getElementById("istL").hidden'), 'panelin üstünden sürükleyince oyuncu yürüdü, panel açık kaldı');
+  sh(`input swipe ${pr[0]} ${pr[1]} ${pr[0] + 200} ${pr[1]} 1200`); ok(Math.abs(await js('__t.G.p.x') - px) > 20 && await js('!document.getElementById("istL").hidden'), 'panelin üstünden sürükleyince oyuncu yürüdü, panel açık kaldı');
   await js('__t.G.t=Math.max(__t.G.t,150)'); await wait(900); cek('2c-panel-rakip');
   await js('document.querySelector("#pause [data-y=sari]").click()'); await wait(2500); cek('2d-panel-sari');
   await js('document.querySelector("#pause [data-y=kont]").click()'); await wait(400); cek('2e-panel-kontrast');
   sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); await wait(2500); cek('2f-panel-yatay'); await yer('yatay ekran'); await kesik('yatay ekran, oyun', ['clock', 'pauseB', 'istB'], 'ky');
-  sh('wm size 945x1680'); await wait(2500); await yer('küçük telefon, yatay'); sh('settings put system user_rotation 0'); await wait(2500); await yer('küçük telefon, dik'); cek('2h-panel-kucuk-telefon');
+  sh('wm size 473x840'); await wait(2500); await yer('küçük telefon, yatay'); sh('settings put system user_rotation 0'); await wait(2500); await yer('küçük telefon, dik'); cek('2h-panel-kucuk-telefon');
   sh('wm size reset'); await wait(2500); await js('document.querySelector("#pause [data-y=beyaz]").click()');
   await js('(()=>{const G=__t.G;G.xp=G.need=1})()'); ok(await bekle(() => js('__t.mode==="level"'), 5), 'seviye ekranı açıldı'); await wait(500); cek('2g-seviye');
   await js('__t.G.need=1e9;document.querySelector("#picks button").click()'); await dokun('#istB');
