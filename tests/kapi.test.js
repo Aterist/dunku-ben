@@ -138,7 +138,6 @@ const es = (k) => Object.fromEntries(t.BIR[k].es.map((q) => [q, 3]));
   const an = { // saldırının çıktığı anı yakalar
     kirpi: (G, o) => { const v = o.v && !G.boss.dkn; o.v = G.boss.dkn; return v; },
     paraton: (G, o) => { const v = G.boss.prN > (o.v || 0); o.v = G.boss.prN; return v; },
-    trafo: (G, o) => { const v = G.boss.prK > 1 && G.boss.prN > (o.v || 0); o.v = G.boss.prN; return v; },
     gok: (G, o) => { const v = G.boss.goN > (o.v || 0); o.v = G.boss.goN; return v; },
     kirik: (G, o) => { G.boss.ay = 1; const v = G.boss.ayT > (o.v ?? 9) + 0.5; o.v = G.boss.ayT; return v; },
     hortum: (G, o) => { const z = G.zone.find((z) => z.k === 'ates' && z.r === t.RGUC.hortum.r && !o[z.x]); if (z) o[z.x] = 1; return !!z; },
