@@ -46,6 +46,10 @@ const menude = async () => {
   if (!await bekle(() => js('new Promise(r=>{let n=0,s=performance.now();const f=t=>{n=t-s<250?n+1:0;s=t;n>5?r(true):requestAnimationFrame(f)};requestAnimationFrame(f)})'), 40)) console.log('     ekran düzenli çizmeye başlamadı');
 };
 const durumYaz = async () => { console.log('     önde: ' + onde() + '\n     sayfa: ' + await js('document.visibilityState+", "+__t.mode+", "+document.getElementById("faceMsg").textContent').catch(e => e.message)); return false; };
+// Seçilen resim açılmazsa nedeni kalsın: dosya okunabiliyor mu, çözülebiliyor mu, telefon ne yazmış
+const resimIzle = () => js('document.addEventListener("change",e=>{if(e.target.files)window.__secilen=e.target.files[0]},{capture:true,once:true})');
+const resimYaz = async () => { await durumYaz(); console.log('     dosya: ' + await js('(async()=>{const f=window.__secilen,de=e=>e.name+" "+e.message;if(!f)return"sayfaya dosya gelmedi";const o=await f.arrayBuffer().then(b=>b.byteLength+" bayt okundu",de),c=await createImageBitmap(f).then(b=>b.width+"x"+b.height+" açıldı",de);return[f.type,f.size,o,c].join(", ")})()').catch(e => e.message)
+  + '\n' + sh(`logcat -d -b main,system | grep -iE "photopicker|MediaProvider|PickerUri|chromium|FileNotFound|SecurityException|EACCES|skia" | tail -25 || true`)); return false; };
 const baglantiyla = u => sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d '${u}' -p ${PAKET}`);
 // Ekrandaki bir düğmeyi adıyla ya da kimliğiyle bulup basar (galeri ve kamera uygulaması için)
 async function uiBas(re, sn = 15) {
@@ -358,10 +362,10 @@ try {
   console.log('Yüz fotoğrafı');
   cek('6-resim'); sh('mkdir -p /sdcard/Pictures');
   adb('push', `${EKRAN}/6-resim.png`, '/sdcard/Pictures/deneme-yuz.png'); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/deneme-yuz.png > /dev/null'); await wait(2000);
-  await dokun('#pickB'); ok(await bekle(() => !onde().includes(PAKET), 8), 'galeri seçici açıldı'); await wait(2500); cek('7-galeri');
+  await resimIzle(); await dokun('#pickB'); ok(await bekle(() => !onde().includes(PAKET), 8), 'galeri seçici açıldı'); await wait(2500); cek('7-galeri');
   let secildi = false; for (let i = 0; i < 4 && !secildi; i++) secildi = await uiBas(/deneme-yuz|Photo taken|content-desc="[^"]*(photo|Photo|image|Image)[^"]*"[^>]*clickable="true"|thumbnail/) && await bekle(() => onde().includes(PAKET), 6);
   if (!secildi) cek('7-galeri-kaldi'); ok(secildi, 'galeriden resim seçildi');
-  ok(await bekle(() => js('!document.getElementById("face").hidden'), 15) || await durumYaz(), 'seçilen resim kırpma ekranına geldi'); await wait(500); cek('8-kirpma');
+  ok(await bekle(() => js('!document.getElementById("face").hidden'), 15) || await resimYaz(), 'seçilen resim kırpma ekranına geldi'); await wait(500); cek('8-kirpma');
   geri(); ok(await bekle(() => js('document.getElementById("face").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi kırpma ekranını kapattı');
   await dokun('#snapB'); ok(await bekle(() => /camera/i.test(onde()), 10), 'kamera açıldı'); await wait(4000); cek('9-kamera');
   for (let i = 0; i < 4 && !(await uiBas(/resource-id="[^"]*(shutter_button|done_button)"/, 3) && await bekle(() => onde().includes(PAKET), 6)); i++) await uiBas(/text="(NEXT|Next|While using the app|WHILE USING THE APP|OK)"|resource-id="[^"]*(confirm_button|permission_allow_foreground_only_button|done_button)"/, 3);
