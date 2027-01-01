@@ -31,7 +31,8 @@ const SENARYO = {
   kumar: { ad: 'En üst atış, Kumar ve Buz', b: { ...EN_UST, sekme: 2, kumar: 3, buz: 3 }, gen: 8, can: 0.15 }, // sekme de 3 olunca İkramiye olur
   varyant: { ad: 'En üst atış ve Varyant', b: { ...EN_UST, zehir: 3, salgin: 3 }, gen: 8, can: 0.15 },
   kan: { ad: 'En üst atış ve Kan Bombası', b: { ...EN_UST, patlama: 3, vampir: 3 }, gen: 8, can: 0.15 },
-  kirik: { ad: 'En üst atış ve Kırık Ayna', b: { ...EN_UST, buz: 1, kirilma: 3, ayna: 3 }, gen: 8, can: 0.15 },
+  kirik: { ad: 'En üst atış ve Kırık Ayna', b: { ...EN_UST, cok: 2, buz: 1, kirilma: 3, ayna: 3 }, gen: 8, can: 0.15 }, // çoğalma da 3 olunca Ayna Salonu olur
+  salon: { ad: 'En üst atış ve Ayna Salonu', b: { ...EN_UST, buz: 1, kirilma: 3, ayna: 3 }, gen: 8, can: 0.15 },
   gok: { ad: 'En üst atış ve dörtlü birleşim', b: { ...EN_UST, kalkan: 3, diken: 3, zincir: 3 }, gen: 8, can: 0.15 },
   kis: { ad: 'En üst atış ve beşinci birleşim', b: { ...EN_UST, buz: 3, cam: 3 }, gen: 8, can: 0.15 },
 };

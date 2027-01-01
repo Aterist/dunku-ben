@@ -1,6 +1,6 @@
 # Denge raporu
 
-Mod **kisa**, tohum **1**, **572** run, oyun özeti `cb69a0ae4d6d`.
+Mod **kisa**, tohum **1**, **572** run, oyun özeti `790c803dcadb`.
 
 Karşılık döngüsü: Çivi > Dalga ve Mayın; Saçma > Testere ve Çivi; Testere > Çivi ve Dalga; Dalga > Saçma ve Mayın; Mayın > Testere ve Saçma; Mızrak döngünün dışında.
 
