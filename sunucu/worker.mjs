@@ -1,4 +1,4 @@
-// Dünkü Ben sıralaması (düello galibiyetleri, en yüksek skorlar ve günün gölgesi): Cloudflare Workers üzerinde çalışan küçük sunucu (yedek adresi Pages), veriyi D1'de (env.DB, sema.sql) tutar.
+// Dünkü Ben sıralaması (düello galibiyetleri, en yüksek skorlar, günün gölgesi ve sınırsız mod): Cloudflare Workers üzerinde çalışan küçük sunucu (yedek adresi Pages), veriyi D1'de (env.DB, sema.sql) tutar.
 // Oyundan ayrı yayınlanır; kurulum, yayın ve temizlik sunucu/README.md içinde. Dış paket kullanmaz.
 //   POST /katil  {gizli, ad}         listeye katıl ya da ad değiştir
 //   POST /ayril  {gizli}             adı, galibiyetleri, skoru ve günlük sonuçları sil
@@ -6,12 +6,14 @@
 //   POST /yendim {gizli, kimlik, kod} gizli kodun sahibi, listedeki kimlik'in build'ini finalde yendi
 //   POST /skor   {gizli, duello, uzun?, kazandi, vur, koru, can, sure, kod?} run'ın istatistikleri; skoru sunucu hesaplar, kişinin en iyisi durur. kod: skorun yapıldığı build. Kısa düellonun skoru kendi listesine yazılır
 //   POST /gunluk {gizli, hangi, uzun?, vur, koru, can, sure} hangi (YYYY-AA-GG) gününün gölgesi yenildi; kişinin o günkü en iyisi durur
+//   POST /sinirsiz {gizli, sure, kesilen} sınırsız modda dayanılan saniye ve kesilen yaratık; puanı sunucu hesaplar, kişinin en iyisi durur
 //   POST /oynandi {cihaz, hangi, run} oyuncu sayacı: bu cihaz hangi (YYYY-AA-GG) gününde şu ana kadar run kez oynadı
 //   POST /gorus  {kod, metin, surum} oyuncunun yazdığı görüş; kod o yazıya özel rastgele koddur, yinelenen istek ikinci kez yazılmaz
 //   GET  /liste?kimlik=              düello galibiyetleri: ilk 10 ve istenirse kendi sıran
 //   GET  /skorlar?kimlik=            en yüksek skorlar: aynısı; build'i saklanan satırda ayrıca kod ve sahibinin kimlik'i
 //   GET  /kisalar?kimlik=            kısa düello skorları: /skorlar ile aynı biçimde, kendi listesi
 //   GET  /gunun?kimlik=              bugünün listesi: aynısı, yanında sunucunun günü (gun), saati (zaman) ve dünün birincisi (dun)
+//   GET  /sinirsizlar?kimlik=        sınırsız modun skorları: aynısı, satırda süre ve kesilen yaratık
 //   GET  /sayilar?a=                 oyuncu sayacının ve görüşlerin sayfası (HTML), yalnızca anahtarı bilene
 // Yanıtta "hata" varsa aynı istek yeniden denenmez; 429 ve 5xx sonra yeniden denenebilir.
 
@@ -63,6 +65,17 @@ function skorBak(v) {
   // Erken biten run'da az hasar verilir: sürü zamanla hem çoğalır hem güçlenir. Baştaki pay ilk saniyeler içindir
   const oran = Math.min(1, v.sure / sure), sinir = [en[0] * (.02 + oran ** 2.5), en[1] * (.1 + oran), en[2] * (.1 + oran)];
   return n.some((x, i) => x > sinir[i] * 2) ? 'red' : n.some((x, i) => x > sinir[i]) ? 'bak' : '';
+}
+
+// Sınırsız mod. PUAN oyundaki SNZ.puan ile aynı olmalı (test karşılaştırır): [saniye başına, kesilen yaratık başına]
+// En çok kaç yaratık kesilebileceğini gelen yaratık belirler: her gelen anında kesilirse 1. dakikada 131, 5.'de 2092, 7.'de 4478, 15.'de 13922 (ölçüldü). snzSinir her an bunun en az onda bir üstünden geçer.
+// Aşan ya da SURE_BAK'tan uzun süren bakılacaklara düşer (en iyi bot 11:40 dayandı), sınırın bir buçuk katını aşan reddedilir
+const SINIRSIZ = { puan: [10, 1], SURE_BAK: 1200 };
+const snzSinir = (sn) => { const a = Math.min(sn, 360);return 40 + 1.5 * a + .028 * a * a + 22 * (sn - a); };
+const snzPuan = (v) => v.sure * SINIRSIZ.puan[0] + v.kesilen * SINIRSIZ.puan[1];
+function snzBak(v) {
+  if (![v.sure, v.kesilen].every((x) => Number.isInteger(x) && x >= 0) || v.sure > EN_UZUN || v.kesilen > snzSinir(v.sure) * 1.5) return 'red';
+  return v.sure > SINIRSIZ.SURE_BAK || v.kesilen > snzSinir(v.sure) ? 'bak' : '';
 }
 
 // ---------- Ad süzgeci ----------
@@ -274,6 +287,37 @@ async function gunun(db, kimlik, gun) {
   return cikti;
 }
 
+// ---------- Sınırsız mod: gölge gelmez, dalgalara ne kadar dayanıldığı sayılır ----------
+// Skor listesiyle aynı düzen: kişi başına tek sayılan satır (durum 1) ve en çok bir bakılacak satır (durum 0). Öbür listelere dokunmaz
+async function sinirsiz({ db, v, gun, zaman }) {
+  if (!gizliMi(v.gizli)) throw new Hata(400, 'istek');
+  const bak = snzBak(v), kimlik = await kimlikYap(v.gizli), p = snzPuan(v);
+  if (bak === 'red' || !p) throw new Hata(400, 'skor');
+  if (!await db.prepare('SELECT 1 FROM oyuncu WHERE kimlik = ?').bind(kimlik).first()) return { sayildi: false, neden: 'kayitsiz' };
+  const r = await db.prepare(`INSERT INTO sinirsiz (kimlik, durum, puan, sure, kesilen, gun, zaman)
+    SELECT kimlik, ?2, ?3, ?4, ?5, ?6, ?7 FROM oyuncu WHERE kimlik = ?1
+    ON CONFLICT (kimlik, durum) DO UPDATE SET puan = excluded.puan, sure = excluded.sure, kesilen = excluded.kesilen, gun = excluded.gun, zaman = excluded.zaman WHERE excluded.puan > sinirsiz.puan
+    RETURNING puan`).bind(kimlik, bak ? 0 : 1, p, v.sure, v.kesilen, gun, zaman).first();
+  return bak ? { sayildi: false, neden: 'bakilacak', puan: p } : r ? { sayildi: true, puan: p } : { sayildi: false, neden: 'dusuk', puan: p };
+}
+
+async function sinirsizlar(db, kimlik) {
+  const ilk = (await db.prepare(`SELECT s.kimlik, CASE WHEN o.ad_durum = 0 THEN o.ad ELSE '' END AS ad, s.puan, s.sure, s.kesilen FROM sinirsiz s JOIN oyuncu o ON o.kimlik = s.kimlik WHERE s.durum = 1 AND o.durum = 0 ORDER BY s.puan DESC, s.zaman, s.kimlik LIMIT ${LISTE}`).all()).results;
+  const cikti = { ilk: ilk.map((o, i) => ({ sira: i + 1, ad: o.ad, puan: o.puan, sure: o.sure, kesilen: o.kesilen, ben: o.kimlik === kimlik })), ben: null };
+  if (!kimlikMi(kimlik)) return cikti;
+  const b = await db.prepare(`SELECT o.ad, o.ad_durum, o.durum, s.puan, s.sure, s.kesilen, s.zaman, (SELECT puan FROM sinirsiz WHERE kimlik = o.kimlik AND durum = 0) AS bekleyen
+    FROM oyuncu o LEFT JOIN sinirsiz s ON s.kimlik = o.kimlik AND s.durum = 1 WHERE o.kimlik = ?`).bind(kimlik).first();
+  if (!b) return cikti;
+  let sira = null;
+  if (!b.durum && b.puan) {
+    const yer = ilk.findIndex((o) => o.kimlik === kimlik);
+    sira = yer >= 0 ? yer + 1 : 1 + (await db.prepare(`SELECT count(*) AS n FROM (SELECT 1 FROM sinirsiz s JOIN oyuncu o ON o.kimlik = s.kimlik
+      WHERE s.durum = 1 AND o.durum = 0 AND (s.puan > ?1 OR (s.puan = ?1 AND (s.zaman, s.kimlik) < (?2, ?3))) LIMIT ${SIRA_SON})`).bind(b.puan, b.zaman, kimlik).first()).n;
+  }
+  cikti.ben = { sira: sira > SIRA_SON ? SIRA_SON + '+' : sira, ad: b.ad_durum ? '' : b.ad, puan: b.puan || 0, sure: b.sure || 0, kesilen: b.kesilen || 0, gizli: !!b.durum, bekliyor: (b.bekleyen || 0) > (b.puan || 0) };
+  return cikti;
+}
+
 // ---------- Oyuncu sayacı ----------
 // Oyun o günkü toplam run sayısını yollar, büyük olan kalır: yanıtı kaybolup yinelenen istek iki kez sayılmaz.
 // Bağlantısız oynanan gün sonradan gelebilir. Günü tutmayan (cihaz saati yanlış, çok eski, ileri tarihli) kayıt bugüne yazılır.
@@ -350,7 +394,7 @@ async function liste(db, kimlik) {
   return cikti;
 }
 
-const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/yendim': yendim, '/skor': skor, '/gunluk': gunluk, '/oynandi': oynandi, '/gorus': gorus }, OKU = { '/liste': liste, '/skorlar': skorlar, '/kisalar': (db, kimlik, gun) => skorlar(db, kimlik, gun, TABLO.duello), '/gunun': gunun }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
+const YAZ = { '/katil': katil, '/ayril': ayril, '/sonuc': sonuc, '/yendim': yendim, '/skor': skor, '/gunluk': gunluk, '/sinirsiz': sinirsiz, '/oynandi': oynandi, '/gorus': gorus }, OKU = { '/liste': liste, '/skorlar': skorlar, '/kisalar': (db, kimlik, gun) => skorlar(db, kimlik, gun, TABLO.duello), '/gunun': gunun, '/sinirsizlar': sinirsizlar }; // eski sürümler /liste yanıtının biçimine güvenir, değiştirme
 async function cevapla(istek, env) {
   const url = new URL(istek.url), db = env.DB, is = YAZ[url.pathname], oku = OKU[url.pathname];
   if (oku && istek.method === 'GET') {

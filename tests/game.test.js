@@ -407,7 +407,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   w.document.getElementById('level').hidden||chk('level');
   ok(seen.length===0,'İngilizce ekranlarda Türkçe metin kalmadı '+seen.join(' | '))}
  {const ad=dil=>[...open(null,dil).document.querySelectorAll('#topT [data-tur]')].map(b=>b.dataset.tur+': '+b.textContent).join(', ');
-  a=ad('tr-TR');b=ad('en-US');ok(a==='duello: Düello galibiyeti, skor: Run ve uzun düello, kisa: Kısa düello, gunluk: Günün gölgesi'&&b==="duello: Duel wins, skor: Runs and full duels, kisa: Short duels, gunluk: Today's shadow",'Sıralama başlıkları hangi liste olduğunu söyler '+[a,b].join(' | '))}
+  a=ad('tr-TR');b=ad('en-US');ok(a==='duello: Düello galibiyeti, skor: Run ve uzun düello, kisa: Kısa düello, gunluk: Günün gölgesi, snz: Sınırsız mod'&&b==="duello: Duel wins, skor: Runs and full duels, kisa: Short duels, gunluk: Today's shadow, snz: Endless mode",'Sıralama başlıkları hangi liste olduğunu söyler '+[a,b].join(' | '))}
  console.log('Silahları dinleme, seçim ve göstergeler');
  {const P=open(null,'tr-TR',true,{zarSay:true}),d=P.document,t=P.__t,$=id=>d.getElementById(id),tuslar=()=>[...d.querySelectorAll('[data-dinle]')];
   const basla=P.AudioContext.prototype.createBufferSource,duyulan=[];
@@ -1488,6 +1488,38 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const g=bitir(Q,false);g.t=2;g.dmg={silah:300};g.dps.en=60;t.finish(false);ok(/DPS \(5 sn\)60Ortalama DPS60/.test(txt(Q,'eD')),'çok kısa run\'da ortalama en yükseği geçmez')}
   {const g=bitir(Q,false);g.dmg={};t.finish(false);ok(!d.querySelector('#eD .dps'),'hiç vurmadan biten run\'da DPS yazmaz');const h=JSON.stringify(t.S);ok(!/"dps"/.test(h),'DPS kayda ve geçmişe girmez')}
   ok(Q.errors.length===0&&I.errors.length===0,'panelde sayfa hatası yok '+Q.errors.concat(I.errors).join(';'))}
+ console.log('Sınırsız mod');
+ {for(const dil of ['tr-TR','en-US']){const w=open(null,dil),t=w.__t,d=w.document,$=i=>d.getElementById(i),en=dil!=='tr-TR',dok=()=>{const S=JSON.parse(JSON.stringify(t.S));delete S.hist;delete S.omur;delete S.tips;return JSON.stringify(S)},
+    ilerle=(sn,can=true)=>{const son=t.G.t+sn;while(!t.G.over&&t.G.t<son){if(can)t.G.p.hp=t.G.p.max;if(t.mode==='level')t.take(t.G.offer[0]);else t.step(1/60)}},ol=()=>{t.G.p.inv=0;t.G.sh=false;t.G.p.hp=1;t.hurt(1e6,'Yürüyen')};
+   t.start('civi');ilerle(25);ol();$('toMenu').click();$('geriB').click();await wait(60); // önceden normal bir run var
+   const S0=dok(),skor0=JSON.stringify(t.T.skor),w0=JSON.stringify([t.S.omur.r,t.S.omur.z,t.S.omur.w]);
+   ok($('snzA').textContent.includes(en?'Endless mode':'Sınırsız mod')&&!$('snzA').hidden&&!!($('oynaB').compareDocumentPosition($('snzA'))&4),'ana ekranda Oyna\'nın altında sınırsız modun tuşu var '+dil);
+   $('snzA').click();await wait(30);ok(t.D.snz&&/30/.test(txt(w,'rival'))&&txt(w,'rival').includes(en?'Colossus':'Azman')&&!/−%|−20/.test(d.getElementById('menu').textContent.replace(txt(w,'end'),'')),'silah ekranı modu anlatır, rakip ve karşılık yazmaz');
+   $('leave').click();await wait(30);ok(!t.D&&JSON.stringify(t.S.rival)===JSON.stringify(JSON.parse(S0).rival),'normal oyuna dönülür, rakip yerinde');$('geriB').click();await wait(60);$('snzA').click();await wait(30);
+   t.start('testere');ok(t.G.snz&&t.G.run===Infinity&&!t.G.duel===!t.D&&t.G.ar==='meydan','mod finalsiz ve düz arenada başlar');
+   const say={},bak=()=>{for(const e of t.G.E)say[e.k+':'+e.id]=[e.k,t.dalgaNo()]};
+   while(t.G.t<480&&!t.G.over){t.G.p.hp=t.G.p.max;t.G.p.inv=9;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);if(t.G.t%1<.02){bak();for(const e of t.G.E.slice())if(!e.dead)t.kill(e,'silah')}if(t.G.boss||t.G.vis)break}
+   const ilk=k=>Math.min(...Object.values(say).filter(x=>x[0]===k).map(x=>x[1]));
+   ok(t.G.t>=480&&!t.G.boss&&!t.G.vis&&!t.G.over,'8 dakika geçer: ne yoklama gelir ne rakip');ok(t.dalgaNo()===17&&ilk('dev')<=t.SNZ.dev.ilk&&ilk('azman')===t.SNZ.azman.ilk,'dalgalar sayılır, önce dev sonra daha güçlüsü gelir: '+[ilk('dev'),ilk('azman')]);
+   t.draw();ok(/^8:0/.test(txt(w,'clock')),'saat geri saymaz, dayanılan süreyi gösterir');
+   ol();await wait(1300);const o=t.T.snz;
+   ok(dok()===S0&&JSON.stringify(t.T.skor)===skor0&&!t.T.kisa&&JSON.stringify([t.S.omur.r,t.S.omur.z,t.S.omur.w])===w0&&!t.S.dene===!JSON.parse(S0).dene,'rakibe, denemelere, galibiyet sayılarına ve öbür skorlara dokunmaz');
+   ok(o.sure===Math.floor(t.G.t)&&o.kesilen===t.G.kills&&o.p===o.sure*10+o.kesilen&&o.p===t.puan(t.skor()),'puan: saniyede 10, yaratık başına 1');
+   ok(txt(w,'eT')===(en?'You fell on wave 17':'17. dalgada düştün')&&$('eQ').hidden&&$('eG').hidden&&$('againC').hidden&&txt(w,'eK').includes(o.p.toLocaleString(en?'en-US':'tr'))&&!$('eSend').hidden,'sonuç ekranı dalgayı ve skoru yazar, yeni gölge ya da rakip sözü yok: '+txt(w,'eT'));
+   ok(t.S.hist[0].snz===17&&!t.S.hist[0].win,'geçmişe dalgasıyla yazılır');
+   if(en)ok(!TRCH.test($('end').textContent)&&!TRCH.test($('topT').textContent),'İngilizcede Türkçe kalmaz');
+   $('eSend').click();await wait(60);ok(d.querySelector('[data-tur=snz]').getAttribute('aria-pressed')==='true'&&txt(w,'topMe').includes(o.p.toLocaleString(en?'en-US':'tr'))&&(!en||!TRCH.test($('topD').textContent.replace('Türkçe',''))),'"Sıralamaya bak" modun sekmesini açar, en iyi skorun yazar');
+   $('geriB').click();await wait(60);$('snzA').click();await wait(30);t.start('sacma');ilerle(15);$('pauseB').click();birakIki(w);ok(t.T.snz.p===o.p,'20 saniyeden önce bırakılan ve düşük olan skor en iyiyi değiştirmez');
+   ok(w.errors.length===0,'hata yok '+w.errors.join(';'))}
+  {const w=open(null,'tr-TR'),t=w.__t;t.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px:'0'.repeat(192)};t.D=t.snzD();t.start('civi');for(let i=0;i<60*600&&!t.G.over;i++)t.mode==='level'?t.take(t.G.offer[0]):t.step(1/60);ok(t.G.over&&t.G.t<480&&t.T.snz.p<5000,'hiç yürümeyen uzun dayanamaz: '+Math.round(t.G.t)+' sn');await wait(1300);ok(!w.document.getElementById('eSend').hidden&&w.document.getElementById('eFace').hidden,'yüz bağlantıyla gitmediği için sonuçta yüz tuşu çıkmaz');}
+  {const w=open(null,'tr-TR'),t=w.__t,G=()=>t.G,kur=()=>{t.D=t.snzD();t.start('civi');t.spawn('azman',0,{x:1000,y:1000});const e=G().E[G().E.length-1];G().p.x=1000;G().p.y=1250;G().p.inv=0;G().spawn=99;e.cd=0;return e},
+    yuru=(n,f)=>{for(let i=0;i<n;i++){G().spawn=99;G().cd=99;f?.();t.step(1/60)}};
+   kur();yuru(3);ok(G().vurgu.length===1,'Azman vuracağı yeri önceden işaretler');const can=G().p.hp;yuru(75);ok(G().p.hp<can,'çemberde kalan hasar alır');
+   kur();yuru(3);const c2=G().p.hp;G().p.y=1420;yuru(70);ok(G().p.hp===c2&&!G().vurgu.length,'çemberden çıkan kurtulur');
+   const e=kur();yuru(3);const c3=G().p.hp;t.kill(e,'silah');yuru(75);ok(G().p.hp===c3,'Azman ölürse vuruşu gelmez');
+   const e2=kur();yuru(3);const c4=G().p.hp;yuru(75,()=>{e2.sm=G().t+.2});ok(G().p.hp===c4,'sersemleyen Azman\'ın vuruşu gelmez');
+   kur();G().b={suru:3};for(const k of Object.keys(t.FOE))G().dost.push({x:1000,y:1100,k,r:t.FOE[k].r,t:5,id:1,a:0});yuru(120);ok(!w.errors.length,'her yaratığın gölgesi dövüşebilir');}
+  {const w=open(null,'tr-TR'),t=w.__t;t.start('civi');for(let i=0;i<60*200;i++){t.G.p.hp=t.G.p.max;t.mode==='level'?t.take(t.G.offer[0]):t.step(1/60)}ok(!t.G.E.some(e=>e.k==='azman')&&!t.G.vurgu.length,'normal oyunda Azman yok')}}
  console.log('Uzun final ve imza hamlesi');
  {const P=open(null,'tr-TR'),t=P.__t,F=t.FIN,I=t.IMZA,yakin=(a,b)=>Math.abs(a-b)<.02;
   const gir=(rv={},hp=2000)=>{t.S.mute=true;t.S.rival={w:'civi',b:{buz:2},gen:1,hp,...rv};t.D=null;t.start('civi');const G=t.G;G.visDone=true;G.magN=99;G.t=G.run-.01;t.step(1/60);t.step(1/60);G.boss.cd=99;G.boss.sx=99;return G};

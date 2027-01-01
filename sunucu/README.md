@@ -1,6 +1,6 @@
 # Sıralama sunucusu
 
-Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında en yüksek skor listesi, kısa düelloların kendi skor listesi (oyunda "Kısa düello") ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
+Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında en yüksek skor listesi, kısa düelloların kendi skor listesi (oyunda "Kısa düello"), her gün sıfırdan başlayan günün gölgesi listesi ve sınırsız modun listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
 
 Aynı sunucu oyunu kaç cihazın, kaç run oynadığını da sayar (Oyuncu sayacı) ve oyuncuların oyunun içinden yazdığı görüşleri saklar (Görüşler).
 
@@ -46,6 +46,13 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 - `/gunluk` öbür listelere dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır (2 Ocak 2027'den beri günün gölgesi kısa düello olduğundan kısa listeye, `/kisalar`).
 - Eski günler silinmez, oyun yalnızca bugünü ve dünü gösterir. Yer açmak gerekirse: `DELETE FROM gunluk WHERE gun < 'YYYY-AA-GG';`
 
+### Sınırsız mod
+
+- Gölge gelmez, yaratıklar dalga dalga gelir. Oyun dayanılan saniyeyi ve kesilen yaratık sayısını gönderir (`/sinirsiz`), puanı sunucu hesaplar: saniye başına 10, yaratık başına 1. Katsayılar oyundaki `SNZ.puan` ile aynı kalmalı.
+- Listesi ayrıdır (`/sinirsizlar`, tablosu `sinirsiz`) ve öbürlerine dokunmaz. Kişinin yalnızca en iyi skoru durur.
+- Kaç yaratık kesilebileceğini gelen yaratık belirler (`snzSinir`, her gelen anında kesilerek ölçüldü). Aşan ya da 20 dakikadan uzun süren skor bakılacaklara düşer, sınırın bir buçuk katını ya da bir saati aşan reddedilir. Dalgalar değişirse yeniden ölçülmeli.
+- Skoru oyuncunun tarayıcısı bildirir: sınırların içinde uydurulmuş bir skor ayırt edilemez.
+
 ### Oyuncu sayacı
 
 - **Oyuncu:** o gün en az bir run oynayan cihaz, günde bir kez sayılır. Oyunu yalnızca açmak sayılmaz. Site ile uygulamanın kayıtları ayrı olduğu için ikisinde de oynayan kişi iki oyuncu görünür; tarayıcı verisini silen, gizli pencerede açan ya da sitesinin kaydını tarayıcı silen de yeniden sayılır. Yani toplam oyuncu gerçek kişi sayısından biraz yüksektir.
@@ -65,11 +72,11 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ## Ne saklanır
 
-- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun ya da yenilen build'in sahibinin kimliğinin özeti ve tarih. Normal ve kısa listedeki en iyi skoru için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı, yapıldığı build ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih.
+- Takma ad, herkese açık kimlik, galibiyet sayısı, yenilen cihazın rastgele kodunun ya da yenilen build'in sahibinin kimliğinin özeti ve tarih. Normal ve kısa listedeki en iyi skoru için puan, çıktığı sayılar (hasar, önlenen, can, süre), düello mu, kazanıldı mı, yapıldığı build ve tarih. Günün gölgesi için gün başına en iyi puan, aynı sayılar ve tarih. Sınırsız mod için en iyi puan, süre, kesilen yaratık ve tarih.
 - Oyuncu sayacı için cihazın yalnızca bu işe yarayan rastgele kodunun özeti, gün ve run sayısı. Sıralamadaki ad ve kimlikle bağı yoktur, kişiyi göstermez.
 - Görüş için yazı, oyunun sürümü, geliş zamanı ve o yazıya özel rastgele kod. Ad, kimlik, cihaz ya da ağ bilgisi yazıyla birlikte saklanmaz.
 - IP adresi saklanmaz. O güne özel tuzla karılmış özeti durur; sonraki gün listeye ilk bakıldığında ya da ilk istek geldiğinde tuzla birlikte silinir.
-- Listeden çıkanın adı, galibiyetleri, skoru ve günlük sonuçları silinir. Başkasına yenildiği düellolarda cihaz kodunun, build'i yenildiyse kimliğinin özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
+- Listeden çıkanın adı, galibiyetleri, skorları ve günlük sonuçları silinir. Başkasına yenildiği düellolarda cihaz kodunun, build'i yenildiyse kimliğinin özeti o kişinin kaydında kalır. Gizlenmişken çıkanın yalnızca kimliği yasak listesinde kalır.
 - Cloudflare veritabanının son 7 gününü (ücretli planda 30) geri yüklenebilir tutar (D1 Time Travel, kapatılamaz). Silinen bilgi bu yedekten aynı süre sonunda çıkar.
 - Bağlantı kimliği taşıdığı için bağlantıyı bilen, sahibinin listedeki adını ve sayısını görebilir. Skor listesinde build'i olan satır da aynı kimliği taşır; kimlik yalnızca galibiyet yazdırmaya yarar, kişinin gizli kodu değildir.
 - Son açılan liste (ilk 10 takma ad ve sayıları) oyuncunun cihazında da durur; sunucuya ulaşılamazsa o gösterilir. Tarayıcı verisi silinince gider.
@@ -77,7 +84,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ## Kurulum
 
-1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 8 vermeli. Var olan veritabanına da aynı dosya uygulanır: komutların hepsi `IF NOT EXISTS`, kayıtlara dokunmaz.
+1. AB bölgesinde bir D1 veritabanı aç (bölge yalnızca açılışta seçilir), `sema.sql` içindeki komutları tek tek çalıştır. `SELECT count(*) FROM sqlite_master WHERE type = 'trigger'` 9 vermeli. Var olan veritabanına da aynı dosya uygulanır: komutların hepsi `IF NOT EXISTS`, kayıtlara dokunmaz.
 2. Workers'ta `liste` betiğini `worker.mjs` ile aç, veritabanını `DB` adıyla bağla, workers.dev adresini aç.
 3. Yedek için Pages projesinin üretim ayarında veritabanını `DB` adıyla bağla, aynı dosyayı `_worker.js` adıyla yükle.
 
@@ -116,6 +123,11 @@ SELECT * FROM bakilacak_gunluk;
 INSERT OR REPLACE INTO gunluk SELECT gun, kimlik, 1, puan, vur, koru, can, sure, zaman FROM gunluk b WHERE gun = 'GUN' AND kimlik = 'KIMLIK' AND durum = 0
   AND puan > coalesce((SELECT puan FROM gunluk WHERE gun = b.gun AND kimlik = b.kimlik AND durum = 1), 0);
 DELETE FROM gunluk WHERE gun = 'GUN' AND kimlik = 'KIMLIK' AND durum = 0;
+-- Sınırsız modda bakılacaklar; onaylamak (ikisi birlikte) ya da yalnızca son satırla reddetmek
+SELECT * FROM bakilacak_sinirsiz;
+INSERT OR REPLACE INTO sinirsiz SELECT kimlik, 1, puan, sure, kesilen, gun, zaman FROM sinirsiz b WHERE kimlik = 'KIMLIK' AND durum = 0
+  AND puan > coalesce((SELECT puan FROM sinirsiz WHERE kimlik = b.kimlik AND durum = 1), 0);
+DELETE FROM sinirsiz WHERE kimlik = 'KIMLIK' AND durum = 0;
 -- Kalıcı yasak: adı, galibiyetleri, skoru ve günlük sonuçları siler (yalnızca 7 günlük yedekten döner)
 INSERT INTO yasak (kimlik, neden) VALUES ('KIMLIK', 'hile');
 

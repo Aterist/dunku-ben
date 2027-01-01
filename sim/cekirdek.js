@@ -5,6 +5,7 @@ const util = require('util');
 
 const ADIM = 1 / 60; // oyunun kendi adımı; büyütülürse denge değişir, o yüzden sabit
 const RAKIP_SURE_SINIRI = 150; // rakip dövüşü bu kadar saniyede bitmezse "zaman aşımı" sayılır
+const SINIRSIZ_SURE_SINIRI = 3600; // sınırsız modda run bu kadar sürerse "zaman aşımı" sayılır: mod bitmiyor demektir
 
 // Tohumlu rastgele sayı üreteci (mulberry32)
 function uretec(tohum) {
@@ -67,7 +68,7 @@ function pencere(html) {
   return { w, t, rnd, hatalar, oyun, kayit, kapat: () => w.close() };
 }
 
-// Tek run. is: {silah, rakip:{w,b,hp,gen}, arena, tohum, duello, ilk, enGen}. enGen: oyuncunun ulaştığı en yüksek nesil; verilmezse 0'dır, nesille açılan güçler teklif edilmez. ilk: verilirse run yerine ilk yenilgiden sonraki kısa dövüş oynanır (oyundaki ilkD() çıktısı). duello: rakip bir meydan okuma gibi oynanır (normal run kadar, Meydan); 'kisa' ise 2 dakika, hızlı seviye. Kaydı döndürür; S.rival ve S.ar oyunun kendi kuralıyla güncellenir.
+// Tek run. is: {silah, rakip:{w,b,hp,gen}, arena, tohum, duello, ilk, enGen}. sinirsiz: sınırsız mod, rakip verilse de kullanılmaz. enGen: oyuncunun ulaştığı en yüksek nesil; verilmezse 0'dır, nesille açılan güçler teklif edilmez. ilk: verilirse run yerine ilk yenilgiden sonraki kısa dövüş oynanır (oyundaki ilkD() çıktısı). duello: rakip bir meydan okuma gibi oynanır (normal run kadar, Meydan); 'kisa' ise 2 dakika, hızlı seviye. Kaydı döndürür; S.rival ve S.ar oyunun kendi kuralıyla güncellenir.
 function oyna(P, is, bot) {
   const { t, rnd, w } = P;
   rnd.kur(is.tohum);
@@ -76,6 +77,7 @@ function oyna(P, is, bot) {
   t.S = { ...JSON.parse(P.kayit), rival: JSON.parse(JSON.stringify(is.rakip)), hist: [], foes: {}, enGen: is.enGen || 0, mute: true, mus: false, lang: 'tr', ar: is.arena || 'meydan' };
   t.inp.x = 0; t.inp.y = 0;
   if (is.duello) t.D = { ...JSON.parse(JSON.stringify(is.rakip)), ...(is.duello === 'kisa' && { kisa: 1 }), name: 'Rakip', id: '', to: '', code: '' };
+  if (is.sinirsiz) t.D = t.snzD();
   if (is.ilk) t.ilkBasla(is.silah, JSON.parse(JSON.stringify(is.ilk))); else t.start(is.silah);
   const G = t.G;
   const durum = bot.basla ? bot.basla(G, botRnd, is) : {};
@@ -86,6 +88,7 @@ function oyna(P, is, bot) {
     if (n % bot.tepki === 0) bot.yuru(G, t.inp, durum, botRnd);
     t.step(ADIM); n++;
     if (G.vis) yoklamaGordu = true;
+    if (is.sinirsiz && G.t >= SINIRSIZ_SURE_SINIRI) { zamanAsimi = true; break; }
     if (G.boss) {
       if (rakipteCan === null) rakipteCan = G.p.hp / G.p.max;
       if (G.t - G.bossT > RAKIP_SURE_SINIRI) { zamanAsimi = true; break; }
@@ -104,6 +107,7 @@ function oyna(P, is, bot) {
     rakipSure: G.boss ? +(G.t - G.bossT).toFixed(1) : null,
     olduren: kazandi || zamanAsimi ? '' : G.killer || '?',
     seviye: G.L,
+    ...(is.sinirsiz && { kesilen: G.kills, kalabalik: G.E.length }),
     arena: G.ar,
     build: { ...G.b },
     rakipCan: G.boss ? +(Math.max(0, G.boss.hp) / G.boss.max).toFixed(3) : null,

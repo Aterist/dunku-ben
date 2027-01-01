@@ -312,6 +312,18 @@ try {
   geri(); await bekle(() => js('__t.mode==="menu"'), 5); await wait(500); geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden'), 5), 'bitişten ana ekrana döndü'); await wait(600);
   if (cevir) await dokun('#langB'); await wait(500); // sonraki bölümler telefonun kendi dilinde
 
+  console.log('Sınırsız mod ve beş sekme');
+  ok(await ustte('snzA') && await js('(()=>{const a=document.getElementById("oynaB").getBoundingClientRect(),b=document.getElementById("snzA").getBoundingClientRect();return b.height>=44&&b.top>=a.bottom-1&&b.left>=0&&b.right<=innerWidth+1})()'), 'ana ekranda sınırsız modun tuşu Oyna\'nın altında, ekrana sığıyor'); cek('3e-ana');
+  await dokun('[data-ac=sira]'); await wait(900);
+  for (const t of ['skor', 'snz']) { await dokun(`[data-tur=${t}]`); await wait(900);
+    ok(await js('(()=>{const B=[...document.querySelectorAll("#topT button")].map(b=>[b,b.getBoundingClientRect()]);return B.length===5&&B.every(([b,r],i)=>r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+1&&B.every(([,q],j)=>j<=i||q.left>=r.right-1||q.top>=r.bottom-1))})()'), `beş sekme yan yana sığıyor, üst üste binmiyor, yazıları kesilmiyor (${t})`); cek('3f-sekme-' + t); }
+  geri(); await bekle(() => js('!document.querySelector(".ana").hidden'), 5); await wait(600);
+  await dokun('#snzA'); await wait(900); ok(await js('!!__t.D&&!!__t.D.snz'), 'tuş modun silah ekranını açtı'); cek('3g-silah');
+  await js('(()=>{__t.start("civi");const G=__t.G;G.t=395;G.p.max=G.p.hp=1e5;G.need=1e9;__t.spawn("azman",0,{x:G.p.x+90,y:G.p.y-150});G.E[G.E.length-1].cd=.2})()');
+  await bekle(() => js('__t.G.vurgu.length>0'), 20); cek('3h-oyun'); ok(await js('__t.G.snz&&!__t.G.boss&&/^6:/.test(document.getElementById("clock").textContent)'), 'mod oynanıyor, saat dayanılan süreyi gösteriyor');
+  await js('(()=>{const G=__t.G;G.p.inv=0;G.p.sh=0;__t.hurt(1e7,"Azman")})()'); ok(await bekle(() => js('!document.getElementById("end").hidden&&!document.getElementById("eSend").hidden'), 8), 'bitiş ekranı açıldı'); await wait(2500); cek('3i-bitis');
+  geri(); await bekle(() => js('__t.mode==="menu"'), 5); await wait(500); if (await js('!!document.querySelector(".ana").hidden')) geri(); ok(await bekle(() => js('!document.querySelector(".ana").hidden&&!__t.D'), 5), 'moddan ana ekrana döndü'); await wait(600);
+
   console.log('Kayıt');
   await dokun('#langB'); const dil = await js('document.documentElement.lang'), kimlik = await js('__t.S.id'), gecmis = await js('__t.S.hist.length');
   const durum = `[__t.S.id===${JSON.stringify(kimlik)},__t.S.hist.length,document.documentElement.lang].join()`;
