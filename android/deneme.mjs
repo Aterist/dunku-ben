@@ -191,7 +191,7 @@ async function tarayici() {
     ok(await bekle(duello, 30), 'uygulama yüklü değilken de bağlantı düelloyu getirdi'); await wait(4000); ok(await tus() === 0, 'uygulama yüklü değilse tuş çıkmıyor'); cek('13c-tarayici-yuklu-degil');
     // Tuş çıktıktan sonra uygulama silinmiş olsa: tarayıcının yanıtı "yüklü" diye değiştirilir
     await y('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getInstalledRelatedApps=()=>Promise.resolve([{platform:'play',id:'${paket}'}])` });
-    await y('Page.navigate', { url: ADRES + '?silindi#' + kod }); ok(await bekle(async () => await js('location.search') === '?silindi' && await tus() === 2, 30), 'silinmiş uygulama için tuş hazır'); await bas(y, '#rival .uyg');
+    await y('Page.navigate', { url: ADRES + '?silindi#' + kod }); ok(await bekle(async () => await js('location.search') === '?silindi' && await tus() === 2, 30), 'silinmiş uygulama için tuş hazır'); await js('document.querySelector("[data-boy=\\"0\\"]").click()'); await wait(300); await bas(y, '#rival .uyg');
     ok(await bekle(() => js('location.search===""'), 40) && await bekle(duello, 20) && onde().includes(CH), 'uygulama açılamazsa tarayıcı oyuna düelloyla dönüyor (' + await js('location.href') + ')');
 
     sh(`pm set-app-links-user-selection --user 0 --package ${PAKET} true aterist.github.io`); sh(`am force-stop ${PAKET}`);
