@@ -3006,7 +3006,8 @@ function figure(o,R0,col,line,eye,fx,fy,mv,img,drip,flip){const w=calm?0:Math.si
  x.restore()}
 
 // ---------- Kendi yüzün: 1:1 fotoğraf bu cihazda saklanır. Oyuncu fotoğrafın çizime dönmüş hâli, "dünkü sen" aynı çizimin mürekkep-mercanı ----------
-let face=null,faceMsg='';const FKEY='dunkuben_yuz';
+let face=null,faceMsg='';const FKEY='dunkuben_yuz'; // itch.io oyunları aynı adresten sunar, tarayıcı kaydı aralarında ortaktır: yüz fotoğrafı orada saklanmaz, yalnız o oturumda kullanılır
+const YUZ_SAKLA=!/(^|\.)itch\.zone$/.test(location.hostname);
 // Fotoğrafı oyunun çizim diline çevirir: birkaç düz renk ve kalın mürekkep çizgisi. q: n×n piksel verisi, N çıkan karenin kenarı. İki kare döner: kendi renkleriyle ve mürekkep-mercan.
 // Kendi yüzün çizildiği yer burası: ad renk sayısı, ciz çizginin eşiği (küçüldükçe çizgi artar), can renklerin canlılığı (0 gri, 1 fotoğraftaki kadar), ten koyu yüzün ne kadar açılacağı (0 fotoğraftaki koyulukta kalır)
 const YUZ={ad:6,ciz:.055,can:1,ten:.22,N:288};
@@ -3185,7 +3186,7 @@ $('faceOk').onclick=()=>{
  if(!CR.src)return;
  const tekrar=face&&CR.src===face.kare&&CR.don===0&&!CR.ayna&&CR.z===1&&CR.x===CR.src.width/2&&CR.y===CR.src.height/2;
  const c=tekrar?face.kare:yuzKaresi();face=kayitliYuz(c,CR.dogal);
- try{if(!tekrar)localStorage.setItem(FKEY,c.toDataURL('image/jpeg',.91));
+ try{if(!YUZ_SAKLA)throw 0;if(!tekrar)localStorage.setItem(FKEY,c.toDataURL('image/jpeg',.91));
   if(CR.dogal)localStorage.setItem(STYLEKEY,'1');else localStorage.removeItem(STYLEKEY)
  }catch{faceMsg='Kaydedilemedi, bu oturumda kullanılacak.'}
  yuzKapat()
