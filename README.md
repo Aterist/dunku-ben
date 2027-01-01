@@ -37,7 +37,7 @@ Beş silahın her biri ikisini yener, ikisine yenilir. Altıncısı Mızrak dön
 - Dalga halkaları rakibi geri iter; saçma tanelerini, tükürüğü ve mayınları siler.
 - Saçma taneleri testerenin bıçaklarından geçer, dipten vurunca daha sert.
 - Mayın düşmanın önüne atılır, üstüne koşanı yakalar.
-- Mızrak aynı hatta dizilenleri deler ve biraz iter, duvara çarpanı kısa süre oraya saplar. Yanındakine ve dibindekine değmez. Rakibinki hattını önce gösterir: yana bir adım kurtarır. Sayıları `MIZRAK` içinde.
+- Mızrak aynı hatta dizilenleri deler ve biraz iter, duvara çarpanı kısa süre oraya saplar. Yanındakine ve dibindekine değmez, ama dibine gireni birkaç saniyede bir sapıyla hasarsız iter ve yarım saniye sersemletir (rakibi de). Rakibinki hattını önce gösterir: yana bir adım kurtarır. Sayıları `MIZRAK` içinde.
 
 Karşılık silahıyla rakibe %30 fazla vurursun, ondan %20 az yersin. Zayıf silahla %20 az vurur, %20 fazla yersin. Rakibin silahının aynısı %20 daha az hasar demek (Mızrak dışında: o kendisiyle de denktir). Menüde her silahın düğmesi o rakibe karşı güçlü mü zayıf mı yazar. Değerler `index.html` içinde `BEATS` ve `EDGE`.
 

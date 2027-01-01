@@ -456,11 +456,12 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  r=run('civi',{},60);ok(C.__t.AUD.fx.civi>0&&C.__t.AUD.fx.del>0&&r.seen.pin,'çivi atış ve delme sesi, delik izi');
  // Her silahın kendi atış sesi var; rakip de kendi silahının sesini çıkarır
  for(const w of Object.keys(C.__t.WEP)){const t=C.__t,f={...t.AUD.fx};run(w,{},25);ok(t.AUD.fx[w]>(f[w]||0),w+': kendi atış sesi çalıyor ('+((t.AUD.fx[w]||0)-(f[w]||0))+')')}
+ {const t=C.__t;t.start('mizrak');t.G.p.x=t.G.p.y=750;t.spawn('kos');Object.assign(t.G.E[t.G.E.length-1],{x:775,y:750});const n=t.AUD.fx.savur||0;t.step(1/60);ok((t.AUD.fx.savur||0)>n,'Mızrak dibine gireni iterken sesi duyulur')}
  {const t=C.__t,yok=[];for(const b of [{sekme:1},{}])for(const w of Object.keys(t.WEP)){const k=w==='testere'&&!b.sekme?'r_don':'r_'+w,n=t.AUD.fx[k]||0;t.start('civi');t.G.rv={...t.G.rv,w,b};t.G.t=t.G.run-.1;for(let i=0;i<900&&!t.G.over;i++){t.G.p.hp=t.G.p.max;if(t.G.boss)t.G.boss.hp=t.G.boss.max;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);C.__now+=1/60}if(!((t.AUD.fx[k]||0)>n))yok.push(k)}
   ok(yok.length===0,'rakibin her silahı duyuluyor '+yok.join(', '))}
  // Örnekler: sayılar geçerli, tepe 1'i aşmaz, sonu tıklamadan biter; silah sesleri telefon hoparlöründe (300 Hz üstü) de duyulur
  // Silah sesleri değişse de düzeyi v1.0.242'dekini geçmez (enerji x ses ayarı, dB): "Sesler müziği bastırmasın"
- {const TAVAN={civi:-48.8,sacma:-43.3,dalga:-39.2,mayin:-43.4,testere:-41.2,mizrak:-44.2,r_civi:-50.9,r_sacma:-45.2,r_dalga:-41.1,r_mayin:-45.1,r_testere:-43.3,r_mizrak:-46.2},t=C.__t,duz={};
+ {const TAVAN={civi:-48.8,sacma:-43.3,dalga:-39.2,mayin:-43.4,testere:-41.2,mizrak:-44.2,savur:-44.2,r_civi:-50.9,r_sacma:-45.2,r_dalga:-41.1,r_mayin:-45.1,r_testere:-43.3,r_mizrak:-46.2},t=C.__t,duz={};
   for(const k in TAVAN){const o=k.replace('r_',''),v=+new RegExp(`\\b${k}:t=>cal\\(fBus,t,'${o}',([.\\d]+),`).exec(html)[1],n=t.TARIF[o][0];let e=0;for(let i=0;i<n;i++)e+=10*Math.log10(t.ham(o,i).reduce((a,x)=>a+x*x,0)/32000);duz[k]=+(e/n+20*Math.log10(v)).toFixed(1)}
   const as=Object.keys(TAVAN).filter(k=>!(duz[k]<=TAVAN[k]+.3));ok(!as.length,'silah sesleri eski düzeyinde, müziği bastırmaz '+(as.map(k=>k+' '+duz[k]).join(', ')||JSON.stringify(duz)))}
  {const t=C.__t,bozuk=[],pes=[];for(const k of Object.keys(t.TARIF))for(let i=0;i<t.TARIF[k][0];i++){const d=t.ham(k,i);let mx=0,top=0,ust=0,a=0,b=0;const c=1-Math.exp(-2*Math.PI*300/32000);
@@ -538,6 +539,31 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   G=kur('mizrak');G.p.x=1360;const m=koy(G,1475,750,{sp:200});G.cd=0;adim(1);const mx=m.x;ok(m.mh>G.t&&m.mh<=G.t+Z.duv,'duvara çarpan kısa süre mıhlanır');G.cd=9;adim(Math.floor(Z.duv*60)-4);ok(Math.abs(m.x-mx)<.01,'mıhlıyken yürüyemez');adim(20);ok(m.x<mx-5,'süre dolunca yürür');
   // Rakip oyuncunun saplamalarıyla duvarda tutulup kalmaz
   G=kur('mizrak');G.t=G.run;t.step(1/60);{const r=G.boss;let mih=0,n=0;G.p.x=1330;G.p.y=750;for(let i=0;i<600;i++){r.x=Math.max(r.x,1440);r.y=750;r.cd=9;r.hp=r.max;G.p.hp=G.p.max;G.p.x=1330;G.p.y=750;G.E=[r];t.step(1/60);n++;if(r.mh>G.t)mih++}ok(mih>0&&mih/n<.25,'rakip duvarda ara sıra mıhlanır, kilitlenmez (%'+Math.round(mih/n*100)+')')}
+  // Dibe giren: sapıyla hasarsız itip kısa süre sersemletir, sonra bekler
+  {const D=Z.dip,yak=(w,k)=>{G=kur(w);G.cd=99;G.p.inv=0;return[0,1,2,3,4,5].slice(0,k).map(i=>koy(G,750+Math.cos(i*Math.PI/3)*40,750+Math.sin(i*Math.PI/3)*40,{k:'kos',r:9,sp:150,d:7}))},ara=e=>Math.hypot(e.x-G.p.x,e.y-G.p.y)-e.r,can=()=>G.p.max-G.p.hp;
+   let L=yak('mizrak',6);for(let i=0;i<60&&!(G.dipT>0);i++)t.step(1/60);
+   ok(G.dipT>0&&!can()&&L.every(e=>ara(e)>D.it*.8&&e.hp===1e6),'çevresini saran Koşucular değmeden, hasarsız itilir (en yakını '+Math.min(...L.map(ara)).toFixed(0)+' px)');
+   const yer=L.map(e=>e.x);adim(Math.round(D.sn*60)-3);ok(L.every((e,i)=>Math.abs(e.x-yer[i])<9)&&!can(),D.sn+' sn sersem kalır, yürümez');
+   adim(Math.round((D.cd-D.sn)*60)-5);ok(can()>0,'bekleme bitmeden yeniden itmez: sarılmak yine tehlikeli');L[0].sm=0;adim(20);ok(L.some(e=>e.sm>G.t),'bekleme ('+D.cd+' sn) bitince yeniden iter');
+   yak('civi',6);adim(60);ok(can()>0&&G.E.every(e=>!e.sm),'öbür silahlarda itme yok');
+   // Köşede: duvardaki gidemez ama sersemken vurmaz da
+   G=kur('mizrak');G.cd=99;G.p.inv=0;G.p.x=G.p.y=32;const ko=koy(G,13,13,{k:'kos',r:9,sp:150,d:7});adim(Math.round(D.sn*60)-2);ok(ko.sm>G.t&&!can(),'köşeye sıkışan yaratık itilemese de sersemken vurmaz');
+   // Sütunun içine girmez, öbür yanına geçmez
+   G=kur('mizrak');G.cd=99;G.ar='sutun';G.obs=[{x:800,y:750,r:20}];const su=koy(G,767,750,{r:9});adim(1);ok(su.sm>G.t&&su.x<800&&Math.hypot(su.x-800,su.y-750)>=28.9,'itilen sütunu aşmaz');
+   // Ateş eden ve iyileştiren de susar; uyuyan ve altın koşucu itmeyi harcamaz; yanan fitil sönmez
+   G=kur('mizrak');G.cd=99;const tu=koy(G,770,750,{k:'tukur',r:13,cd:.1,d:5});G.E[0].cd=.1;adim(20);ok(!G.F.length&&tu.cd>0,'sersem Tükürücü ateş etmez');
+   G=kur('mizrak');G.cd=99;koy(G,770,750,{uy:9});koy(G,730,750,{kacan:1,vx:0,vy:0,om:9});t.savur(G.p,1/60);ok(!(G.dipT>0),'uyuyan yaratık ve altın koşucu itmeyi harcamaz');
+   G=kur('mizrak');G.cd=99;const fi=koy(G,772,750,{k:'fitil',r:13,d:1,fu:.3});adim(1);ok(fi.sm>G.t,'Fitilli de itilir');adim(25);ok(fi.dead,'yanan fitil sersemken de yanar');
+   // Sayılar: kullanıcının istediği yarım saniye; sık olmaz ve rakip sürenin en çok sekizde birinde sersem kalır
+   ok(D.sn===.5&&D.cd>=4&&D.sn/D.cd<=.125&&D.itR>=40,'yarım saniye sersemletir, '+D.cd+' sn\'de bir');
+   // Sapın savruluşu ve yıldızlar çizilir
+   G=kur('mizrak');G.cd=99;koy(G,772,750,{k:'kos',r:9});adim(1);{let c=0;const e=G.E[0];Object.defineProperty(e,'sm',{get(){c++;return G.t+1}});Object.defineProperty(G,'savur',{value:{x:750,y:750,get t(){c+=100;return G.t}},configurable:true});t.draw();ok(c>100,'savruluş ve sersemlik yıldızları hatasız çizilir')}
+   // Rakip: itilir, hasar almaz, ateş etmez; dibinde duran oyuncu onu sersem tutamaz
+   G=kur('mizrak');G.t=G.run;t.step(1/60);{const r=G.boss;G.cd=99;G.p.inv=0;G.p.x=G.p.y=750;r.x=784;r.y=750;r.cd=.1;r.sx=99;r.sy=0;const h=r.hp,n=G.F.length;t.step(1/60);ok(r.sm>G.t&&r.x>784+D.itR*.8&&r.hp===h,'rakip de hasarsız itilir ('+(r.x-784).toFixed(0)+' px)');const rx=r.x;G.cd=99;r.shield=.2;adim(Math.round(D.sn*60)-3);ok(r.x===rx&&G.F.length===n,'sersem rakip yürümez ve ateş etmez');ok(r.shield<=0,'sersemlik rakibin zırhını uzatmaz');G.dipT=0;r.sm=0;r.sy=.3;r.x=784;r.y=750;G.p.x=G.p.y=750;t.savur(G.p,1/60);ok(!(r.sm>G.t)&&r.x===784,'sıyrılan rakip durdurulmaz');r.sy=0;r.bl=[{x:r.x+80,y:750}];t.savur(G.p,1/60);ok(r.sm>G.t&&Math.abs(r.bl[0].x-r.x-80)<.01,'rakibin bıçakları onunla kayar');r.bl=[];
+    for(const [ad,x] of [['açıkta',750],['duvarda',1410]]){let se=0,uz=0,once=0,n2=0;G.dipT=0;r.sm=0;for(let i=0;i<1800;i++){G.spawn=99;G.cd=99;r.hp=r.max;G.p.hp=G.p.max;G.F=[];r.x=Math.min(1470,ad==='duvarda'?Math.max(r.x,1440):r.x);G.p.x=ad==='duvarda'?r.x-36:x;if(ad==='açıkta'){G.p.x=r.x-34;if(G.p.x<100)r.x=750}G.p.y=r.y;t.step(1/60);n2++;if(r.sm>G.t){se++;once++;uz=Math.max(uz,once)}else once=0}
+     ok(se>0&&se/n2<=D.sn/D.cd*1.15&&uz<=Math.round(D.sn*60)+1,ad+' hep dibinde durulan rakip sersem tutulamaz (sürenin %'+Math.round(se/n2*100)+'\'i)')}}
+   // Yakınma: yavaşlamış oyuncu dibindeki geç Koşucu'dan kaçarken
+   {const kac=cd=>{const c=D.cd;D.cd=cd;G=kur('mizrak');G.cd=99;G.p.inv=0;G.dipT=cd>99?cd:0;koy(G,724,750,{k:'kos',r:9,sp:150,d:7});t.inp.x=1;for(let i=0;i<240;i++){G.p.slow=1;t.step(1/60)}t.inp.x=0;D.cd=c;return can()};const e=kac(999),y=kac(D.cd);ok(e>=14&&y<=e/2,'yavaşken dibe giren Koşucu: itmeden önce '+e+', şimdi '+y+' hasar')}}
   // Rakibin Mızrak'ı: hattını önce gösterir, yana kayan kurtulur, duran vurulup itilir
   const rak=(yuru,b)=>{G=kur('civi','mizrak',b);G.t=G.run;t.step(1/60);const r=G.boss;r.x=950;r.y=750;r.cd=Z.r.nisan;r.sx=99;G.p.x=G.p.y=750;G.p.inv=0;G.cd=99;let gor=0;for(let i=0;i<60;i++){t.inp.y=yuru&&r.mz&&i>14?r.kp.s*(Math.cos(r.aim)<0?-1:1):0;if(r.mz)gor++;const s=G.sap.length;t.step(1/60);if(!s&&G.sap.length)break}t.inp.y=0;return{gor:gor/60,can:G.p.max-G.p.hp,x:G.p.x}};
   {const dur=rak(0),kac=rak(1);ok(dur.gor>=.4&&dur.can>0&&dur.x<750,'rakip hattını '+dur.gor.toFixed(2)+' sn önce gösterir, duranı vurup iter');ok(kac.can===0,'gösterdiği boş yana kayan kurtulur')}
