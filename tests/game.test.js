@@ -1437,6 +1437,18 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  // Kamera deliği payı ekranların saydam kenarlığıdır: geçişli arka plan kenarlıktan başlamazsa tekrarlanıp üstte koyu bir şerit bırakır
  {const ov=[...open(null,'tr-TR').document.querySelectorAll('.ov')].map(e=>e.id),kotu=[...html.matchAll(/^\s*#(\w+)[^{\n ]*\{([^}]*)\}/gm)].filter(m=>ov.includes(m[1])&&/background:[^;]*gradient/.test(m[2])&&!/background:[^;]*border-box|background-origin:border-box/.test(m[2])).map(m=>m[1]);
   ok(ov.includes('end')&&!kotu.length,'geçişli arka planlı ekranlar kamera payını da boyar '+kotu)}
+ console.log('Kalp, soluk leke, etiket zemini');
+ {// Can, damladan şekliyle de ayrılır: yolunda kalp eğrileri vardır, XP damlasında yoktur
+  const egri=[];const w=open(null,'tr-TR',false,{zarSay:true}),t=w.__t,g0=w.HTMLCanvasElement.prototype.getContext();w.HTMLCanvasElement.prototype.getContext=()=>new Proxy(g0,{get:(c,k)=>k==='bezierCurveTo'?(...a)=>egri.push(a):c[k]});const z=w.__zar,ciz=g=>{egri.length=0;t.SAHNE.deneme=()=>({gems:[{x:750,y:750,...g}]});t.resim(w.document.createElement('canvas'),'deneme');delete t.SAHNE.deneme;return egri.length};
+  const xp=[1,3,10].map(v=>ciz({v})),can=ciz({v:0,h:1});
+  ok(can>=4&&xp.every(n=>!n),'can damlası kalp, XP damlası damla çizilir ('+can+' / '+xp.join(' ')+')');
+  ok(/Pembe kalp/.test(html)&&/pink heart/.test(html)&&!/Pembe damla/.test(html),'ansiklopedi can damlasını kalp diye anlatır');
+  // Leke: aynı leke LEKE kadar soluk basılır, oynanış zarı atılmaz
+  const al=[],q=open(null,'tr-TR',false,{zarSay:true,kayit:(k,v)=>{if(k==='globalAlpha')al.push(v)}}),s=q.__t;s.start('civi');const zar=q.__zar;al.length=0;s.stain(750,750,0,'#000',.4,2);s.splat({x:750,y:750,r:10});
+  ok(s.LEKE>0&&s.LEKE<.6&&Math.abs(al[0]-.4*s.LEKE)<1e-9&&Math.abs(al[2]-.15*s.LEKE)<1e-9&&q.__zar===zar,'yerdeki lekeler soluk basılır, zar atmaz ('+al.join(' ')+')');
+  ok(z===w.__zar&&!w.errors.length&&!q.errors.length,'kalp ve lekede sayfa hatası yok');
+  // Zemin yalnızca güçlü ve zayıf etiketinde
+  const z2=c=>new RegExp('#weps \\.tag\\.'+c+'\\{background:#[0-9a-f]{8}\\}').test(html);ok(z2('up')&&z2('eksi')&&!z2('ayni'),'güçlü ve zayıf etiketlerinin hafif renkli zemini var, denk olanın yok')}
  console.log('İstatistik paneli');
  {const Q=open(null,'tr-TR'),t=Q.__t,d=Q.document,$=i=>d.getElementById(i),bas=()=>{const e=new Q.Event('pointerdown',{bubbles:true});e.button=0;$('istB').dispatchEvent(e);$('istB').click()};
   const topla=o=>Object.values(o).reduce((a,b)=>a+b,0),yakin=(a,b)=>Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b)),basla=(w,b)=>{t.S.rival={w:'civi',b:{},hp:2400,gen:0};t.start(w);Object.assign(t.G.b,b);t.G.spawn=1e9;t.G.magN=99;t.G.visDone=true;return t.G};
