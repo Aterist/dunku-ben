@@ -141,7 +141,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.OYUN_KEYSTORE_B64 }}
           KEYSTORE_PASS: ${{ secrets.OYUN_KEYSTORE_PASS }}
-          BEKLENEN_IMZA: 5ab15e6891c037893b1ef79e2de2c7b691f4e5b88bd3061eca4f8dcec224eee6
+          BEKLENEN_IMZA: 2aea1050aaaf4b226666f94e9c1813cf10b39dbfe40ffecc741a8082ae975080
         run: |
           umask 077
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
