@@ -1,7 +1,7 @@
 # Android uygulaması. Pull request'te deneme paketini derler ve sanal telefonda dener.
 # main'de testler geçerse APK'yı sahibinin anahtarıyla imzalar ve Releases'e koyar.
-# Gerekli gizli değerler (Settings > Secrets and variables > Actions): KEYSTORE_B64 (key.jks'in base64 metni), KEYSTORE_PASS (parola).
-# TPIC Maaş uygulamasıyla aynı anahtar kullanılır; anahtar depoya asla konmaz.
+# Gerekli gizli değerler (Settings > Secrets and variables > Actions): OYUN_KEYSTORE_B64 (oyun.p12'nin base64 metni), OYUN_KEYSTORE_PASS (parola).
+# Anahtar yalnız bu oyunundur, başka uygulamada kullanılmaz ve depoya asla konmaz.
 name: APK
 
 on:
@@ -122,11 +122,11 @@ jobs:
     permissions:
       contents: write
     env:
-      ANAHTAR_VAR: ${{ secrets.KEYSTORE_B64 != '' && secrets.KEYSTORE_PASS != '' }}
+      ANAHTAR_VAR: ${{ secrets.OYUN_KEYSTORE_B64 != '' && secrets.OYUN_KEYSTORE_PASS != '' }}
     steps:
       - name: Anahtar kontrolü
         if: env.ANAHTAR_VAR != 'true'
-        run: echo "::notice::KEYSTORE_B64 ve KEYSTORE_PASS eklenmemiş; APK yayınlanmadı."
+        run: echo "::notice::OYUN_KEYSTORE_B64 ve OYUN_KEYSTORE_PASS eklenmemiş; APK yayınlanmadı."
       - uses: actions/checkout@v4
         if: env.ANAHTAR_VAR == 'true'
         with:
@@ -139,8 +139,8 @@ jobs:
       - name: Derle ve imzala
         if: env.ANAHTAR_VAR == 'true'
         env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEYSTORE_B64: ${{ secrets.OYUN_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.OYUN_KEYSTORE_PASS }}
           BEKLENEN_IMZA: 5ab15e6891c037893b1ef79e2de2c7b691f4e5b88bd3061eca4f8dcec224eee6
         run: |
           umask 077
@@ -158,5 +158,5 @@ jobs:
           V="v1.0.$(git rev-list --count HEAD)"
           if gh release view "$V" > /dev/null 2>&1; then gh release upload "$V" android/cikti/Dunku-Ben.apk --clobber
           else gh release create "$V" android/cikti/Dunku-Ben.apk --target "$GITHUB_SHA" --title "Dünkü Ben ${V#v}" \
-            --notes "Android: Dunku-Ben.apk dosyasını indirip kur. Eski sürümün üzerine kurulur, kayıtların kalır. İnternetsiz oynanır."
+            --notes "Android: Dunku-Ben.apk dosyasını indirip kur. Telefonda 1.0.405 ya da daha eskisi varsa önce onu kaldır, imzası değiştiği için üzerine kurulmaz ve oradaki kayıtlar silinir. Daha yenisi varsa üzerine kurulur, kayıtların kalır. İnternetsiz oynanır."
           fi
