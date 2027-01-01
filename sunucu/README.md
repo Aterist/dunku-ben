@@ -43,7 +43,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 - Gün herkes için Türkiye saatiyle (UTC+3) gece yarısı değişir ve listede sunucunun saati geçerlidir. Cihazın saati yanlışsa oyun sunucunun gününe uyar.
 - Yalnızca galibiyet gelir. Düellonun boyu güne bağlıdır. 30 Aralık 2026 (`GUN_UZUN`) ile 1 Ocak 2027 arasında normal sürelidir: sonuç `uzun: true` ile gelir, puanı ve sınırları normal run'ınkidir. 2 Ocak 2027'den (`GUN_KISA`) beri "Kısa ve hızlı" düellodur: sonuç `uzun: false` ile gelir, puanı ve sınırları kısa düellonunkidir. 29 Aralık'a kadarki günler de kısadır ama `uzun` göndermez. Günle uyuşmayan sonuç `surum` hatası (400) alır: yeni kısa günlerde `uzun` göndermeyen de geri çevrilir, çünkü o çok eski sürümdür ve daha zayıf bir build'le dövüşür. Güncellemeyen oyuncu böylece listeye girmez, oyun da sonucu yeniden göndermez. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
 - Bugünün ve dünün sonucu kabul edilir (gece yarısını geçen dövüş, bağlantısız oynayan). Daha eskisi ve ileri tarih reddedilir.
-- `/gunluk` öbür listelere dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır.
+- `/gunluk` öbür listelere dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır (2 Ocak 2027'den beri günün gölgesi kısa düello olduğundan kısa listeye, `/kisalar`).
 - Eski günler silinmez, oyun yalnızca bugünü ve dünü gösterir. Yer açmak gerekirse: `DELETE FROM gunluk WHERE gun < 'YYYY-AA-GG';`
 
 ### Oyuncu sayacı
