@@ -234,16 +234,17 @@ async function skorlar(db, kimlik, gun, t = TABLO.kosu) {
 
 // ---------- Günün gölgesi: o gün herkesin dövüştüğü aynı build ----------
 // Hangi gün olduğuna sunucu karar verir (bugun, herkes için aynı an). Dünün sonucu da alınır: gece yarısını geçen dövüş ve bağlantısız oynayan için. Daha eskisi ve ileri tarih geri çevrilir.
-// Yalnızca galibiyet gelir. GUN_UZUN'dan beri gölge normal süreli düellodur (oyunda GUN.uzun.ilk, test karşılaştırır) ve normal run gibi puanlanır; önceki günler 2 dakikalıktır.
-// O günlerde "uzun" göndermeyen eski sürümdür: 2 dakikalık, daha zayıf bir gölgeyi yenmiştir, listeye alınmaz (400; eski sürüm bunu bir daha göndermez, kendi takviminde galibiyeti durur).
+// Yalnızca galibiyet gelir. GUN_UZUN'dan GUN_KISA'ya kadar gölge normal süreli düellodur ve normal run gibi puanlanır; önceki ve sonraki günler 2 dakikalıktır (oyunda GUN.uzun.ilk ve GUN.kisa.ilk, test karşılaştırır).
+// Uzun günlerde "uzun" göndermeyen eski sürümdür: 2 dakikalık, daha zayıf bir gölgeyi yenmiştir, listeye alınmaz (400; eski sürüm bunu bir daha göndermez, kendi takviminde galibiyeti durur).
+// GUN_KISA'dan beri sonuç açıkça uzun: false olmalıdır. v1.0.403'e kadarki sürümler o günleri de uzun oynar (uzun: true), 30 Aralık'tan önceki sürümler kısa ama daha zayıf gölgeyle oynar (uzun hiç yok): ikisi de başka bir dövüştür, aynı 400'ü alır.
 // Bir günde kişi başına tek sayılan satır (durum 1) ve en çok bir bakılacak satır (durum 0)
-const GUN_UZUN = '2026-12-30';
+const GUN_UZUN = '2026-12-30', GUN_KISA = '2027-01-02';
 const dunku = (gun) => new Date(Date.parse(gun) - 864e5).toISOString().slice(0, 10);
 async function gunluk({ db, v, gun, zaman }) {
   if (!gizliMi(v.gizli)) throw new Hata(400, 'istek');
   if (v.hangi !== gun && v.hangi !== dunku(gun)) throw new Hata(400, 'gun');
-  const uzun = v.hangi >= GUN_UZUN;
-  if ((v.uzun === true) !== uzun) throw new Hata(400, 'surum');
+  const kisa = v.hangi >= GUN_KISA, uzun = v.hangi >= GUN_UZUN && !kisa;
+  if (kisa ? v.uzun !== false : (v.uzun === true) !== uzun) throw new Hata(400, 'surum');
   const g = { duello: true, uzun, kazandi: true, vur: v.vur, koru: v.koru, can: v.can, sure: v.sure }, bak = skorBak(g), kimlik = await kimlikYap(v.gizli), p = puan(g);
   if (bak === 'red' || !p) throw new Hata(400, 'skor');
   if (!await db.prepare('SELECT 1 FROM oyuncu WHERE kimlik = ?').bind(kimlik).first()) return { sayildi: false, neden: 'kayitsiz' };
