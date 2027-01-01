@@ -433,6 +433,28 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok($('hp').getAttribute('aria-label')==='Can 100 / 100','can aynı kalsa bile ekran okuyucu yeni turda seçilen dili kullanır');
   ok(!P.errors.length,'önizleme ve göstergelerde sayfa hatası yok '+P.errors.join(';'));P.close()}
  console.log('Müzik, ses efektleri ve hasar görselleri');
+ // Aynı saat ve yoğunlukta her arenanın ilk sekiz ölçüsünü ve rakip bölümünü karşılaştır.
+ {const M=open(null,'tr-TR',true,{zarSay:true}),t=M.__t,arenalar=Object.keys(t.ARENA);
+  const iz=[],tek=new Set(),son=new Set(),yarat=M.AudioContext.prototype.createOscillator;
+  M.AudioContext.prototype.createOscillator=function(){
+   const o=yarat.call(this),ayarla=o.frequency.setValueAtTime;
+   o.frequency.setValueAtTime=(v,z)=>{ayarla(v,z);iz.push([o.type,Math.round(v*100)])};
+   return o
+  };
+  const cal=(sn,set)=>{
+   iz.length=0;const zar=M.__zar;
+   for(let i=0;i<sn*20;i++){M.__now+=.05;t.sched()}
+   if(iz.length&&zar===M.__zar)set.add(JSON.stringify(iz))
+  };
+  for(const ar of arenalar){
+   t.S.ar=ar;t.start('civi');t.G.t=t.G.run*.65;
+   cal(20,tek);
+   t.G.boss={};cal(15,son)
+  }
+  ok(tek.size===arenalar.length,'her arenanın ezgisi ayrı, oyun zarını tüketmiyor');
+  ok(son.size===arenalar.length&&t.MU.b,'rakip müziğinde de arenalar ayırt ediliyor');
+  ok(!t.AUD.err&&!M.errors.length,'tüm arenalarda nota ve geçişler hatasız');
+  M.close()}
  const C=open(null,'tr-TR',true);await wait(30);
  // Bir run oynatır; sahte saat oyun saatiyle ilerler, müzik zamanlayıcısı ve çizim de çalışır
  function run(weapon,ups,until){const t=C.__t;t.start(weapon);const G=t.G;Object.assign(G.b,ups);const seen={},bpm={},t0=C.__now;let i=0,drawErr='';
