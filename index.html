@@ -168,7 +168,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .tr{display:flex;gap:12px;padding:8px 10px;border-radius:8px}.tr:nth-child(odd){background:var(--bg)}.tr.me{box-shadow:inset 0 0 0 2px var(--gem)}.tr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr i{font-style:normal;min-width:28px}.tr small{align-self:center}
 /* En yüksek skor: satırın sağındaki düello tuşu. Build'i saklanmamış skorda yeri boş kalır, sayılar aynı hizada dursun */
 .tr.dl{align-items:center;padding:4px 4px 4px 10px;gap:10px}.tr .tk{flex:none;width:52px;min-height:44px}.tr button.tk{display:grid;place-items:center;padding:0;background:#28716a;border:2px solid #0a1c20;border-radius:12px}.tk svg{width:28px;height:28px;stroke:#0a1c20;stroke-width:3;stroke-linejoin:round}
-#topT{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#topT button{text-align:center;padding:10px 4px;font-size:clamp(13px,3.8vw,16px)}
+#topT{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}#topT button{text-align:center;padding:10px 4px;font-size:clamp(13px,3.8vw,16px)}
 /* Günün gölgesi: koparmalı takvim yaprağı. Her gün bir ay: kazanılan dolunay, kaybedilen gölgenin tuttuğu ay, oynanmayan kesikli boş çember. Renk görmeyen de biçiminden ayırır */
 .gnl{max-width:460px;width:100%;margin:0 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.gnl>button{text-align:center}
 .yap{position:relative;background:#f7edd3;color:#0a1c20;border:3px solid #0a1c20;border-radius:16px 13px 18px 12px/13px 17px 12px 18px;box-shadow:0 5px 0 #0a1c20,0 9px 0 -3px #e2d3ac,0 12px 0 -3px #0a1c20;padding:0 0 12px}
@@ -187,7 +187,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .foe span{flex:1 1 calc(100% - 60px)}.foe b{font-size:18px}.foe button{flex:1 1 40%;background:var(--ink);color:var(--deep);text-align:center}
 .score{font:800 20px Unbounded,sans-serif;margin-top:6px}
 .duo{background:var(--deep);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
-.duo button{background:var(--bg)}.ikiB{display:flex;gap:8px}.ikiB[hidden]{display:none}.ikiB button{flex:1 1 60%}.ikiB button+button{flex:1 1 40%}.duo .go,.duo .foe button{background:var(--ink)}.duo .foe [data-r]{background:var(--gem)}.gon{display:block;margin-top:12px}.gon:empty{display:none}
+.duo button{background:var(--bg)}.duo .go,.duo .foe button{background:var(--ink)}.duo .foe [data-r]{background:var(--gem)}.gon{display:block;margin-top:12px}.gon:empty{display:none}
 input{font:16px Rubik,sans-serif;width:100%;min-height:44px;border:0;border-radius:10px;padding:10px 12px;background:var(--ink);color:var(--deep);user-select:text;-webkit-user-select:text}
 textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:110px;border:0;border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--ink);color:var(--deep);text-align:start;user-select:text;-webkit-user-select:text}
 #how{margin:0;padding-left:18px;display:grid;gap:8px}#copyB,#tipB{text-align:center}
@@ -197,8 +197,9 @@ textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:11
 #menu[data-ekran=silah] #ekT{font-size:clamp(17px,4.95vw,26px)}
 #menu[data-ekran=silah] #ekT:lang(en){font-size:clamp(16px,4.15vw,26px)}
 .rival .pick{font-size:15px}.rival details summary{min-height:40px;margin-bottom:-5px;text-decoration:none;color:#d1e6e2;gap:9px}
-.rival summary:before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
-.rival details[open] summary:before{transform:rotate(45deg)}
+summary::-webkit-details-marker{display:none}
+.rival summary:before,#alK summary:before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.rival details[open] summary:before,#alK details[open] summary:before{transform:rotate(45deg)}
 .rival li{overflow-wrap:anywhere}
 #weps{gap:8px}
 .secenek{display:flex;border-radius:15px;background:#0a272d;box-shadow:0 2px 0 #071f23,inset 0 0 0 1px #73baa844}
@@ -217,7 +218,8 @@ textarea.out{font:15px/1.4 Rubik,sans-serif;width:100%;flex-basis:100%;height:11
 #weps .tag.ayni:before{display:none}#weps .tag.eksi:before{transform:rotate(135deg);margin-top:-3px}
 #sesBilgi:empty{display:none}
 #weps .ipc{font-weight:600;color:#d5f26b}#weps .ipc.eksi{color:#ffab99}#weps .ipc.ayni{color:#ffda90}
-#alK{background:var(--deep);border-radius:14px;padding:10px 12px 12px;display:grid;gap:7px;box-shadow:inset 0 0 0 2px #ff655299}#alK[hidden]{display:none}#alK>b{font-size:16px;color:#ffab98}
+#alK{background:var(--deep);border-radius:14px;padding:0 12px;box-shadow:inset 0 0 0 2px #ff655299}#alK[hidden]{display:none}
+#alK summary{display:flex;align-items:center;gap:9px;min-height:44px;font-size:16px;font-weight:700;color:#ffab98;cursor:pointer}#alK details>small{display:block;margin-bottom:7px}#alK details[open]{padding-bottom:12px}
 #alK .row{flex-wrap:nowrap;gap:8px}#alK button{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 9px;text-align:start;background:#28716a}#alK button small{display:block;font-size:13px;line-height:1.25;color:#e5ede8}
 @media (max-width:400px){#weps [data-w]{gap:8px;padding:9px}#weps .isaret{width:28px;height:28px}#menu[data-ekran=silah]{padding:0 11px}}
 @media (max-width:380px),(max-height:730px){
@@ -418,8 +420,8 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
  <small role="status" id="sesBilgi"></small>
  <div class="cards" id="weps"></div></div>
 <div class="ek in" data-ek="duello" hidden><div class="duo">
-  <small data-t>Düello normal run kadar sürer, sonda seçilen build'le dövüşürsün. Kısa düelloda final 2. dakikada gelir, seviyeler hızlıdır. Arkadaşını yenersen kendi build'inle ona rövanş yollarsın, skor ikinizde de tutulur. Asıl rakibin değişmez.</small>
-  <div id="mine"><div class="ikiB" id="selfR"><button id="selfB" data-t>Kendi build'inle düello</button><button id="selfK" data-t>Kısa düello</button></div>
+  <small data-t>Düelloda sonda seçilen build'le dövüşürsün. Başlarken boyunu sen seçersin: kısa ve hızlı ya da tam. Arkadaşını yenersen kendi build'inle ona rövanş yollarsın, skor ikinizde de tutulur. Asıl rakibin değişmez.</small>
+  <div id="mine"><div id="selfR"><button id="selfB" style="width:100%" data-t>Kendi build'inle düello</button></div>
    <label for="nick" style="display:block;margin:12px 0 4px" data-t>Arkadaşın göreceği ad</label><input id="nick" maxlength="12" autocomplete="off" placeholder="Adın" data-tp>
    <div id="pxRow" hidden style="display:flex;align-items:center;gap:12px;margin-top:10px"><canvas id="pxC" width="144" height="144" style="position:static;width:56px;height:56px;flex:none"></canvas><button id="pxB" style="flex:1"></button></div>
    <small id="asilS" class="gon"></small><button id="sendB" class="go" style="width:100%;margin-top:10px">Meydan okumayı kopyala</button>
@@ -429,11 +431,11 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
   <div id="foes"></div>
  </div></div>
 <div class="ek in" data-ek="sira" hidden><div class="duo" id="topD">
-  <div id="topT"><button data-tur="duello" data-t>Düello</button><button data-tur="skor" data-t>En yüksek skor</button><button data-tur="gunluk" data-t>Bugün</button></div>
+  <div id="topT"><button data-tur="duello" data-t>Düello</button><button data-tur="skor" data-t>En yüksek skor</button><button data-tur="kisa" data-t>Kısa ve hızlı</button><button data-tur="gunluk" data-t>Bugün</button></div>
   <small id="topA"></small>
   <small id="topB" hidden></small>
   <div id="topL"></div><small id="topMe" role="status"></small><button id="topE" hidden style="width:100%;margin-top:8px;text-align:center"></button>
-  <div><small id="topOk" data-t>Takma adın, düello galibiyetlerin, en iyi skorun, onu yaptığın build ve günün gölgesi sonuçların herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.</small>
+  <div><small id="topOk" data-t>Takma adın, düello galibiyetlerin, en iyi skorların, onları yaptığın build'ler ve günün gölgesi sonuçların herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.</small>
    <label for="topN" style="display:block;margin:12px 0 4px" data-t>Listede görünecek takma ad</label><input id="topN" maxlength="12" autocomplete="off" placeholder="Takma adın" data-tp>
    <button id="topJ" class="go" style="width:100%;margin-top:10px"></button><small id="topMsg" role="status"></small>
    <button id="topX" style="width:100%;margin-top:10px;text-align:center" hidden></button></div></div></div>
@@ -491,6 +493,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
 #yabT{font-size:clamp(19px,5.4vw,24px);line-height:1.4;text-wrap:balance;min-height:1.4em;color:#e3eeea;overflow-wrap:anywhere}#yab[data-e="1"] #yabT{animation:yabYaz .5s both}#yab[data-e="2"] #yabT{animation:yabYaz2 .5s both}
 #yabF{display:grid;gap:10px;animation:belir .5s .35s both}#yab[data-e="0"] #yabF{visibility:hidden;animation:none}
 #yabF .row{flex-wrap:nowrap}#yabF .row>*{margin:0}#yabA{flex:1;min-width:0;min-height:52px;font-size:18px}#yabF .go{flex:none;min-height:52px;font-size:18px}#yabF .go:disabled{opacity:.45}
+#yabU{margin:0;min-height:1.4em;font-size:15px;line-height:1.4;font-weight:600;color:#ffab98}#yabU:not(:empty){animation:yabI .25s .5s both} /* yarım saniye bekler: adını duraksamadan yazan görmez */
 #yabG{justify-self:center;min-width:120px;background:none;color:var(--soft);text-align:center}
 #yab[data-e="2"] #yabG,#yab[data-e="3"] #yabG{background:var(--deep);color:var(--ink)}
 #yab[data-dar] .in{gap:8px}#yab[data-dar] #yabR{height:84px}#yab[data-dar="2"] #yabR,#yab[data-dar="2"] #yabF small{display:none}
@@ -510,7 +513,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--gem);outline-
   <g class="yabI"><path fill="url(#yabYr)" filter="url(#ink)" d="M30 214Q120 196 206 208T372 204V262H30Z"/></g>
  </svg>
  <p id="yabT" aria-live="polite"></p>
- <form id="yabF" autocomplete="off"><div class="row"><input id="yabA" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Takma adın" aria-label="Takma adın" data-tp data-ta><button class="go" data-t>Söyle</button></div><small data-t>Takma ad yeter. Skor listesinde bu adla görünürsün.</small></form>
+ <form id="yabF" autocomplete="off"><div class="row"><input id="yabA" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Takma adın" aria-label="Takma adın" aria-describedby="yabU" data-tp data-ta><button class="go" data-t>Söyle</button></div><small data-t>Takma ad yeter. Skor listesinde bu adla görünürsün.</small><p id="yabU" role="status"></p></form>
  <button id="yabG" data-t>Geç</button></div></div>
 
 <style>
@@ -683,8 +686,14 @@ body:has(#hik:not([hidden])) #hikB svg *{animation-play-state:paused}
 .derece .var{background:var(--gem)}.derece .yeni{background:#f4ffdb;box-shadow:0 0 6px #d5f26b99}
 #picks kbd{font:600 13px Rubik,sans-serif;display:none;padding:2px 6px;border:1px solid #709e91;border-radius:4px}
 @media (pointer:fine){#picks kbd{display:block}}
+#boy h2{text-align:center}#boyS{margin:0;text-align:center}#boy .sec{display:grid;gap:4px;padding:14px;text-align:start}#boy .sec b{font-size:clamp(18px,5.4vw,22px)}#boy .sec small{color:inherit}
 @media (max-width:370px){.pen{padding:9px}.pen>.in{padding:12px 10px}#picks .satir b{font-size:16px}.derece i{width:10px}}
 </style>
+<div id="boy" class="ov pen" role="dialog" aria-modal="true" aria-labelledby="boyT" hidden><div class="in"><h2 id="boyT" data-t>Nasıl bir düello olsun?</h2><p id="boyS"></p>
+ <button class="go sec" data-boy="1"><b data-t>Kısa ve hızlı</b><small data-t>Final 2. dakikada, seviyeler çok hızlı gelir. Yaklaşık 3 dakika sürer.</small></button>
+ <button class="sec" data-boy="0"><b data-t>Tam düello</b><small data-t>Final 5 buçuk dakikada, her şey normal run'daki gibi. Yaklaşık 6 dakika sürer.</small></button>
+ <small data-t>İkisinin skor listesi ayrıdır.</small><button id="boyX" class="ev" data-t>Vazgeç</button></div></div>
+
 <div id="level" class="ov pen" hidden><div class="in">
  <h2 id="lvT"></h2><div class="cards" id="picks"></div>
  <label class="chk"><input type="checkbox" data-auto><span data-t>Bu run'da bir daha sorma, en iyiyi seç</span></label>
@@ -861,7 +870,7 @@ const FIRST={w:'civi',b:{cok:1,sekme:1},hp:2400,gen:0};
 // Karşılık döngüsü: her silah ikisini yener, ikisine yenilir. Testere çivinin mermilerini keser ve dalganın boşluğundan dalar;
 // çivi dalganın menzili dışından vurur, mayınları uzaktan patlatır; dalga saçmacıyı iter, mayınları temizler;
 // saçma testereyi dibinden parçalar, çivicinin üstüne biner; mayın üstüne koşan testereyi ve saçmacıyı yakalar.
-// Mızrak döngünün dışındadır (CYC'de yok, listesi boş): kimseye fazla vurmaz, kimse de ona fazla vurmaz.
+// Mızrak döngünün dışındadır (CYC'de yok, listesi boş): kimseye fazla ya da az vurmaz, kimse de ona; Mızrak'a karşı Mızrak da tam vurur (`ayniPay`).
 const BEATS={testere:['civi','dalga'],civi:['dalga','mayin'],dalga:['sacma','mayin'],sacma:['testere','civi'],mayin:['testere','sacma'],mizrak:[]},CYC=['testere','civi','dalga','sacma','mayin'];
 // Silah seçerken kartta yazan kısa ipucu: IPUCU[senin silahın][rakibinki]. Her cümle oyundaki bir kuralı anlatır; o kuralı değiştirirsen cümleyi de değiştir (test ölçer)
 const IPUCU={
@@ -871,7 +880,7 @@ const IPUCU={
  sacma:{testere:'Dönen bıçakları sana yetişmeden vurabilirsin.',civi:'Dibine gir, en sert yakından vurursun.',dalga:'Yaklaşırken halkasının boşluğundan geç.',mayin:'Yaklaş ama yoluna döşediği mayınlara basma.',mizrak:'Hattından kaç, dibine girince sana değemez.'},
  mayin:{testere:'Üstüne koşarken senin mayınlarına basar.',sacma:'Sana yaklaşırken mayınlarına basar.',civi:'Onun çivileri senin mayınlarını siler.',dalga:'Onun halkası senin mayınlarını siler.',mizrak:'Nişan alırken durur, o an yana kay.'},
  mizrak:{testere:'Üstüne koşar, her saplaman onu geri iter.',civi:'Seni uzakta tutar, çivilerin arasından yaklaş.',dalga:'Halkasının boşluğundan geçip sapla.',sacma:'Koniyi görünce yana kay, sonra sapla.',mayin:'Mızrağın onun mayınlarını temizlemez.'}};
-const karsi=w=>{const l=beatenBy(w);return l.length?l:['civi','dalga']}; // bir rakibe karşı önerilen iki silah: ona güçlü olanlar; ona güçlü silah yoksa oynanışı en farklı ikisi
+const karsi=(w,ilk)=>{const l=beatenBy(w);return l.length?l:['civi',ilk?'sacma':'dalga']}; // bir rakibe karşı önerilen iki silah: ona güçlü olanlar. Ona güçlü silah yoksa oynanışı en farklı ikisi; alıştırmada (ilk) Dalga'nın yerine Saçma, çünkü yeni başlayana o kısa dövüşte Dalga çok zor geliyor
 const beatenBy=w=>CYC.filter(k=>BEATS[k].includes(w)),wn=a=>a.map(k=>WEP[k].n).join(', ');
 const EDGE={up:1.3,upTaken:.8,down:.8,downTaken:1.2}; // güçlüyken verdiğin ve aldığın hasar çarpanı, zayıfken tersi
 const vs=(w,rv)=>BEATS[w].includes(rv)?1:BEATS[rv].includes(w)?-1:0; // 0: ya aynı silah ya da ikisinden biri döngünün dışında (denk)
@@ -910,7 +919,7 @@ const EN_ARENA={meydan:{n:'Open Field',d:'Empty ground, nowhere to hide.'},sutun
 const EN_FOE={yuru:'Walker',kos:'Runner',dev:'Giant',tukur:'Spitter',bolu:'Splitter',yavru:'Spawnling',fitil:'Fuse',sifa:'Healer'};
 const EN={
  'Fikir: Fırat Yıldırım | ChatGPT ve Claude ile geliştirildi':'Concept by Firat Yildirim | Developed with ChatGPT and Claude',
- '{0} sesini dinle':'Preview {0} sound','Aynı silah · −%20 hasar':'Same weapon · −20% damage','Bu rakiple denk':'Even against this rival','Bütün silahlarla denk':'Even with every weapon','Denk':'Even','{0} hepsiyle denktir.':'{0} is even with all of them.','Silahı {0}. Bütün silahlarla denk.':'Its weapon is {0}. Even with every weapon.','Ona hiçbir silah fazla vurmaz, o da hiçbirine fazla vurmaz. Onun silahının aynısı %20 az vurur.':'No weapon hits it harder and it hits none harder. The same weapon deals 20% less.','Ona karşı iki seçenek, dokununca kısa dövüş başlar:':'Two options against it, tap to start a short fight:','Ona karşı iki seçenek, dokununca run başlar:':'Two options against it, tap to start:','Rakibin mızrağı':"Rival's spear",'Dibine girersen mızrağı sana değmez.':'Get right on it, its spear cannot touch you there.','Hattını görünce yana kay, uzaktan vur.':'Sidestep its line and hit it from afar.','Halkan onu iter, hattını görünce yana kay.':'Your ring shoves it, sidestep when you see its line.','Hattından kaç, dibine girince sana değemez.':'Dodge its line, up close it cannot touch you.','Nişan alırken durur, o an yana kay.':'It stands still to aim, sidestep then.','Üstüne koşar, her saplaman onu geri iter.':'It charges, each thrust shoves it back.','Seni uzakta tutar, çivilerin arasından yaklaş.':'It keeps you away, close in between the nails.','Halkasının boşluğundan geçip sapla.':'Pass the gap in its ring, then thrust.','Koniyi görünce yana kay, sonra sapla.':'Sidestep when you see the cone, then thrust.','Mızrağın onun mayınlarını temizlemez.':'Your spear does not clear its mines.','Silahlarımız denk. Geriye bir tek ellerimiz kaldı.':'Our weapons are even. Only our hands are left.','Ses kapalı. Ayarlardan açabilirsin.':'Sound is off. Enable it in settings.','Ses bu cihazda çalınamıyor.':'Audio is unavailable on this device.',
+ '{0} sesini dinle':'Preview {0} sound','Aynı silah · −%20 hasar':'Same weapon · −20% damage','Bu rakiple denk':'Even against this rival','Bütün silahlarla denk':'Even with every weapon','Denk':'Even','{0} hepsiyle denktir.':'{0} is even with all of them.','Silahı {0}. Bütün silahlarla denk.':'Its weapon is {0}. Even with every weapon.','Ona hiçbir silah fazla ya da az vurmaz, o da hiçbirine. Onun silahının aynısı da denktir.':'No weapon hits it harder or softer, and it hits none harder or softer. The same weapon is even too.','Ona karşı iki seçenek, dokununca kısa dövüş başlar:':'Two options against it, tap to start a short fight:','Ona karşı iki seçenek, dokununca run başlar:':'Two options against it, tap to start:','Rakibin mızrağı':"Rival's spear",'Dibine girersen mızrağı sana değmez.':'Get right on it, its spear cannot touch you there.','Hattını görünce yana kay, uzaktan vur.':'Sidestep its line and hit it from afar.','Halkan onu iter, hattını görünce yana kay.':'Your ring shoves it, sidestep when you see its line.','Hattından kaç, dibine girince sana değemez.':'Dodge its line, up close it cannot touch you.','Nişan alırken durur, o an yana kay.':'It stands still to aim, sidestep then.','Üstüne koşar, her saplaman onu geri iter.':'It charges, each thrust shoves it back.','Seni uzakta tutar, çivilerin arasından yaklaş.':'It keeps you away, close in between the nails.','Halkasının boşluğundan geçip sapla.':'Pass the gap in its ring, then thrust.','Koniyi görünce yana kay, sonra sapla.':'Sidestep when you see the cone, then thrust.','Mızrağın onun mayınlarını temizlemez.':'Your spear does not clear its mines.','Silahlarımız denk. Geriye bir tek ellerimiz kaldı.':'Our weapons are even. Only our hands are left.','Ses kapalı. Ayarlardan açabilirsin.':'Sound is off. Enable it in settings.','Ses bu cihazda çalınamıyor.':'Audio is unavailable on this device.',
  'Kimsin sen?':'Who are you?','{0}... Benim de bir adım vardı. O kadar uzun süredir buradayım ki unuttum.':"{0}... I had a name too. I've been here so long that I forgot it.",
  'Söyle':'Tell him',"Takma ad yeter. Skor listesinde bu adla görünürsün.":'A nickname is enough. It is the name you will appear under on the score list.',
  'Olmadı, biraz sonra yeniden dene.':'That did not work, try again in a moment.','Skorunu listeye ekle':'Add your score to the list','Skor listesine katıl':'Join the score list','Listedesin. En iyi skorun kendiliğinden listeye gider.':'You are on the list. Your best score goes there by itself.',
@@ -931,7 +940,7 @@ const EN={
  'Dünkü Ben':"Yesterday's Me",'Oyun alanı':'Game area','Duraklat':'Pause','Elinde sarı fener tutan kapüşonlu beyaz oyuncu ve kırmızı fenerli mürekkep gölgesi':'Hooded white player holding a yellow lantern and its ink shadow with a red one',
  'Silahını seç ve başla':'Pick your weapon and start','Oyna':'Play','Sıralama':'Leaderboard','Karakterin':'Your character','Geçmiş':'History','Geri':'Back','Henüz biten run yok.':'No finished runs yet.','Rakip sıfırlandı':'Rival reset',
  'Düello':'Duel',
- "Düello normal run kadar sürer, sonda seçilen build'le dövüşürsün. Kısa düelloda final 2. dakikada gelir, seviyeler hızlıdır. Arkadaşını yenersen kendi build'inle ona rövanş yollarsın, skor ikinizde de tutulur. Asıl rakibin değişmez.":"A duel lasts as long as a normal run and ends with a fight against the chosen build. In a short duel the final comes at 2 minutes and levels are fast. Beat a friend and you send them a rematch with your own build; both of you keep the score. Your main rival doesn't change.",
+ "Düelloda sonda seçilen build'le dövüşürsün. Başlarken boyunu sen seçersin: kısa ve hızlı ya da tam. Arkadaşını yenersen kendi build'inle ona rövanş yollarsın, skor ikinizde de tutulur. Asıl rakibin değişmez.":"A duel ends with a fight against the chosen build. You pick its length when you start: short and fast, or full. Beat a friend and you send them a rematch with your own build; both of you keep the score. Your main rival doesn't change.",
  "Kendi build'inle düello":'Duel your own build','Arkadaşın göreceği ad':'Name your friend will see','Adın':'Your name',
  "Gönderecek bir build'in henüz yok. Bir run'ın sonunda rakibini ya da düelloda bir arkadaşını yen, kazandığın build burada seni bekler.":"You don't have a build to send yet. Beat your rival at the end of a run, or a friend in a duel, and the winning build will wait for you here.",
  "Son run galibiyetin: {0}.":'Your last run win: {0}.','Son düello galibiyetin ({0}): {1}.':'Your last duel win ({0}): {1}.',"Bu build'le meydan oku":'Challenge with this build',
@@ -947,7 +956,7 @@ const EN={
  'Hayatta kal':'Survive','Dünkü sen':'Yesterday you','Yabancı':'Stranger',
  'Yaraladın! Finale eksik canla gelecek':'You wounded it! It will start the final hurt',
  '{0} geldi':'{0} has arrived','İmza hamlesi: {0}':'Signature move: {0}','Yıldırım yolu':'Lightning road','Bomba yağmuru':'Bomb rain','Zehir gölü':'Poison pool','Kara delik':'Black hole','Ateş yolu':'Fire road','Seken çember':'Ricochet ring','Diken fırtınası':'Thorn storm','İki gölge':'Two shadows','Kalkan darbesi':'Shield slam','Çift halka':'Double ring','Sürü geliyor':'Swarm incoming','{0} seni yokluyor · {1}':'{0} is testing you · {1}','{0} seni yokluyor':'{0} is testing you','Finalde görüşürüz':'See you in the final',
- 'Altın koşucu! Kaçmadan vur':'Golden runner! Shoot it before it gets away','Altın koşucuyu yakaladın!':'You caught the golden runner!','Altın koşucu kaçtı':'The golden runner got away','Koşucu akını! Hepsini bitir':'Runner rush! Finish them all','Akını durdurdun!':'You stopped the rush!','Hazine çemberi açıldı! İçinde dur':'Treasure circle opened! Stand inside','Hazine senin! +{0} altın':'The treasure is yours! +{0} gold','Hazine altını':'Treasure gold','Pelerinin':'Your cloak','{0} altının var':'You have {0} gold','{0} altın':'{0} gold','Üstünde':'Wearing','Senin':'Yours','Gümüş':'Silver','Gök mavisi':'Sky blue','Gül':'Rose','Kestane':'Chestnut','Turkuaz':'Turquoise','Fuşya':'Fuchsia','Altın, oyundaki hazine çemberini doldurunca gelir. Renk yalnızca görünüştür, güç katmaz.':'Gold comes from filling the treasure circle in the game. Colors are only for looks and give no power.','{0}: {1} altın. Almak için bir daha dokun.':'{0}: {1} gold. Tap again to get it.','{0}: {1} altın. Şu an {2} altının var.':'{0}: {1} gold. You have {2} right now.','{0} artık senin.':'{0} is yours now.','Hazine çemberi kapandı':'Treasure circle closed',
+ 'Altın koşucu! Kaçmadan vur':'Golden runner! Shoot it before it gets away','Altın koşucuyu yakaladın! Deneyim ve can':'You caught the golden runner! XP and health','Altın koşucu kaçtı':'The golden runner got away','Koşucu akını! Hepsini bitir':'Runner rush! Finish them all','Akını durdurdun!':'You stopped the rush!','Hazine çemberi açıldı! İçinde dur':'Treasure circle opened! Stand inside','Hazine senin! +{0} altın':'The treasure is yours! +{0} gold','Hazine altını':'Treasure gold','Pelerinin':'Your cloak','{0} altının var':'You have {0} gold','{0} altın':'{0} gold','Üstünde':'Wearing','Senin':'Yours','Gümüş':'Silver','Gök mavisi':'Sky blue','Gül':'Rose','Kestane':'Chestnut','Turkuaz':'Turquoise','Fuşya':'Fuchsia','Altın, oyundaki hazine çemberini doldurunca gelir. Renk yalnızca görünüştür, güç katmaz.':'Gold comes from filling the treasure circle in the game. Colors are only for looks and give no power.','{0}: {1} altın. Almak için bir daha dokun.':'{0}: {1} gold. Tap again to get it.','{0}: {1} altın. Şu an {2} altının var.':'{0}: {1} gold. You have {2} right now.','{0} artık senin.':'{0} is yours now.','Hazine çemberi kapandı':'Treasure circle closed',
  'Sürpriz olaylar':'Surprise events','Altın koşucu':'Golden runner','Sana vurmaz, senden kaçar. Arada soluklanır: kaçıp gitmeden vurursan XP ve can bırakır.':'It does not hurt you, it runs from you. It stops to catch its breath: shoot it before it leaves and it drops XP and health.','Koşucu akını':'Runner rush','Koşucular üç dalga hâlinde gelir. Kırmızı oklar sıradaki dalganın yönünü gösterir. Hepsini zamanında bitirirsen ödül düşer.':'Runners come in three waves. Red arrows show where the next wave comes from. Finish them all in time and a reward drops.','Hazine çemberi':'Treasure circle','Altın çemberin içinde durdukça XP yağar. Kısa süre açık kalır. Doldurursan altın kazanırsın, altınla pelerinine renk alırsın.':'XP rains while you stand inside the golden circle. It stays open for a short time. Fill it to earn gold, and use gold to get colors for your cloak.',
  'Çekim noktası açıldı':'Magnet zone opened','Hepsi senin!':'All yours!','Çekim noktası kapandı':'Magnet zone closed',
  'Rakibin zehri':"Rival's poison",'Rakibin bıçağı':"Rival's blade",'Rakibin gövdesi':"Rival's body",'Rakibin mermisi':"Rival's bullet",'Rakibin dalgası':"Rival's wave",
@@ -976,11 +985,11 @@ const EN={
  'DPS':'DPS','En yüksek DPS (5 sn)':'Peak DPS (5 s)','Ortalama DPS':'Average DPS','Hasarın nereden geldi':'Where your damage came from','Rövanş gönder':'Send rematch','Arkadaşına meydan oku':'Challenge a friend',
  "2 dakika hayatta kal, sonra bu build'i yen. Seviyeler hızlı gelir.":'Survive 2 minutes, then beat this build. Levels come fast.',
  '{0} senden söz etmişti. Bir bakayım dedim.':'{0} told me about you. I came to take a look.','Asıl dövüş sonda. Şimdilik {0} adına bakıyorum.':'The real fight comes at the end. For now I am looking on behalf of {0}.','Bunu {0} duymasın.':'{0} must not hear about this.',
- "5 buçuk dakika hayatta kal, sonra bu build'i yen.":'Survive five and a half minutes, then beat this build.','Kısa düello':'Short duel',
+ "5 buçuk dakika hayatta kal, sonra bu build'i yen.":'Survive five and a half minutes, then beat this build.','Kısa ve hızlı':'Short and fast','Tam düello':'Full duel','Nasıl bir düello olsun?':'What kind of duel?','İkisinin skor listesi ayrıdır.':'Each has its own score list.','Final 2. dakikada, seviyeler çok hızlı gelir. Yaklaşık 3 dakika sürer.':'The final comes at 2 minutes and levels come very fast. Takes about 3 minutes.',"Final 5 buçuk dakikada, her şey normal run'daki gibi. Yaklaşık 6 dakika sürer.":'The final comes at five and a half minutes, just like a normal run. Takes about 6 minutes.',
  "5 buçuk dakika hayatta kal, sonra rakibini yen. Kazanırsan build'in bir sonraki rakibin olur.":'Survive five and a half minutes, then beat your rival. If you win, your build becomes your next rival.',
  'Meydan okumayı kopyala':'Copy challenge',"{0} senin build'ini yendi (süre {1}), rövanş istiyor":'{0} beat your build (time {1}) and wants a rematch',
  "Düello: kendi build'in":'Duel: your own build','Düello: {0} sana meydan okuyor':'Duel: {0} challenges you',"Düello: {0}, listedeki build'i":'Duel: {0}, their build on the list','Onu ilk kez yenersen Düello listesinde bir galibiyet alırsın.':'Beat them for the first time and you get a win on the Duel list.',"Listedeki build'i yendin.":'You beat the build from the list.','Onu ilk kez yendiysen Düello listesinde sana bir galibiyet yazılır.':'If this was your first time beating them, a win is added to your name on the Duel list.',"Rekorunu {0} sonra biten {1} run'ında mı yaptın? Build'ini ekle":'Was your best score the {1} run that ended at {0}? Add its build',"Sıralamaya katılırsan yendiğin build'ler sana galibiyet yazdırır.":'Join the leaderboard and the builds you beat count as wins for you.',
- "{0}: bu build ile düello yap":'{0}: duel this build',"Kılıçlara dokun, o skorun build'iyle düello yap. Yenersen galibiyet Düello listesine, skorun da buraya yazılır.":'Tap the swords to duel the build behind that score. If you win, the win goes to the Duel list and your score counts here.',"Kılıç yoksa o skor, build'ler saklanmadan önce yapılmıştır.":'No swords means the score was set before builds were saved.',"Bu skorlar, build'ler saklanmadan önce yapıldı. Yeni skorların yanında, o build'le düello tuşu çıkar.":'These scores were set before builds were saved. New scores get a button to duel the build behind them.','Rakibin: Dünkü sen, {0}. nesil':'Your rival: yesterday you, generation {0}','Rakibin: Yabancı':'Your rival: Stranger',
+ "{0}: bu build ile düello yap":'{0}: duel this build',"Kılıçlara dokun, o skorun build'iyle düello yap. Yenersen galibiyet Düello listesine, skorun da seçtiğin boyun listesine yazılır.":'Tap the swords to duel the build behind that score. If you win, the win goes to the Duel list and your score to the list for the length you pick.',"Kılıç yoksa o skor, build'ler saklanmadan önce yapılmıştır.":'No swords means the score was set before builds were saved.',"Bu skorlar, build'ler saklanmadan önce yapıldı. Yeni skorların yanında, o build'le düello tuşu çıkar.":'These scores were set before builds were saved. New scores get a button to duel the build behind them.','Rakibin: Dünkü sen, {0}. nesil':'Your rival: yesterday you, generation {0}','Rakibin: Yabancı':'Your rival: Stranger',
  'Sen {0} · {1} {2}':'You {0} · {1} {2}',"Rakibin build'i ve silah tablosu":"Rival's build and weapon chart",'Silahı {0}. Ona güçlü olanlar: {1}.':'Its weapon is {0}. Strong against it: {1}.','Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.':'A strong weapon deals 30% more and takes 20% less. Weak ones: {0}. The same weapon as its own deals 20% less.',
  'Nasıl oynanır':'How to play','Telefonda ekrana basıp sürükle, bilgisayarda WASD veya oklar. Ateş otomatik. Çubuğu Ayarlar’dan sabitleyebilirsin.':'On a phone, press and drag; on a computer, WASD or arrow keys. Firing is automatic. You can keep the stick in one place in Settings.','Damla topla, seviye atla, her seviyede bir güç seç. En fazla 6 farklı güç taşırsın.':'Collect drops, level up, pick a power each level. You can carry up to 6 different powers.',
  'Yeşil halkanın içinde 2,5 saniye dayanırsan yerdeki bütün XP sana akar.':'Stay inside the green ring for 2.5 seconds and all XP on the ground flows to you.','Yarı yolda rakibin seni yoklar. O an yaralarsan finale eksik canla gelir.':'Halfway through, your rival tests you. Wound it then and it starts the final hurt.','Kırmızı olan her şey sana zarar verir.':'Everything red hurts you.',
@@ -995,9 +1004,9 @@ const EN={
  'Sonuçları kopyala':'Copy results','Hareket çubuğu hep aynı yerde dursun':'Keep the movement stick in one place','Hareket hassasiyeti':'Movement sensitivity','Yükselttikçe parmağını daha az oynatman yeter. Hızın değişmez.':'The higher it is, the less your finger has to move. Your speed stays the same.','Sesi aç':'Sound on','Sesi kapat':'Sound off','Müziği aç':'Music on','Müziği kapat':'Music off','Efekt sesi: {0}':'Effects: {0}','kısık':'low','orta':'medium','yüksek':'high','Rakibi sıfırla':'Reset rival','Emin misin? Tekrar bas':'Sure? Press again',
  "Bu run'da bir daha sorma, en iyiyi seç":"Don't ask again this run, pick the best","Bu run'da sorma, en iyi gücü seç":"Don't ask this run, pick the best power","Hiçbir run'da sorma, en iyi gücü seç":"Don't ask in any run, pick the best power",'{0} alındı':'Got {0}','Güçlerin kendiliğinden seçiliyor. Kapatmak için oyunu duraklat.':'Your powers are picked for you. Pause the game to turn this off.',
  'En yüksek skor':'High score','Skor':'Score','Yeni rekorun!':'Your new best!','Bu cihazdaki en iyi skorun: {0}.':'Your best score on this device: {0}.','düello':'duel',
- 'Skor, istatistiklerinin toplamıdır: verdiğin hasar × {0}, önlenen hasar × {1}, dolan can × {2}. Kısa düelloda bunlar {3}, {4} ve {5} katıdır. Kazanırsan toplam {6} katına çıkar. Finalin ilk {7} dakikası sayılır.':'Your score adds up your stats: damage dealt × {0}, prevented × {1}, healed × {2}. In short duels they count × {3}, × {4} and × {5}. If you win, the total counts × {6}. Only the first {7} minutes of the final count.',
+ 'Skor, istatistiklerinin toplamıdır: verdiğin hasar × {0}, önlenen hasar × {1}, dolan can × {2}. Kazanırsan toplam {3} katına çıkar. Finalin ilk {4} dakikası sayılır.':'Your score adds up your stats: damage dealt × {0}, prevented × {1}, healed × {2}. If you win, the total counts × {3}. Only the first {4} minutes of the final count.','Kısa ve hızlı düelloların listesi ayrıdır.':'Short and fast duels have their own list.','Bu listede yalnızca kısa ve hızlı düelloların skorları var.':'This list holds only scores from short and fast duels.',
  "Listedesin. En iyi skorun, yaptığın build'le birlikte kendiliğinden listeye gider ve herkese görünür.":'You are on the list. Your best score and the build behind it go there by themselves and everyone can see them.','Daha yüksek bir skorun inceleniyor.':'A higher score of yours is under review.','Skorun inceleniyor, şimdilik listede görünmüyorsun.':'Your score is under review, you are not shown on the list for now.',"Bağlantını açan ya da seni listeden seçen biri finalde build'ine yenilirse bir galibiyet alırsın. Listedeyken bir başkasının build'ini ya da dünkü halini yenersen o da sayılır. Her kişi, sen de, bir kez sayılır.":"When someone opens your link or picks you from the list and loses the final to your build, you get a win. Once you are on the list, beating someone else's build or yesterday you counts too. Each person counts once, you included.",
- "Takma adın, düello galibiyetlerin, en iyi skorun, onu yaptığın build ve günün gölgesi sonuçların herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.":"Your nickname, duel wins, best score, the build behind it and your daily shadow results are visible to everyone and stored on Cloudflare. Don't use your real name. You can leave the list at any time.",
+ "Takma adın, düello galibiyetlerin, en iyi skorların, onları yaptığın build'ler ve günün gölgesi sonuçların herkese görünür ve Cloudflare'de saklanır. Gerçek adını yazma. İstediğin an listeden çıkabilirsin.":"Your nickname, duel wins, best scores, the builds behind them and your daily shadow results are visible to everyone and stored on Cloudflare. Don't use your real name. You can leave the list at any time.",
  'Listede görünecek takma ad':'Nickname shown on the list','Takma adın':'Your nickname','Listeye katıl':'Join the list','Adı değiştir':'Change name','Listeden çık':'Leave the list','Yarım kalan katılmayı sil':'Delete the unfinished join','Emin misin? Galibiyetlerin, günlük sonuçların ve skorun silinir':'Sure? Your wins, daily results and score will be deleted',
  'Günün gölgesi':"Today's shadow",'Bugün':'Today','Bugünün sıralaması':"Today's ranking",'Dövüş':'Fight','Yeniden dövüş':'Fight again','Önceki ay':'Previous month','Sonraki ay':'Next month',
  'Bugün herkes bu gölgeyle dövüşüyor. İstediğin kadar dene, bir kez yenmen yeter.':'Everyone fights this shadow today. Try as often as you like, one win is enough.','Yeni gölge {0} sa {1} dk sonra gelir.':'The next shadow arrives in {0} h {1} min.',
@@ -1093,9 +1102,9 @@ const names=b=>Object.keys(b).map(k=>UP[k].n+' '+b[k]).join(', ')||L('yükseltme
 
 // ---------- Düello: build bir bağlantıya sığar ----------
 const URL0=/(^|\.)github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://aterist.github.io/dunku-ben/',WK=['civi','sacma','testere','dalga','mayin','mizrak'],UK=['zehir','salgin','buz','kirilma','zincir','patlama','cok','sekme','cam','vampir','sabit','iz','kalkan','ikiz','kumar','hirs','diken','girdap','ayna','suru']; // yeni güç hep sona: sıra değişirse eski bağlantılar bozulur
-// Düello normal run kadar sürer ve onun gibi ilerler: yoklama, çekim noktaları, seviye hızı aynıdır. Kısa olanlar: Düello ekranındaki kısa düello (D.kisa), ilk yenilgideki dövüş (D.ilk) ve GUN.uzun.ilk'ten önceki günlerin gölgesi (D.gun)
-const KISA={run:120,xm:2.6},kisaMi=d=>!!(d&&(d.kisa||d.ilk||d.gun&&!gunUz(d.gun))); // finalin geldiği saniye, XP çarpanı
-const DKEY='dunkuben_duello',KISAK='|kisa';let D=null,held=''; // held: alındığı hâlde adreste kalan bağlantı
+// Düello normal run kadar sürer ve onun gibi ilerler: yoklama, çekim noktaları, seviye hızı aynıdır. Kısa olanlar: başlarken seçilen "Kısa ve hızlı" düello (D.kisa, boySor), ilk yenilgideki dövüş (D.ilk) ve GUN.uzun.ilk'ten önceki günlerin gölgesi (D.gun)
+const KISA={run:120,xm:8},kisaMi=d=>!!(d&&(d.kisa||d.ilk||d.gun&&!gunUz(d.gun))); // finalin geldiği saniye; Düello ekranından seçilen kısa düellonun XP çarpanı, botlarla seçildi (node sim/kisa.js): gölge bitmiş build'le geldiği için oyuncu da finale altı gücü tam girsin. Öbür ikisi ILK.xm ile ilerler
+const DKEY='dunkuben_duello',KISAK='|kisa',SORK='|sor';let D=null,held=''; // held: alındığı hâlde adreste kalan bağlantı
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hex=t=>[...new TextEncoder().encode((t||'').trim())].map(c=>c.toString(16).padStart(2,'0')).join('');
 // Eski bağlantılar da çalışır. Sona eklenenler: gönderenin kimliği, rövanşsa alıcının kimliği, yenme süresi, gönderene göre skor, 8-bit yüz ve sıralamaya katıldıysa sıralamadaki kimliği (-k)
@@ -1122,7 +1131,7 @@ kurtar();
 // eski: bağlantı yeni gelmedi (ana ekrandaki ok ya da sayfa yenilemesi seçti), arkadaşların sırası değişmez
 const listeden=d=>!!(d&&!d.own&&d.liste&&!d.id); // skor listesinden seçilen build: sahibi bağlantı göndermedi, rövanş yollanamaz. Arkadaşların arasına yazılmaz
 function adopt(d,eski){
- let kept=false;try{sessionStorage.setItem(DKEY,d.raw+(d.kisa?KISAK:''));kept=true}catch{}
+ let kept=false;try{sessionStorage.setItem(DKEY,d.raw+(d.kisa?KISAK:d.sor?SORK:''));kept=true}catch{}
  if(d.id&&d.id===S.id){D={...d,own:true,mine:true};return kept}
  if(!d.id&&d.liste&&d.liste===sira().liste?.k){D={...d,own:true};return kept} // skor listesindeki kendi satırın
  if(d.id){const f=S.foes[d.id]||(S.foes[d.id]={me:0,them:0});f.n=d.name;f.last=d.raw;if(!eski||!f.at)f.at=Date.now();
@@ -1151,12 +1160,16 @@ const sendRem=(btn,r,o)=>{const f=o.id&&S.foes[o.id];
 // İki adres aynı sunucu ve aynı kayıttır. pages.dev Türkiye'de engelli olduğu için yalnızca yedektir
 const SIRA='https://liste.dunku-ben.workers.dev',YEDEK='https://dunku-ben-liste.pages.dev';let siraA=[SIRA,YEDEK]; // çalışan başa geçer
 // T.liste: {g: yalnızca bu cihazda duran gizli kod, k: listedeki kimlik, ad, b: katılma yanıtı gelmedi}. T.cihaz: yenilince gönderilen rastgele kod. T.bekle: gönderilememiş sonuçlar (yenilgide rakip, build yenmede gizli taşır)
-// T.skor: bu cihazdaki en iyi skor ve çıktığı sayılar. T.skorY: gönderilecek skor. T.skorG: listeye yazılmış en iyi skor; geri çevrilen ya da incelenen skor bunu değiştirmez, sonraki skorların önünü kesmez. T.liste.s: kişi skorunun da görüneceğini gördü (katılırken ya da skor listesini açınca)
+// T.skor: bu cihazdaki en iyi skor ve çıktığı sayılar. T.skorY: gönderilecek skor. T.skorG: listeye yazılmış en iyi skor; T.kisa, T.kisaY, T.kisaG aynıları, kısa düellonun ayrı listesi için (kova). geri çevrilen ya da incelenen skor bunu değiştirmez, sonraki skorların önünü kesmez. T.liste.s: kişi skorunun da görüneceğini gördü (katılırken ya da skor listesini açınca)
 // T.oto: kendiliğinden katılma bir daha denenmez (katıldı, listeden çıktı ya da sunucu geri çevirdi)
 // S'den ayrı saklanır ve her değişiklikten önce yeniden okunur: açık kalmış ikinci bir sekme gizli kodu silerse kişi listeden çıkamaz
+const kova=v=>v?.duello&&!v.uzun?'kisa':'skor';
 const TKEY='dunkuben_sira';let T={bekle:[]};
 function sira(){try{const t=localStorage.getItem(TKEY);if(t)T=JSON.parse(t)||{}}catch{}
  if(!/^[0-9a-f]{32}$/.test(T.liste?.g||''))delete T.liste;else if(!/^[0-9a-f]{16}$/.test(T.liste.k||''))delete T.liste.k;
+ // v1.0.402'ye kadar iki boyun skoru tek yerdeydi: kısa düellonunki kendi yerine geçer. O zaman yalnız en yükseği tutulduğu için altında kalmış normal skor bilinmez
+ if(kova(T.skor)==='kisa'){if(!(T.kisa?.p>=T.skor.p))T.kisa=T.skor;if(T.skorG===T.skor.p)T.kisaG=Math.max(T.kisaG||0,T.skorG);delete T.skor;delete T.skorG}
+ if(kova(T.skorY)==='kisa'){if(!(T.kisaY?.p>=T.skorY.p))T.kisaY=T.skorY;delete T.skorY}
  if(!/^[0-9a-f]{32}$/.test(T.cihaz||''))delete T.cihaz;if(!Array.isArray(T.bekle))T.bekle=[];return T}
 const siraYaz=f=>{f(sira());try{localStorage.setItem(TKEY,JSON.stringify(T));return true}catch{return false}};
 const kodYap=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(c=>c.toString(16).padStart(2,'0')).join('');
@@ -1182,26 +1195,26 @@ function yendin(d){if(yenerse(d))bekleYaz({kimlik:d.liste,gizli:T.liste.g,kod:oz
 function kendiniYendin(d){const l=sira().liste;if(l?.k&&d.gen>0)sonucYaz(l.k,l.g,ozet(enc(d)))}
 
 // ---------- Skor: run'ın istatistikleri katsayıyla çarpılıp toplanır. Yalnızca okur; zar atmaz, dengeyi değiştirmez ----------
-// Katsayılar deneme run'larından (node sim/skor.js): kosu normal run ve normal süreli düello (uzun), duello 2 dakikalık düello içindir. Günün gölgesi hangi boydaysa onunkiyle sayılır. Kazanılan run da kısa düello da ortanca 46-47 bin eder, hasar çoğunu verir, önlenen ve dolan can aradaki farkı açar. Sunucudaki KATSAYI ile aynı kalmalı.
+// Katsayılar deneme run'larından (node sim/skor.js): kosu normal run ve normal süreli düello (uzun), duello 2 dakikalık düello içindir ve iki boyun listesi ayrıdır (kova). Günün gölgesi hangi boydaysa onunkiyle sayılır. Kazanılan run'da ortanca 46-47 bin eder, hasar çoğunu verir, önlenen ve dolan can aradaki farkı açar. Sunucudaki KATSAYI ile aynı kalmalı.
 const SKOR={kosu:[.1,10,5],duello:[1.5,50,25],kazanan:1.5,final:120}; // [verdiğin, önlenen, dolan can]; finalde bu saniyeden sonrası sayılmaz, dövüşü uzattıkça skor artmasın
 const istTop=()=>['vur','koru','can'].map(t=>Math.round(Object.values(G.ist[t]).reduce((a,b)=>a+b,0)));
 const puan=v=>Math.round([v.vur,v.koru,v.can].reduce((t,n,i)=>t+n*SKOR[v.duello&&!v.uzun?'duello':'kosu'][i],0)*(v.kazandi?SKOR.kazanan:1));
 const skor=()=>{const[vur,koru,can]=G.skS||istTop();return{duello:G.duel,...(G.duel&&!G.kisa&&{uzun:true}),kazandi:!!G.win,vur,koru,can,sure:Math.floor(G.t)}};
 // Run bitti: cihazdaki en iyiyse saklanır; listedeyse ve listedeki skorunu geçiyorsa gönderilir. Yeni rekorsa true
-function skorYaz(v){const p=puan(v),{skor:en,skorY:y,skorG:g,liste:l}=sira(),rekor=p>(en?.p||0);
- if(rekor||l?.k&&p>Math.max(g||0,y?.p||0))siraYaz(t=>{if(rekor)t.skor={...v,p};if(l?.k&&p>Math.max(g||0,y?.p||0))t.skorY={...v,p}});
+function skorYaz(v){const p=puan(v),k=kova(v),{[k]:en,[k+'Y']:y,[k+'G']:g,liste:l}=sira(),rekor=p>(en?.p||0);
+ if(rekor||l?.k&&p>Math.max(g||0,y?.p||0))siraYaz(t=>{if(rekor)t[k]={...v,p};if(l?.k&&p>Math.max(g||0,y?.p||0))t[k+'Y']={...v,p}});
  skorYolla();return rekor&&!!en}
 // Skorun yapıldığı build, listeden onunla düello yapılabilsin diye skorla gider: yenilen rakibin bir nesil sonrası. Can sunucunun nesil sınırını aşmaz (worker.mjs, buildUygun)
 const skorKod=(v,gen,hp)=>ozet(enc({w:v.w,b:v.b,gen,hp:Math.min(hp,FIRST.hp*1.35**gen)}));
 // Build saklanmadan önce yapılmış rekor: geçmişte aynı sonuçla aynı saniyede biten tek bir run varsa oyuncuya sorulur (Sıralama, topE), onaylarsa build'i eklenir. Rekorun kendi run'ı geçmişten çoktan düşmüş olabilir, bu yüzden kendiliğinden eklenmez
-function skorBul(){const s=sira().skor;if(!T.liste?.k||!s?.p||s.kod||T.skorG!==s.p)return;const u=(Array.isArray(S.hist)?S.hist:[]).filter(h=>duBuild(h)&&h.k!=='bırakıldı'&&!!h.win===!!s.kazandi&&!!h.vs===!!s.duello&&(h.t===s.sure||h.t===s.sure+1)&&(!h.bas||h.bas!==KISA.run===!!s.uzun));return u.length===1?u[0]:null}
+function skorBul(k='skor'){const s=sira()[k];if(!T.liste?.k||!s?.p||s.kod||T[k+'G']!==s.p)return;const u=(Array.isArray(S.hist)?S.hist:[]).filter(h=>duBuild(h)&&h.k!=='bırakıldı'&&!!h.win===!!s.kazandi&&!!h.vs===!!s.duello&&(h.t===s.sure||h.t===s.sure+1)&&(!h.bas||h.bas!==KISA.run===!!s.uzun));return u.length===1?u[0]:null}
 // Geçmişte can yazmaz: şimdiki gölgenin canına göre oranlanır. Sunucu aynı skorun eksik build'ini tamamlar
-function skorEkle(){const h=skorBul();if(!h)return;const gen=(h.gen|0)+1,kod=skorKod(h,gen,FIRST.hp*(S.rival.gen>0?S.rival.hp/FIRST.hp:1)**(gen/Math.max(1,S.rival.gen)));siraYaz(t=>{t.skor.kod=kod;t.skorY={...t.skor}});skorYolla().then(g=>g&&mode==='menu'&&ek==='sira'&&topAl())}
+function skorEkle(k='skor'){const h=skorBul(k);if(!h)return;const gen=(h.gen|0)+1,kod=skorKod(h,gen,FIRST.hp*(S.rival.gen>0?S.rival.hp/FIRST.hp:1)**(gen/Math.max(1,S.rival.gen)));siraYaz(t=>{t[k].kod=kod;t[k+'Y']={...t[k]}});skorYolla().then(g=>g&&mode==='menu'&&ek==='sira'&&topAl())}
 let skorYol=false;
-async function skorYolla(){const l=sira().liste,v=T.skorY;if(skorYol||!l?.k||!l.s||!v)return false;skorYol=true;
- try{const{p,...g}=v,y=await sor('/skor',{gizli:l.g,...g});if(!y.durum||y.durum===404||y.durum===429||y.durum>=500)return false; // sonraki açılışta yeniden denenir
-  siraYaz(t=>{if(t.liste?.g!==l.g)return;if(t.skorY?.p===p)delete t.skorY;if(y.sayildi||y.neden==='dusuk')t.skorG=Math.max(t.skorG||0,p)})}finally{skorYol=false}
- if(sira().skorY)skorYolla();return true}
+async function skorYolla(){const l=sira().liste,k=T.skorY?'skor':'kisa',v=T[k+'Y'];if(skorYol||!l?.k||!l.s||!v)return false;skorYol=true;
+ try{const{p,...g}=v,y=await sor('/skor',{gizli:l.g,...g,...(k==='kisa'&&{uzun:false})});if(!y.durum||y.durum===404||y.durum===429||y.durum>=500)return false; // sonraki açılışta yeniden denenir. uzun: false, sunucuya bu sürümün kısa listeyi ayrı tuttuğunu söyler
+  siraYaz(t=>{if(t.liste?.g!==l.g)return;if(t[k+'Y']?.p===p)delete t[k+'Y'];if(y.sayildi||y.neden==='dusuk')t[k+'G']=Math.max(t[k+'G']||0,p)})}finally{skorYol=false}
+ if(sira().skorY||T.kisaY)await skorYolla();return true}
 
 // ---------- Günün gölgesi: o gün herkes aynı build'le dövüşür (30 Aralık 2026'dan beri normal süreli düello, öncesi kısa) ----------
 // Build tarihten hesaplanır, sunucu gerekmez. Buradaki listeler ve sayılar DONUKTUR: biri değişirse eski sürümdeki oyuncu aynı gün başka bir gölgeyle dövüşür. Yeni silah ya da güç eklemek için ileri bir tarihten geçerli ikinci bir liste yaz.
@@ -1254,12 +1267,12 @@ async function oynaYolla(){if(!OYNA||oynaYol)return;oynaYol=true;
 // ---------- İlk yenilgi: kendi gölgenle kısa dövüş ----------
 // Oyunun asıl fikri (kendi build'inle dövüşmek) ilk galibiyetten sonra başlar; yeni oyuncu ise çoğu kez sürüde düşer ve onu göremez (node sim/yeni.js). Bu yüzden hiç asıl run kazanmamış oyuncu yenilince kendi gölgesiyle bir kez dövüşmeyi seçebilir: bitiş ekranındaki kutudan ya da silah ekranından (`ilkKutu`).
 // Sürü beklenmez: iki taraf da kaybedilen run'daki güçlerle başlar, gölge birkaç saniyede gelir. Alıştırmadır: S.rival'e, denemelere, geçmişe, run ve galibiyet sayılarına, skora, sıralamaya yazılmaz (düellodaki gibi vurduğun ve öldürdüğün ömür toplamına ve altına sayılır). Hak, dövüş başlayınca harcanır (S.ilk 2 olur; eski sürümler teklifi gösterince 1 yazardı, oynanıp oynanmadığı bilinmez, hak sayılır); kullanılmazsa ilk asıl galibiyete kadar durur. Bekleyen gölge son yenilgidekidir (S.ilkB). "Rakibi sıfırla" ikisine de dokunmaz.
-const ILK={bas:4,hp:1200,gen:1}; // gölgenin geldiği saniye; canı ve nesli (vuruş gücünü belirler), botlarla seçildi: 1200'de acemi botun beşte dördü kazanır, dövüş 50 sn kadar sürer
+const ILK={bas:4,hp:1200,gen:1,xm:2.6}; // gölgenin geldiği saniye; XP çarpanı; canı ve nesli (vuruş gücünü belirler), botlarla seçildi: 1200'de acemi botun beşte dördü kazanır, dövüş 50 sn kadar sürer
 const ilkHak=()=>S.ilk!==2&&!S.rival.gen&&!S.enGen,ilkGerek=()=>!G.duel&&!G.quit&&ilkHak()&&Object.keys(G.b).length>0;
 const ilkD=(k={w:G.w,b:G.b,imza:enCok()})=>({w:k.w,b:{...k.b},gen:ILK.gen,hp:ILK.hp,imza:k.imza,own:true,ilk:1,name:'',id:'',to:'',code:''});
-// Kullanılmamış alıştırma silah ekranında bekler. Kayıt bozuksa ya da tanınmayan bir güç taşıyorsa kutu çıkmaz
+// Kullanılmamış alıştırma silah ekranında bekler. Kutu kapalı gelir, başlığına dokununca açılır: silah kartları aşağı itilmesin. Kayıt bozuksa ya da tanınmayan bir güç taşıyorsa kutu çıkmaz
 const ilkBekler=()=>{const k=S.ilkB,b=k?.b;return!D&&ilkHak()&&WK.includes(k?.w)&&b&&typeof b==='object'&&Object.keys(b).length>0&&Object.entries(b).every(([u,n])=>UK.includes(u)&&[1,2,3].includes(n))?ilkD(k):null};
-function ilkKutu(){const g=ilkBekler();$('alK').hidden=!g;$('alK').innerHTML=!g?'':`<b>${L('Gölgenle alıştırma')}</b><small>${L('Yenildiğin run\'daki hâlin: {0}. İkinizde de aynı güçler var. Kısa sürer, bir kez oynanır.',WEP[g.w].n+', '+names(g.b))}</small><div class="row">${karsi(g.w).map(k=>`<button data-al="${k}">${simge(k)}<span><b>${WEP[k].n}</b><small>${L(IPUCU[k][g.w])}</small></span></button>`).join('')}</div>`;
+function ilkKutu(){const g=ilkBekler();$('alK').hidden=!g;$('alK').innerHTML=!g?'':`<details><summary>${L('Gölgenle alıştırma')}</summary><small>${L('Yenildiğin run\'daki hâlin: {0}. İkinizde de aynı güçler var. Kısa sürer, bir kez oynanır.',WEP[g.w].n+', '+names(g.b))}</small><div class="row">${karsi(g.w,1).map(k=>`<button data-al="${k}">${simge(k)}<span><b>${WEP[k].n}</b><small>${L(IPUCU[k][g.w])}</small></span></button>`).join('')}</div></details>`;
  for(const b of $('alK').querySelectorAll('[data-al]'))b.onclick=()=>{durdurSes();ilkBasla(b.dataset.al,g)}}
 // Düello gibi başlar ama D'de kalmaz: dövüş bitince menü ve sıradaki run asıl rakibedir, "tekrar" düğmesi de kaybedilen run'ın silahıyla açar
 function ilkBasla(w,d){S.ilk=2;delete S.ilkB;save();const eski=D;D=d;start(w);D=eski;lastW=d.w;G.b={...d.b};G.run=ILK.bas;G.L=1+Object.values(G.b).reduce((a,b)=>a+b,0);G.need=Math.round(5+G.L*3.8+G.L*G.L*.8);
@@ -1549,7 +1562,7 @@ function start(w){
  if(D?.gun&&D.gun!==bugun()){D=gunD();menu('silah');$('yeni').textContent=L('Gün değişti, yeni gölge geldi.');$('yeni').hidden=false;return} // gece yarısı geçti: kişi görmediği bir rakiple dövüşe başlamasın
  document.querySelectorAll('.out').forEach(e=>e.remove());
  lastW=w;adimVar();audio();MU.son='';MU.tema='';MU.kok=MU.k0=0;
- G={w,b:{},duel:!!D,kisa:kisaMi(D),run:kisaMi(D)?KISA.run:RUN,xm:kisaMi(D)?KISA.xm:1,rv:D||S.rival,t:0,L:1,xp:0,need:5,p:{x:W/2,y:W/2,r:13,hp:100,max:100,inv:0,po:0,slow:0,still:0,fx:1,fy:0,gT:0},
+ G={w,b:{},duel:!!D,kisa:kisaMi(D),run:kisaMi(D)?KISA.run:RUN,xm:D?.kisa?KISA.xm:kisaMi(D)?ILK.xm:1,rv:D||S.rival,t:0,L:1,xp:0,need:5,p:{x:W/2,y:W/2,r:13,hp:100,max:100,inv:0,po:0,slow:0,still:0,fx:1,fy:0,gT:0},
   E:[],B:[],F:[],gems:[],fire:[],zone:[],rings:[],fr:[],parts:[],bolts:[],boom:[],cd:.4,ang:0,spawn:1,hits:0,rer:4,yas:1,yasak:[],kills:0,
   ar:D?'meydan':S.ar||'meydan',dost:[],camlar:[],sap:[],sk:0,mines:[],vor:[],sky:[],path:[],st:0,shT:0,vk:0,gibs:[],dmg:{},ist:{vur:{},koru:{},can:{},son:[]},dps:dps0(),boss:null,bossT:0,raw:0,yara:0,kol:0,shake:0,trail:0,ban:'',banT:0,over:false,id:0,kendi:!!S.oto};
  if(!D&&S.yeni){delete S.yeni;save()}
@@ -1725,8 +1738,9 @@ const SAYI={alt:30,ust:1.15,in:.3,cok:5,boy:17,buyu:13,iri:160}; // çıtanın i
 function hasarYaz(e,y){if(!(y>=SAYI.alt))return;const c=(G.syC||0)*Math.exp(-SAYI.in*(G.t-(G.syT||0)));if(y<c||G.parts.reduce((n,q)=>n+(q.say||0),0)>=SAYI.cok)return;
  G.syC=y*SAYI.ust;G.syT=G.t;const u=Math.min(1,(y-SAYI.alt)/(SAYI.iri-SAYI.alt));G.parts.push({x:e.x+(V()-.5)*e.r,y:e.y-e.r-8,vx:(V()-.5)*24+.01,vy:-52,t:.65,yazi:''+Math.round(y),boy:SAYI.boy+SAYI.buyu*u,c:u>.5?'#ffb84a':'#ffe9a8',say:1})}
 
+const ayniPay=(w,rv)=>w===rv&&BEATS[w].length?.2:0; // rakibin silahının aynısı ona bu kadar az vurur; döngünün dışındaki Mızrak'ta kesinti yoktur, o herkesle denktir
 function resist(){ // rakip, kendisinde olan yükseltmelere alışık
- let r=G.w===G.rv.w?.2:0;for(const k in G.b)if(G.rv.b[k])r+=.08;return Math.min(.5,r)}
+ let r=ayniPay(G.w,G.rv.w);for(const k in G.b)if(G.rv.b[k])r+=.08;return Math.min(.5,r)}
 
 // ---------- İstatistik sayaçları: yalnızca olanı yazar, zar atmaz, hiçbir sonucu değiştirmez ----------
 const say=(t,k,v)=>{const o=G.ist[t];o[k]=(o[k]||0)+v;if(t==='koru'?k==='kalkan':t==='can'&&k==='vampir')sayac(k,v)};
@@ -1787,7 +1801,7 @@ function kill(e,src,n={}){
  if(e.visit){burst(e.x,e.y,'#ff6552',18);G.wound=true;endVisit();doldur('yara',30);G.gems.push({x:e.x,y:e.y,v:Math.ceil(G.need*.8)});soyle('yara',.6);banner(L('Yaraladın! Finale eksik canla gelecek'));snd(500,.4,'triangle',.08,1000);return}
  if(e.boss){burst(e.x,e.y,'#ff6552',24);return finish(true)}
  G.gems.push({x:clamp(e.x,0,W),y:clamp(e.y,0,W),v:e.xp,h:R()<.012*(1+KOL.damla*G.kol)});G.st=Math.min(30,G.st+1);
- if(e.kacan){odul(e,OLAY.altin.pay,8);G.olay=null;banner(L('Altın koşucuyu yakaladın!'));kivilcim(e.x,e.y,16)}
+ if(e.kacan){odul(e,OLAY.altin.pay,8);G.olay=null;banner(L('Altın koşucuyu yakaladın! Deneyim ve can'));kivilcim(e.x,e.y,16)}
  if(e.k==='bolu')for(let i=0;i<3;i++)spawn('yavru',false,{x:e.x+Math.cos(i*2.1)*14,y:e.y+Math.sin(i*2.1)*14});
  if(e.rk===1&&G.boss?.cl2&&rbir('ordu'))for(let i=0;i<RGUC.ordu.n&&G.E.length<14;i++){spawn('yavru',false,{x:clamp(e.x+(i?16:-16),20,W-20),y:e.y});Object.assign(G.E[G.E.length-1],{rk:2,uy:RGUC.ordu.uy})}
  if(e.k==='fitil')G.boom.push({x:e.x,y:e.y,r:72,d:30/(1+.05*(G.L-1)),t:.07,src:'cevre',foe:e.fu>0?e.d:0});
@@ -2341,7 +2355,7 @@ const SIMGE={
 function simge(k){const [renk,d]=SIMGE[k];return `<svg class="isaret" viewBox="0 0 32 32" aria-hidden="true" style="color:${renk}"><path d="${d}"/></svg>`}
 const hoparlor=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 9q3 3 0 6m3-10q7 7 0 14"/></svg>`;
 function silahKart(k,r){
- const v=vs(k,r.w),etiket=v?L(v>0?'Bu rakibe karşı güçlü':'Bu rakibe karşı zayıf'):L(k===r.w?'Aynı silah · −%20 hasar':'Bu rakiple denk');
+ const v=vs(k,r.w),etiket=v?L(v>0?'Bu rakibe karşı güçlü':'Bu rakibe karşı zayıf'):L(ayniPay(k,r.w)?'Aynı silah · −%20 hasar':'Bu rakiple denk');
  return `<div class="secenek${altK(k)}"><button data-w="${k}">${simge(k)}<span><span class="satir"><b>${WEP[k].n}${altE(k)}</b><span class="tag ${v>0?'up':v<0?'eksi':'ayni'}">${etiket}</span></span><small>${WEP[k].d}</small>${k!==r.w?`<small class="ipc ${v>0?'up':v<0?'eksi':'ayni'}">${L(IPUCU[k][r.w])}</small>`:''}</span></button>
   <button data-dinle="${k}" aria-label="${L('{0} sesini dinle',WEP[k].n)}">${hoparlor}</button></div>`
 }
@@ -2426,11 +2440,11 @@ function finish(win){
  $('eD').innerHTML=(win&&!G.duel?'':`<b>${WEP[G.w].n}</b><small>${names(G.b)}</small>`)+(top.length?`<div class="dps">${[[L('En yüksek DPS (5 sn)'),Math.max(G.dps.en,ort)],[L('Ortalama DPS'),ort]].map(([a,b])=>`<div><small>${a}</small><b>${sayi(b)}</b></div>`).join('')}</div><small>${L('Hasarın nereden geldi')}</small><div class="hsr">`+top.map(([k,v])=>{const y=Math.round(v/tot*100);return`<span>${k==='silah'?WEP[G.w].n:UP[k]?UP[k].n:L('Çevre')}</span><i style="--y:${Math.max(3,y)}%"></i><b>${yuz(y)}</b>`}).join('')+'</div>':'');
  $('eSend').hidden=!old.gun&&(!win||old.ilk||(G.duel&&!G.rem));eSendYaz();faceUI();setTimeout(()=>{if(mode==='end'){$('hud').hidden=true;$('end').hidden=false;$('end').scrollTop=0;G.sonAt=performance.now();if(kalk){const g=G;for(const h of heceler(L('Kalk')))setTimeout(()=>{if(G===g&&mode==='end')hece(h,'sen')},400+h.t*1000)}}},G.quit?250:1100);
 }
-// Asıl run kazanılınca (yeni): yeni gölgen, imza hamlesi ve ona güçlü iki silah en üste gelir, tekrar düğmeleri onun altına iner. Hiç kazanmamış oyuncu yenilince (ilk, bkz. ilkBasla) aynı kutu kısa dövüşü teklif eder. Öbür sonuçlarda düğmeler sonda kalır. Aynı silahın cezası (`resist`) her sonuçta düğmenin üstünde yazar
+// Asıl run kazanılınca (yeni): yeni gölgen, imza hamlesi ve ona güçlü iki silah en üste gelir, tekrar düğmeleri onun altına iner. Hiç kazanmamış oyuncu yenilince (ilk, bkz. ilkBasla) aynı kutu kısa dövüşü teklif eder. Öbür sonuçlarda düğmeler sonda kalır. Aynı silahın cezası (`ayniPay`) her sonuçta düğmenin üstünde yazar; cezası olmayan Mızrak'ta yazmaz
 function golgeYaz(yeni,ilk){const r=D||S.rival,g=ilk||r,kutu=yeni||!!ilk;$('eG').hidden=!kutu;if(kutu)$('eG').append($('eA'),$('eY'));else{$('eS').after($('eY'));$('eFace').after($('eA'))}
- $('again').classList.toggle('go',!kutu);$('again').firstElementChild.textContent=L(G.rv.ilk?'Yabancı\'ya dön':'Aynı silahla tekrar');$('againC').hidden=lastW!==r.w;$('againC').textContent=L('Rakibine −%20 hasar');
+ $('again').classList.toggle('go',!kutu);$('again').firstElementChild.textContent=L(G.rv.ilk?'Yabancı\'ya dön':'Aynı silahla tekrar');$('againC').hidden=!ayniPay(lastW,r.w);$('againC').textContent=L('Rakibine −%20 hasar');
  $('eGK').innerHTML=kutu?`<b>${L(ilk?'Gölgen uyandı: bu run\'daki hâlin':'Sıradaki rakibin: yeni gölgen')}</b><div class="gk">${simge(g.w)}<span><b>${WEP[g.w].n}</b><small>${names(g.b)}</small></span></div><p>${ilk?L('Bu oyunda asıl rakibin kendinsin. Onunla bir kez dövüş: hemen gelir, güçlerin sende de var.'):L('Canı yarıya inince: {0}.',L(IMZA[imza(g)].n))}</p>
-  <small>${L(!beatenBy(g.w).length?(ilk?'Ona karşı iki seçenek, dokununca kısa dövüş başlar:':'Ona karşı iki seçenek, dokununca run başlar:'):ilk?'Ona güçlü iki silah, dokununca kısa dövüş başlar:':'Ona güçlü iki silah, dokununca run başlar:')}</small><div class="row">${karsi(g.w).map(k=>`<button class="go" data-gs="${k}">${simge(k)}<span>${WEP[k].n}<small>${L(vs(k,g.w)>0?'%30 fazla vurur':'Denk')}</small></span></button>`).join('')}</div>`:'';
+  <small>${L(!beatenBy(g.w).length?(ilk?'Ona karşı iki seçenek, dokununca kısa dövüş başlar:':'Ona karşı iki seçenek, dokununca run başlar:'):ilk?'Ona güçlü iki silah, dokununca kısa dövüş başlar:':'Ona güçlü iki silah, dokununca run başlar:')}</small><div class="row">${karsi(g.w,ilk).map(k=>`<button class="go" data-gs="${k}">${simge(k)}<span>${WEP[k].n}<small>${L(vs(k,g.w)>0?'%30 fazla vurur':'Denk')}</small></span></button>`).join('')}</div>`:'';
  for(const b of $('eGK').querySelectorAll('[data-gs]'))b.onclick=()=>yine(b.dataset.gs,ilk)}
 const yine=(w,ilk)=>{if(performance.now()-(G?.sonAt??-1e9)>400)ilk?ilkBasla(w,ilk):start(w)}; // sonuç ekranı açılır açılmaz gelen dokunuş (dövüşten kalan parmak) run başlatmaz
 const eSendYaz=()=>{$('eSend').textContent=L(G?.rv.gun?'Takvime bak':G?.rem&&!listeden(G.rv)?'Rövanş gönder':'Arkadaşına meydan oku')};
@@ -2480,7 +2494,7 @@ const adimVar=()=>{if(!history.state?.ek)adim('silah')}; // run sırasında geri
 function git(k){const h=history.state;goster(k);if(k){if(k!==h?.ek)adim(k)}
  else if(atla);else if(h?.biz){atla=1;clearTimeout(atlaS);atlaS=setTimeout(()=>atla=0,3000);history.back()}else if(h?.ek)try{history.replaceState(null,'')}catch{}}
 addEventListener('popstate',e=>{if(atla){atla--;if(mode!=='menu')adimVar();else if(ek)adim(ek);return}if(location.hash)return; // bağlantıyı fromHash alır
- if(!$('yab').hidden){yabKapat(1);if(ek)adim(ek)}else if(!$('hik').hidden){$('hik').hidden=true;if(ek)adim(ek)}else if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause'){if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();adimVar()}else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
+ if(!$('boy').hidden){boyKapat();if(ek)adim(ek)}else if(!$('yab').hidden){yabKapat(1);if(ek)adim(ek)}else if(!$('hik').hidden){$('hik').hidden=true;if(ek)adim(ek)}else if(!$('face').hidden){$('faceNo').click();if(ek)adim(ek)}else if(mode==='play'){pause();adimVar()}else if(mode==='level'||mode==='pause'){if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();adimVar()}else if(mode==='end')don('');else if(mode==='menu'){const k=e.state?.ek;goster(EK[k]?k:'')}});
 $('menu').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){git(b.dataset.ac);$('geriB').focus({preventScroll:true});if(b.dataset.ac==='silah'&&yabGerek())yabAc()}});
 $('geriB').onclick=()=>{const k=ek;git('');document.querySelector(`[data-ac="${k}"]`)?.focus({preventScroll:true})};
 const denemeYaz=({n,t,can})=>!n?'':`<div class="pick dene">${can&&can<100?L('{0} deneme, en iyi: rakibin {1} canı kaldı',n,'<b>'+yuz(can)+'</b>'):can?L('{0} deneme, en iyi: finale ulaştın',n):L('{0} deneme, en iyi: {1} dayandın (final {2})',n,'<b>'+fmt(t)+'</b>',fmt(RUN))}</div>`;
@@ -2515,7 +2529,7 @@ function gonderYaz(){$('sendB').textContent=L('Meydan okumayı kopyala');$('send
 const dostlar=()=>Object.entries(S.foes).filter(([,f])=>f.last).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6); // bağlantısı olan arkadaşlar, son gelen önce
 function menu(k=ek){
  document.querySelectorAll('.out').forEach(e=>e.remove());
- mode='menu';susle();yabKapat();for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
+ mode='menu';susle();yabKapat();boyKapat();for(const s of ['hik','end','level','pause'])$(s).hidden=true;$('hud').hidden=true;$('menu').hidden=false;
  if(D?.gun)D=gunD(); // dil ya da gün değişmiş olabilir
  const r=D||S.rival;
  setLang(LANG);faceUI();$('intro').textContent=L(kisaMi(D)?'2 dakika hayatta kal, sonra bu build\'i yen. Seviyeler hızlı gelir.':D?'5 buçuk dakika hayatta kal, sonra bu build\'i yen.':'5 buçuk dakika hayatta kal, sonra rakibini yen. Kazanırsan build\'in bir sonraki rakibin olur.');
@@ -2523,10 +2537,10 @@ function menu(k=ek){
  const bl=b=>WEP[b.w].n+' · '+names(b.b);$('duelS').textContent=S.sonD?L('Son düello galibiyetin ({0}): {1}.',S.sonD.n,bl(S.sonD)):'';$('asilS').textContent=S.sonD&&S.rival.gen?L('Son run galibiyetin: {0}.',bl(S.rival)):'';
  const kimle=!D?S.rival.gen?L('Rakibin: Dünkü sen, {0}. nesil',S.rival.gen):L('Rakibin: Yabancı'):D.gun?L('Günün gölgesi')+' · '+gunYazi(D.gun):(D.to&&D.to===S.id&&!D.own?L("{0} senin build'ini yendi (süre {1}), rövanş istiyor",esc(D.name),fmt(D.beat)):(D.mine?L('Bu senin kendi bağlantın'):D.own?L("Düello: kendi build'in"):L(listeden(D)?'Düello: {0}, listedeki build\'i':'Düello: {0} sana meydan okuyor',esc(D.name))));$('oynaR').innerHTML=kimle;$('oynaS').textContent=L(kisaMi(D)?'Yaklaşık 3 dakika':'Yaklaşık 6 dakika');gunIk(); // süre: botların kazandığı runların ortancası, final içinde (normal 6:12, kısa 2:49)
  $('rival').innerHTML=`<b>${kimle}</b>${D&&!D.own&&D.id&&S.foes[D.id]?`<div class="score">${L('Sen {0} · {1} {2}',S.foes[D.id].me,esc(D.name),S.foes[D.id].them)}</div>`:''}${D&&D.mine?`<small>${L('Arkadaşın kendi build\'ini göndermek için seni yenip sonda "Rövanş gönder" düğmesine basmalı. İstersen yine de kendine karşı oyna.')}</small>`:''}${D&&!D.own&&D.liste&&D.liste!==sira().liste?.k?`<small>${yenerse(D)?L('Onu ilk kez yenersen Düello listesinde bir galibiyet alırsın.')+' ':''}${L('Finalde yenilirsen {0} sıralamada bir galibiyet alır. Bunun için cihazına özel rastgele bir kod gönderilir, adın gönderilmez.',esc(D.name))}</small>`:''}${D?'':denemeYaz(S.dene)}<div class="pick">${beatenBy(r.w).length?L('Silahı {0}. Ona güçlü olanlar: {1}.','<b>'+WEP[r.w].n+'</b>','<b>'+wn(beatenBy(r.w))+'</b>'):L('Silahı {0}. Bütün silahlarla denk.','<b>'+WEP[r.w].n+'</b>')}</div>
-  <details><summary>${L("Rakibin build'i ve silah tablosu")}</summary><ul><li><b>${WEP[r.w].n}:</b> ${WEP[r.w].r}</li>${Object.keys(r.b).map(k=>`<li><b>${UP[k].n} ${r.b[k]}:</b> ${UP[k].r}.</li>`).join('')}${birlesen(r.b).filter(k=>!gizli(k)).map(k=>`<li><b>${L(BIR[k].n)}:</b> ${L(BIR[k].r)}.</li>`).join('')}</ul><small>${BEATS[r.w].length?L('Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.',wn(BEATS[r.w])):L('Ona hiçbir silah fazla vurmaz, o da hiçbirine fazla vurmaz. Onun silahının aynısı %20 az vurur.')}</small><small>${L('Kim kimi yener: {0}',CYC.map(k=>WEP[k].n+' > '+wn(BEATS[k])).join(' · '))}. ${L('{0} hepsiyle denktir.',WEP.mizrak.n)}</small></details>${D?'<button id="leave" style="margin-top:10px;width:100%;color:var(--ink)">'+L('Düellodan çık, normal oyna')+'</button>':''}`;
+  <details><summary>${L("Rakibin build'i ve silah tablosu")}</summary><ul><li><b>${WEP[r.w].n}:</b> ${WEP[r.w].r}</li>${Object.keys(r.b).map(k=>`<li><b>${UP[k].n} ${r.b[k]}:</b> ${UP[k].r}.</li>`).join('')}${birlesen(r.b).filter(k=>!gizli(k)).map(k=>`<li><b>${L(BIR[k].n)}:</b> ${L(BIR[k].r)}.</li>`).join('')}</ul><small>${BEATS[r.w].length?L('Güçlü silah ona %30 fazla vurur, ondan %20 az yer. Zayıf olanlar: {0}. Onun silahının aynısı %20 az vurur.',wn(BEATS[r.w])):L('Ona hiçbir silah fazla ya da az vurmaz, o da hiçbirine. Onun silahının aynısı da denktir.')}</small><small>${L('Kim kimi yener: {0}',CYC.map(k=>WEP[k].n+' > '+wn(BEATS[k])).join(' · '))}. ${L('{0} hepsiyle denktir.',WEP.mizrak.n)}</small></details>${D?'<button id="leave" style="margin-top:10px;width:100%;color:var(--ink)">'+L('Düellodan çık, normal oyna')+'</button>':''}`;
  const ak=D?'meydan':S.ar;$('arena').textContent=L('Arena: {0}. {1}',ARENA[ak].n,ARENA[ak].d);$('yeni').textContent=D?'':yeniYaz();$('yeni').hidden=!$('yeni').textContent;
  const fl=dostlar();
- $('foes').innerHTML=fl.length?'<small>'+L('Rakiplerin, skor senden yana')+'</small>'+fl.map(([k,f])=>`<div class="foe">${/-f[0-9A-Za-z_~]{192}z/.test(f.last)?'<canvas data-px="'+/-f([0-9A-Za-z_~]{192})z/.exec(f.last)[1]+'" width="144" height="144" style="position:static;width:44px;height:44px;flex:none"></canvas>':''}<span>${esc(f.n||L('Arkadaşın'))}<br><b>${f.me} - ${f.them}</b></span><button data-f="${k}">${L("Son build'ine dövüş")}</button><button data-f="${k}" data-kisa="1">${L('Kısa düello')}</button>${f.rem?`<button data-r="${k}"></button>`:''}</div>`).join(''):'';
+ $('foes').innerHTML=fl.length?'<small>'+L('Rakiplerin, skor senden yana')+'</small>'+fl.map(([k,f])=>`<div class="foe">${/-f[0-9A-Za-z_~]{192}z/.test(f.last)?'<canvas data-px="'+/-f([0-9A-Za-z_~]{192})z/.exec(f.last)[1]+'" width="144" height="144" style="position:static;width:44px;height:44px;flex:none"></canvas>':''}<span>${esc(f.n||L('Arkadaşın'))}<br><b>${f.me} - ${f.them}</b></span><button data-f="${k}">${L("Son build'ine dövüş")}</button>${f.rem?`<button data-r="${k}"></button>`:''}</div>`).join(''):'';
  for(const c of $('foes').querySelectorAll('[data-px]'))tile(c.getContext('2d'),pixels(c.dataset.px),72,72,66,'#ff6552');gonderYaz();
  $('weps').innerHTML=Object.keys(WEP).sort((a,b)=>vs(b,r.w)-vs(a,r.w)).map(k=>silahKart(k,r)).join('');ilkKutu();
  omurYaz();const h=S.hist.slice(0,10),wins=h.filter(x=>x.win).length;
@@ -2578,7 +2592,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='m
 // Liste açılmazsa iki kez daha kendiliğinden denenir (TEKRAR: aradaki bekleme, ms). Son açılan listeler bu cihazda saklanır (TUR.yer), bağlantı yokken o gösterilir.
 // TKEY'den ayrı durur: oraya yazmak açık kalmış öbür sekmede listeyi yeniden istetirdi.
 const TEKRAR=[1200,3000];
-const TUR={duello:{yol:'/liste',yer:'dunkuben_liste'},skor:{yol:'/skorlar',yer:'dunkuben_skorlar'},gunluk:{yol:'/gunun',yer:'dunkuben_gunun'}};let tur='duello';
+const TUR={duello:{yol:'/liste',yer:'dunkuben_liste'},skor:{yol:'/skorlar',yer:'dunkuben_skorlar'},kisa:{yol:'/kisalar',yer:'dunkuben_kisalar'},gunluk:{yol:'/gunun',yer:'dunkuben_gunun'}};let tur='duello';
 function turSakla(t,y,k){const u=TUR[t];u.son={ilk:y.ilk.slice(0,10),ben:y.ben||null,k:k||'',...(t==='gunluk'&&{gun:String(y.gun),dun:y.dun||null})};try{localStorage.setItem(u.yer,JSON.stringify(u.son))}catch{}}
 let topV=null,topSay=0,topMsg='',topBusy=false,cikSor=false;
 for(const u of Object.values(TUR))try{const s=JSON.parse(localStorage.getItem(u.yer)||'null');if(s&&Array.isArray(s.ilk)&&s.ilk.length<=10&&s.ilk.every(o=>o&&typeof o==='object'))u.son=s}catch{}
@@ -2586,13 +2600,13 @@ const kat=n=>LANG==='en'?String(n):String(n).replace('.',',');
 // Skor satırının build'i, düello bağlantısı gibi okunur. Bozuk ya da eksikse null: satırda tuş çıkmaz
 const satD=o=>typeof o.kod==='string'&&/^[0-9a-f]{16}$/.test(o.kimlik)?dec(ozet(o.kod)+'-'+hex(o.ad||L('Oyuncu'))+'-k'+o.kimlik):null;
 const KILIC=document.querySelector('[data-ac=duello] svg').outerHTML;let topG=[]; // görünen skor satırları
-function topYaz(){if(tur==='gunluk'&&topV?.ilk&&topV.geldi!==bugun()){topV=null;if(mode==='menu'&&ek==='sira')topAl()}const k=sira().liste?.k,gu=tur==='gunluk',sk=tur==='skor'||gu,topSon=gu&&TUR.gunluk.son?.gun!==bugun()?null:TUR[tur].son,gp=gu&&gunler()[bugun()]?.[2],v=!topV?.ilk&&topSon?{...topSon,ilk:topSon.k===k?topSon.ilk:topSon.ilk.map(o=>({...o,ben:false})),eski:1,ben:topSon.k===k?topSon.ben:null}:topV,b=k&&v?.ben,tek=!topV?'':topV.deniyor?'<small>'+L('Yeniden deneniyor…')+'</small>':'<button id="topR" style="width:100%;margin-top:8px;text-align:center">'+L('Yeniden dene')+'</button>',neden=!topV?L('Liste yükleniyor'):!topV.ilk?L(topV.durum?'Liste şu an açılamadı, sonra yeniden dene.':sorHata(topV)):'',dl=tur==='skor',sat=o=>`<div class="tr${o.ben?' me':''}${dl?' dl':''}"><i>${esc(o.sira)}</i><span>${esc(o.ad||L('Oyuncu'))}</span>${sk&&o.duello?'<small>'+L('düello')+'</small>':''}<b>${sk?sayi(+o.puan||0):esc(o.galibiyet)}</b>${!dl?'':satD(o)?`<button class="tk" data-dl="${esc(o.sira)}" aria-label="${esc(L(o.ben?'Kendi build\'inle düello':'{0}: bu build ile düello yap',o.ad||L('Oyuncu')))}">${KILIC}</button>`:'<span class="tk"></span>'}</div>`;topG=dl&&v?.ilk?[...v.ilk,...(b?.sira?[b]:[])]:[];
+function topYaz(){if(tur==='gunluk'&&topV?.ilk&&topV.geldi!==bugun()){topV=null;if(mode==='menu'&&ek==='sira')topAl()}const k=sira().liste?.k,gu=tur==='gunluk',dl=tur==='skor'||tur==='kisa',sk=dl||gu,topSon=gu&&TUR.gunluk.son?.gun!==bugun()?null:TUR[tur].son,gp=gu&&gunler()[bugun()]?.[2],v=!topV?.ilk&&topSon?{...topSon,ilk:topSon.k===k?topSon.ilk:topSon.ilk.map(o=>({...o,ben:false})),eski:1,ben:topSon.k===k?topSon.ben:null}:topV,b=k&&v?.ben,tek=!topV?'':topV.deniyor?'<small>'+L('Yeniden deneniyor…')+'</small>':'<button id="topR" style="width:100%;margin-top:8px;text-align:center">'+L('Yeniden dene')+'</button>',neden=!topV?L('Liste yükleniyor'):!topV.ilk?L(topV.durum?'Liste şu an açılamadı, sonra yeniden dene.':sorHata(topV)):'',sat=o=>`<div class="tr${o.ben?' me':''}${dl?' dl':''}"><i>${esc(o.sira)}</i><span>${esc(o.ad||L('Oyuncu'))}</span>${sk&&tur!=='kisa'&&o.duello?'<small>'+L('düello')+'</small>':''}<b>${sk?sayi(+o.puan||0):esc(o.galibiyet)}</b>${!dl?'':satD(o)?`<button class="tk" data-dl="${esc(o.sira)}" aria-label="${esc(L(o.ben?'Kendi build\'inle düello':'{0}: bu build ile düello yap',o.ad||L('Oyuncu')))}">${KILIC}</button>`:'<span class="tk"></span>'}</div>`;topG=dl&&v?.ilk?[...v.ilk,...(b?.sira?[b]:[])]:[];
  for(const e of $('topT').children)e.setAttribute('aria-pressed',e.dataset.tur===tur);
- $('topA').textContent=gu?L('Bugün günün gölgesini yenenler, en iyi galibiyet skorlarıyla. Skorlar, En yüksek skor listesindeki gibi hesaplanır. Liste her gün baştan başlar.')+(v?.dun?' '+L('Dünün birincisi: {0}, {1}.',v.dun.ad||L('Oyuncu'),sayi(+v.dun.puan||0)):''):sk?L('Skor, istatistiklerinin toplamıdır: verdiğin hasar × {0}, önlenen hasar × {1}, dolan can × {2}. Kısa düelloda bunlar {3}, {4} ve {5} katıdır. Kazanırsan toplam {6} katına çıkar. Finalin ilk {7} dakikası sayılır.',...[...SKOR.kosu,...SKOR.duello,SKOR.kazanan,SKOR.final/60].map(kat)):L("Bağlantını açan ya da seni listeden seçen biri finalde build'ine yenilirse bir galibiyet alırsın. Listedeyken bir başkasının build'ini ya da dünkü halini yenersen o da sayılır. Her kişi, sen de, bir kez sayılır.");
- $('topB').textContent=topG.some(satD)?L('Kılıçlara dokun, o skorun build\'iyle düello yap. Yenersen galibiyet Düello listesine, skorun da buraya yazılır.')+(topG.every(satD)?'':' '+L('Kılıç yoksa o skor, build\'ler saklanmadan önce yapılmıştır.')):topG.length?L('Bu skorlar, build\'ler saklanmadan önce yapıldı. Yeni skorların yanında, o build\'le düello tuşu çıkar.'):'';$('topB').hidden=!$('topB').textContent;
+ $('topA').textContent=gu?L('Bugün günün gölgesini yenenler, en iyi galibiyet skorlarıyla. Skorlar, En yüksek skor listesindeki gibi hesaplanır. Liste her gün baştan başlar.')+(v?.dun?' '+L('Dünün birincisi: {0}, {1}.',v.dun.ad||L('Oyuncu'),sayi(+v.dun.puan||0)):''):sk?L('Skor, istatistiklerinin toplamıdır: verdiğin hasar × {0}, önlenen hasar × {1}, dolan can × {2}. Kazanırsan toplam {3} katına çıkar. Finalin ilk {4} dakikası sayılır.',...[...SKOR[tur==='kisa'?'duello':'kosu'],SKOR.kazanan,SKOR.final/60].map(kat))+' '+L(tur==='kisa'?'Bu listede yalnızca kısa ve hızlı düelloların skorları var.':'Kısa ve hızlı düelloların listesi ayrıdır.'):L("Bağlantını açan ya da seni listeden seçen biri finalde build'ine yenilirse bir galibiyet alırsın. Listedeyken bir başkasının build'ini ya da dünkü halini yenersen o da sayılır. Her kişi, sen de, bir kez sayılır.");
+ $('topB').textContent=topG.some(satD)?L('Kılıçlara dokun, o skorun build\'iyle düello yap. Yenersen galibiyet Düello listesine, skorun da seçtiğin boyun listesine yazılır.')+(topG.every(satD)?'':' '+L('Kılıç yoksa o skor, build\'ler saklanmadan önce yapılmıştır.')):topG.length?L('Bu skorlar, build\'ler saklanmadan önce yapıldı. Yeni skorların yanında, o build\'le düello tuşu çıkar.'):'';$('topB').hidden=!$('topB').textContent;
  $('topL').innerHTML=!v?'<small>'+L('Liste yükleniyor')+'</small>':!v.ilk?'<small>'+neden+'</small>'+tek:(v.ilk.length?v.ilk.map(sat).join('')+(b&&b.sira&&!v.ilk.some(o=>o.ben)?sat({...b,ben:true}):''):'<small>'+L(gu?'Bugün henüz kimse yenemedi, ilk sırayı sen alabilirsin.':'Liste henüz boş, ilk sırayı sen alabilirsin.')+'</small>')+(v.eski?'<small>'+neden+' '+L('Yukarıdaki, en son açılan liste.')+'</small>'+tek:'');
- {const h=dl&&skorBul();$('topE').hidden=!h;if(h)$('topE').textContent=L('Rekorunu {0} sonra biten {1} run\'ında mı yaptın? Build\'ini ekle',fmt(h.t),WEP[h.w].n)}
- $('topMe').textContent=[k&&L(gu?b?.gizli?'Bugünkü skorun inceleniyor, şimdilik listede görünmüyorsun.':'Listedesin. Günün gölgesini yenince en iyi skorun kendiliğinden listeye gider ve herkese görünür.':sk?b?.gizli?'Skorun inceleniyor, şimdilik listede görünmüyorsun.':'Listedesin. En iyi skorun, yaptığın build\'le birlikte kendiliğinden listeye gider ve herkese görünür.':b?.gizli?'Galibiyetlerin inceleniyor, şimdilik listede görünmüyorsun.':'Listedesin. Bundan sonra gönderdiğin bağlantılar sayılır.'),b&&!b.ad&&L('Adına bakılana kadar listede "Oyuncu" yazacak.'),sk&&b?.bekliyor&&L('Daha yüksek bir skorun inceleniyor.'),sk&&!gu&&T.skor?.p&&L('Bu cihazdaki en iyi skorun: {0}.',sayi(T.skor.p)),gp&&L('Bugünkü en iyi skorun: {0}.',sayi(gp))].filter(Boolean).join(' ');
+ {const h=dl&&skorBul(tur);$('topE').hidden=!h;if(h)$('topE').textContent=L('Rekorunu {0} sonra biten {1} run\'ında mı yaptın? Build\'ini ekle',fmt(h.t),WEP[h.w].n)}
+ $('topMe').textContent=[k&&L(gu?b?.gizli?'Bugünkü skorun inceleniyor, şimdilik listede görünmüyorsun.':'Listedesin. Günün gölgesini yenince en iyi skorun kendiliğinden listeye gider ve herkese görünür.':sk?b?.gizli?'Skorun inceleniyor, şimdilik listede görünmüyorsun.':'Listedesin. En iyi skorun, yaptığın build\'le birlikte kendiliğinden listeye gider ve herkese görünür.':b?.gizli?'Galibiyetlerin inceleniyor, şimdilik listede görünmüyorsun.':'Listedesin. Bundan sonra gönderdiğin bağlantılar sayılır.'),b&&!b.ad&&L('Adına bakılana kadar listede "Oyuncu" yazacak.'),sk&&b?.bekliyor&&L('Daha yüksek bir skorun inceleniyor.'),dl&&T[tur]?.p&&L('Bu cihazdaki en iyi skorun: {0}.',sayi(T[tur].p)),gp&&L('Bugünkü en iyi skorun: {0}.',sayi(gp))].filter(Boolean).join(' ');
  $('topOk').hidden=!!k;$('topJ').textContent=L(k?'Adı değiştir':'Listeye katıl');$('topX').hidden=!k&&!T.liste?.b;$('topX').textContent=L(cikSor?'Emin misin? Galibiyetlerin, günlük sonuçların ve skorun silinir':k?'Listeden çık':'Yarım kalan katılmayı sil');
  $('topJ').disabled=$('topX').disabled=topBusy;$('topMsg').textContent=topMsg&&L(topMsg)}
 async function topAl(){const n=++topSay,k=sira().liste?.k;let y;
@@ -2605,11 +2619,11 @@ async function topIs(is){if(topBusy)return;topBusy=true;cikSor=false;topMsg='';t
 function topAc(){cikSor=false;if(!$('topN').value)$('topN').value=sira().liste?.ad||'';topAl();skorAc()} // düello adı gerçek ad olabilir, buraya kendiliğinden yazılmaz
 // Skor listesini açan kişi skorunun herkese göründüğünü okumuş olur; daha önce yalnızca düello için katılmış olanın skoru da ancak bundan sonra gider
 async function skorAc(){if(tur==='gunluk'){const l=sira().liste;if(l?.k&&!l.d)siraYaz(t=>{if(t.liste?.k)t.liste.d=1});if(await gunYolla()&&mode==='menu'&&ek==='sira'&&tur==='gunluk')topAl();return}
- if(tur!=='skor')return;const l=sira().liste;if(l?.k&&!l.s)siraYaz(t=>{if(t.liste?.k)t.liste.s=1});if(await skorYolla()&&mode==='menu'&&ek==='sira'&&tur==='skor')topAl()}
+ if(tur==='duello')return;const l=sira().liste;if(l?.k&&!l.s)siraYaz(t=>{if(t.liste?.k)t.liste.s=1});if(await skorYolla()&&mode==='menu'&&ek==='sira'&&(tur==='skor'||tur==='kisa'))topAl()}
 $('topT').onclick=e=>{const k=e.target.dataset?.tur;if(!k||k===tur)return;tur=k;topV=null;cikSor=false;topMsg='';topYaz();topAl();skorAc()};
 addEventListener('storage',e=>{if(e.key===TKEY&&mode==='menu'&&ek==='sira')topAl()});
-$('topE').onclick=()=>{skorEkle();topYaz()};$('topN').oninput=()=>{topMsg='';topYaz()};$('topL').onclick=e=>{if(e.target.id==='topR'){topV=null;topYaz();return topAl()}
- const b=e.target.closest('[data-dl]'),o=b&&topG.find(o=>String(o.sira)===b.dataset.dl),d=o&&satD(o);if(d){leave();adopt(d);menu('silah')}};
+$('topE').onclick=()=>{skorEkle(tur);topYaz()};$('topN').oninput=()=>{topMsg='';topYaz()};$('topL').onclick=e=>{if(e.target.id==='topR'){topV=null;topYaz();return topAl()}
+ const b=e.target.closest('[data-dl]'),o=b&&topG.find(o=>String(o.sira)===b.dataset.dl),d=o&&satD(o);if(d)boySor(L(o.ben?'Kendi build\'inle düello':'{0}: bu build ile düello yap',o.ad||L('Oyuncu')),kisa=>{leave();if(kisa)d.kisa=1;adopt(d);menu('silah')})};
 // Katılma iki yerden yapılır: Sıralama ekranı ve bitiş ekranındaki düğme. Hata varsa yazısını, yoksa '' döndürür
 async function katil(ad,oto){const yeniUye=!sira().liste?.k;
  if(!siraYaz(t=>{t.liste=t.liste||{g:kodYap()}}))return'Bu tarayıcı kayıt tutmuyor, listeye buradan katılamazsın.'; // gizli kod kaybolursa sonra çıkılamaz
@@ -2617,18 +2631,18 @@ async function katil(ad,oto){const yeniUye=!sira().liste?.k;
  if(y.durum!==200||!/^[0-9a-f]{16}$/.test(y.kimlik)){if(!y.durum||y.durum>=500)siraYaz(t=>{if(t.liste)t.liste.b=1}); // kayıt oluşmuş olabilir, çıkma düğmesi görünsün
   else if(oto&&y.durum>=400&&y.durum!==429)siraYaz(t=>{t.oto=1});
   return{ad_kisa:'En az 2 harflik bir ad yaz.',ad_uygunsuz:'Bu ad listeye alınamaz, başka bir ad dene.',yasakli:'Listeye katılman engellendi.',cok_istek:'Bugün çok istek geldi, yarın yeniden dene.'}[y.hata]||sorHata(y)}
- siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;t.liste.s=1;if(!oto&&(yeniUye||tur==='gunluk'))t.liste.d=1;delete t.liste.b}t.oto=1;delete t.skorG;if(t.skor)t.skorY=t.skor;const e=gunTut(t);for(const g in e){delete e[g].ok;delete e[g].s}});Promise.all([skorYolla(),gunYolla()]).then(g=>g.some(Boolean)&&mode==='menu'&&ek==='sira'&&topAl());$('topN').value=y.ad;gonderYaz();return''}
+ siraYaz(t=>{if(t.liste){t.liste.k=y.kimlik;t.liste.ad=y.ad;t.liste.s=1;if(!oto&&(yeniUye||tur==='gunluk'))t.liste.d=1;delete t.liste.b}t.oto=1;for(const k of['skor','kisa']){delete t[k+'G'];if(t[k])t[k+'Y']=t[k]}const e=gunTut(t);for(const g in e){delete e[g].ok;delete e[g].s}});Promise.all([skorYolla(),gunYolla()]).then(g=>g.some(Boolean)&&mode==='menu'&&ek==='sira'&&topAl());$('topN').value=y.ad;gonderYaz();return''}
 $('topJ').onclick=()=>topIs(async()=>{const h=await katil($('topN').value);if(!h)topAl();return h});
 $('topX').onclick=()=>{if(!cikSor){cikSor=true;return topYaz()}
- topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;t.oto=1;delete t.skorG;delete t.skorY;t.bekle=t.bekle.filter(e=>e.rakip!==g&&e.gizli!==g)});for(const u of Object.values(TUR)){u.son=null;try{localStorage.removeItem(u.yer)}catch{}}topAl();return'Listeden çıktın.'})};
+ topIs(async()=>{const g=sira().liste?.g,y=g?await sor('/ayril',{gizli:g}):{durum:200};if(y.durum!==200)return sorHata(y);siraYaz(t=>{if(t.liste?.g===g)delete t.liste;t.oto=1;for(const k of['skor','kisa']){delete t[k+'G'];delete t[k+'Y']}t.bekle=t.bekle.filter(e=>e.rakip!==g&&e.gizli!==g)});for(const u of Object.values(TUR)){u.son=null;try{localStorage.removeItem(u.yer)}catch{}}topAl();return'Listeden çıktın.'})};
 // Bitiş ekranı: listede olmayan oyuncu skorunu buradan ekler. Düğme skor kutusunun içindedir; form ne gideceğini ve herkese görüneceğini aynı onay yazısıyla söyler, katılmadan hiçbir şey gitmez.
 // Yabancı'ya adını söyleyen (S.yab hâlâ adıysa) düğmesiz, kendiliğinden katılır: sahnedeki not bunu ad yazılmadan söyler. Not günün gölgesini saymaz, o sonuçlar (liste.d) günün listesi açılınca gider. Bağlantı yoksa düğme çıkar, sonraki run'ın sonunda yeniden denenir
-const listeDus=()=>!!G&&!G.quit&&!G.rv.ilk&&!sira().liste?.k&&T.skor?.p>0;
+const listeDus=()=>!!G&&!G.quit&&!G.rv.ilk&&!sira().liste?.k&&(T.skor?.p>0||T.kisa?.p>0);
 const otoDus=()=>listeDus()&&!T.oto&&S.yab===(S.name||'').trim()&&navigator.onLine!==false&&!window.__bot&&!navigator.webdriver&&!$('surum').hasAttribute('data-deneme')&&!/[?&]deneme\b/.test(location.search); // denemeler herkese açık listeye ad yazmasın
 let eLis=false;
 function eLYaz(){const v=mode==='end'&&listeDus()&&!(eLis&&$('eL').hidden);$('eLB')?.toggleAttribute('hidden',!v||!$('eL').hidden);$('eLB')?.parentNode.toggleAttribute('data-l',v&&$('eL').hidden);if(!v)$('eL').hidden=true;$('eLJ').disabled=eLis}
 function eLSoyle(m){$('eLM').textContent=m&&L(m)}
-$('eK').onclick=e=>{if(!e.target.closest('#eLB')||!listeDus())return;$('eLS').textContent=L('Bu cihazdaki en iyi skorun: {0}.',sayi(T.skor.p));$('eLO').textContent=L($('topOk').dataset.t);
+$('eK').onclick=e=>{if(!e.target.closest('#eLB')||!listeDus())return;$('eLS').textContent=L('Bu cihazdaki en iyi skorun: {0}.',sayi((T[G.kisa?'kisa':'skor']||T.skor||T.kisa).p));$('eLO').textContent=L($('topOk').dataset.t);
  $('eLN').value=T.liste?.ad||(S.yab===(S.name||'').trim()?S.name:'');eLSoyle('');$('eL').hidden=false;eLYaz();$($('eLN').value?'eLJ':'eLN').focus({preventScroll:true});$('eL').scrollIntoView?.({block:'nearest'})};
 $('eLN').oninput=()=>eLSoyle('');$('eLV').onclick=()=>{eLSoyle('');$('eL').hidden=true;eLYaz();$('eLB')?.focus({preventScroll:true})};
 // Ekran hâlâ aynı run'ınsa sonucu yazar ve true döndürür. Kendiliğinden denenip bağlanılamadıysa bir şey söylemez, oyuncu istememişti
@@ -2637,19 +2651,28 @@ async function eLGir(ad,oto){const g=G;eLis=true;eLSoyle('');eLYaz();let h;try{h
 $('eL').onsubmit=async e=>{e.preventDefault();if(eLis||!listeDus())return;if(await eLGir($('eLN').value)&&$('eL').hidden)$('again').focus({preventScroll:true})};
 let sure=false;
 $('tipB').onclick=()=>{S.tips={};save();$('tipB').textContent=L('Tamam, sıradaki run\'da görünecek')};
-for(const k of['selfB','selfK'])$(k).onclick=()=>{D={...S.rival,own:true,...(k==='selfK'&&{kisa:1})};menu('silah')};
+// ---------- Düellonun boyu: kısa ve hızlı mı, tam mı ----------
+// Bir düelloya basınca sorulur; vazgeçince bulunulan ekranda kalınır. Bağlantıyla ya da kodla gelen düelloda (boyBag) düello çoktan açılmıştır ve tamdır: soru silah ekranının üstünde çıkar, geri düğmesi de tamı seçmek demektir.
+// Sorulmaz: ana ekrandaki ok (hep tam), günün gölgesi (herkese aynı), ilk yenilgideki dövüş, sayfa yenilenince ve "Tekrar oyna"da (seçilen boy sürer)
+let boyF=null,boyS=0,boyO=null;
+function boySor(ad,f,bag){boyF=f;boyS=performance.now();boyO=document.activeElement;$('boyS').textContent=ad;$('boyX').hidden=!!bag;$('boy').hidden=false;$('menu').inert=true;$('boy').querySelector('.sec').focus({preventScroll:true})}
+function boyKapat(){const o=!$('boy').hidden&&boyO;boyF=boyO=null;$('boy').hidden=true;$('menu').inert=false;if(D?.sor){delete D.sor;adopt(D,true)}if(o)o.focus?.({preventScroll:true})}
+const boyBag=()=>{D.sor=1;adopt(D,true);boySor($('oynaR').textContent,kisa=>{if(kisa&&D){D.kisa=1;adopt(D,true);menu('silah')}},true)}; // sor: cevaplanmadan sayfa yenilenirse (uygulama uzun süre arkada kalınca da yenilenir) yeniden sorulur
+for(const i of['boy','menu'])$(i).addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('button'))e.preventDefault()}); // basılı tutulan Enter, açtığı soruyu cevaplamasın, kapattığını da yeniden açmasın
+$('boy').onclick=e=>{const b=e.target.closest('[data-boy]'),f=boyF;if(e.target.id==='boyX')return boyKapat();if(!b||e.detail&&performance.now()-boyS<350)return;boyKapat();f?.(b.dataset.boy==='1')}; // süre: iki kez basan ikinci dokunuşla seçmiş olmasın
+$('selfB').onclick=()=>boySor(L("Düello: kendi build'in"),kisa=>{D={...S.rival,own:true,...(kisa&&{kisa:1})};menu('silah')});
 $('sendB').onclick=()=>send($('sendB'));$('sendD').onclick=()=>send($('sendD'),S.sonD);$('eSend').onclick=()=>G.rv.gun?don('gunluk'):G.rem&&!listeden(G.rv)?sendRem($('eSend'),G.rem,G.rv):send($('eSend'),G.rem||S.rival);
 $('nick').oninput=()=>{S.name=$('nick').value;save();gonderYaz()};
 $('rival').onclick=e=>{if(e.target.id==='leave'){leave();menu()}};
-// Ana ekrandaki ok: asıl rakip, sonra bağlantı atan arkadaşlar, sonra yine asıl rakip. Hep normal süreyle; kısa düello yalnızca Düello ekranında. Arkadaş yoksa bağlantı alınan Düello ekranını açar
+// Ana ekrandaki ok: asıl rakip, sonra bağlantı atan arkadaşlar, sonra yine asıl rakip. Hep normal süreyle, boyu sorulmaz. Arkadaş yoksa bağlantı alınan Düello ekranını açar
 let okDon=0;
 $('rakB').onclick=()=>{const l=dostlar(),i=D&&!D.own&&D.id?l.findIndex(([k])=>k===D.id):-1;let d=null;
  if(!D||i>=0)for(const [,f] of l.slice(i+1))if(d=dec(f.last))break;
  if(!D&&!d){git('duello');$('geriB').focus({preventScroll:true});return}
  const y=$('menu').scrollTop;leave();if(d)adopt(d,true);menu('');$('menu').scrollTop=y;$('rakB').style.setProperty('--don',(okDon+=180)+'deg')};
-$('foes').onclick=e=>{const b=e.target.closest('button'),o=b&&S.foes[b.dataset.r];if(o)return sendRem(b,o.rem,{id:b.dataset.r,name:o.n||L('Arkadaşın')});const f=b&&S.foes[b.dataset.f],d=f&&dec(f.last);if(d){if(b.dataset.kisa)d.kisa=1;adopt(d);menu('silah')}};
-$('code').oninput=()=>{const v=$('code').value,d=dec(v);if(d){adopt(d);$('code').value='';$('codeMsg').textContent='';menu('silah')}else $('codeMsg').textContent=v.trim()?L('Bu bir meydan okuma kodu değil.'):''};
-const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){if(adopt(d))bare();else held=location.hash;menu('silah')}else if(!d&&location.hash&&mode==='menu')bare()}; // saklanamadıysa adres kalır, düello yenilemede yine sürer
+$('foes').onclick=e=>{const b=e.target.closest('button'),o=b&&S.foes[b.dataset.r];if(o)return sendRem(b,o.rem,{id:b.dataset.r,name:o.n||L('Arkadaşın')});const f=b&&S.foes[b.dataset.f],d=f&&dec(f.last);if(d)boySor(L('{0}: bu build ile düello yap',S.foes[b.dataset.f].n||L('Arkadaşın')),kisa=>{if(kisa)d.kisa=1;adopt(d);menu('silah')})};
+$('code').oninput=()=>{const v=$('code').value,d=dec(v);if(d){adopt(d);$('code').value='';$('codeMsg').textContent='';menu('silah');boyBag()}else $('codeMsg').textContent=v.trim()?L('Bu bir meydan okuma kodu değil.'):''};
+const fromHash=()=>{const d=dec(location.hash);if(d&&(mode==='menu'||mode==='end')){if(adopt(d))bare();else held=location.hash;menu('silah');boyBag()}else if(!d&&location.hash&&mode==='menu')bare()}; // saklanamadıysa adres kalır, düello yenilemede yine sürer
 addEventListener('hashchange',fromHash);
 // ---------- Giriş hikâyesi: metin Hikâye ekranındaki paragraflardır, her biri bir kare ----------
 // Kendiliğinden yalnız bir kez çıkar: hiç asıl run oynamamış oyuncu Yabancı'ya karşı ilk silahını seçince. Düelloda ve sonraki nesillerde çıkmaz; rakibi sıfırlamak da geri getirmez (S.hik).
@@ -2680,15 +2703,18 @@ const yabTemiz=()=>{yabZ.forEach(clearTimeout);yabZ=[]};
 function yabBoy(){const v=window.visualViewport,h=v?.height||innerHeight,o=$('yab');if(o.hidden)return;o.style.setProperty('--kt',Math.max(0,v?.offsetTop||0)+'px');o.style.setProperty('--kb',Math.max(0,innerHeight-h-(v?.offsetTop||0))+'px');
  const dar=document.activeElement===$('yabA')&&h<480?h<300?'2':'1':'';if(dar)o.dataset.dar=dar;else delete o.dataset.dar;if(dar)o.scrollTop=0}
 window.visualViewport?.addEventListener('resize',yabBoy);window.visualViewport?.addEventListener('scroll',yabBoy);addEventListener('resize',yabBoy);
-function yabAc(){yabTemiz();$('yabA').value='';$('yabF').querySelector('button').disabled=true;$('yabF').hidden=false;$('yabT').textContent='';$('yabG').textContent=L('Geç');yabE(0);$('yab').hidden=false;$('yab').scrollTop=0;yabBoy();$('yabG').focus({preventScroll:true});
+function yabAc(){yabTemiz();$('yabA').value='';yabBak();$('yabF').hidden=false;$('yabT').textContent='';$('yabG').textContent=L('Geç');yabE(0);$('yab').hidden=false;$('yab').scrollTop=0;yabBoy();$('yabG').focus({preventScroll:true});
  if(ac&&LANG==='tr'&&!S.mute)for(const i of [0,1])yabKlip(i).catch(()=>{});
  yabSon(()=>{$('yabT').textContent=L(YAB[0]);yabE(1);yabDe(0);if(matchMedia('(pointer:fine)').matches)$('yabA').focus({preventScroll:true})},YABS.gel)}
 // Kapanır: geçildi, bitti ya da başka ekran açıldı (o zaman görülmüş sayılmaz)
 function yabKapat(goruldu){if($('yab').hidden)return;yabTemiz();yabSus();$('yab').hidden=true;if(goruldu){S.yab=S.yab||1;save();$('geriB').focus({preventScroll:true})}}
 function yabGit(){if($('yab').dataset.e==='3')return;yabTemiz();yabE(3);yabSon(()=>yabKapat(1),YABS.git)}
-$('yabA').oninput=()=>{$('yabF').querySelector('button').disabled=!$('yabA').value.trim()};
+// Listenin sunucusu en az iki harf ya da rakam ister (sunucu/worker.mjs adBak'taki harf sayısı). Kısa kalan ad yazılırken söylenir, yoksa oyuncu bunu ancak run'ın sonunda öğrenirdi
+const yabKisa=()=>[...$('yabA').value.normalize('NFKC')].filter(c=>/[\p{L}\p{N}]/u.test(c)).length<2;
+function yabBak(){const kisa=yabKisa();$('yabF').querySelector('button').disabled=kisa;$('yabU').textContent=kisa&&$('yabA').value.trim()?L('En az 2 harflik bir ad yaz.'):''}
+$('yabA').oninput=yabBak;
 $('yabA').onfocus=$('yabA').onblur=()=>yabBoy();
-$('yabF').onsubmit=e=>{e.preventDefault();const ad=$('yabA').value.trim();if(!ad||$('yab').dataset.e!=='1')return;
+$('yabF').onsubmit=e=>{e.preventDefault();const ad=$('yabA').value.trim();if(yabKisa()||$('yab').dataset.e!=='1')return;
  yabTemiz();S.name=S.yab=ad;save();$('nick').value=ad;gonderYaz();$('yabA').blur();$('yabF').hidden=true;$('yabT').textContent=L(YAB[1],ad);$('yabG').textContent=L('Devam');yabE(2);yabBoy();$('yabG').focus({preventScroll:true});
  let bit=setTimeout(yabGit,YABS.oku);yabZ.push(bit);yabDe(1,ms=>{clearTimeout(bit);yabSon(yabGit,Math.max(YABS.oku,ms)-600)})};
 $('yabG').onclick=()=>yabKapat(1);
@@ -2737,7 +2763,7 @@ addEventListener('pagehide',omurSakla);
 const keys={},KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
 const rd=()=>{inp.x=(keys.r?1:0)-(keys.l?1:0);inp.y=(keys.d?1:0)-(keys.u?1:0)};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&!/^(checkbox|range)$/.test(e.target.type)&&!(e.code==='Escape'&&!($('face').hidden&&$('yab').hidden)))return;if(KM[e.code]&&mode==='play'){keys[KM[e.code]]=1;rd();e.preventDefault()}
- if(e.code==='Escape'){if(!$('yab').hidden)yabKapat(1);else if(!$('hik').hidden)$('hik').hidden=true;else if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
+ if(e.code==='Escape'){if(!$('boy').hidden)boyKapat();else if(!$('yab').hidden)yabKapat(1);else if(!$('hik').hidden)$('hik').hidden=true;else if(!$('face').hidden)$('faceNo').click();else if(mode==='menu'&&ek)$('geriB').click();else if(mode==='pause'&&!$('pAyar').hidden)$('pGeri').click();else pause()}const n=+e.key;if(mode==='level'&&n>=1&&n<=3)$('picks').children[n-1]?.click()});
 addEventListener('keyup',e=>{if(KM[e.code]){keys[KM[e.code]]=0;rd()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;rd()});
 const cv=$('c');let x=cv.getContext('2d'),joy=null;
@@ -3483,7 +3509,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  dur=mode==='level'||mode==='pause'?dur+1:0; // pencerenin arkasında son kare durur: sarsıntı ve kıvılcım titremesin, pil harcanmasın
  if(G&&mode!=='menu'&&dur<3)try{draw()}catch(e){if(!loop.err){loop.err=1;console.error(e)}size()} // tek karelik çizim hatası oyunu dondurmasın; size() tuvali temizler
  requestAnimationFrame(loop)}
-menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah')}}catch{}
+menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah');if(k.endsWith(SORK))boyBag()}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();$('hosN').hidden=!!gorusAl().gor;gorusYolla();
 window.__t={MIZRAK,karsi,sapla,rakipSapla,WASH,PEL,pel,kalan,pelSec,pelRenk,YABS,yabGerek,yabKlip,listeDus,DEV,YILBASI,yilbasi,KAR,IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,UC,GOS,gos,SAYI,DAMLA,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,DPS,dps,hit,hurt,finish,sched,AUD,MU,TARIF,ham,heat};
 }

@@ -182,7 +182,7 @@ async function tarayici() {
     ok(await bekle(async () => await tus() === 2, 15), 'tarayıcı uygulamanın yüklü olduğunu söyledi, düello kartında ve ana ekranda tuş var (' + await tus() + ')'); await wait(700); cek('13-tarayici-duello');
     const sigar = async (ad, sec) => { const o = JSON.parse(await js(`(()=>{const r=document.querySelector(${JSON.stringify(sec)}).getBoundingClientRect(),m=document.getElementById('menu'),b=document.getElementById('oynaB').getBoundingClientRect();return JSON.stringify({tus:[r.x,r.y,r.width,r.height].map(Math.round),ekran:[innerWidth,innerHeight],boy:[m.scrollWidth,m.scrollHeight],oyna:Math.round(b.bottom)})})()`));
       console.log('     ' + ad + ' ' + JSON.stringify(o)); ok(o.tus[0] >= 0 && o.tus[0] + o.tus[2] <= o.ekran[0] && o.tus[3] >= 44 && o.tus[3] <= 70 && o.boy[0] <= o.ekran[0] && o.oyna <= o.ekran[1], ad + ': tuş ekrana sığıyor, yana taşma yok'); };
-    await sigar('düello kartı', '#rival .uyg'); await js('document.getElementById("geriB").click()'); await wait(700); await sigar('ana ekran', '.ana .uyg'); cek('13a-tarayici-ana'); await js('document.getElementById("oynaB").click()'); await wait(500);
+    await js('document.querySelector("[data-boy=\\"0\\"]").click()'); await sigar('düello kartı', '#rival .uyg'); await js('document.getElementById("geriB").click()'); await wait(700); await sigar('ana ekran', '.ana .uyg'); cek('13a-tarayici-ana'); await js('document.getElementById("oynaB").click()'); await wait(500);
     await bas(y, '#rival .uyg'); ok(await bekle(() => onde().includes(PAKET + '/'), 60), 'tuşa dokununca uygulama açıldı (' + onde() + ')');
     await baglan(); ok(await bekle(duello, 20), 'düello uygulamaya geçti'); await wait(700); cek('13b-uygulamada');
     ok(await tus() === 0 && await js('!navigator.getInstalledRelatedApps'), 'uygulamanın içinde bu tuş yok');
@@ -241,7 +241,9 @@ try {
   ok(await ustte('yabG') && await js('/listesinde bu adla/.test(document.getElementById("yabF").textContent)'), 'adın listede görüneceği yazıyor, Geç görünüyor');
   await dokun('#yabA'); await wait(1500); cek('1h2-yabanci-klavye'); ok(await ustte('yabA') && await ustte('yabT'), 'klavye açıkken soru ve ad kutusu görünüyor');
   console.log('     klavye açıkken görünen yükseklik ' + await js('Math.round(visualViewport.height)+", dar "+(document.getElementById("yab").dataset.dar||"-")'));
-  await js('__t.YABS.oku=60000'); sh('input text Can'); await wait(400); await dokun('#yabF button'); await wait(600); cek('1h3-yabanci-cevap');
+  await js('__t.YABS.oku=60000'); sh('input text C'); await wait(1200); cek('1h3a-yabanci-kisa');
+  ok(await js('document.getElementById("yabU").textContent==="En az 2 harflik bir ad yaz."&&document.querySelector("#yabF button").disabled') && await ustte('yabU'), 'tek harfte uyarı klavyenin üstünde görünüyor, Söyle kapalı');
+  sh('input text an'); await wait(400); await dokun('#yabF button'); await wait(600); cek('1h3-yabanci-cevap');
   ok(await js('__t.S.name==="Can"&&/^Can\\.\\.\\. /.test(document.getElementById("yabT").textContent)&&!__t.T.liste'), 'adı söyledi, sakladı, listeye yazmadı');
   ok(await js('__t.AUD.fx.yab===2'), 'ikinci cümle de kayıtla');
   geri(); ok(await bekle(() => js('document.getElementById("yab").hidden&&!document.querySelector(".ek[data-ek=silah]").hidden'), 5) && onde().includes(PAKET), 'geri düğmesi yalnız Yabancı\'yı kapattı'); await wait(700);
@@ -321,9 +323,13 @@ try {
   const kod = await js('(()=>{const id=__t.S.id,n=__t.S.name;__t.S.id="abc123";__t.S.name="Ali";const k=__t.enc({w:"sacma",b:{zehir:2,buz:1},gen:3,hp:3000});__t.S.id=id;__t.S.name=n;return k})()');
   baglantiyla(ADRES + '#' + kod); ok(await bekle(() => js('__t.D&&__t.D.name==="Ali"'), 8), 'uygulama açıkken bağlantı düelloyu getirdi');
   ok(await js('location.hash') === '', 'adres temizlendi'); cek('4-duello');
+  await kesik('düellonun boyu sorulurken', ['boyT'], 'ku');
+  ok(await js('[...document.querySelectorAll("#boy button:not([hidden])")].every(b=>{const r=b.getBoundingClientRect();return r.height>=48&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})'), 'iki seçenek de ekrana sığıyor');
+  await dokun('[data-boy="1"]'); ok(await js('document.getElementById("boy").hidden&&__t.D.kisa===1'), 'kısa ve hızlı düello seçildi'); cek('4b-duello-kisa');
   await dokun('#leave'); ok(await js('!__t.D'), 'düellodan çıkıldı');
   sh(`am force-stop ${PAKET}`); baglantiyla(ADRES + '#' + kod); await baglan();
   ok(await bekle(() => js('window.__t&&__t.D&&__t.D.name==="Ali"')), 'uygulama kapalıyken bağlantı düelloyla açtı');
+  await wait(1500); geri(); ok(await bekle(() => js('document.getElementById("boy").hidden&&__t.D&&!__t.D.kisa'), 8) && onde().includes(PAKET), 'geri düğmesi soruyu kapatır, düello tam kalır');
   await js('document.getElementById("leave").click()');
   oldur(); ac(); await menude(); await wait(500);
   ok(await js('!__t.D'), 'Android uygulamayı bellekten atınca bırakılan düello geri gelmedi');
