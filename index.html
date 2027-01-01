@@ -1862,14 +1862,29 @@ const MIZRAK={cd:.52,d:29,uz:225,ic:18,en:18,it:26,itR:14,duv:.6,duvR:.3,ara:2.5
  r:{cd:1.65,d:16,uz:380,ic:62,en:10,nisan:.5,ara:.28,it:12,duv:.2,sek:.3,dur:125,kos:1.7,ucu:190,ucK:1.6}};
 const kesik=(o,a,uz)=>{for(const q of pil()){const x=q.x-o.x,y=q.y-o.y,s=x*Math.cos(a)+y*Math.sin(a),n=Math.abs(y*Math.cos(a)-x*Math.sin(a));if(s>0&&n<q.r)uz=Math.min(uz,Math.max(0,s-Math.sqrt(q.r*q.r-n*n)))}return uz}; // sütunun önünde biten uzunluk
 const hatta=(o,a,T,uz,q,r)=>{const x=q.x-o.x,y=q.y-o.y,s=x*Math.cos(a)+y*Math.sin(a);return s>0&&s-r<uz&&Math.hypot(x,y)-r>=T.ic&&Math.abs(y*Math.cos(a)-x*Math.sin(a))<T.en+r}; // q hattın üstünde mi
-const sapIz=(o,a,ic,uz,o2)=>G.sap.push({x:o.x,y:o.y,a,ic,uz,t:SAP_T,...o2}),SAP_T=.18; // saplamanın görüntüsü ve süresi
+const sapIz=(o,a,ic,uz,o2)=>{const s={x:o.x,y:o.y,a,ic,uz,t:SAP_T,v:[],...o2};G.sap.push(s);return s},SAP_T=.18; // saplamanın görüntüsü ve süresi; v: vurdukları
+// Çizilen saplamayı vurduklarına değdirir; yalnız görüntüdür, vuruşu değiştirmez. Vuruş, menzil gövdenin kenarına değince sayılır ve vurulan bir de geriye itilir; görüntü menzilde bitseydi ucu hedefe ulaşmamış gibi dururdu.
+// boy: çizilen boy; menzilin ucunda vurulanın gövdesine girene dek uzar, yakındakinin içinden eskisi gibi geçer. eg: çizilen hattın küçük eğimi (vuruş hattı kalındır, yandan vurulana da değsin); en uzaktaki başta, en çok hedefe değen en küçük eğim seçilir. Sütunun içinden geçmez
+const DEG={egim:.3,cok:1,pay:.6,foe:.2,bat:9,uza:60,pes:.8}; // kalabalıkta en çok eğim ve en uzaktaki dipteyse çıkabileceği (rad), gövdenin değmiş sayılan payı (foe: rakibinkinde; oyuncu koşar, ortasına yakın dursun), ucun gövdeye gireceği derinlik, menzilin ötesine en çok uzama (px; vurulan geçitten geçerse peşinden gitmez), ucun vurulanı izlemesi için hedefin en az bulunacağı yer (boyun payı)
+function degdir(s){
+ const L=s.v.map(q=>{const d=Math.hypot(q.x-s.x,q.y-s.y)||1,k=Math.atan2(q.y-s.y,q.x-s.x)-s.a;return{d,r:q.r,k:Math.atan2(Math.sin(k),Math.cos(k)),y:Math.asin(Math.min(1,q.r*(s.foe?DEG.foe:DEG.pay)/d))}}),
+  son=L.reduce((m,n)=>n.d*Math.cos(n.k)>m.d*Math.cos(m.k)?n:m,L[0]),
+  boy=(n,eg)=>n.d*Math.cos(n.k-eg)-Math.sqrt(Math.max(0,n.r*n.r-(n.d*Math.sin(n.k-eg))**2))+Math.min(DEG.bat,n.r*.7),kay=n=>Math.sign(n.k)*Math.max(0,Math.abs(n.k)-n.y),cok=Math.min(DEG.cok,Math.max(DEG.egim,Math.abs(kay(son))));
+ let en=-1,b={eg:0,l:s.uz};for(const eg of [0,...L.map(kay)].sort((a,b)=>Math.abs(a)-Math.abs(b))){if(Math.abs(eg)>cok)break;
+  const D=L.filter(n=>Math.abs(n.k-eg)<=n.y+1e-6&&boy(n,eg)<=s.uz+DEG.uza),tam=Math.max(s.uz,...D.map(n=>boy(n,eg))),l=kesik(s,s.a+eg,tam),p=D.reduce((t,n)=>t+(boy(n,eg)<=l+1e-6?n===son?99:1:0),0);
+  if(p>en){en=p;b={eg,l,tam:l===tam}}}
+ // Rakibinki, menzilin ucunda vurduğu oyuncu koşarken de üstünde kalır. Sütun kesecekse son hâliyle durur: boyu karede sıçramasın
+ const tuttu=b.tam&&en>98;if(s.n!==s.v.length||tuttu){s.eg=b.eg;s.boy=b.l}
+ s.iz=s.foe&&tuttu&&son.d>b.l*DEG.pes;s.n=s.v.length}
+// Görüntünün o andaki ucu: çizim de, ucun hedefe değdiğini ölçen test de bunu kullanır
+function sapUc(s){if(s.v?.length&&(s.iz||s.n!==s.v.length))degdir(s);const a=s.a+(s.eg||0),l=s.ic+((s.boy??s.uz)-s.ic)*Math.min(1,.45+(1-s.t/SAP_T)*2);return{a,l,x:s.x+Math.cos(a)*l,y:s.y+Math.sin(a)*l}}
 // Vurduğunu hat boyunca iter; duvara ya da sütuna çarpan kısa süre mıhlanır. Aynı atıştaki saplamalar bir hedefi bir kez iter (gor)
-function sapla(o,a,T,d,src,ug,gor=new Set()){const M=MIZRAK,uz=kesik(o,a,T.uz),ilk=new Set(gor);sapIz(o,a,Math.min(uz,14),uz,{src});
+function sapla(o,a,T,d,src,ug,gor=new Set()){const M=MIZRAK,uz=kesik(o,a,T.uz),ilk=new Set(gor),iz=sapIz(o,a,Math.min(uz,14),uz,{src});
  for(const e of G.E){if(e.dead||(src==='sekme'&&gor.has(e))||!hatta(o,a,T,uz,e,e.r))continue;if(ug){iska(e);continue}
   if(!ilk.has(e)){gor.add(e);const l=src==='silah'?(e.boss?M.itR:M.it):0,k=e.boss?30:e.r;
    if(l&&!e.kacan){const x=e.x+Math.cos(a)*l,y=e.y+Math.sin(a)*l;e.x=clamp(x,k,W-k);e.y=clamp(y,k,W-k);const q={x:e.x,y:e.y,r:e.r};push(e);
     if((Math.hypot(e.x-x,e.y-y)>l*.5||e.x!==q.x||e.y!==q.y)&&!(e.boss&&(e.mhA>G.t||e.sy>0))){e.mh=G.t+(e.boss?M.duvR:M.duv);e.mhA=G.t+M.ara;burst(e.x,e.y,'#ffe9b0',4)}}}
-  hit(e,d,src);if(G.over)return;if(src==='silah')sek(e,e)}}
+  iz.v.push(e);hit(e,d,src);if(G.over)return;if(src==='silah')sek(e,e)}}
 function weapon(dt){
  const p=G.p,m=lv('cok'),pw=.88**m,ug=ugs(p);let rate=1;
  if(lv('sabit'))rate=p.still>.35?1+.45*lv('sabit'):.88;if(lv('hirs'))rate*=1+.009*lv('hirs')*G.st;
@@ -1919,8 +1934,8 @@ function yelpaze(b,k,n,ara,sp,d,life,ek){const p=G.p,dip=Math.min(p.x,p.y,W-p.x,
   const c=G.F.length,z=bn>0&&i?1:0;foeShot(b.x,b.y,a,sp+(ek?R()*ek:0),d,life+(ek&&z?1.2:0),1,z);bn-=z;if(ek&&G.F.length>c)G.F[c].hv=1}}
 
 // Rakibin saplaması: hat üstündeki oyuncuya vurur, hat boyunca biraz iter. Duvara ya da sütuna çarpan oyuncu, dokunulmazken kısacık yerinde kalır. o: rakip ya da gölgesi
-function rakipSapla(o,a,T,d){const p=G.p,M=MIZRAK.r,uz=kesik(o,a,T.uz);sapIz(o,a,14,uz,{foe:1});if(!hatta(o,a,T,uz,p,p.r-3))return;
- const e=!(p.inv>0)&&!G.sh;hurt(d*(T===M&&dist(o,p)>M.ucu?M.ucK:1),'Rakibin mızrağı',1);if(!e||G.over)return;
+function rakipSapla(o,a,T,d){const p=G.p,M=MIZRAK.r,uz=kesik(o,a,T.uz),iz=sapIz(o,a,14,uz,{foe:1});if(!hatta(o,a,T,uz,p,p.r-3))return;
+ const e=!(p.inv>0)&&!G.sh;if(!(p.inv>0))iz.v.push(p);hurt(d*(T===M&&dist(o,p)>M.ucu?M.ucK:1),'Rakibin mızrağı',1);if(!e||G.over)return;
  const x=p.x+Math.cos(a)*M.it,y=p.y+Math.sin(a)*M.it;p.x=clamp(x,p.r,W-p.r);p.y=clamp(y,p.r,W-p.r);push(p);if(Math.hypot(p.x-x,p.y-y)>M.it*.5)p.mh=G.t+M.duv}
 // Rakibin Sekme'yle attığı da silahına benzer: Testere'ninki küçük testere, Dalga'nınki dalga parçası, Mızrak'ınki mızrak ucu olarak çizilir. Yalnız görüntü ve adı değişir; hızı, hasarı ve çarpma yarıçapı aynı mermidir. c: işaretlenecek ilk merminin sırası
 const benzet=c=>{const k={testere:'saw',dalga:'yay',mizrak:'uc'}[G.rv.w];if(k)for(let i=c;i<G.F.length;i++)G.F[i][k]=1};
@@ -3206,13 +3221,13 @@ function hero(o,rad,c,fx,fy,mv){const b=mv&&!calm?Math.sin(G.t*17):0;
  figure({x:o.x,y:y0,sf:o.sf},rad*(face?1.68:1.44),c,INK,'#9ff3ff',fx,fy,mv,face&&face.me,false,G.flip)}
 function shade(o,rad,sk,fx,fy){const m=mine();x.fillStyle='rgba(10,28,32,.35)';x.beginPath();x.ellipse(o.x,o.y+rad*1.2,rad*1.3,rad*.4,0,0,TAU);x.fill();if(Math.abs(fx)>.3)o.flip=fx<0;figure({x:o.x,y:o.y-rad*.2,id:2,sf:o.sf},rad*(m?1.5:1.3),SKIN[sk],'#ff6552',sk==='fl'?INK:'#ff6552',fx,fy,true,m,true,o.flip)}
 // Atış anının yeri saklanır. Oyuncu başka yöne koşsa da parıltı namluda kalır.
-// Mızrak saplaması: sap gerçek hat boyunca uzar, ucu vurduğu en uzak yerde biter. foe: rakibinki; ikiz ve sekme biraz küçük ve soluk
+// Mızrak saplaması: sap hat boyunca uzar; ucu menzilin ucunda vurulanın gövdesine girer (`degdir`), yoksa menzilin sonunda biter. foe: rakibinki; ikiz ve sekme biraz küçük ve soluk
 // MIZ yalnız görüntüdür, vuruşu değiştirmez. sap: görünen sapın boyu, kalin ve cizgi: ahşabın ve mürekkebin eni, uc: ucun katı, iz: arkasındaki soluk izin yarı eni (px)
 const MIZ={sap:62,kalin:2.4,cizgi:5,uc:.8,iz:6};
-function mizrakCiz(s){const g=s.t/SAP_T,u=1-g,l=s.ic+(s.uz-s.ic)*Math.min(1,.45+u*2),kk=s.src==='ikiz'||s.src==='sekme',b=kk?.8:1,al=!s.foe&&altin(kk?s.src:'mizrak'),c=s.foe?'#ff6552':al?ALT:'#f6fbf4',uc=MIZ.uc*b,dip=Math.max(s.ic,l-MIZ.sap*b);if(l-s.ic<12)return;
- x.save();x.translate(s.x,s.y);x.rotate(s.a);x.globalAlpha=(s.foe?.35:.26)*g*b;x.fillStyle=c;x.beginPath();x.moveTo(s.ic,0);x.lineTo(l-14,-MIZ.iz*b);x.lineTo(l,0);x.lineTo(l-14,MIZ.iz*b);x.fill();
+function mizrakCiz(s){const g=s.t/SAP_T,z=sapUc(s),l=z.l,kk=s.src==='ikiz'||s.src==='sekme',b=kk?.8:1,al=!s.foe&&altin(kk?s.src:'mizrak'),c=s.foe?'#ff6552':al?ALT:'#f6fbf4',uc=MIZ.uc*b,dip=Math.max(s.ic,l-MIZ.sap*b);if(l-s.ic<12)return;
+ x.save();x.translate(s.x,s.y);x.rotate(z.a);x.globalAlpha=(s.foe?.35:.26)*g*b;x.fillStyle=c;x.beginPath();x.moveTo(s.ic,0);x.lineTo(l-14,-MIZ.iz*b);x.lineTo(l,0);x.lineTo(l-14,MIZ.iz*b);x.fill();
  x.globalAlpha=Math.min(1,g*2.2)*(kk?.75:1);x.lineCap='round';for(const [k,w] of [[INK,MIZ.cizgi*b],[s.foe?'#ffb3a6':al?'#ffe88a':'#d8b98a',MIZ.kalin*b]]){x.strokeStyle=k;x.lineWidth=w;x.beginPath();x.moveTo(dip,0);x.lineTo(l-22*uc,0);x.stroke()}x.lineCap='butt';
- mizrakUcu(l,uc,c);x.restore();if(al)piril(s.x+Math.cos(s.a)*l,s.y+Math.sin(s.a)*l,10,g)}
+ mizrakUcu(l,uc,c);x.restore();if(al)piril(z.x,z.y,10,g)}
 function mizrakUcu(l,b,c){x.beginPath();x.moveTo(l,0);x.lineTo(l-18*b,-8*b);x.lineTo(l-25*b,0);x.lineTo(l-18*b,8*b);x.closePath();x.strokeStyle=INK;x.lineWidth=2.6;x.stroke();x.fillStyle=c;x.fill()}
 // Rakibin nişan hattı: dolan şerit saplamaya kalan süreyi, başladığı yer dibindeki güvenli boşluğu gösterir. Eni gerçek vuruş enidir
 function mizrakHat(o,a,T,dol){const uz=kesik(o,a,T.uz),l=uz-T.ic;if(l<=0)return;x.save();x.translate(o.x,o.y);x.rotate(a);x.fillStyle='#ff655244';x.fillRect(T.ic,-T.en,l,T.en*2);x.fillStyle='#ff655266';x.fillRect(T.ic,-T.en,l*clamp(dol,0,1),T.en*2);x.strokeStyle='#ff6552';x.lineWidth=2;x.setLineDash([9,7]);x.beginPath();x.moveTo(T.ic,-T.en);x.lineTo(uz,-T.en);x.moveTo(T.ic,T.en);x.lineTo(uz,T.en);x.stroke();x.setLineDash([]);x.restore()}
@@ -3511,7 +3526,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
  requestAnimationFrame(loop)}
 menu(EK[history.state?.ek]?history.state.ek:'');loadFace();fromHash();if(!D)try{const k=sessionStorage.getItem(DKEY)||'',d=dec(k);if(d){if(k.endsWith(KISAK))d.kisa=1;adopt(d,true);menu(ek||'silah');if(k.endsWith(SORK))boyBag()}}catch{}
 requestAnimationFrame(loop);bosalt();skorYolla();gunYolla();oynaYolla();$('hosN').hidden=!!gorusAl().gor;gorusYolla();
-window.__t={MIZRAK,karsi,sapla,rakipSapla,WASH,PEL,pel,kalan,pelSec,pelRenk,YABS,yabGerek,yabKlip,listeDus,DEV,YILBASI,yilbasi,KAR,IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,UC,GOS,gos,SAYI,DAMLA,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,DPS,dps,hit,hurt,finish,sched,AUD,MU,TARIF,ham,heat};
+window.__t={MIZRAK,sapUc,karsi,sapla,rakipSapla,WASH,PEL,pel,kalan,pelSec,pelRenk,YABS,yabGerek,yabKlip,listeDus,DEV,YILBASI,yilbasi,KAR,IPUCU,ilkBekler,ilkHak,menu,KISA,kisaMi,ILK,ilkD,ilkGerek,ilkBasla,GUN,gunAdi,gunBuild,gunD,gunler,gunlerYaz,gunBitti,gunSaat,gunKay,get bugun(){return bugun()},skin,SKOR,skor,puan,skorYaz,NADIR,arada,KUYU,HEDEF,SAYIM,omur,altin,sayac,ANS,SAHNE,resim,SOZ,set vseed(v){vz=v>>>0||1},sfx,get ac(){return ac},pack,unpack,set face(v){face=v},enc,dec,get D(){return D},set D(v){D=v},start,step,take,inp,sabit,yol,get joy(){return joy},get G(){return G},get S(){return S},get T(){return sira()},TEKRAR,set S(v){S=v},get mode(){return mode},draw,best,offer,eksikEs,uyar,AUTO,KOL,FIN,GOZ,goz,MAG,OLAY,olay,olayPlan,odul,UC,GOS,gos,SAYI,DAMLA,IMZA,imza,UYUM,BIR,GIZLI,gizli,VIS,ZEH,INV,SIM,TUK,GIR,RUN,GUC,RGUC,bir,rbir,setAuto,KOSE,duvar,yonSec,FIRST,vs,BEATS,EDGE,WEP,UP,FOE,ARENA,TWIN,MINE,FTWIN,FNEAR,ACIL,acik,acilan,yeniYaz,GEC,gec,hedef,AYNA,SAP,ugs,SURU,GECE,KAN,kanGuc,alevler,KARE,kill,layout,near,WK,UK,spawn,gore,HOW,rakipD,istYaz,istAc,DPS,dps,hit,hurt,finish,sched,AUD,MU,TARIF,ham,heat};
 }
 </script>
 <!-- Yabancı'nın sesi: MP3, metin olarak gömülü ki oyun tek dosya ve internetsiz kalsın -->
