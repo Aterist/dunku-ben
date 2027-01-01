@@ -311,6 +311,10 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
     const { DB, iste, sor, yaz } = kur(), a = (await iste('/katil', { gizli: gizli(1), ad: 'Ali' }, { ip: '1.2.3.4' })).kimlik;
     const r = await iste('/liste');ok(r.bas.get('access-control-allow-origin') === OYUN && r.bas.get('x-robots-tag') === 'noindex' && !r.bas.get('set-cookie'), 'yanıt yalnızca oyunun adresine açık, çerez yok');
     ok((await iste('/liste', undefined, { koken: 'https://baska.example' })).kod === 403 && (await iste('/liste', undefined, { koken: null })).kod === 200, 'başka siteden istek reddedilir, adresi doğrudan açmak çalışır');
+    { const ITCH = 'https://html-classic.itch.zone', i = await iste('/liste', undefined, { koken: ITCH }), red = [];
+      for (const koken of ['https://itch.io', 'https://birisi.itch.io', 'https://itch.zone', 'https://html.itch.zone', 'http://html-classic.itch.zone', 'https://html-classic.itch.zone.baska.example', 'https://x.html-classic.itch.zone', 'null']) { const y = await iste('/liste', undefined, { koken });if (y.kod !== 403 || y.bas.get('access-control-allow-origin')) red.push(koken); }
+      ok(i.kod === 200 && i.bas.get('access-control-allow-origin') === ITCH && i.bas.get('vary') === 'Origin' && !red.length, 'itch.io\'nun oyunu sunduğu adres çalışır, yanıt yalnız isteyen adrese açılır; itch.io\'nun başka adresleri ve benzerleri reddedilir ' + red);
+      const g = await iste('/ol-maz', {}, { koken: ITCH });ok(g.kod === 404 && g.bas.get('access-control-allow-origin') === ITCH, 'hata yanıtı da itch.io\'daki oyuna okunur'); }
     ok((await iste('/katil', undefined, { yontem: 'OPTIONS' })).kod === 204, 'ön kontrol isteği yanıtlanır');
     ok((await iste('/yok')).kod === 404 && (await iste('/katil')).kod === 405 && (await iste('/sonuc', 'bozuk{')).kod === 400 && (await iste('/sonuc', 'null')).kod === 400 && (await iste('/sonuc', '[]')).kod === 400, 'bilinmeyen yol, yanlış yöntem ve bozuk gövde hata verir, çökmez');
     ok((await iste('/katil', { gizli: gizli(1), ad: 'x'.repeat(5000) })).kod === 413, 'uzun gövde reddedilir');

@@ -9,6 +9,8 @@ Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Veritabanı bağ
 - **Asıl:** Workers betiği `liste`, adresi `https://liste.dunku-ben.workers.dev` (oyunda `SIRA`).
 - **Yedek:** Pages projesi `dunku-ben-liste`, adresi `https://dunku-ben-liste.pages.dev` (oyunda `YEDEK`). `pages.dev` Türkiye'de engelli olduğu için artık asıl değildir. Eski sürümü kullananlar hâlâ buraya gelir, silme.
 
+Sunucu tarayıcıdan yalnız oyunun yayınlandığı adreslerden istek alır (`worker.mjs`, `OYUN`): GitHub Pages ve itch.io'nun oyun dosyalarını sunduğu `html-classic.itch.zone`. O adresi itch.io'daki bütün oyunlar paylaşır; bu bir kimlik denetimi değildir, hile ve ad denetimi aynen çalışır. itch.io bu adresi değiştirirse oradaki oyunda sıralama açılmaz, listeye yenisi eklenir.
+
 Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev adı (`dunku-ben`) değişirse oyundaki adres kırılır.
 
 ## Ne sayılır

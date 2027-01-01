@@ -15,7 +15,8 @@
 //   GET  /sayilar?a=                 oyuncu sayacının ve görüşlerin sayfası (HTML), yalnızca anahtarı bilene
 // Yanıtta "hata" varsa aynı istek yeniden denenmez; 429 ve 5xx sonra yeniden denenebilir.
 
-const OYUN = 'https://aterist.github.io';
+// Oyunun yayınlandığı adresler; başka siteden istek geri çevrilir. itch.io yüklenen oyunları ikincisinden sunar (sayfanın kendisi *.itch.io'dur, istek oradan gelmez)
+const OYUN = ['https://aterist.github.io', 'https://html-classic.itch.zone'];
 const LISTE = 10;            // listede görünen kişi
 const SIRA_SON = 1000;       // kendi sıran en çok buraya kadar sayılır, sonrası "1000+"
 const AG_AYNI = 3;           // aynı ağdan aynı kişiye günde bu kadar galibiyet sayılır, fazlası bakılacaklara düşer
@@ -376,9 +377,9 @@ async function cevapla(istek, env) {
 
 export default {
   async fetch(istek, env) {
-    const koken = istek.headers.get('origin'), izinli = koken === OYUN;
+    const koken = istek.headers.get('origin'), izinli = OYUN.includes(koken);
     const bas = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', vary: 'Origin' };
-    if (izinli) bas['access-control-allow-origin'] = OYUN;
+    if (izinli) bas['access-control-allow-origin'] = koken;
     const yaz = (g, durum) => new Response(JSON.stringify(g), { status: durum, headers: bas });
     if (istek.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...bas, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
     if (koken && !izinli) return yaz({ hata: 'koken' }, 403);
