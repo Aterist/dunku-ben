@@ -16,12 +16,13 @@ function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)|
  w.__now=0;w.__src=0;
  w.AudioContext=class{constructor(){this.sampleRate=8000;this.destination={}}get currentTime(){return w.__now}resume(){}createOscillator(){w.__src++;return node()}createGain(){return node()}createBiquadFilter(){return node()}createBufferSource(){w.__src++;return node()}createDynamicsCompressor(){return node()}createDelay(){return node()}createWaveShaper(){return node()}createStereoPanner(){return node()}createBuffer(c,n){return{getChannelData:()=>new Float32Array(n)}}}}
 // zarSay ile açılan sekmede __zarAt verilirse zar oradan gelir (aynı run'ı iki kez oynatmak için).
+// yer: sayfanın açıldığı adres (verilmezse example.test)
 // kayit: verilirse tuvale basılan her resmi ve değişen her ayarı ona bildirir
 // eski: verilirse o sekmenin adresi ve kayıtlarıyla açar (sayfayı yenilemek gibi). kapali: sekme kaydı (sessionStorage) kullanılamaz. zarSay: oynanış zarının kaç kez atıldığını __zar'da sayar
 // yuklu: tarayıcının "bu sayfanın uygulaması yüklü mü" sorusuna yanıtı (null: hata verir, yoksa tarayıcı soruyu bilmez). fare: dokunmatik ekran yok
-function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin}={}){
+function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin,yer}={}){
  const errors=[];
- const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:'https://example.test/game/'+(hash?'#'+hash:''),
+ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:(yer||'https://example.test/game/')+(hash?'#'+hash:''),
   beforeParse(w){if(zarSay){const z=w.Math.random;w.__zar=0;w.Math.random=()=>{w.__zar++;return w.__zarAt?w.__zarAt():z()}}
    if(eski)for(const k of kapali?['localStorage']:['localStorage','sessionStorage'])for(let i=0;i<eski[k].length;i++)w[k].setItem(eski[k].key(i),eski[k].getItem(eski[k].key(i)));
    if(kapali)Object.defineProperty(w,'sessionStorage',{get(){throw new Error('kapalı')}});
@@ -153,7 +154,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   dug()[0].click();ok(sor(B),'arkadaşın satırında da sorulur');sec(B,1);ok(/^2 dakika/.test(txt(B,'intro'))&&bak(B)===KISA,'arkadaşa kısa düello');B=Y(B);await wait(30);ok(B.__t.D&&bak(B)===KISA,'kısa düello yenileyince de kısa kalır');
   B.__t.menu('duello');dug()[0].click();sec(B,0);ok(bak(B)===UZUN,'aynı rakibe normal süreli düello');B=Y(B);await wait(30);ok(bak(B)===UZUN,'normal süreli olan yenileyince de öyle kalır');
   {const gun=(s,g)=>{saatKur(B,s);const t=B.__t;t.D=t.gunD();t.start('civi');return t.D.gun===g&&[t.G.run,t.G.xm,!!t.G.kisa].join()};
-   ok(gun('2026-12-29T20:59:30Z','2026-12-29')==='120,2.6,true'&&gun('2026-12-29T21:00:00Z','2026-12-30')===[t.RUN,1,false].join()&&gun('2027-06-15T09:00:00Z','2027-06-15')===[t.RUN,1,false].join()&&el(B,'boy').hidden,'günün gölgesi 29 Aralık 2026\'ya kadar 2 dakikalıktır, 30 Aralık\'tan beri normal run kadar sürer');B.Date=B.__D0}
+   ok(gun('2026-12-29T20:59:30Z','2026-12-29')==='120,2.6,true'&&gun('2026-12-29T21:00:00Z','2026-12-30')===[t.RUN,1,false].join()&&gun('2027-01-01T20:59:30Z','2027-01-01')===[t.RUN,1,false].join()&&gun('2027-01-01T21:00:00Z','2027-01-02')==='120,8,true'&&gun('2027-06-15T09:00:00Z','2027-06-15')==='120,8,true'&&el(B,'boy').hidden,'günün gölgesi 29 Aralık 2026\'ya kadar 2 dakikalıktır, 1 Ocak 2027\'ye kadar normal run kadar sürer, 2 Ocak\'tan beri kısa ve hızlıdır');B.Date=B.__D0}
   // Yoklama ve çekim noktaları: normal süreli düelloda run'daki gibi, kısa olanda yok
   const vis=k=>{t.D={w:'sacma',b:{},hp:3000,gen:3,name:'X',id:'',to:'',code:'',...(k&&{kisa:1})};t.start('civi');t.G.t=k?119:t.VIS.at;t.G.olP=[];for(const q of['yuru','damla','can','halka','yokla'])t.S.tips[q]=1;for(let i=0;i<90;i++){t.G.p.inv=9;t.step(1/60)}const soz=t.G.vis&&t.G.soz?.m;return t.G.vis?soz||'sus':''};ok(/^(X senden|Asıl dövüş)/.test(vis(0))&&!vis(1),'rakip normal süreli düelloda yarı yolda yoklar, kısa olanda yoklamaz');
   // Geçmiş hangi saniyede final başladığını yazar: kaybolan galibiyetin dövüş süresi iki boyda da doğru bulunur
@@ -268,7 +269,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   await wait(450);a.click();ok(t.mode==='play'&&t.G.w===k&&t.G.rv.w==='testere'&&!t.G.duel&&el('end').hidden,'güçlü silaha dokununca o silahla yeni gölgeye karşı run başlar');
   play(w,k,false);sonda('yenilgi');ok(el('againC').hidden,'başka silahla ceza yazmaz');play(w,'testere',false);ok(!el('againC').hidden,'rakiple aynı silahla yenilince de ceza yazar');{const r=t.S.rival;t.S.rival={...r,w:'mizrak'};play(w,'mizrak',false);ok(el('againC').hidden,'Mızrak\'lı rakibe Mızrak\'la yenilince ceza yazmaz, çünkü yoktur');t.S.rival=r}
   t.start('testere');el('pauseB').click();birakIki(w);sonda('bırakılan run');
-  for(const g of ['2026-12-29','2026-12-30']){saatKur(w,g+'T09:00:00Z');t.D=t.gunD();play(w,t.D.w,true);sonda('günün gölgesi '+g)}w.Date=w.__D0;ok(!el('againC').hidden&&!!txt(w,'eS'),'günün gölgesinde de aynı silahın cezası yazar');
+  for(const g of ['2026-12-29','2026-12-30','2027-01-02']){saatKur(w,g+'T09:00:00Z');t.D=t.gunD();play(w,t.D.w,true);sonda('günün gölgesi '+g)}w.Date=w.__D0;ok(!el('againC').hidden&&!!txt(w,'eS'),'günün gölgesinde de aynı silahın cezası yazar');
   t.D=t.dec('d-1200000000000-3-1ul-41796c61-abc123');play(w,'dalga',true);sonda('arkadaş düellosu');ok(/Dalga/.test(txt(w,'eD'))&&!el('eS').hidden,'düelloda build ve açıklama eskisi gibi');
   t.D=null;play(w,'dalga',true);ok(!el('eG').hidden&&gs().length===2&&el('eS').hidden&&once(el('again'),el('eK')),'sonraki asıl galibiyette kutu geri gelir');ok(!w.errors.length,'hata yok '+w.errors.join(';'))
   console.log('İlk yenilgide kendi gölgenle kısa dövüş');
@@ -405,6 +406,8 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   chk('menu');w.__t.start('testere');const g=w.__t.G;while(w.__t.mode!=='level'){g.p.hp=g.p.max;w.__t.step(1/60)}
   w.document.getElementById('level').hidden||chk('level');
   ok(seen.length===0,'İngilizce ekranlarda Türkçe metin kalmadı '+seen.join(' | '))}
+ {const ad=dil=>[...open(null,dil).document.querySelectorAll('#topT [data-tur]')].map(b=>b.dataset.tur+': '+b.textContent).join(', ');
+  a=ad('tr-TR');b=ad('en-US');ok(a==='duello: Düello galibiyeti, skor: Run ve uzun düello, kisa: Kısa düello, gunluk: Günün gölgesi'&&b==="duello: Duel wins, skor: Runs and full duels, kisa: Short duels, gunluk: Today's shadow",'Sıralama başlıkları hangi liste olduğunu söyler '+[a,b].join(' | '))}
  console.log('Silahları dinleme, seçim ve göstergeler');
  {const P=open(null,'tr-TR',true,{zarSay:true}),d=P.document,t=P.__t,$=id=>d.getElementById(id),tuslar=()=>[...d.querySelectorAll('[data-dinle]')];
   const basla=P.AudioContext.prototype.createBufferSource,duyulan=[];
@@ -453,11 +456,12 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  r=run('civi',{},60);ok(C.__t.AUD.fx.civi>0&&C.__t.AUD.fx.del>0&&r.seen.pin,'çivi atış ve delme sesi, delik izi');
  // Her silahın kendi atış sesi var; rakip de kendi silahının sesini çıkarır
  for(const w of Object.keys(C.__t.WEP)){const t=C.__t,f={...t.AUD.fx};run(w,{},25);ok(t.AUD.fx[w]>(f[w]||0),w+': kendi atış sesi çalıyor ('+((t.AUD.fx[w]||0)-(f[w]||0))+')')}
+ {const t=C.__t;t.start('mizrak');t.G.p.x=t.G.p.y=750;t.spawn('kos');Object.assign(t.G.E[t.G.E.length-1],{x:775,y:750});const n=t.AUD.fx.savur||0;t.step(1/60);ok((t.AUD.fx.savur||0)>n,'Mızrak dibine gireni iterken sesi duyulur')}
  {const t=C.__t,yok=[];for(const b of [{sekme:1},{}])for(const w of Object.keys(t.WEP)){const k=w==='testere'&&!b.sekme?'r_don':'r_'+w,n=t.AUD.fx[k]||0;t.start('civi');t.G.rv={...t.G.rv,w,b};t.G.t=t.G.run-.1;for(let i=0;i<900&&!t.G.over;i++){t.G.p.hp=t.G.p.max;if(t.G.boss)t.G.boss.hp=t.G.boss.max;if(t.mode==='level'){t.take(t.G.offer[0]);continue}t.step(1/60);C.__now+=1/60}if(!((t.AUD.fx[k]||0)>n))yok.push(k)}
   ok(yok.length===0,'rakibin her silahı duyuluyor '+yok.join(', '))}
  // Örnekler: sayılar geçerli, tepe 1'i aşmaz, sonu tıklamadan biter; silah sesleri telefon hoparlöründe (300 Hz üstü) de duyulur
  // Silah sesleri değişse de düzeyi v1.0.242'dekini geçmez (enerji x ses ayarı, dB): "Sesler müziği bastırmasın"
- {const TAVAN={civi:-48.8,sacma:-43.3,dalga:-39.2,mayin:-43.4,testere:-41.2,mizrak:-44.2,r_civi:-50.9,r_sacma:-45.2,r_dalga:-41.1,r_mayin:-45.1,r_testere:-43.3,r_mizrak:-46.2},t=C.__t,duz={};
+ {const TAVAN={civi:-48.8,sacma:-43.3,dalga:-39.2,mayin:-43.4,testere:-41.2,mizrak:-44.2,savur:-44.2,r_civi:-50.9,r_sacma:-45.2,r_dalga:-41.1,r_mayin:-45.1,r_testere:-43.3,r_mizrak:-46.2},t=C.__t,duz={};
   for(const k in TAVAN){const o=k.replace('r_',''),v=+new RegExp(`\\b${k}:t=>cal\\(fBus,t,'${o}',([.\\d]+),`).exec(html)[1],n=t.TARIF[o][0];let e=0;for(let i=0;i<n;i++)e+=10*Math.log10(t.ham(o,i).reduce((a,x)=>a+x*x,0)/32000);duz[k]=+(e/n+20*Math.log10(v)).toFixed(1)}
   const as=Object.keys(TAVAN).filter(k=>!(duz[k]<=TAVAN[k]+.3));ok(!as.length,'silah sesleri eski düzeyinde, müziği bastırmaz '+(as.map(k=>k+' '+duz[k]).join(', ')||JSON.stringify(duz)))}
  {const t=C.__t,bozuk=[],pes=[];for(const k of Object.keys(t.TARIF))for(let i=0;i<t.TARIF[k][0];i++){const d=t.ham(k,i);let mx=0,top=0,ust=0,a=0,b=0;const c=1-Math.exp(-2*Math.PI*300/32000);
@@ -517,7 +521,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  ok(/güçlü/.test(mt)&&/zayıf/.test(mt)&&/Kim kimi yener/.test(mt),'menü karşılığı Türkçe gösteriyor');
  ok(/Strong against this rival/.test(me)&&/Who beats whom/.test(me)&&!TRCH.test(me.replace(/Ali|Ben|Dünkü Ben|Türkçe/g,'')),'menü karşılığı İngilizce gösteriyor');
  console.log('Mızrak');
- {const M=open(null,'tr-TR'),t=M.__t,Z=t.MIZRAK,kur=(w,rw,b)=>{t.D=null;t.S.ar='meydan';t.S.rival={w:rw||'civi',b:b||{},hp:2400,gen:0};t.start(w);const G=t.G;G.spawn=1e9;G.magN=99;G.visDone=true;G.p.x=G.p.y=750;return G},
+ {const M=open(null,'tr-TR',false,{zarSay:true}),t=M.__t,Z=t.MIZRAK,kur=(w,rw,b)=>{t.D=null;t.S.ar='meydan';t.S.rival={w:rw||'civi',b:b||{},hp:2400,gen:0};t.start(w);const G=t.G;G.spawn=1e9;G.magN=99;G.visDone=true;G.p.x=G.p.y=750;return G},
    koy=(G,x,y,o)=>{const e={x,y,k:'dev',r:16,hp:1e6,max:1e6,sp:0,d:0,xp:0,cd:99,id:800+G.E.length,h:{},...o};G.E.push(e);return e},adim=n=>{for(let i=0;i<n;i++)t.step(1/60)};
   ok(t.WK[5]==='mizrak'&&t.WK.slice(0,5).join()==='civi,sacma,testere,dalga,mayin','Mızrak sıranın sonunda: eski düello bağlantıları aynı silahı açar');
   ok(!t.BEATS.mizrak.length&&t.WK.every(w=>!t.BEATS[w].includes('mizrak')&&t.vs(w,'mizrak')===0&&t.vs('mizrak',w)===0),'Mızrak\'ın kimseye üstünlüğü yok, kimsenin de ona');
@@ -535,6 +539,31 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   G=kur('mizrak');G.p.x=1360;const m=koy(G,1475,750,{sp:200});G.cd=0;adim(1);const mx=m.x;ok(m.mh>G.t&&m.mh<=G.t+Z.duv,'duvara çarpan kısa süre mıhlanır');G.cd=9;adim(Math.floor(Z.duv*60)-4);ok(Math.abs(m.x-mx)<.01,'mıhlıyken yürüyemez');adim(20);ok(m.x<mx-5,'süre dolunca yürür');
   // Rakip oyuncunun saplamalarıyla duvarda tutulup kalmaz
   G=kur('mizrak');G.t=G.run;t.step(1/60);{const r=G.boss;let mih=0,n=0;G.p.x=1330;G.p.y=750;for(let i=0;i<600;i++){r.x=Math.max(r.x,1440);r.y=750;r.cd=9;r.hp=r.max;G.p.hp=G.p.max;G.p.x=1330;G.p.y=750;G.E=[r];t.step(1/60);n++;if(r.mh>G.t)mih++}ok(mih>0&&mih/n<.25,'rakip duvarda ara sıra mıhlanır, kilitlenmez (%'+Math.round(mih/n*100)+')')}
+  // Dibe giren: sapıyla hasarsız itip kısa süre sersemletir, sonra bekler
+  {const D=Z.dip,yak=(w,k)=>{G=kur(w);G.cd=99;G.p.inv=0;return[0,1,2,3,4,5].slice(0,k).map(i=>koy(G,750+Math.cos(i*Math.PI/3)*40,750+Math.sin(i*Math.PI/3)*40,{k:'kos',r:9,sp:150,d:7}))},ara=e=>Math.hypot(e.x-G.p.x,e.y-G.p.y)-e.r,can=()=>G.p.max-G.p.hp;
+   let L=yak('mizrak',6);for(let i=0;i<60&&!(G.dipT>0);i++)t.step(1/60);
+   ok(G.dipT>0&&!can()&&L.every(e=>ara(e)>D.it*.8&&e.hp===1e6),'çevresini saran Koşucular değmeden, hasarsız itilir (en yakını '+Math.min(...L.map(ara)).toFixed(0)+' px)');
+   const yer=L.map(e=>e.x);adim(Math.round(D.sn*60)-3);ok(L.every((e,i)=>Math.abs(e.x-yer[i])<9)&&!can(),D.sn+' sn sersem kalır, yürümez');
+   adim(Math.round((D.cd-D.sn)*60)-5);ok(can()>0,'bekleme bitmeden yeniden itmez: sarılmak yine tehlikeli');L[0].sm=0;adim(20);ok(L.some(e=>e.sm>G.t),'bekleme ('+D.cd+' sn) bitince yeniden iter');
+   yak('civi',6);adim(60);ok(can()>0&&G.E.every(e=>!e.sm),'öbür silahlarda itme yok');
+   // Köşede: duvardaki gidemez ama sersemken vurmaz da
+   G=kur('mizrak');G.cd=99;G.p.inv=0;G.p.x=G.p.y=32;const ko=koy(G,13,13,{k:'kos',r:9,sp:150,d:7});adim(Math.round(D.sn*60)-2);ok(ko.sm>G.t&&!can(),'köşeye sıkışan yaratık itilemese de sersemken vurmaz');
+   // Sütunun içine girmez, öbür yanına geçmez
+   G=kur('mizrak');G.cd=99;G.ar='sutun';G.obs=[{x:800,y:750,r:20}];const su=koy(G,767,750,{r:9});adim(1);ok(su.sm>G.t&&su.x<800&&Math.hypot(su.x-800,su.y-750)>=28.9,'itilen sütunu aşmaz');
+   // Ateş eden ve iyileştiren de susar; uyuyan ve altın koşucu itmeyi harcamaz; yanan fitil sönmez
+   G=kur('mizrak');G.cd=99;const tu=koy(G,770,750,{k:'tukur',r:13,cd:.1,d:5});G.E[0].cd=.1;adim(20);ok(!G.F.length&&tu.cd>0,'sersem Tükürücü ateş etmez');
+   G=kur('mizrak');G.cd=99;koy(G,770,750,{uy:9});koy(G,730,750,{kacan:1,vx:0,vy:0,om:9});t.savur(G.p,1/60);ok(!(G.dipT>0),'uyuyan yaratık ve altın koşucu itmeyi harcamaz');
+   G=kur('mizrak');G.cd=99;const fi=koy(G,772,750,{k:'fitil',r:13,d:1,fu:.3});adim(1);ok(fi.sm>G.t,'Fitilli de itilir');adim(25);ok(fi.dead,'yanan fitil sersemken de yanar');
+   // Sayılar: kullanıcının istediği yarım saniye; sık olmaz ve rakip sürenin en çok sekizde birinde sersem kalır
+   ok(D.sn===.5&&D.cd>=4&&D.sn/D.cd<=.125&&D.itR>=40,'yarım saniye sersemletir, '+D.cd+' sn\'de bir');
+   // Sapın savruluşu ve yıldızlar çizilir
+   G=kur('mizrak');G.cd=99;koy(G,772,750,{k:'kos',r:9});adim(1);{let c=0;const e=G.E[0];Object.defineProperty(e,'sm',{get(){c++;return G.t+1}});Object.defineProperty(G,'savur',{value:{x:750,y:750,get t(){c+=100;return G.t}},configurable:true});t.draw();ok(c>100,'savruluş ve sersemlik yıldızları hatasız çizilir')}
+   // Rakip: itilir, hasar almaz, ateş etmez; dibinde duran oyuncu onu sersem tutamaz
+   G=kur('mizrak');G.t=G.run;t.step(1/60);{const r=G.boss;G.cd=99;G.p.inv=0;G.p.x=G.p.y=750;r.x=784;r.y=750;r.cd=.1;r.sx=99;r.sy=0;const h=r.hp,n=G.F.length;t.step(1/60);ok(r.sm>G.t&&r.x>784+D.itR*.8&&r.hp===h,'rakip de hasarsız itilir ('+(r.x-784).toFixed(0)+' px)');const rx=r.x;G.cd=99;r.shield=.2;adim(Math.round(D.sn*60)-3);ok(r.x===rx&&G.F.length===n,'sersem rakip yürümez ve ateş etmez');ok(r.shield<=0,'sersemlik rakibin zırhını uzatmaz');G.dipT=0;r.sm=0;r.sy=.3;r.x=784;r.y=750;G.p.x=G.p.y=750;t.savur(G.p,1/60);ok(!(r.sm>G.t)&&r.x===784,'sıyrılan rakip durdurulmaz');r.sy=0;r.bl=[{x:r.x+80,y:750}];t.savur(G.p,1/60);ok(r.sm>G.t&&Math.abs(r.bl[0].x-r.x-80)<.01,'rakibin bıçakları onunla kayar');r.bl=[];
+    for(const [ad,x] of [['açıkta',750],['duvarda',1410]]){let se=0,uz=0,once=0,n2=0;G.dipT=0;r.sm=0;for(let i=0;i<1800;i++){G.spawn=99;G.cd=99;r.hp=r.max;G.p.hp=G.p.max;G.F=[];r.x=Math.min(1470,ad==='duvarda'?Math.max(r.x,1440):r.x);G.p.x=ad==='duvarda'?r.x-36:x;if(ad==='açıkta'){G.p.x=r.x-34;if(G.p.x<100)r.x=750}G.p.y=r.y;t.step(1/60);n2++;if(r.sm>G.t){se++;once++;uz=Math.max(uz,once)}else once=0}
+     ok(se>0&&se/n2<=D.sn/D.cd*1.15&&uz<=Math.round(D.sn*60)+1,ad+' hep dibinde durulan rakip sersem tutulamaz (sürenin %'+Math.round(se/n2*100)+'\'i)')}}
+   // Yakınma: yavaşlamış oyuncu dibindeki geç Koşucu'dan kaçarken
+   {const kac=cd=>{const c=D.cd;D.cd=cd;G=kur('mizrak');G.cd=99;G.p.inv=0;G.dipT=cd>99?cd:0;koy(G,724,750,{k:'kos',r:9,sp:150,d:7});t.inp.x=1;for(let i=0;i<240;i++){G.p.slow=1;t.step(1/60)}t.inp.x=0;D.cd=c;return can()};const e=kac(999),y=kac(D.cd);ok(e>=14&&y<=e/2,'yavaşken dibe giren Koşucu: itmeden önce '+e+', şimdi '+y+' hasar')}}
   // Rakibin Mızrak'ı: hattını önce gösterir, yana kayan kurtulur, duran vurulup itilir
   const rak=(yuru,b)=>{G=kur('civi','mizrak',b);G.t=G.run;t.step(1/60);const r=G.boss;r.x=950;r.y=750;r.cd=Z.r.nisan;r.sx=99;G.p.x=G.p.y=750;G.p.inv=0;G.cd=99;let gor=0;for(let i=0;i<60;i++){t.inp.y=yuru&&r.mz&&i>14?r.kp.s*(Math.cos(r.aim)<0?-1:1):0;if(r.mz)gor++;const s=G.sap.length;t.step(1/60);if(!s&&G.sap.length)break}t.inp.y=0;return{gor:gor/60,can:G.p.max-G.p.hp,x:G.p.x}};
   {const dur=rak(0),kac=rak(1);ok(dur.gor>=.4&&dur.can>0&&dur.x<750,'rakip hattını '+dur.gor.toFixed(2)+' sn önce gösterir, duranı vurup iter');ok(kac.can===0,'gösterdiği boş yana kayan kurtulur')}
@@ -542,6 +571,30 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const son=(b,f)=>{G=kur('civi','mizrak',b);G.t=G.run;t.step(1/60);const r=G.boss;r.x=950;r.y=750;r.cd=Z.r.nisan-.02;r.sx=99;G.p.x=G.p.y=750;G.p.inv=0;G.cd=99;let hat=null;for(let i=0;i<60&&!G.sap.length;i++){G.spawn=99;if(r.mz){hat=[...r.mz];if(r.cd<=1/60+.001)f(r)}t.step(1/60)}return{G,r,hat,uc:G.F.length,sap:G.sap.map(s=>s.a),can:G.p.max-G.p.hp}};
    const u=son({cok:2},r=>{r.ug=G.t+9});ok(!u.can&&u.hat&&u.sap.join()===u.hat.join(),'uğursuzlanan rakip gösterdiği hatta ıskalar ('+u.can+')');
    const y=son({cok:3,sekme:3},r=>{Object.defineProperty(r,'dead',{get:()=>G.sap.length>0,set(){},configurable:true})});ok(y.sap.length===1&&!y.uc,'devrilen rakibin saplaması yarıda kesilir ('+y.sap.length+', '+y.uc+')')}
+  // Görüntünün ucu vurduğuna değer: vuruş menzil gövdenin kenarına değince sayılır, vurulan bir de itilir. Uç o anda ölçülür, hedef o kareden sonra da yürür
+  {const uc=(i=0)=>t.sapUc(G.sap[i]),ara=(e,i)=>{const u=uc(i);return dist2(u,e)-e.r},sapa=e=>{const s=G.sap[0],u=uc(),l=Math.max(0,Math.min(u.l,(e.x-s.x)*Math.cos(u.a)+(e.y-s.y)*Math.sin(u.a)));return dist2({x:s.x+Math.cos(u.a)*l,y:s.y+Math.sin(u.a)*l},e)-e.r},tam=()=>{for(const s of G.sap)s.t=.1},zar=f=>{const n=M.__zar;f();return M.__zar-n},kol={silah:Z,ikiz:{...t.TWIN.mizrak},sekme:{uz:150,ic:0,en:11}};
+   G=kur('mizrak');const u1=koy(G,750+Z.uz+13,750);G.cd=0;adim(1);adim(3);ok(u1.hp===1e6-Z.d&&u1.x>750+Z.uz+13+Z.it*.8&&ara(u1)<-3,'menzilin ucunda vurulup itilene uç değer ('+ara(u1).toFixed(0)+' px)');
+   {let en=-99,n=0;for(const [src,T] of Object.entries(kol))for(const r of [10,16,26])for(const y of [-1,-.7,-.3,0,.3,.7,1])for(const q of [.5,.8,.97]){G=kur('mizrak');const e=koy(G,750+T.uz*q+r*.9,750+y*(T.en+r-1),{r});t.sapla({x:750,y:750},0,T,5,src);tam();if(e.hp===1e6)throw new Error('vurulmadı '+[src,r,y,q]);n++;en=Math.max(en,q>.9?ara(e):sapa(e))}ok(en<0,'kendi saplaması, İkiz ve Sekme: '+n+' yerleşimin hepsinde saplama vurulana değer, menzilin ucundakinin gövdesinde biter ('+en.toFixed(1)+' px)')}
+   G=kur('mizrak');const o1=koy(G,750+Z.uz+10,750,{hp:1,max:10});G.cd=0;adim(1);tam();ok(o1.dead&&ara(o1)<0,'vurduğu yerde ölene de uç değer');
+   G=kur('mizrak');const sira=[60,120,190,Z.uz+8].map((d,i)=>koy(G,750+d,750+(i%2?6:-6)));t.sapla({x:750,y:750},0,Z,5,'silah');tam();{const u=uc(),ca=Math.cos(u.a),sa=Math.sin(u.a);ok(ara(sira[3])<0&&sira.every(e=>Math.abs((e.y-750)*ca-(e.x-750)*sa)<e.r),'dizilen kalabalıkta uç en uzaktakinde, sap hepsinin üstünden geçer')}
+   G=kur('mizrak');const ust=[90,120,150].map(d=>koy(G,750+d,750-Z.en-6)),uzak=koy(G,750+Z.uz+6,750+Z.en+6);t.sapla({x:750,y:750},0,Z,5,'silah');tam();ok(ust.every(e=>e.hp<1e6)&&uzak.hp<1e6&&ara(uzak)<0,'üç yakındaki bir yana, tek uzaktaki öbür yana düşse de uç uzaktakinde');
+   {G=kur('mizrak');const e=koy(G,750+Z.uz,750);t.sapla({x:750,y:750},0,Z,5,'silah');tam();const a=uc();e.y+=30;const b=uc();ok(a.a===b.a&&a.l===b.l,'kendi saplamanın hattı vurduğu yerde kalır, yürüyenin peşinden savrulmaz');
+    G=kur('mizrak');const g=koy(G,750+Z.uz,750);t.sapla({x:750,y:750},0,Z,5,'silah');g.x+=500;tam();ok(uc().l===Z.uz,'vurulan geçitten uzağa geçerse mızrak peşinden uzamaz');
+    G=kur('mizrak');const d=koy(G,750+40,750);t.sapla({x:750,y:750},0,{uz:150,ic:0,en:11},5,'sekme');d.x=752;d.y=790;tam();ok(Math.abs(uc().a)<=1.01,'dipteki, hattın yanına itilse de mızrak yana dönmez ('+uc().a.toFixed(2)+')')}
+   {G=kur('mizrak');for(let i=0;i<8;i++)koy(G,750+40+i*25,750+(i%3-1)*14);t.sapla({x:750,y:750},0,Z,5,'silah');tam();ok(zar(()=>{uc();t.draw();delete G.sap[0].n;uc()})===0&&G.sap[0].uz===Z.uz&&G.sap[0].a===0,'çizim oynanış zarı atmaz, saplamanın kendisini değiştirmez')}
+   G=kur('mizrak');t.sapla({x:750,y:750},.4,Z,5,'silah');tam();ok(Math.abs(uc().l-Z.uz)<.01&&uc().a===.4,'kimseye değmeyen saplama menzilin sonunda biter');
+   // Sütun: görüntü hiçbir zaman içinden geçmez
+   {let n=0,kes=0,ic=-99;for(let i=0;i<300;i++){const f=k=>(Math.sin(i*12.9898+k*78.233)*43758.5453%1+1)%1;G=kur('mizrak');G.ar='sutun';G.obs=[{x:750+60+f(1)*190,y:750+(f(2)-.5)*120,r:30+f(3)*20}];const q=G.obs[0];for(let j=0;j<4;j++)koy(G,750+60+f(4+j)*180,750+(f(9+j)-.5)*70,{r:10+f(14+j)*16});t.sapla({x:750,y:750},0,Z,5,'silah');tam();
+     const s=G.sap[0];if(!s.v.length)continue;n++;const u=uc();if(u.l<Z.uz-1)kes++;for(let l=0;l<=u.l;l+=2)ic=Math.max(ic,q.r-Math.hypot(750+Math.cos(u.a)*l-q.x,750+Math.sin(u.a)*l-q.y))}
+    ok(n>150&&kes>40&&ic<.01,'sütunun önünde kesilen saplama resimde de sütuna girmez ('+n+' saplama, '+kes+' kesik)')}
+   // Rakibinki: uzun menzilin ucunda ve yandan değen de, vurulan koşarken de
+   {let en=-99;const R=Z.r;for(const y of [-1,-.5,0,.5,1])for(const q of [.3,.7,1])for(const yon of [[0,0],[1,0],[0,1],[0,-1]]){G=kur('civi','mizrak');const p=G.p,o={x:400,y:750};p.x=400+R.uz*q+6;p.y=750+y*(R.en+p.r-4);p.inv=0;const can=p.hp;t.rakipSapla(o,0,R,5);if(p.hp===can)throw new Error('rakip vuramadı '+[y,q]);G.sap[0].t=.13;for(let k=0;k<7;k++){p.x+=yon[0]*4;p.y+=yon[1]*4;G.sap[0].t-=1/60;if(q===1||!k)en=Math.max(en,q===1?dist2(uc(),p)-p.r:sapa(p))}}ok(en<0,'rakibin mızrağı vurduğu oyuncuya değer, menzilin ucundakini koşarken de bırakmaz ('+en.toFixed(1)+' px)')}
+   {let boy=0,yan=0,n=0;const R=Z.r;for(let i=0;i<400;i++){const f=k=>(Math.sin(i*12.9898+k*78.233)*43758.5453%1+1)%1;G=kur('civi','mizrak');G.ar='sutun';G.obs=[{x:400+90+f(1)*280,y:750+(f(2)-.5)*170,r:30+f(3)*20}];const p=G.p,d=60+f(4)*(R.uz-50),yon=f(6)*6.28;p.x=400+d;p.y=750+(f(5)-.5)*40;p.inv=0;const can=p.hp;t.rakipSapla({x:400,y:750},0,R,5);if(p.hp===can)continue;n++;const s=G.sap[0];s.t=.08;let o=uc();for(let k=0;k<5;k++){p.x+=Math.cos(yon)*3;p.y+=Math.sin(yon)*3;const u=uc();boy=Math.max(boy,Math.abs(u.l-o.l));yan=Math.max(yan,dist2(u,o));o=u;s.t=.08}}
+    ok(n>150&&boy<8&&yan<8,'sütunun yanında da rakibin mızrağı sıçramaz, oyuncudan hızlı savrulmaz ('+n+' vuruş, bir karede en çok '+yan.toFixed(1)+' px)')}
+   G=kur('civi','mizrak');G.p.x=760+Z.r.uz+6;G.p.y=750+Z.r.en+6;G.p.inv=9;t.rakipSapla({x:760,y:750},0,Z.r,5);tam();ok(G.sap[0].v.length===0&&uc().l===Z.r.uz&&uc().a===0,'dokunulmazken vurmayan saplama eğilmez, uzamaz');
+   // Çizilen gerçekten bu uç: tuvale giden çağrılar okunur
+   {let T=null,a=0,en=0,eg=0;const c=new Proxy(function(){},{get:(_,k)=>k==='canvas'?{}:k==='translate'?(x,y)=>{T=[x,y];a=0}:k==='rotate'?q=>{a=q}:k==='moveTo'?(x,y)=>{if(T&&T[0]===700&&T[1]===800&&y===0)en=Math.max(en,x),eg=a}:c,apply:()=>c,set:(o,k,v)=>{o[k]=v;return true}}),e={x:700+Z.uz+34,y:826,r:16},s={x:700,y:800,a:0,ic:14,uz:Z.uz,t:.1,src:'silah',v:[e]};
+    const H=t.SAHNE.mizrak();t.SAHNE.dene=()=>({...H,vis:undefined,sap:[s]});t.resim({width:900,height:900,getContext:()=>c},'dene');delete t.SAHNE.dene;const u=t.sapUc(s);ok(Math.abs(en-u.l)<.01&&eg===u.a&&u.a>.04&&dist2(u,e)<e.r&&s.uz===Z.uz,'çizilen uç ölçülen uçtur, eğimiyle ('+en.toFixed(0)+' px)')}}
   // Eski bağlantı, yeni bağlantı, eski kayıt
   {const k=t.dec(t.enc({w:'mizrak',b:{cok:2,zincir:1},gen:3,hp:3000}));ok(k&&k.w==='mizrak'&&k.b.cok===2,'Mızrak\'lı build bağlantıya sığar')}
   ok(['civi','sacma','testere','dalga','mayin'].every((w,i)=>t.dec('d-'+i+'100000000000-2-1uo--070707')?.w===w)&&t.dec('d-5100000000000-2-1uo--070707')&&!t.dec('d-6100000000000-2-1uo--070707'),'eski bağlantılar aynı silahı açar, olmayan silah açılmaz');
@@ -901,6 +954,13 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(ls.getItem('dunkuben_yuz')==='data:image/jpeg;base64,192'&&!JSON.stringify(t.S).includes('data:image'),'yalnızca küçük kare cihazda tutulur');
   $('dropB').click();ok(!ls.getItem('dunkuben_yuz')&&!ls.getItem('dunkuben_yuz_dogal')&&$('editB').hidden&&!$('cvMe').hasAttribute('href')&&!Q.errors.length,'kaldırma portreyi, biçimi ve düzenleme seçeneğini temizler '+Q.errors.join(';'));
   Q.close()}
+ // itch.io'da tarayıcı kaydı bütün oyunlarla ortaktır: fotoğraf o oturumda çalışır ama saklanmaz
+ {const Q=open(null,'tr-TR',false,{yer:'https://html-classic.itch.zone/html/1/index.html'}),d=Q.document,t=Q.__t,$=k=>d.getElementById(k),kare=d.createElement('canvas');kare.width=kare.height=192;
+  const ctx=kare.getContext('2d');Q.HTMLCanvasElement.prototype.getContext=()=>new Proxy(ctx,{get:(c,k)=>k==='getImageData'||k==='createImageData'?(...a)=>({data:new Q.Uint8ClampedArray(a.at(-2)*a.at(-1)*4).fill(128)}):c[k]});
+  Q.HTMLCanvasElement.prototype.toDataURL=()=>'data:image/jpeg;base64,YUZ';t.face={me:{},rv:{},px,kare};d.querySelector('[data-ac=yuz]').click();
+  $('editB').click();$('zoom').value=2;$('zoom').oninput();$('faceOk').click();
+  ok(!$('editB').hidden&&/bu oturumda/.test($('faceMsg').textContent)&&!JSON.stringify({...Q.localStorage}).includes('YUZ')&&!Q.localStorage.getItem('dunkuben_yuz'),'itch.io\'da yüz fotoğrafı saklanmaz, yalnız o oturumda kullanılır ve oyuncuya söylenir');
+  ok(!Q.errors.length,'itch.io adresinde sayfa hatası yok '+Q.errors.join(';'));Q.close()}
  console.log('Hikâye ve altyazı');
  {const Q=open(null,'tr-TR',true);await wait(30);const t=Q.__t,d=Q.document,TUM={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1};
   const sozler=Object.entries(t.SOZ).flatMap(([k,v])=>k==='silah'?v:Object.values(v).flat());
@@ -1117,7 +1177,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const ikili=Object.keys(B).filter(k=>!B[k].bir),uclu=Object.keys(B).filter(k=>B[k].tek),dortlu=Object.keys(B).filter(k=>B[k].bir&&!B[k].tek);
   ok(ikili.length===9&&ikili.every(k=>B[k].es.length===2&&B[k].es.every(q=>t.UP[q])&&t.UYUM.some(u=>B[k].es.every(q=>u.includes(q)))),'her ikili birleşim iki gerçek güçten oluşur, uyum listesinde de vardır');
   ok(new Set(ikili.flatMap(k=>B[k].es)).size===18,'bir güç yalnızca bir ikili birleşimin eşidir');
-  ok(uclu.join()==='ordu,trafo'&&uclu.every(k=>{const q=B[k];return!t.GIZLI.includes(k)&&q.bir.length===1&&ikili.includes(q.bir[0])&&!t.GIZLI.includes(q.bir[0])&&q.tek.length===1&&!ikili.some(i=>B[i].es.includes(q.tek[0]))&&q.es.join()===[...B[q.bir[0]].es,...q.tek].join()&&t.UYUM.some(u=>u.includes(q.tek[0])&&q.es.some(e=>e!==q.tek[0]&&u.includes(e)))}),'üçlü birleşim, görünen bir birleşimin üstüne başka hiçbir eşi olmayan bir güç ister');
+  ok(uclu.join()==='ordu,salon'&&uclu.every(k=>{const q=B[k];return!t.GIZLI.includes(k)&&q.bir.length===1&&ikili.includes(q.bir[0])&&!t.GIZLI.includes(q.bir[0])&&q.tek.length===1&&!ikili.some(i=>B[i].es.includes(q.tek[0]))&&q.es.join()===[...B[q.bir[0]].es,...q.tek].join()&&t.UYUM.some(u=>u.includes(q.tek[0])&&q.es.some(e=>e!==q.tek[0]&&u.includes(e)))}),'üçlü birleşim, görünen bir birleşimin üstüne başka hiçbir eşi olmayan bir güç ister');
   ok(dortlu.length===1&&dortlu.every(k=>t.GIZLI.includes(k)&&B[k].bir.length===2&&B[k].bir.every(q=>ikili.includes(q)&&!t.GIZLI.includes(q))&&new Set(B[k].es).size===4&&B[k].es.join()===B[k].bir.flatMap(q=>B[q].es).join()&&B[k].es.every(q=>!t.ACIL[q])),'birleşimlerin birleşimi gizlidir, dört ayrı güç ister');
   let G=kur();ok(Object.keys(B).every(k=>{G.b={...es(k),[B[k].es[1]]:2};const y=t.bir(k);G.b=es(k);return!y&&t.bir(k)}),'güçlerin hepsi 3 olunca açılır, 2 yetmez');
   // Kirpi: kalkan hazırken yakındakine değer, kırılınca fırlar
@@ -1129,15 +1189,9 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   // Paratoner: yalnız durunca, menzildekine
   const par=(n,yuru,uz=150)=>{const G=kur({zincir:3,sabit:n});const e=dusman(G,uz);git(G,2,i=>{t.inp.x=yuru?(i%2?1:-1):0;e.x=G.p.x+uz;e.y=G.p.y});t.inp.x=0;return G.dmg.zincir||0};
   ok(par(3)>0&&!par(3,true)&&!par(2)&&!par(3,false,400),'Paratoner: durunca yakındakine yıldırım iner, yürürken ve uzağa inmez');
-  // Trafo: durdukça yük birikir, yıldırım sıklaşır ve yandakine sıçrar; yürüyünce yük boşalır
-  {const T=t.GUC.trafo,ara=b=>{const G=kur({...es('trafo'),...b}),D=[];dusman(G,150);let o=0;git(G,T.dol+4,()=>{const v=G.prT||0;if(v>o+.1)D.push(G.t);o=v});t.draw();return D.slice(1).map((q,i)=>q-D[i])},
-    bosal=()=>{const G=kur(es('trafo'));git(G,T.dol+1);const dolu=G.yuk;git(G,.2,()=>{t.inp.x=1});const az=G.yuk;git(G,T.bos,()=>{t.inp.x=1});t.inp.x=0;return[dolu,az,G.yuk]};
-   a=ara({});b=ara({cok:2});ok(Math.abs(a[0]-t.GUC.paraton.ara)<.12&&Math.abs(a[a.length-1]-T.ara)<.03&&b.every(q=>Math.abs(q-t.GUC.paraton.ara)<.03),'Trafo: durdukça yıldırım sıklaşır '+[a[0],a[a.length-1],b[0]].map(q=>q.toFixed(2)));
-   a=bosal();ok(a[0]===1&&a[1]>0&&a[1]<1&&a[2]===0,'Trafo: yürüyünce yük boşalır '+a.map(q=>q.toFixed(2)));
-   const vur=(b,yuru)=>{const G=kur({...es('trafo'),...b}),e=dusman(G,150),o=dusman(G,150,{y:G.p.y+80}),z=dusman(G,150,{y:G.p.y+80+2*T.r+60});let ilk=0;git(G,2.5,i=>{t.inp.x=yuru?(i%2?1:-1):0;e.x=o.x=z.x=G.p.x+150;e.y=G.p.y;o.y=e.y+80;z.y=o.y+2*T.r+60;ilk=Math.max(ilk,G.bolts.filter(q=>[e,o,z].some(k=>q.a.x===k.x&&Math.abs(q.a.y-k.y)<1)).length)});t.inp.x=0;return[ilk,o.hp<1e6,G.dmg.zincir||0,z.hp<1e6]};
-   a=[vur({}),vur({cok:2}),vur({},true)];ok(a[0][0]>0&&a[0][1]&&!a[0][3]&&!a[1][0]&&!a[2][0]&&a[0][2]>a[1][2]&&!a[2][2],'Trafo: yıldırım yandakine sıçrar, eksik güçle ve yürürken sıçramaz '+JSON.stringify(a));
-   const G=kur(es('trafo')),e=dusman(G,150),yan=dusman(G,150,{y:G.p.y+20}),L=[80,90,100,110,115].map(q=>dusman(G,150,{y:G.p.y+q}));let en=0;git(G,.7,()=>{e.x=yan.x=G.p.x+150;L.forEach(o=>o.x=e.x);en=Math.max(en,G.bolts.filter(q=>Math.abs(q.a.x-q.b.x)<1).length)});
-   ok(en>0&&en<=T.n,'Trafo: bir yıldırım en çok '+T.n+' yaratığa sıçrar '+en)}
+  // Kaldırılan Trafo'nun üç gücü (Zincir, Siper, Çoğalma) eskiden açardı: artık yalnız Paratoner açılır, Çoğalma yıldırıma hiçbir şey katmaz
+  {const U={zincir:3,sabit:3,cok:3},yildirim=b=>{const G=kur(b),e=dusman(G,150),yan=dusman(G,150,{y:G.p.y+80}),uzak=dusman(G,270),D=[];let o=0;git(G,6,()=>{e.x=yan.x=G.p.x+150;e.y=G.p.y;yan.y=e.y+80;uzak.x=G.p.x+270;uzak.y=G.p.y;const v=G.prT||0;if(v>o+.1)D.push(G.t);o=v});t.draw();return[D.slice(1).every((q,i)=>Math.abs(q-D[i]-t.GUC.paraton.ara)<.03)&&D.length>5,uzak.hp===1e6,Object.keys(B).filter(t.bir).join()]};
+   const y3=yildirim(U),y2=yildirim({...U,cok:2});ok(!('trafo' in B)&&Object.keys(B).filter(k=>B[k].es.includes('cok')).join()==='salon'&&y3.join()===y2.join()&&y3.join()==='true,true,paraton','Çoğalma 3 ile de Paratoner aynı kalır: sıklığı, menzili ve açılan birleşim '+[y3,y2].join(' | '))}
   // Üçüz: her silahta ikinci gölge; hasar alınca gider, kalkanın tuttuğu darbe götürmez
   let kotu='';for(const w of t.WK){const tek=(()=>{const G=kur({ikiz:3,hirs:2},{},w);const e=dusman(G,60);G.st=30;git(G,3.5,i=>{e.x=G.p.x+(w==='testere'?45:60);e.y=G.p.y});return G.twin2?1e9:G.dmg.ikiz})();
    const G=kur({ikiz:3,hirs:3},{},w);const e=dusman(G,60);G.st=t.GUC.ucuz.st-1;git(G,.5);const once=!!G.twin2;G.st=t.GUC.ucuz.st;git(G,3,i=>{e.x=G.p.x+(w==='testere'?45:60);e.y=G.p.y});const var_=!!G.twin2,iki=G.dmg.ikiz;G.sh=true;G.p.inv=0;t.hurt(5,'Yürüyen');git(G,.05);const kal=!!G.twin2;G.sh=false;G.p.inv=0;t.hurt(5,'Yürüyen');git(G,.05);if(once||!var_||!kal||G.twin2||!(iki>tek*1.2))kotu+=w+' '+[once,var_,kal,!!G.twin2,Math.round(iki),Math.round(tek)]+'; '}
@@ -1215,13 +1269,32 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    const sil=(w,ug)=>{const G=kur({},{},w),u=w==='testere'?60:w==='mayin'?200:w==='dalga'?120:170,e=dusman(G,u,{r:16});G.cd=0;G.tcd=0;for(let i=0;i<180;i++){G.spawn=1e9;G.xp=0;G.p.x=G.p.y=750;e.x=750+u;e.y=750;if(ug)G.p.ug=G.t+1;t.step(1/60)}t.draw();return 1e6-e.hp};
    const S3=t.WK.map(w=>[w,Math.round(sil(w,1)),Math.round(sil(w,0))]);ok(S3.every(q=>q[1]===0&&q[2]>0),'uğursuz oyuncu bütün silahlarla da ıskalar '+JSON.stringify(S3));
    {const G=kur({},{},'testere'),f={x:G.p.x+60,y:G.p.y,vx:0,vy:0,d:5,life:9,r:30};G.p.ug=1e9;G.F=[f];git(G,1);ok(!G.F.includes(f),'uğursuzken de testere mermi siler')}}
+  // Ayna Salonu: dönen mermi üç ayrı düşmana bölünür, toplam hasar artmaz
+  {const A=t.AYNA,N=t.GUC.salon.n,tam=A.d+3*A.up,olc=(ex,yer,ug)=>{const G=kur({...es('salon'),...ex}),L=yer.map(([x,y])=>dusman(G,x,{y:G.p.y+y}));G.F=[{x:G.p.x+60,y:G.p.y,vx:-300,vy:0,d:5,life:9,r:6}];let B=[],cam=0;git(G,1,()=>{for(const b of G.B)if(b.src==='ayna'&&!B.includes(b)){b.ilk=b.d;B.push(b)}cam=Math.max(cam,G.camlar.length)});t.draw();return{n:B.length,top:B.reduce((q,b)=>q+b.ilk,0),can:L.map(e=>Math.round((1e6-e.hp)*10)/10),ug:L.map(e=>e.ug>G.t),cam,p:G.p.hp}},UC=[[190,0],[60,-170],[60,170]];
+   const a=olc({},UC),b=olc({cok:2},UC),c=olc({},[[190,0]]),d1=olc({cok:2},[[190,0]]),e=olc({},[]),f=olc({},[...UC,[-220,-40],[-220,40]]);
+   ok(a.n===N&&a.ug.every(q=>q)&&a.can.every(q=>Math.abs(q-tam/N)<.11)&&a.cam>t.GUC.kirik.n&&a.p===100,'Ayna Salonu: dönen mermi üç ayrı düşmana gider, üçü de uğursuzlanır '+JSON.stringify(a));
+   ok(Math.abs(a.top-tam)<1e-6&&Math.abs(e.top-tam)<1e-6&&e.n===N,'Ayna Salonu: parçaların hasarı toplamda tek merminin hasarıdır, hedef yokken de '+[a.top,e.top,tam]);
+   ok(b.n===1&&b.ug.filter(q=>q).length===1&&Math.abs(b.top-tam)<1e-6,'Ayna Salonu: eksik güçle bölünmez '+JSON.stringify(b));
+   ok(c.n===N&&Math.abs(c.can[0]-d1.can[0])<.11,'Ayna Salonu: tek düşman varsa üç parça da ona gider, hasar aynı kalır '+[c.can,d1.can]);
+   ok(f.can.filter(q=>q).length===N,'Ayna Salonu: bir mermi en çok üç düşmana gider '+f.can);
+   // Aynı merminin parçaları bir düşmana bir kez güç işletir: Buz üç değmede dondurup kırmaz, Zehir üç kat yığılmaz
+   const bz=n=>{const G=kur({...es('salon'),buz:3,zehir:3,cok:n}),e=dusman(G,190);G.F=[{x:G.p.x+60,y:G.p.y,vx:-300,vy:0,d:5,life:9,r:6}];git(G,.3);return[Math.round(G.dmg.ayna*10)/10,e.po||0,e.fz>0]},z3=bz(3),z2=bz(2);
+   ok(Math.abs(z3[0]-z2[0])<.11&&z3[1]===z2[1]&&z3[2]===z2[2]&&z2[0]>0,"Ayna Salonu: Buz ve Zehir'le de tek düşmana tek mermi kadar vurur "+[z3,z2].join(' | '));
+   const hz=olc({},[[190,0],[120,-14],[250,10],[60,-170],[60,170]]);ok(hz.ug.filter(q=>q).length>=N&&hz.ug[3]&&hz.ug[4],'Ayna Salonu: aynı hizadaki düşmanlara değil ayrı yönlere gider '+JSON.stringify(hz.ug));
+   const ugb=n=>{const G=kur({...es('salon'),cok:n},{},'civi',true),b=G.boss;b.x=G.p.x+220;b.y=G.p.y;G.F=[{x:G.p.x+60,y:G.p.y,vx:-300,vy:0,d:5,life:9,r:6,boss:1}];let q;git(G,1,()=>{b.cd=b.sx=1e9;if(!q&&b.ug>G.t)q=[b.ug-G.t,b.ugA-G.t].map(x=>+x.toFixed(1))});return q||[0,0]},u3=ugb(3),u2=ugb(2);
+   ok(Math.abs(u3[0]-t.GUC.salon.boss)<.06&&Math.abs(u2[0]-t.GUC.kirik.boss)<.06&&u3[1]===u2[1]&&t.GUC.salon.boss<t.GUC.kirik.ara,'Ayna Salonu: rakip daha uzun uğursuz kalır ama araları açık kalır '+[u3,u2].join(' | '));
+   // Geri dönen dalga üç düşmanda kırılır
+   const dal=n=>{const G=kur({...es('salon'),cok:n},{},'civi'),L=[[90,0],[0,-120],[0,120],[-150,0]].map(([x,y])=>dusman(G,x,{y:G.p.y+y}));G.rings.push({r:G.p.r,d:5,s:new Set(),o:{x:G.p.x,y:G.p.y},src:'ayna',max:A.dalga.rad});const B=new Set;git(G,1.2,()=>G.camlar.forEach(c=>B.add(c)));return[B.size,L.every(e=>e.ug>G.t)]},x3=dal(3),x2=dal(2);
+   ok(x3[0]===N*t.GUC.kirik.n&&x2[0]===t.GUC.kirik.n&&x3[1],'Ayna Salonu: dönen dalga üç düşmanda kırılır, eksik güçle birinde '+[x3,x2]);
+   // Rakipte: bir yanı açık yelpaze; her parçası uğursuz eder, sekmez, üst üste vurmaz
+   const foe=(n,sh)=>{const G=kur({},{...es('salon'),cok:n,sekme:3},'civi',true),b=G.boss;G.sh=!!sh;G.shT=99;let F=[],ug=0;git(G,5.5,i=>{if(!i)b.ay=1;b.cd=b.sx=1e9;b.x=G.p.x+220;b.y=G.p.y;for(const f of G.F)if(!F.includes(f)){F.push(f);f.ilkB=f.b}if(t.ugs(G.p))ug+=1/60});t.draw();return[F.length,F.every(f=>f.ay&&!f.ilkB),+ug.toFixed(2),G.p.hp]},R=foe(3),R2=foe(2),RS=foe(3,1);
+   ok(R[0]>1&&R[0]<=t.RGUC.salon.n&&R[1]&&R2[0]===1&&Math.abs(R[2]-t.RGUC.kirik.sure)<.05&&R[3]===R2[3]&&!RS[2],'rakibin Ayna Salonu: dönen mermisi yelpaze olur, duran oyuncuya yalnız biri değer, kalkan korur '+[R,R2,RS].join(' | '))}
   // Rakibin karşılıkları
   const rak=(k,n,f)=>{const G=kur({},{...es(k),[B[k].es[1]]:n},'civi',true);let v=0;G.boss.x=G.p.x+300;git(G,12,()=>{G.p.hp=G.p.max;G.boss.cd=1e9;G.p.x=G.p.y=750;v=Math.max(v,f(G))});return v},yanan=G=>G.zone.filter(z=>z.k==='ates'&&z.r===t.RGUC.hortum.r).length,yil=G=>G.zone.filter(z=>z.k==='yildirim'&&z.r===t.RGUC.paraton.r).length;
   ok(rak('kirpi',3,G=>G.F.length)>=t.RGUC.kirpi.n-3&&!rak('kirpi',2,G=>G.F.length),'rakibin Kirpi\'si: kalkan kapanınca diken saçar');
   ok(rak('hortum',3,yanan)>0&&!rak('hortum',2,yanan),'rakibin Ateş Hortumu: girdabının ortası yanar');
   ok(rak('paraton',3,yil)>0&&!rak('paraton',2,yil),'rakibin Paratoner\'i: siperdeyken çevresine yıldırım iner');
-  {const dis=G=>G.zone.filter(z=>z.k==='yildirim'&&z.r===t.RGUC.trafo.r).length,ic=(G,n)=>{let v=0,ilk=0;G.boss.x=G.p.x+300;git(G,12,i=>{G.p.hp=G.p.max;G.boss.cd=1e9;G.p.x=G.p.y=750;if(yil(G)&&!ilk){ilk=1;v=dis(G)}});return v};
-   let icte=false;a=[rak('trafo',3,dis),ic(kur({},es('trafo'),'civi',true)),(()=>{const c=kur({},{...es('trafo'),cok:2},'civi',true);let v=0;c.boss.x=c.p.x+300;git(c,12,()=>{c.p.hp=c.p.max;c.boss.cd=1e9;c.p.x=c.p.y=750;v=Math.max(v,dis(c));icte=icte||yil(c)>0});return v})()];ok(a[0]>0&&!a[1]&&!a[2]&&icte,'rakibin Trafo\'su: siperde kaldıkça yıldırımları dışarıya da sıçrar, ilk çemberde ve eksik güçle sıçramaz '+a)}
+  {const turler=b=>{const G=kur({},b,'civi',true),r=new Set();G.boss.x=G.p.x+300;git(G,12,()=>{G.p.hp=G.p.max;G.boss.cd=1e9;G.p.x=G.p.y=750;for(const z of G.zone)if(z.k==='yildirim')r.add(z.r)});return[...r].sort().join()},U={zincir:3,sabit:3},h3=turler({...U,cok:3}),h1=turler(U);ok(h3===h1&&h3.split(',').includes(''+t.RGUC.paraton.r),'rakipte Çoğalma 3, Paratoner\'in yıldırımlarına yenisini katmaz '+[h3,h1].join(' | '))}
   const uc=n=>{const G=kur({},{ikiz:3,hirs:n},'civi',true);for(let i=0;i<4;i++){G.p.inv=0;G.p.hp=100;t.hurt(5,'Rakibin mermisi',1);git(G,1,()=>{G.F=[]})}t.draw();return!!G.boss.cl2};ok(uc(3)&&!uc(2),'rakibin Üçüz\'ü: art arda vurunca ikinci gölgesi çıkar');
   const kisR=(n,uz)=>{const G=kur({},{buz:3,cam:n},'civi',true),h=G.p.hp;G.yari=1;let g=0,s=0,ilk=0;G.boss.x=G.p.x+uz;G.boss.y=G.p.y;G.boss.max=1e6;G.boss.hp=4e5;git(G,3,()=>{G.boss.cd=G.boss.sx=1e9;G.boss.im=t.FIN.hazir+1;G.boss.hp=4e5;G.boss.x=G.p.x+uz;G.boss.y=G.p.y;const z=G.zone.find(z=>z.k==='kis');if(z&&!g){g=G.t;ilk=z.t}if(G.p.slow>0&&!s)s=G.t;t.draw()});return{uyari:ilk,ara:s-g,yavas:!!s,can:G.p.hp===h}};
   {const y=kisR(3,120),u=kisR(3,300);ok(y.uyari>1&&y.yavas&&y.ara>=1&&y.can&&u.uyari>1&&!u.yavas&&!kisR(2,120).uyari,'rakibin beşinci birleşimi: canı azalınca çevresi en az 1 sn önceden işaretlenir, içinde kalan yavaşlar, can gitmez '+JSON.stringify(y))}
@@ -1298,6 +1371,13 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  {const oyn=(bul,no)=>{const Q=open(null,'tr-TR',false,{zarSay:true}),t=Q.__t;let zr=7;Q.__zarAt=()=>(zr=zr*16807%2147483647)/2147483647;t.S.bul=bul;t.S.rival={w:'civi',b:{},hp:3000,gen:1};t.start('civi');const z=Q.__zar,E=t.BIR[t.GIZLI[no]].es,e2=E.at(-1);t.G.b={...Object.fromEntries(E.map(q=>[q,3])),[e2]:2};t.take(e2);const o=[t.bir(t.GIZLI[no])];for(let i=0;i<600&&t.mode==='play';i++)t.step(1/60);return JSON.stringify([o,Q.__zar-z,t.G.E.length,t.G.p.hp,t.G.kills,t.G.dmg])},Q=open(null,'tr-TR').__t;ok(Q.GIZLI.every((k,i)=>oyn([],i)===oyn(Object.keys(Q.BIR),i)),'gizlilik oyunu değiştirmez: güç aynı çalışır, oynanışın zarı aynı kalır')}
  {const Q=open(null,'tr-TR'),K='dunkuben1',s=JSON.parse(Q.localStorage.getItem(K)),yeni=v=>{const o={...s,rival:{w:'civi',b:{},hp:3000,gen:2},bul:v};if(v===undefined)delete o.bul;Q.localStorage.setItem(K,JSON.stringify(o));return open(null,'tr-TR',false,{eski:Q}).__t},g=t=>t.gizli(t.GIZLI[0]);
   ok(g(yeni())&&g(yeni('bozuk'))&&!g(yeni([...yeni().GIZLI])),'eski ya da bozuk kayıtta gizli başlar, bulan oyuncuda sayfa yenilenince de açık kalır')}
+// Kaldırılan birleşim eski kayıtta da (bulunanlar, rakip, geçmiş) eski düello bağlantısında da iz bırakmaz: build aynen yüklenir, yalnız Paratoner yazar
+ {const U={zincir:3,sabit:3,cok:3},bos=m=>/undefined|NaN|Trafo|Transformer/.test(m);for(const dil of ['tr-TR','en-US']){const Q0=open(null,dil),K='dunkuben1',s=JSON.parse(Q0.localStorage.getItem(K));Object.assign(s,{bul:['paraton','trafo'],rival:{w:'civi',b:U,hp:3000,gen:2},hist:[{w:'dalga',b:U,win:true,t:400,gen:2,vs:'',k:''}]});Q0.localStorage.setItem(K,JSON.stringify(s));
+  const Q=open(null,dil,false,{eski:Q0}),t=Q.__t,d=Q.document,P=dil==='tr-TR'?'Paratoner':'Lightning Rod',ayni=b=>Object.keys(t.UP).every(k=>(b[k]||0)===(U[k]||0));let m=d.getElementById('rival').textContent+d.getElementById('hist').textContent;ok(ayni(t.S.rival.b)&&m.includes(P)&&m.includes(t.UP.cok.n+' 3')&&!bos(m),dil+': eski kayıttaki rakip ve geçmiş yazılır, kaldırılan ad çıkmaz');
+  d.querySelector('[data-ac="ansiklopedi"]').click();d.getElementById('ansT').children[2].click();m=d.getElementById('ansL').innerHTML;ok(m.includes('data-k="paraton"')&&!m.includes('data-k="trafo"')&&!bos(m),dil+': ansiklopedide kartı yok');
+  const D=open(t.enc({w:'civi',b:U,gen:2,hp:3000}),dil),q=D.__t;await wait(30);
+  for(const x of [t,q]){x.start('dalga');const G=x.G;Object.assign(G.b,U);G.visDone=true;G.t=G.run;for(let i=0;i<20*60;i++){G.p.hp=G.p.max;if(G.boss){G.boss.hp=G.boss.max;G.boss.x=G.p.x+300;G.boss.y=G.p.y}G.xp=0;x.step(1/60);if(!(i%60))x.draw()}ok(!!G.boss&&!G.over&&x.bir('paraton')&&x.rbir('paraton')&&ayni(G.rv.b),dil+(x===q?': eski düello bağlantısı':': eski kayıt')+' üç güçle yüklenir ve finalde oynanır')}
+  Q.document.getElementById('pauseB').click();m=Q.document.getElementById('pOwn').textContent;ok(m.includes(P)&&!bos(m)&&!Q.errors.length&&!D.errors.length,dil+': duraklatma ekranında yalnız Paratoner yazar, sayfa hatası yok '+m+Q.errors.concat(D.errors).join(';'))}}
 // ---------- Son boş yer: beş güç ve yarım birleşim varken eksik eş daha sık çıkar ----------
  {const P=open(null,'tr-TR'),t=P.__t,kur=(b,rv={},duel)=>{t.S={...t.S,enGen:9,rival:{w:'civi',b:rv,gen:0,hp:2400}};t.D=duel?{w:'civi',b:rv,gen:1,hp:2400,name:'Ali',id:'abcdef'}:null;t.start('civi');t.D=null;t.G.b={...b}};
   const es=(b,rv)=>{kur(b,rv);return t.eksikEs().sort().join()},bes={kalkan:2,vampir:1,suru:1,zehir:1,cok:1}; // eşi olmayan güç yalnız Sürü ve Çoğalma: beş güçte en az üç yarım bulunur
@@ -1725,12 +1805,12 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    ok(zemin.length>=18,'zemin renkleri okunur ('+zemin.length+')');for(const [k,v] of K){const a=Math.min(...yasak.map(q=>de(v.c,q))),b=Math.min(...zemin.map(q=>de(v.c,q))),c=Math.min(...K.filter(q=>q[0]!==k).map(q=>de(v.c,q[1].c)));ok(a>=15&&b>=20&&c>=15,`${k}: işaret renklerinden ${a.toFixed(0)}, zeminden ${b.toFixed(0)}, öbür pelerinlerden ${c.toFixed(0)} uzak`)}}
   w=ac({omur:{a:95}},'en-US');ekran(w);dokun(w,'gul');await wait(400);for(const k of ['gul','fusya','beyaz'])dokun(w,k);const g=w.document.querySelector('[data-ek=yuz]').textContent;ok(!TRCH.test(g)&&/You have 35 gold/.test(g)&&/Wearing/.test(g)&&!w.errors.length,'pelerin ekranı İngilizce de var '+(g.match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g)||''))}
  console.log('Günün gölgesi');
- {const w=open(null,'tr-TR'),t=w.__t,d=w.document;saatKur(w,'2027-01-10T09:00:00Z');const GUNLER=Array.from({length:800},(_,i)=>t.gunKay('2026-12-20',i)),B=GUNLER.map(t.gunBuild),yaz=g=>{const b=t.gunBuild(g);return b.w+':'+Object.entries(b.b).join(';')+':'+b.hp+':'+b.gen};
-  // Donuk liste: bu satırlar kırılırsa eski sürümdeki oyuncu aynı gün başka bir gölgeyle dövüşüyordur. Beklenen değeri değiştirme, ileri tarihli yeni liste yaz (30 Aralık 2026'da böyle yapıldı: uzun günler)
+ {const w=open(null,'tr-TR'),t=w.__t,d=w.document;saatKur(w,'2027-01-01T09:00:00Z');const GUNLER=Array.from({length:800},(_,i)=>t.gunKay('2026-12-20',i)),B=GUNLER.map(t.gunBuild),yaz=g=>{const b=t.gunBuild(g);return b.w+':'+Object.entries(b.b).join(';')+':'+b.hp+':'+b.gen};
+  // Donuk liste: bu satırlar kırılırsa eski sürümdeki oyuncu aynı gün başka bir gölgeyle dövüşüyordur. Beklenen değeri değiştirme, ileri tarihli yeni liste yaz (30 Aralık 2026'da böyle yapıldı: uzun günler). 2 Ocak 2027'den beri yalnızca düellonun boyu değişti, build aynı hesapla sürer
   {const b=['2026-12-20','2026-12-28','2026-12-29'].map(yaz).join('|');ok(b==='civi:sabit,3;kumar,2;girdap,2;zincir,1:3000:1|sacma:cok,3;patlama,2;buz,2;sabit,1:3000:1|dalga:cam,3;hirs,2;zincir,2;iz,1:3000:1','kısa günlerin build\'i hep aynı kalır: '+b)}
   {const b=['2026-12-30','2027-01-01','2027-06-15'].map(yaz).join('|');ok(b==='civi:ikiz,3;hirs,2;sekme,2;kumar,2;cam,2;sabit,1:3000:1|testere:sekme,3;sabit,2;cok,2;diken,2;hirs,2;cam,1:3000:1|testere:vampir,3;girdap,2;sekme,2;zincir,2;cok,2;kalkan,1:3000:1','uzun günlerin build\'i sürümler arasında aynı kalır: '+b)}
   ok(GUNLER.every((g,i)=>JSON.stringify(t.gunBuild(g))===JSON.stringify(B[i])),'aynı gün hep aynı build');
-  ok(B.every((b,i)=>Object.values(b.b).join()===(GUNLER[i]<'2026-12-30'?t.GUN:t.GUN.uzun).duzey.join()&&t.WK.includes(b.w)&&Object.keys(b.b).every(k=>t.UK.includes(k)&&(!t.UP[k].need||b.b[t.UP[k].need]))),'her gün farklı güçler (kısa günde dört, uzun günde altı), ön koşulları tam');
+  ok(B.every((b,i)=>Object.values(b.b).join()===(GUNLER[i]<'2026-12-30'?t.GUN:t.GUN.uzun).duzey.join()&&t.WK.includes(b.w)&&Object.keys(b.b).every(k=>t.UK.includes(k)&&(!t.UP[k].need||b.b[t.UP[k].need]))),'her gün farklı güçler (29 Aralık\'a kadar dört, sonra altı), ön koşulları tam');
   ok(!B.some(b=>Object.values(t.BIR).some(x=>x.es.every(k=>b.b[k]>=3))),'günün build\'inde birleşim açılmaz');
   ok(new Set(B.map(b=>b.w+JSON.stringify(b.b))).size>780&&t.GUN.havuz.every(k=>B.some(b=>b.b[k])),'günler birbirine benzemez, havuzdaki her güç çıkar');
   ok(t.gunAdi(Date.parse('2026-12-28T20:59:59Z'))==='2026-12-28'&&t.gunAdi(Date.parse('2026-12-28T21:00:00Z'))==='2026-12-29','gün herkes için aynı anda değişir');
@@ -1762,10 +1842,20 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(!g('15')&&d.querySelectorAll('#gunT .gunG>span').length===17&&d.querySelectorAll('#gunT .gunG>i').length===7+4,'gelecek günlere basılmaz, ay doğru günden başlar');
   g('01').click();ok(/1 Ocak: kazandın/.test(txt(w,'gunS'))&&/3 deneme/.test(txt(w,'gunS'))&&/41\.200/.test(txt(w,'gunS')),'güne basınca build ve sonuç yazar');
   sec('[data-ay="-1"]');ok(/Aralık 2026/.test(N())&&/Oynamadığın: 31/.test(N()),'önceki ay');sec('[data-ay="-1"]');ok(/Kasım 2026/.test(N())&&d.querySelectorAll('#gunT [data-g]').length===21&&d.querySelector('[data-ay="-1"]').disabled,'ilk günden öncesine gidilmez');
-  d.getElementById('langB').click();ok(/A fight takes about 6 minutes\./.test(txt(w,'gunB'))&&!TRCH.test(txt(w,'gunB')+txt(w,'gunT'))&&/November 2026/.test(N()),'takvim İngilizcede tamamen İngilizce '+(txt(w,'gunB')+txt(w,'gunT')).match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g));d.getElementById('langB').click();
+  d.getElementById('langB').click();ok(/This is a short and fast duel, a fight takes about 3 minutes\./.test(txt(w,'gunB'))&&!TRCH.test(txt(w,'gunB')+txt(w,'gunT'))&&/November 2026/.test(N()),'takvim İngilizcede tamamen İngilizce '+(txt(w,'gunB')+txt(w,'gunT')).match(/\S*[ğüşıöçİĞÜŞÖÇ]\S*/g));d.getElementById('langB').click();
   // Gün, silah ekranı açıkken değişirse görülmemiş rakiple dövüş başlamaz
   sec('#gunD');w.Date=class extends D0{constructor(...a){super(...(a.length?a:[D0.parse('2027-01-14T21:30:00Z')]))}static now(){return D0.parse('2027-01-14T21:30:00Z')}};t.start('civi');ok(t.mode==='menu'&&t.D.gun==='2027-01-15'&&/yeni gölge/.test(txt(w,'yeni')),'gece yarısı geçince yeni gölge gösterilir');w.Date=D0;
   w.localStorage.setItem('dunkuben_takvim','{"2027-01-01":5,"x":[1,1,1],"2027-01-02":[1,"a",null]}');ok(Object.keys(t.gunler()).join()==='2027-01-02'&&t.gunler()['2027-01-02'].join()==='1,1,0','bozuk takvim kaydı oyunu bozmaz');
   w.localStorage.setItem('dunkuben_takvim','{"2027-01-01":[1,1,9]}');d.getElementById('resetB').click();d.getElementById('resetB').click();ok(t.gunler()['2027-01-01'],'rakibi sıfırlamak takvime dokunmaz');
-  ok(!w.errors.length,'günün gölgesinde sayfa hatası yok '+w.errors.join(';'))}
+  ok(!w.errors.length,'günün gölgesinde sayfa hatası yok '+w.errors.join(';'))
+  // Üç dönem: 29 Aralık 2026'ya kadar kısa, 1 Ocak 2027'ye kadar normal süreli, 2 Ocak'tan beri "Kısa ve hızlı". Geçmiş günlerin dövüşü değişmez
+  {const K=open(null,'tr-TR'),t=K.__t,q=s=>K.document.querySelector(s).click(),basla=D=>{if(D.gun)saatKur(K,D.gun+'T09:00:00Z');t.D=D;t.start('dalga');const{kisa,run,xm,rv,olay}=t.G;t.G.over=true;return{kisa,run,xm,hp:rv.hp,olay:JSON.stringify(olay??t.olayPlan())}},kim=g=>{const x=basla(t.gunD(g));return[x.kisa,x.run,x.xm,x.hp].join()};
+   ok(['2026-12-28','2026-12-29'].every(g=>kim(g)==='true,120,2.6,3000')&&['2026-12-30','2026-12-31','2027-01-01'].every(g=>kim(g)==='false,330,1,3000')&&['2027-01-02','2027-01-03','2027-06-15'].every(g=>kim(g)==='true,120,8,3000'),'her dönemin günü kendi boyunda oynanır: '+['2026-12-29','2026-12-30','2027-01-01','2027-01-02'].map(kim).join(' | '));
+   {const b=['2027-01-02','2027-01-03'].map(g=>{const b=t.gunBuild(g);return b.w+':'+Object.entries(b.b).join(';')}).join('|');ok(b==='sacma:patlama,3;cam,2;sekme,2;sabit,2;cok,2;ikiz,1|dalga:sabit,3;patlama,2;zincir,2;iz,2;vampir,2;ikiz,1','kısa ve hızlı günlerin build\'i hep aynı kalır: '+b)}
+   {const g=t.gunD('2027-01-02'),{gun,...D}=g,a=basla(g),b=basla({...D,kisa:1});ok(JSON.stringify(a)===JSON.stringify(b)&&!('kisa' in t.gunD('2027-01-01')),'yeni günlerin dövüşü seçilen "Kısa ve hızlı" düelloyla aynı')}
+   t.D=null;saatKur(K,'2027-01-01T20:59:30Z');q('[data-ac=gunluk]');ok(t.bugun==='2027-01-01'&&/6 dakika/.test(txt(K,'gunB'))&&!/3 dakika/.test(txt(K,'gunB')),'1 Ocak son dakikasına kadar normal süreli');q('#gunD');t.start('dalga');const G=t.G;
+   saatKur(K,'2027-01-01T21:00:30Z');G.t=329;while(!G.boss){G.p.inv=9;t.step(1/60)}G.boss.alt=0;t.hit(G.boss,1e7,'zehir');await wait(30);ok(G.win&&!G.kisa&&t.gunler()['2027-01-01']?.[0]===1&&!t.gunler()['2027-01-02'],'1 Ocak\'ta başlayan dövüş gece yarısını geçse de uzun biter ve 1 Ocak\'a yazılır');
+   q('#eSend');ok(t.bugun==='2027-01-02'&&/Kısa ve hızlı düello, bir dövüş yaklaşık 3 dakika sürer/.test(txt(K,'gunB'))&&!/6 dakika/.test(txt(K,'gunB')),'2 Ocak 00:00\'dan beri günün ekranında kısa ve hızlı yazar');q('#gunD');ok(/^2 dakika/.test(txt(K,'intro')),'silah ekranında da');
+   const F=play(K,'dalga',true);await wait(30);ok(F.win&&F.kisa&&F.xm===t.KISA.xm&&t.gunler()['2027-01-02'][0]===1&&t.skor().kazandi&&!('uzun' in t.skor()),'yeni gün kısa oynanır ve kısa düello olarak puanlanır');
+   ok(!K.errors.length,'dönem geçişinde sayfa hatası yok '+K.errors.join(';'))}}
  console.log(fails?`\n${fails} test başarısız`:'\nBütün testler geçti');process.exit(fails?1:0)})();

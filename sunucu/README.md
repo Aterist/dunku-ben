@@ -1,6 +1,6 @@
 # Sıralama sunucusu
 
-Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında en yüksek skor listesi, kısa düelloların kendi skor listesi ("Kısa ve hızlı") ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
+Bir oyuncu düello bağlantısı paylaşır. Bağlantıyı açan kişi finalde o build'e yenilirse paylaşan bir galibiyet kazanır. Yanında en yüksek skor listesi, kısa düelloların kendi skor listesi (oyunda "Kısa düello") ve her gün sıfırdan başlayan günün gölgesi listesi vardır; hepsine tek katılmayla girilir. Listede ilk 10 ve kendi sıran görünür. Katılmak isteğe bağlıdır.
 
 Aynı sunucu oyunu kaç cihazın, kaç run oynadığını da sayar (Oyuncu sayacı) ve oyuncuların oyunun içinden yazdığı görüşleri saklar (Görüşler).
 
@@ -8,6 +8,8 @@ Oyundan ayrıdır: `main`'e birleşmek bu sunucuyu yayınlamaz. Veritabanı bağ
 
 - **Asıl:** Workers betiği `liste`, adresi `https://liste.dunku-ben.workers.dev` (oyunda `SIRA`).
 - **Yedek:** Pages projesi `dunku-ben-liste`, adresi `https://dunku-ben-liste.pages.dev` (oyunda `YEDEK`). `pages.dev` Türkiye'de engelli olduğu için artık asıl değildir. Eski sürümü kullananlar hâlâ buraya gelir, silme.
+
+Sunucu tarayıcıdan yalnız oyunun yayınlandığı adreslerden istek alır (`worker.mjs`, `OYUN` ve `ITCH`): GitHub Pages ve itch.io'nun oyun dosyalarını sunduğu `html-classic.itch.zone`. O adresi itch.io'daki bütün oyunlar paylaşır; bu bir kimlik denetimi değildir, hile ve ad denetimi aynen çalışır. itch.io bu adresi değiştirirse oradaki oyunda sıralama açılmaz, listeye yenisi eklenir.
 
 Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev adı (`dunku-ben`) değişirse oyundaki adres kırılır.
 
@@ -25,7 +27,7 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 ### Skor
 
-- Run'ın istatistikleri katsayıyla çarpılıp toplanır: normal run'da verdiğin hasar × 0,1, önlenen × 10, dolan can × 5; kısa düelloda ve 29 Aralık 2026'ya kadarki günün gölgesinde × 1,5, × 50, × 25. Normal süreli düello (`uzun: true`) normal run gibi sayılır; `uzun` göndermeyen düello (kısa düello ve eski sürümler) 2 dakikalıktır, galibiyeti 120. saniyeden önce olamaz. Kazananınki 1,5 katı sayılır. Katsayılar oyunda `SKOR`, burada `KATSAYI`; test ikisini karşılaştırır. Nereden geldikleri: `node sim/skor.js`.
+- Run'ın istatistikleri katsayıyla çarpılıp toplanır: normal run'da verdiğin hasar × 0,1, önlenen × 10, dolan can × 5; kısa düelloda ve normal süreli olmayan günün gölgesinde (29 Aralık 2026'ya kadar ve 2 Ocak 2027'den beri) × 1,5, × 50, × 25. Normal süreli düello (`uzun: true`) normal run gibi sayılır; `uzun` göndermeyen düello (kısa düello ve eski sürümler) 2 dakikalıktır, galibiyeti 120. saniyeden önce olamaz. Kazananınki 1,5 katı sayılır. Katsayılar oyunda `SKOR`, burada `KATSAYI`; test ikisini karşılaştırır. Nereden geldikleri: `node sim/skor.js`.
 - Kısa düellonun skoru ayrı listededir (`/kisalar`, tablosu `skor_kisa`, build'leri `skor_kisa_build`): katsayıları başka olduğu için iki boy yan yana sıralanmaz. Aşağıdaki kuralların hepsi iki listede de geçerlidir.
 - v1.0.402 ve öncesi kısa düelloda `uzun` göndermez ve tek liste bilir. Skoru kısa listesine yazılır, yanıt `ayri` der; böylece eski sürüm bu puanı normal listedeki en iyisi sanmaz.
 - Tek liste günlerinden kalan kısa skorlar `tasi-kisa.sql` ile taşınır (sıra: `sema.sql`, sunucunun iki adresi, `tasi-kisa.sql`, en son oyun): satırda boy yazmaz ama puan hangi katsayıyla çıktıysa düello o boydadır, iki katsayı 5 ile 15 kat ayrı olduğu için karışmaz. O günlerde kişinin yalnızca en yüksek satırı tutulduğundan, kısa skoru yüksek olanın normal skoru hiç saklanmamıştır; normal listeye bir sonraki skoruyla girer.
@@ -39,9 +41,9 @@ Oyun asıl adrese ulaşamazsa (5 saniye) yedeği dener. Hesabın workers.dev ad�
 
 - Herkes o gün aynı build'e karşı oynar. Build'i oyun tarihten hesaplar (`gunBuild`), sunucu yalnızca günü bilir.
 - Gün herkes için Türkiye saatiyle (UTC+3) gece yarısı değişir ve listede sunucunun saati geçerlidir. Cihazın saati yanlışsa oyun sunucunun gününe uyar.
-- Yalnızca galibiyet gelir. 30 Aralık 2026'dan (`GUN_UZUN`) beri düello normal sürelidir: sonuç `uzun: true` ile gelir, puanı ve sınırları normal run'ınkidir. Önceki günlerinki kısa düellonunkidir, `uzun` göndermez. Günle uyuşmayan sonuç `surum` hatası (400) alır: o günlerde hâlâ 2 dakika ve daha kolay build'le oynayan eski sürümler listeye girmez, oyun da sonucu yeniden göndermez. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
+- Yalnızca galibiyet gelir. Düellonun boyu güne bağlıdır. 30 Aralık 2026 (`GUN_UZUN`) ile 1 Ocak 2027 arasında normal sürelidir: sonuç `uzun: true` ile gelir, puanı ve sınırları normal run'ınkidir. 2 Ocak 2027'den (`GUN_KISA`) beri "Kısa ve hızlı" düellodur: sonuç `uzun: false` ile gelir, puanı ve sınırları kısa düellonunkidir. 29 Aralık'a kadarki günler de kısadır ama `uzun` göndermez. Günle uyuşmayan sonuç `surum` hatası (400) alır: yeni kısa günlerde `uzun` göndermeyen de geri çevrilir, çünkü o çok eski sürümdür ve daha zayıf bir build'le dövüşür. Güncellemeyen oyuncu böylece listeye girmez, oyun da sonucu yeniden göndermez. Deneme sınırı yok, kişinin o günkü en iyisi durur, eşitlikte önce ulaşan üsttedir.
 - Bugünün ve dünün sonucu kabul edilir (gece yarısını geçen dövüş, bağlantısız oynayan). Daha eskisi ve ileri tarih reddedilir.
-- `/gunluk` öbür listelere dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır.
+- `/gunluk` öbür listelere dokunmaz ve düello galibiyeti yazmaz. Oyun aynı dövüşün skorunu her düelloda olduğu gibi `/skor`'a da gönderir; en iyi skorsa oraya düello olarak yazılır (2 Ocak 2027'den beri günün gölgesi kısa düello olduğundan kısa listeye, `/kisalar`).
 - Eski günler silinmez, oyun yalnızca bugünü ve dünü gösterir. Yer açmak gerekirse: `DELETE FROM gunluk WHERE gun < 'YYYY-AA-GG';`
 
 ### Oyuncu sayacı
