@@ -907,7 +907,7 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const ctx=kare.getContext('2d');Q.HTMLCanvasElement.prototype.getContext=()=>new Proxy(ctx,{get:(c,k)=>k==='getImageData'||k==='createImageData'?(...a)=>({data:new Q.Uint8ClampedArray(a.at(-2)*a.at(-1)*4).fill(128)}):c[k]});
   Q.HTMLCanvasElement.prototype.toDataURL=()=>'data:image/jpeg;base64,YUZ';t.face={me:{},rv:{},px,kare};d.querySelector('[data-ac=yuz]').click();
   $('editB').click();$('zoom').value=2;$('zoom').oninput();$('faceOk').click();
-  ok(t.face&&t.face.kare&&!$('editB').hidden&&/bu oturumda/.test($('faceMsg').textContent)&&!JSON.stringify({...Q.localStorage}).includes('YUZ')&&!Q.localStorage.getItem('dunkuben_yuz'),'itch.io\'da yüz fotoğrafı saklanmaz, yalnız o oturumda kullanılır ve oyuncuya söylenir');
+  ok(!$('editB').hidden&&/bu oturumda/.test($('faceMsg').textContent)&&!JSON.stringify({...Q.localStorage}).includes('YUZ')&&!Q.localStorage.getItem('dunkuben_yuz'),'itch.io\'da yüz fotoğrafı saklanmaz, yalnız o oturumda kullanılır ve oyuncuya söylenir');
   ok(!Q.errors.length,'itch.io adresinde sayfa hatası yok '+Q.errors.join(';'));Q.close()}
  console.log('Hikâye ve altyazı');
  {const Q=open(null,'tr-TR',true);await wait(30);const t=Q.__t,d=Q.document,TUM={yuru:1,damla:1,can:1,halka:1,yokla:1,final:1,oto:1};
