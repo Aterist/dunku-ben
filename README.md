@@ -6,8 +6,9 @@ Tarayıcıda oynanan bir roguelite. 5,5 dakika hayatta kalırsın, sonunda dünk
 
 Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretilir, ses dosyası ya da lisans gerektiren bir kaynak yoktur.
 
-- Müzik elektronik bir ritimdir. Sekiz ölçülük dört bölüm döner; bas, arpej ve ezgi bölümden bölüme değişir. Run kızıştıkça dakikada 104 vuruştan 144'e hızlanır, katmanlar eklenir, rakip gelince 150 üstüne çıkıp kendi ezgisiyle sertleşir. Can azalınca ve seviye seçerken boğuklaşır.
-- Ana ekranda aynı akorların sakin hali çalar (`menuNota`), tarayıcı izin vermediği için ilk dokunuşta başlar. Kazanınca bitiş ekranında zafer müziği çalar (`zaferNota`). Hangisinin çalacağına `tema()` karar verir.
+- Her arenanın ayrı bir müziği var (`arenaNota`). Meydan'da düzenli davullar, Sütunlar'da taş yankıları, Bataklık'ta kayan baslar, Fırtına'da kesik notalar, Gece'de seyrek çanlar duyulur. Geçitler'de ezgi iki kulak arasında gidip gelir.
+- Müzik sekizer ölçülük dört bölümden oluşur. Run kızıştıkça tempo dakikada 104 vuruştan 144'e çıkar. Rakip geldiğinde 150 ve üzerine çıkar, arenanın ezgisine rakibin motifi karşılık verir. Can azalınca ve seviye seçerken müzik boğuklaşır.
+- Ana ekranda Meydan'ın akorları daha sakin çalar (`menuNota`), tarayıcı izin vermediği için ilk dokunuşta başlar. Kazanınca bitiş ekranında zafer müziği çalar (`zaferNota`). Hangisinin çalacağına `tema()` karar verir.
 - Altı silahın atış, isabet ve ölüm sesleri ayrıdır; rakip aynı silahın dört ses pesini ve kısığını çıkarır. Perdeli kısımları o anda çalan akora uyar (`ton`), böylece atışlar müziğin içinde kalır. Bu sesler bir kez hesaplanıp örnek olarak saklanır (`TARIF`), telefon hoparlöründe de duyulacak biçimde yazılmıştır.
 - Efektler hasar türüne göre değişir: çivi ve saçma delme, testere kesme, ateş izi ve patlama yanma, zincir elektrik sesi çıkarır. Efektler müzikten kısıktır ve müziği kısmaz, menüdeki düğmeyle kısık, orta veya yüksek seçilir.
 - Aynı türler karakterin üstünde de görünür: kesik izi, delik, alev, elektrik kıvılcımı, zehir kabarcıkları ve buz dikenleri. Hareketi azaltma ayarı açıksa titreme yapılmaz.
