@@ -3,6 +3,11 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');const util=require('util');const nodeCrypto=require('crypto');
 const FILE=process.argv[2]||path.join(__dirname,'..','index.html');
 const html=fs.readFileSync(FILE,'utf8');
+// jsdom her sekmede uzun Base64 metinlerini karakter karakter biriktirir. MP3'leri bir kez al,
+// aynı baytları her sekmenin kendi metin düğümüne koy. Kayıtlar yalnızca sahne açılınca okunur.
+const kayitlar=new Map();
+const sayfa=html.replace(/(<script type="text\/plain" id="(yab(?:S|En)[01])">)([A-Za-z0-9+/=]+)(<\/script>)/g,
+ (_,bas,id,mp3,son)=>{kayitlar.set(id,mp3);return bas+son});
 let fails=0;const ok=(c,m)=>{if(c)console.log('  ok  '+m);else{fails++;console.log('  FAIL '+m)}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // Telefonun geri düğmesi: sabit süre yerine sayfanın haber almasını bekler, yavaş makinede erken bakılmasın. Haber gelmezse 5 saniyede vazgeçer, denetim kalır
@@ -22,7 +27,7 @@ function fakeAudio(w){const P=()=>({value:0,setValueAtTime(v,t){if(!isFinite(v)|
 // yuklu: tarayıcının "bu sayfanın uygulaması yüklü mü" sorusuna yanıtı (null: hata verir, yoksa tarayıcı soruyu bilmez). fare: dokunmatik ekran yok
 function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin,yer}={}){
  const errors=[];
- const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:(yer||'https://example.test/game/')+(hash?'#'+hash:''),
+ const dom=new JSDOM(sayfa,{runScripts:'dangerously',pretendToBeVisual:true,url:eski?eski.location.href:(yer||'https://example.test/game/')+(hash?'#'+hash:''),
   beforeParse(w){if(zarSay){const z=w.Math.random;w.__zar=0;w.Math.random=()=>{w.__zar++;return w.__zarAt?w.__zarAt():z()}}
    if(eski)for(const k of kapali?['localStorage']:['localStorage','sessionStorage'])for(let i=0;i<eski[k].length;i++)w[k].setItem(eski[k].key(i),eski[k].getItem(eski[k].key(i)));
    if(kapali)Object.defineProperty(w,'sessionStorage',{get(){throw new Error('kapalı')}});
@@ -35,6 +40,7 @@ function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin,yer}={}){
    const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):kayit&&k==='drawImage'?(...a)=>kayit(k,a):noop[k],set:(t,k,v)=>{if(kayit)kayit(k,v);return true}});
    w.HTMLCanvasElement.prototype.getContext=()=>cizer;w.matchMedia=q=>({matches:!!sakin&&/reduced-motion/.test(q)});
    if(aud)fakeAudio(w);w.addEventListener('error',e=>errors.push(e.message))},virtualConsole:new (require('jsdom').VirtualConsole)()});
+ for(const [id,mp3] of kayitlar)dom.window.document.getElementById(id).textContent=mp3;
  dom.window.errors=errors;return dom.window}
 function play(w,weapon,winIt){const t=w.__t;t.start(weapon);let i=0;
  while(!t.G.over&&i<40000){i++;const G=t.G;if(winIt)G.p.hp=G.p.max;else{G.p.inv=0}
