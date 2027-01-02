@@ -2651,7 +2651,7 @@ function sureOlc(t,en){
  if(!(t>0))return['✓',1,true];
  // Yukarı yuvarla. Son karede 0 sn yazma, küsuratları bir saniyenin altında göster.
  const n=t<1?Math.max(1,Math.ceil(t*10-1e-8))/10:Math.ceil(t-1e-8);
- return[L('{0} sn',LANG==='tr'?String(n).replace('.',','):n),1-t/en,false]}
+ return[LANG==='tr'?String(n).replace('.',','):String(n),1-t/en,false]}
 let olculer=[];
 function olcerTik(){
  for(const o of olculer){

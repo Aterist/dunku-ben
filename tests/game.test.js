@@ -1234,24 +1234,23 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  for(const lang of ['tr-TR','en-US']){
   const w=open(null,lang,false,{zarSay:true}),t=w.__t,c=w.document.getElementById('chips'),el=k=>c.querySelector('[data-guc="'+k+'"]'),
    deger=k=>el(k)?.querySelector('b')?.textContent,pay=k=>Number(el(k).style.getPropertyValue('--pay')),aktif=k=>el(k).classList.contains('hazir'),
-   sn=n=>lang==='tr-TR'?String(n).replace('.',',')+' sn':n+' s',
    kur=(b={},silah='civi')=>{t.S.ar='meydan';t.D=null;t.start(silah);const g=t.G;Object.assign(g.b,b);g.spawn=g.cd=1e6;g.visDone=true;t.take('can');return g},
    dusman=(g,d)=>{const e={x:g.p.x+d,y:g.p.y,k:'dev',r:18,hp:1000,max:1000,sp:0,d:0,xp:0,cd:99,id:999,h:{}};g.E.push(e);return e},
    ilerle=n=>{for(let i=0;i<n;i++)t.step(1/60);t.draw()};
   t.S.bul=[];let g=kur({buz:3,cam:3});ok(!el('kis'),'gizli birleşim otomatik seçimle görünmez');
   t.S.bul=[...t.GIZLI];g=kur({buz:3,cam:3});g.p.hp=40;ilerle(1);
-  const once=el('kis');ok(deger('kis')===sn(12)&&!aktif('kis')&&pay('kis')===0,lang+' süreli birleşim tetiklenince sayaç başlar');
-  g.p.hp=g.p.max;ilerle(360);ok(el('kis')===once&&deger('kis')===sn(6)&&pay('kis')===.5,'altı saniyede aynı etikette yarım dolum');
+  const once=el('kis');ok(deger('kis')==='12'&&!aktif('kis')&&pay('kis')===0,lang+' sayaç yalnızca sayı gösterir');
+  g.p.hp=g.p.max;ilerle(360);ok(el('kis')===once&&deger('kis')==='6'&&pay('kis')===.5,'altı saniyede aynı etikette yarım dolum');
   const zar=w.__zar,icerik=c.innerHTML;t.draw();t.draw();ok(w.__zar===zar&&icerik===c.innerHTML,'oyun saati ilerlemezken sayaç ve oynanış zarı sabit');
-  ilerle(330);ok(deger('kis')===sn(.5),lang+' son saniye onda bir duyarlıkla görünür');
+  ilerle(330);ok(deger('kis')===(lang==='tr-TR'?'0,5':'0.5'),lang+' son saniye onda bir duyarlıkla görünür');
   ilerle(31);ok(aktif('kis')&&deger('kis')==='✓'&&pay('kis')===1,'hazır olduğunda süre kalkar');
   g=kur({kalkan:3,diken:3,zincir:3,sabit:3});ilerle(1);t.hurt(5,'Yürüyen');t.draw();
-  const kalkan=['kalkan','kirpi','gok'];ok(kalkan.every(k=>!aktif(k)&&deger(k)===sn(9)),'kalkan kırılınca iki birleşim birlikte söner');
+  const kalkan=['kalkan','kirpi','gok'];ok(kalkan.every(k=>!aktif(k)&&deger(k)==='9'),'kalkan kırılınca iki birleşim birlikte söner');
   g.p.still=1;dusman(g,150);ilerle(1);
   ok(kalkan.every(k=>pay(k)===pay('kirpi')&&pay(k)>.05)&&g.prT>0&&!deger('paraton'),'Paratoner sayaç göstermeden kalkanı ve birleşimleri hızlandırır');
   g.shT=.01;ilerle(1);ok(kalkan.every(aktif),'kalkan dönünce iki birleşim hazır');
   g=kur({kalkan:1});ilerle(1);t.hurt(5,'Yürüyen');ilerle(60);t.take('kalkan');
-  ok(deger('kalkan')===sn(16)&&Math.abs(pay('kalkan')-1/17)<.001,'seviyesi artan kalkanın süren dolumu sıçramaz');
+  ok(deger('kalkan')==='16'&&Math.abs(pay('kalkan')-1/17)<.001,'seviyesi artan kalkanın süren dolumu sıçramaz');
   g=kur({vampir:3,patlama:3});g.kan=7.99;t.draw();ok(!aktif('kan')&&deger('kan')==='7/40','Kan Bombası eşiğin altında hazır görünmez');
   g.kan=8;t.draw();ok(aktif('kan')&&pay('kan')===.2&&el('kan').style.getPropertyValue('--esik')==='20%','patlama eşiği dolumla aynı yerde');
   g.kan=24;t.draw();ok(aktif('kan')&&deger('kan')==='24/40'&&pay('kan')===.6,'Kan Bombası gerçek miktarı ve oranı gösterir');
