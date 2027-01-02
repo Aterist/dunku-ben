@@ -37,7 +37,7 @@ function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin,yer}={}){
    if(yuklu!==undefined){w.navigator.getInstalledRelatedApps=()=>yuklu?Promise.resolve(yuklu):Promise.reject(new Error('olmaz'));Object.defineProperty(w.navigator,'maxTouchPoints',{value:fare?0:5})}
    const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});
    // Gerçek tarayıcı gibi: eksi yarıçap hata verir (Dalga'yı donduran hata buydu)
-   const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):kayit&&k==='drawImage'?(...a)=>kayit(k,a):noop[k],set:(t,k,v)=>{if(kayit)kayit(k,v);return true}});
+   const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):kayit&&(k==='drawImage'||k==='moveTo'||k==='lineTo')?(...a)=>kayit(k,a):noop[k],set:(t,k,v)=>{if(kayit)kayit(k,v);return true}});
    w.HTMLCanvasElement.prototype.getContext=()=>cizer;w.matchMedia=q=>({matches:!!sakin&&/reduced-motion/.test(q)});
    if(aud)fakeAudio(w);w.addEventListener('error',e=>errors.push(e.message))},virtualConsole:new (require('jsdom').VirtualConsole)()});
  for(const [id,mp3] of kayitlar)dom.window.document.getElementById(id).textContent=mp3;
@@ -986,6 +986,30 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(sabit===0&&yeni===2,'yüz geçişi her karede değil, resim değişince hazırlanır ('+sabit+'/'+yeni+')');
   D2.getElementById('dropB').click();const yuzsuz=menuYuz();ok(yuzlu==='11000'&&yuzsuz==='00111','menüde yüz varken yedek çizim gizli, yüz kalkınca geri gelir ('+yuzlu+'/'+yuzsuz+')');
   n.face={me:{},rv:{},px};N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI')}
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ console.log('Rakibin başındaki can çizgisi');
+ {let renk,kalin,uc,bas,iz=[];
+  const w=open(null,'tr-TR',false,{zarSay:true,kayit:(k,v)=>{
+   if(k==='strokeStyle')renk=v;if(k==='lineWidth')kalin=v;if(k==='lineCap')uc=v;
+   if(k==='moveTo')bas=v;
+   if(k==='lineTo'&&bas&&bas[1]===v[1]&&((renk==='#0a2523'&&kalin===8)||(renk==='#ff6552'&&kalin===4.5)))iz.push({renk,uc,x:bas[0],y:bas[1],en:v[0]-bas[0]})}}),
+   t=w.__t,ust=w.document.getElementById('bossbar'),ciz=()=>{iz=[];t.draw();return iz};
+  t.S.ar='meydan';t.start('civi');const g=t.G,p=g.p;
+  g.b.ikiz=3;g.twin={x:630,y:750};g.twin2={x:670,y:750};g.goz={x:900,y:790,r:22,t:1};
+  g.E=[{k:'yuru',x:840,y:810,r:14,hp:15,max:50,id:9}];
+  const once=w.__zar;
+  ok(ciz().length===1,'oyuncunun ayak çizgisi dışında yaratıklarda, ikizlerde ve hayalette sayaç yok');
+  const b={boss:1,k:'boss',x:650,y:700,r:22,hp:75,max:100,id:3,cl:{x:770,y:615},cl2:{x:830,y:615}};
+  g.vis=b;ust.hidden=false;ust.getBoundingClientRect=()=>({bottom:125});
+  const [zemin,dolu,ayak,...fazla]=ciz();
+  ok(!fazla.length&&ayak.y===p.y+25&&zemin.y<b.y-2*b.r&&zemin.uc==='round'&&dolu.renk==='#ff6552'&&Math.abs(dolu.en/zemin.en-.75)<1e-6,'yoklamada yalnız asıl gölgenin başında doğru doluluk');
+  p.x=550;const don=ciz()[0];ok(don.x===zemin.x&&don.y===zemin.y,'yön değişince çizgi merkezde kalır');
+  g.vis=null;g.boss=b;b.hp=25;b.x+=35;b.r=26;
+  const [alt,can]=ciz();
+  ok(alt.en>zemin.en&&Math.abs(alt.x+alt.en/2-b.x)<1e-6&&Math.abs(can.en/alt.en-.25)<1e-6&&ust.querySelector('i').style.width==='25%','finalde taşınan çizgi boyla ölçeklenir, üstteki can korunur');
+  const z=Math.min(w.innerWidth,w.innerHeight)/560;b.y=p.y+(120-w.innerHeight/2)/z;
+  const kenar=ciz()[0];ok(kenar.y>b.y+b.r&&w.innerHeight/2+(kenar.y-p.y-4)*z>125,'tepede isim ve kapüşonla çakışmaz');
+  b.dead=true;ok(ciz().length===1&&w.__zar===once&&!w.errors.length,'ölü gölgede çizgi kalmaz, çizim oynanış zarını kullanmaz');w.close()}
  // Fenerci: feneri menüde, hikâyede ve bitiş ekranında da elinde; çizimi oynanış zarını hiç atmaz
  {const D2=N.document;ok(D2.querySelectorAll('#cvF use[href="#fnr"]').length===1&&D2.querySelectorAll('#cvG use[href="#fnr"]').length===1&&D2.querySelector('#cvG use').getAttribute('fill')==='#ff6552','menüde oyuncunun sarı, gölgenin kırmızı feneri var');
   ok([...D2.querySelectorAll('svg use')].every(u=>D2.querySelector(u.getAttribute('href'))),'resimlerin birbirinden aldığı parçalar yerinde');
@@ -1273,6 +1297,47 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const [z1,n1]=await zar(true),[z0,n0]=await zar(false);ok(n1>200&&n0===0&&z1===0&&z0===0,'oynanışın zarını atmaz');
   t.S.tips.goz=1;t.S.hist=[];Q.document.getElementById('resetB').click();Q.document.getElementById('resetB').click();ok(!t.S.tips.goz,'rakibi sıfırlayınca yeniden görünür');
   ok(Q.errors.length+E.errors.length+F.errors.length===0&&!t.AUD.err,'Yabancı görünürken sayfa hatası yok '+Q.errors.concat(E.errors,F.errors).join(';'))}
+ console.log('Alt çubukta bekleme ve birikim');
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ for(const lang of ['tr-TR','en-US']){
+  const w=open(null,lang,false,{zarSay:true}),t=w.__t,c=w.document.getElementById('chips'),el=k=>c.querySelector('[data-guc="'+k+'"]'),
+   deger=k=>el(k)?.querySelector('b')?.textContent,pay=k=>Number(el(k).style.getPropertyValue('--pay')),aktif=k=>el(k).classList.contains('hazir'),
+   kur=(b={},silah='civi')=>{t.S.ar='meydan';t.D=null;t.start(silah);const g=t.G;Object.assign(g.b,b);g.spawn=g.cd=1e6;g.visDone=true;t.take('can');return g},
+   dusman=(g,d)=>{const e={x:g.p.x+d,y:g.p.y,k:'dev',r:18,hp:1000,max:1000,sp:0,d:0,xp:0,cd:99,id:999,h:{}};g.E.push(e);return e},
+   ilerle=n=>{for(let i=0;i<n;i++)t.step(1/60);t.draw()};
+  t.S.bul=[];let g=kur({buz:3,cam:3});ok(!el('kis'),'gizli birleşim otomatik seçimle görünmez');
+  t.S.bul=[...t.GIZLI];g=kur({buz:3,cam:3});g.p.hp=40;ilerle(1);
+  const once=el('kis');ok(deger('kis')==='12'&&!aktif('kis')&&pay('kis')===0,lang+' sayaç yalnızca sayı gösterir');
+  g.p.hp=g.p.max;ilerle(360);ok(el('kis')===once&&deger('kis')==='6'&&pay('kis')===.5,'altı saniyede aynı etikette yarım dolum');
+  const zar=w.__zar,icerik=c.innerHTML;t.draw();t.draw();ok(w.__zar===zar&&icerik===c.innerHTML,'oyun saati ilerlemezken sayaç ve oynanış zarı sabit');
+  ilerle(330);ok(deger('kis')===(lang==='tr-TR'?'0,5':'0.5'),lang+' son saniye onda bir duyarlıkla görünür');
+  ilerle(31);ok(aktif('kis')&&deger('kis')==='✓'&&pay('kis')===1,'hazır olduğunda süre kalkar');
+  g=kur({kalkan:3,diken:3,zincir:3,sabit:3});ilerle(1);t.hurt(5,'Yürüyen');t.draw();
+  const kalkan=['kalkan','kirpi','gok'];ok(kalkan.every(k=>!aktif(k)&&deger(k)==='9'),'kalkan kırılınca iki birleşim birlikte söner');
+  g.p.still=1;dusman(g,150);ilerle(1);
+  ok(kalkan.every(k=>pay(k)===pay('kirpi')&&pay(k)>.05)&&g.prT>0&&!deger('paraton'),'Paratoner sayaç göstermeden kalkanı ve birleşimleri hızlandırır');
+  g.shT=.01;ilerle(1);ok(kalkan.every(aktif),'kalkan dönünce iki birleşim hazır');
+  g=kur({kalkan:1});ilerle(1);t.hurt(5,'Yürüyen');ilerle(60);t.take('kalkan');
+  ok(deger('kalkan')==='16'&&Math.abs(pay('kalkan')-1/17)<.001,'seviyesi artan kalkanın süren dolumu sıçramaz');
+  g=kur({vampir:3,patlama:3});g.kan=7.99;t.draw();ok(!aktif('kan')&&deger('kan')==='7/40','Kan Bombası eşiğin altında hazır görünmez');
+  g.kan=8;t.draw();ok(aktif('kan')&&pay('kan')===.2&&el('kan').style.getPropertyValue('--esik')==='20%','patlama eşiği dolumla aynı yerde');
+  g.kan=24;t.draw();ok(aktif('kan')&&deger('kan')==='24/40'&&pay('kan')===.6,'Kan Bombası gerçek miktarı ve oranı gösterir');
+  t.hurt(5,'Yürüyen');t.draw();ok(!aktif('kan')&&deger('kan')==='4/40','patlamadan sonra yalnızca harcanan miktar eksilir');
+  const sade=['ayna','kirik','salon','ikiz','sabit','paraton','ucuz','ordu','hirs','zincir','girdap','hortum','suru'];
+  g=kur(Object.fromEntries(Object.keys(t.UP).map(k=>[k,3])));
+  const sayaclar=()=>[...c.querySelectorAll('.olcer')].map(e=>e.dataset.guc).sort().join();
+  ok(sayaclar()==='gok,kalkan,kan,kirpi,kis',lang+' yalnızca beş güçte gösterge var');
+  const etiketler=sade.map(k=>el(k)?.outerHTML),zar0=w.__zar;
+  Object.assign(g,{ayT:.8,tw:.6,prT:.5,st:7,vk:4,hits:8,sk:2});g.p.still=.2;t.draw();
+  sade.forEach((k,i)=>{const e=el(k);
+   ok(e&&e.textContent.trim()&&!e.matches('.olcer,.hazir')&&!e.querySelector('b')&&!e.style.getPropertyValue('--pay')&&e.outerHTML===etiketler[i],lang+' sade etiket değişmez '+k)});
+  ok(w.__zar===zar0,lang+' dolum ve sade etiketler oynanış zarını tüketmez');
+  const gizliAdlar=t.GIZLI.map(k=>el(k).firstChild.textContent.trim());
+  t.S.bul=[];t.take('can');t.draw();
+  ok(t.GIZLI.every((k,i)=>!el(k)&&!c.textContent.includes(gizliAdlar[i]))&&sayaclar()==='kalkan,kan,kirpi',lang+' keşfedilmemiş birleşimlerin isimleri ve göstergeleri gizli');
+  g=kur({ikiz:2,zehir:3,salgin:3,kumar:3,sekme:3},'testere');t.draw();
+  ok(el('varyant')&&el('ikramiye')&&!c.querySelector('.olcer')&&!el('kis')&&!el('kirpi'),'yeni turda eski etiket yok, şansa ve hedefe bağlı güçlerde sahte süre yok');
+  ok(!w.errors.length,lang+' alt çubukta sayfa hatası yok '+w.errors.join(';'));w.close()}
  console.log('Güç birleşimleri');
  {const Q=open(null,'tr-TR'),t=Q.__t,B=t.BIR,d=Q.document,$=i=>d.getElementById(i),es=(k,n=3)=>Object.fromEntries(B[k].es.map(q=>[q,n]));
   const kur=(b={},rb={},w='civi',final)=>{t.S.ar='meydan';t.S.rival={w:'civi',b:rb,hp:5000,gen:1};t.start(w);const G=t.G;Object.assign(G.b,b);G.spawn=1e9;G.magN=99;G.visDone=true;G.cd=1e9;t.inp.x=t.inp.y=0;if(final){G.t=G.run;t.step(1/60);G.boss.cd=1e9}return G},dusman=(G,x,ex)=>{const e={x:G.p.x+x,y:G.p.y,k:'dev',r:20,hp:1e6,max:1e6,sp:0,d:0,xp:1,cd:99,id:++G.id,h:{},...ex};G.E.push(e);return e},git=(G,sn,f)=>{for(let i=0;i<sn*60;i++){G.spawn=1e9;G.cd=1e9;G.xp=0;if(f)f(i);t.step(1/60)}};
