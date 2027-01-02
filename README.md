@@ -4,7 +4,7 @@ Tarayıcıda oynanan bir roguelite. 5,5 dakika hayatta kalırsın, sonunda dünk
 
 ## Ses ve görseller
 
-Müzik ve efektlerin hepsi tarayıcının Web Audio özelliğiyle kodda üretilir, ses dosyası ya da lisans gerektiren bir kaynak yoktur.
+Oyun, müzik ve efektleri Web Audio ile üretir. Yabancı’nın açılış sahnesindeki soru ve yanıtı Türkçe ve İngilizce olarak oyun dosyasına gömülüdür. Yalnızca seçili dilin kayıtları çözülür.
 
 - Her arenanın ayrı bir müziği var (`arenaNota`). Meydan'da düzenli davullar, Sütunlar'da taş yankıları, Bataklık'ta kayan baslar, Fırtına'da kesik notalar, Gece'de seyrek çanlar duyulur. Geçitler'de ezgi iki kulak arasında gidip gelir.
 - Müzik sekizer ölçülük dört bölümden oluşur. Run kızıştıkça tempo dakikada 104 vuruştan 144'e çıkar. Rakip geldiğinde 150 ve üzerine çıkar, arenanın ezgisine rakibin motifi karşılık verir. Can azalınca ve seviye seçerken müzik boğuklaşır.
@@ -19,7 +19,7 @@ Oyuncu menüden yüzünü çekip ya da galeriden seçip 1:1 kırparak karaktere 
 
 ## Hikâye
 
-Buradan çıkmanın tek yolu içeride bekleyen gölgeyi yenmektir; çıkanın kendi gölgesi içeride kalır. İlk gölge adını unutmuş bir Yabancı, sonrakiler dünkü sensin. Hikâye menüde "Hikâye" başlığında durur, oyunda gölgenin sözleriyle geçer: yoklamaya gelince, yaralanınca, finale inince, canı yarılanınca ve sonuç ekranında. Sözler altyazı olarak çıkar, oyunu durdurmaz. Sesi kayıt değildir: sözdeki ünlüler Web Audio ile kısa bir mırıltıya çevrilir. Bütün sözler `index.html` içinde `SOZ` tablosundadır, İngilizceleri `EN` sözlüğündedir.
+Buradan çıkmanın tek yolu içeride bekleyen gölgeyi yenmektir; çıkanın kendi gölgesi içeride kalır. İlk gölge adını unutmuş bir Yabancı, sonrakiler dünkü sensin. Hikâye menüde "Hikâye" başlığında durur, oyunda gölgenin sözleriyle geçer: yoklamaya gelince, yaralanınca, finale inince, canı yarılanınca ve sonuç ekranında. Sözler altyazı olarak çıkar, oyunu durdurmaz. Dövüş sırasında oyun, altyazıdaki ünlüleri kısa bir mırıltıya çevirir. Açılış kaydı oynatılamazsa aynı yöntemi kullanır. Bütün sözler `index.html` içinde `SOZ` tablosundadır, İngilizceleri `EN` sözlüğündedir.
 
 ## Silahlar ve karşılık döngüsü
 
