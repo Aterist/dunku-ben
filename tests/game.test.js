@@ -37,7 +37,7 @@ function open(hash,lang,aud,{eski,kapali,zarSay,kayit,yuklu,fare,sakin,yer}={}){
    if(yuklu!==undefined){w.navigator.getInstalledRelatedApps=()=>yuklu?Promise.resolve(yuklu):Promise.reject(new Error('olmaz'));Object.defineProperty(w.navigator,'maxTouchPoints',{value:fare?0:5})}
    const noop=new Proxy(function(){},{get:(t,k)=>k==='canvas'?{}:noop,apply:()=>noop});
    // Gerçek tarayıcı gibi: eksi yarıçap hata verir (Dalga'yı donduran hata buydu)
-   const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):kayit&&k==='drawImage'?(...a)=>kayit(k,a):noop[k],set:(t,k,v)=>{if(kayit)kayit(k,v);return true}});
+   const yay=(ad,n)=>(...a)=>{for(let i=2;i<2+n;i++)if(a[i]<0)throw new Error(ad+': eksi yarıçap '+a[i])},cizer=new Proxy(function(){},{get:(t,k)=>k==='arc'?yay('arc',1):k==='ellipse'?yay('ellipse',2):kayit&&(k==='drawImage'||k==='moveTo'||k==='lineTo')?(...a)=>kayit(k,a):noop[k],set:(t,k,v)=>{if(kayit)kayit(k,v);return true}});
    w.HTMLCanvasElement.prototype.getContext=()=>cizer;w.matchMedia=q=>({matches:!!sakin&&/reduced-motion/.test(q)});
    if(aud)fakeAudio(w);w.addEventListener('error',e=>errors.push(e.message))},virtualConsole:new (require('jsdom').VirtualConsole)()});
  for(const [id,mp3] of kayitlar)dom.window.document.getElementById(id).textContent=mp3;
@@ -940,6 +940,30 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   ok(sabit===0&&yeni===2,'yüz geçişi her karede değil, resim değişince hazırlanır ('+sabit+'/'+yeni+')');
   D2.getElementById('dropB').click();const yuzsuz=menuYuz();ok(yuzlu==='11000'&&yuzsuz==='00111','menüde yüz varken yedek çizim gizli, yüz kalkınca geri gelir ('+yuzlu+'/'+yuzsuz+')');
   n.face={me:{},rv:{},px};N.localStorage.setItem('dunkuben_yuz','data:image/jpeg;base64,GIZLI')}
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ console.log('Rakibin başındaki can çizgisi');
+ {let renk,kalin,uc,bas,iz=[];
+  const w=open(null,'tr-TR',false,{zarSay:true,kayit:(k,v)=>{
+   if(k==='strokeStyle')renk=v;if(k==='lineWidth')kalin=v;if(k==='lineCap')uc=v;
+   if(k==='moveTo')bas=v;
+   if(k==='lineTo'&&bas&&bas[1]===v[1]&&((renk==='#0a2523'&&kalin===8)||(renk==='#ff6552'&&kalin===4.5)))iz.push({renk,uc,x:bas[0],y:bas[1],en:v[0]-bas[0]})}}),
+   t=w.__t,ust=w.document.getElementById('bossbar'),ciz=()=>{iz=[];t.draw();return iz};
+  t.S.ar='meydan';t.start('civi');const g=t.G,p=g.p;
+  g.b.ikiz=3;g.twin={x:630,y:750};g.twin2={x:670,y:750};g.goz={x:900,y:790,r:22,t:1};
+  g.E=[{k:'yuru',x:840,y:810,r:14,hp:15,max:50,id:9}];
+  const once=w.__zar;
+  ok(ciz().length===1,'oyuncunun ayak çizgisi dışında yaratıklarda, ikizlerde ve hayalette sayaç yok');
+  const b={boss:1,k:'boss',x:650,y:700,r:22,hp:75,max:100,id:3,cl:{x:770,y:615},cl2:{x:830,y:615}};
+  g.vis=b;ust.hidden=false;ust.getBoundingClientRect=()=>({bottom:125});
+  const [zemin,dolu,ayak,...fazla]=ciz();
+  ok(!fazla.length&&ayak.y===p.y+25&&zemin.y<b.y-2*b.r&&zemin.uc==='round'&&dolu.renk==='#ff6552'&&Math.abs(dolu.en/zemin.en-.75)<1e-6,'yoklamada yalnız asıl gölgenin başında doğru doluluk');
+  p.x=550;const don=ciz()[0];ok(don.x===zemin.x&&don.y===zemin.y,'yön değişince çizgi merkezde kalır');
+  g.vis=null;g.boss=b;b.hp=25;b.x+=35;b.r=26;
+  const [alt,can]=ciz();
+  ok(alt.en>zemin.en&&Math.abs(alt.x+alt.en/2-b.x)<1e-6&&Math.abs(can.en/alt.en-.25)<1e-6&&ust.querySelector('i').style.width==='25%','finalde taşınan çizgi boyla ölçeklenir, üstteki can korunur');
+  const z=Math.min(w.innerWidth,w.innerHeight)/560;b.y=p.y+(120-w.innerHeight/2)/z;
+  const kenar=ciz()[0];ok(kenar.y>b.y+b.r&&w.innerHeight/2+(kenar.y-p.y-4)*z>125,'tepede isim ve kapüşonla çakışmaz');
+  b.dead=true;ok(ciz().length===1&&w.__zar===once&&!w.errors.length,'ölü gölgede çizgi kalmaz, çizim oynanış zarını kullanmaz');w.close()}
  // Fenerci: feneri menüde, hikâyede ve bitiş ekranında da elinde; çizimi oynanış zarını hiç atmaz
  {const D2=N.document;ok(D2.querySelectorAll('#cvF use[href="#fnr"]').length===1&&D2.querySelectorAll('#cvG use[href="#fnr"]').length===1&&D2.querySelector('#cvG use').getAttribute('fill')==='#ff6552','menüde oyuncunun sarı, gölgenin kırmızı feneri var');
   ok([...D2.querySelectorAll('svg use')].every(u=>D2.querySelector(u.getAttribute('href'))),'resimlerin birbirinden aldığı parçalar yerinde');

@@ -3509,7 +3509,8 @@ function hero(o,rad,c,fx,fy,mv){const b=mv&&!calm?Math.sin(G.t*17):0;
  if(o===G.p)parla('#ffeab8',o.x,o.y,rad*4,.42);x.fillStyle='rgba(10,28,32,.3)';x.beginPath();x.ellipse(o.x,o.y+rad*1.25,rad*1.1,rad*.35,0,0,TAU);x.fill();
  if(Math.abs(fx)>.3)G.flip=fx<0;const y0=o.y-(face?rad*.46:rad*.19)-Math.abs(b)*1.5;
  figure({x:o.x,y:y0,sf:o.sf},rad*(face?1.68:1.44),c,INK,'#9ff3ff',fx,fy,mv,face&&face.me,false,G.flip)}
-function shade(o,rad,sk,fx,fy){const m=mine();x.fillStyle='rgba(10,28,32,.35)';x.beginPath();x.ellipse(o.x,o.y+rad*1.2,rad*1.3,rad*.4,0,0,TAU);x.fill();if(Math.abs(fx)>.3)o.flip=fx<0;figure({x:o.x,y:o.y-rad*.2,id:2,sf:o.sf},rad*(m?1.5:1.3),SKIN[sk],'#ff6552',sk==='fl'?INK:'#ff6552',fx,fy,true,m,true,o.flip)}
+const golgeBoy=(r,resim)=>r*(resim?1.5:1.3);
+function shade(o,rad,sk,fx,fy){const m=mine();x.fillStyle='rgba(10,28,32,.35)';x.beginPath();x.ellipse(o.x,o.y+rad*1.2,rad*1.3,rad*.4,0,0,TAU);x.fill();if(Math.abs(fx)>.3)o.flip=fx<0;figure({x:o.x,y:o.y-rad*.2,id:2,sf:o.sf},golgeBoy(rad,m),SKIN[sk],'#ff6552',sk==='fl'?INK:'#ff6552',fx,fy,true,m,true,o.flip)}
 // Atış anının yeri saklanır. Oyuncu başka yöne koşsa da parıltı namluda kalır.
 // Mızrak saplaması: sap hat boyunca uzar; ucu menzilin ucunda vurulanın gövdesine girer (`degdir`), yoksa menzilin sonunda biter. foe: rakibinki; ikiz ve sekme biraz küçük ve soluk
 // MIZ yalnız görüntüdür, vuruşu değiştirmez. sap: görünen sapın boyu, kalin ve cizgi: ahşabın ve mürekkebin eni, uc: ucun katı, iz: arkasındaki soluk izin yarı eni (px)
@@ -3621,11 +3622,28 @@ function kar(z,kam){const A=vw/z+20,B=vh/z+20,h=calm?.3:1,a=kam.x-A/2,b=kam.y-B/
  x.fillStyle='#fffef8';x.globalAlpha=KAR.alfa;x.beginPath();
  for(let i=0;i<KAR.n;i++){const r=1.6+hs(i,2)*1.9,q=G.t*KAR.hiz*h*(.6+r*.2),u=a+sar(hs(i,3)*A+q*.28+(calm?0:Math.sin(G.t*.9+i)*9)-a,A),v=b+sar(hs(i,4)*B+q-b,B);if(u<0||v<0||u>W||v>W)continue;x.moveTo(u+r,v);x.arc(u,v,r,0,TAU)}
  x.fill();x.globalAlpha=1}
+// Concept by Fırat Yıldırım | Developed with ChatGPT
+// Yalnız asıl gölge. Kapüşonun tepesi figürün merkezinden 1,3 boy yukarıda.
+function golgeCan(b,kam,z,sx,sy){
+ if(!b||b.dead||!(b.max>0))return;
+ const boy=golgeBoy(b.r,mine()),en=boy*2.2,orta=vw/2+sx+(b.x-kam.x)*z,ekranY=vh/2+sy+(b.y-kam.y)*z;
+ if(orta<0||orta>vw||ekranY+boy*1.5*z<0||ekranY-boy*1.6*z>vh)return;
+ const sol=kam.x-(vw/2+sx)/z,sag=sol+vw/z,bas=clamp(b.x,sol+en/2+5,sag-en/2-5)-en/2;
+ const tepe=b.y-Math.max(.2*b.r+1.38*boy,b.sm>G.t?3.1*b.r:ugs(b)?2.8*b.r:0);
+ // İsim iki satıra taşabilir. Sarsıntı ve yakınlığı hesaba katıp yer yoksa ayak altına geç.
+ const ust=kam.y+($('bossbar').getBoundingClientRect().bottom+5-vh/2-sy)/z+4;
+ const y=tepe-11>=ust?tepe-11:Math.max(ust,b.y+boy*1.45+10);
+ x.save();x.lineCap='round';
+ for(const [c,w,u] of [['#0a2523',8,1],['#ff6552',4.5,clamp(b.hp/b.max,0,1)]])if(u>0){
+  x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(bas,y);x.lineTo(bas+en*u,y);x.stroke()}
+ x.restore()}
 function sahne(){
  const p=G.p,kam=G.kam||p,z=G.z||clamp(Math.min(vw,vh)/560,.66,1.5);x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=INK;x.fillRect(0,0,vw,vh);
  let sx=0,sy=0;if(G.shake>0&&!calm){sx=(V()-.5)*9;sy=(V()-.5)*9}
  x.translate(vw/2+sx,vh/2+sy);x.scale(z,z);x.translate(-kam.x,-kam.y);
  if(!gr)paint();x.drawImage(gr,0,0,W,W);if(!G.kam&&yilbasi())kar(z,kam);
+ // Tüm tehlike işaretleri ve iki tarafın mermileri bu katmanın önünde kalır.
+ if(!G.kam)golgeCan(G.boss||G.vis,kam,z,sx,sy);
  const vis=o=>Math.abs(o.x-p.x)<vw/2/z+60&&Math.abs(o.y-p.y)<vh/2/z+60;
  for(const [j,q] of kuyu().entries())if(vis(q)){x.strokeStyle=KUYU[j];x.lineWidth=3;for(let i=0;i<3;i++){const k=1-((G.t*.5+i/3)%1);x.globalAlpha=(1-k*.6)*(p.gT>0?.3:.9);x.beginPath();x.arc(q.x,q.y,q.r*.9*k,-G.t*3+i*2,-G.t*3+i*2+3.6);x.stroke()}x.globalAlpha=1}
  for(const q of G.vurgu){const u=clamp(1-q.t/AZMAN.sure,0,1);x.fillStyle=x.strokeStyle='#ff6552';x.globalAlpha=.16;circ(q.x,q.y,q.r);x.fill();x.globalAlpha=.3;circ(q.x,q.y,q.r*u);x.fill();x.globalAlpha=1;x.lineWidth=3;circ(q.x,q.y,q.r);x.stroke()} // Azman'ın vuracağı yer: içi dolunca vurur
