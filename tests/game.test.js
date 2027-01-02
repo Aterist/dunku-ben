@@ -1205,6 +1205,44 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const [z1,n1]=await zar(true),[z0,n0]=await zar(false);ok(n1>200&&n0===0&&z1===0&&z0===0,'oynanışın zarını atmaz');
   t.S.tips.goz=1;t.S.hist=[];Q.document.getElementById('resetB').click();Q.document.getElementById('resetB').click();ok(!t.S.tips.goz,'rakibi sıfırlayınca yeniden görünür');
   ok(Q.errors.length+E.errors.length+F.errors.length===0&&!t.AUD.err,'Yabancı görünürken sayfa hatası yok '+Q.errors.concat(E.errors,F.errors).join(';'))}
+ console.log('Alt çubukta bekleme ve birikim');
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ for(const lang of ['tr-TR','en-US']){
+  const w=open(null,lang,false,{zarSay:true}),t=w.__t,c=w.document.getElementById('chips'),el=k=>c.querySelector('[data-guc="'+k+'"]'),
+   deger=k=>el(k)?.querySelector('b')?.textContent,pay=k=>Number(el(k).style.getPropertyValue('--pay')),aktif=k=>el(k).classList.contains('hazir'),
+   sn=n=>lang==='tr-TR'?String(n).replace('.',',')+' sn':n+' s',
+   kur=(b={},silah='civi')=>{t.S.ar='meydan';t.D=null;t.start(silah);const g=t.G;Object.assign(g.b,b);g.spawn=g.cd=1e6;g.visDone=true;t.take('can');return g},
+   dusman=(g,d)=>{const e={x:g.p.x+d,y:g.p.y,k:'dev',r:18,hp:1000,max:1000,sp:0,d:0,xp:0,cd:99,id:999,h:{}};g.E.push(e);return e},
+   ilerle=n=>{for(let i=0;i<n;i++)t.step(1/60);t.draw()};
+  t.S.bul=[];let g=kur({buz:3,cam:3});ok(!el('kis'),'gizli birleşim otomatik seçimle görünmez');
+  t.S.bul=[...t.GIZLI];g=kur({buz:3,cam:3});g.p.hp=40;ilerle(1);
+  const once=el('kis');ok(deger('kis')===sn(12)&&!aktif('kis')&&pay('kis')===0,lang+' Kara Kış tetiklenince sayaç başlar');
+  g.p.hp=g.p.max;ilerle(360);ok(el('kis')===once&&deger('kis')===sn(6)&&pay('kis')===.5,'altı saniyede aynı etikette yarım dolum');
+  const zar=w.__zar,icerik=c.innerHTML;t.draw();t.draw();ok(w.__zar===zar&&icerik===c.innerHTML,'oyun saati ilerlemezken sayaç ve oynanış zarı sabit');
+  ilerle(330);ok(deger('kis')===sn(.5),lang+' son saniye onda bir duyarlıkla görünür');
+  ilerle(31);ok(aktif('kis')&&deger('kis')==='✓'&&pay('kis')===1,'hazır olduğunda süre kalkar');
+  g=kur({kalkan:3,diken:3,zincir:3,sabit:3});ilerle(1);t.hurt(5,'Yürüyen');t.draw();
+  const kalkan=['kalkan','kirpi','gok'];ok(kalkan.every(k=>!aktif(k)&&deger(k)===sn(9)),'kalkan kırılınca Kirpi ve Gök Zırhı birlikte söner');
+  g.p.still=1;dusman(g,150);ilerle(1);
+  ok(kalkan.every(k=>pay(k)===pay('kirpi')&&pay(k)>.05)&&deger('paraton')===sn(.6),'Paratoner kalkanı ve birleşimleri aynı anda hızlandırır');
+  g.shT=.01;ilerle(1);ok(kalkan.every(aktif),'kalkan dönünce Kirpi ve Gök Zırhı hazır');
+  g=kur({kalkan:1});ilerle(1);t.hurt(5,'Yürüyen');ilerle(60);t.take('kalkan');
+  ok(deger('kalkan')===sn(16)&&Math.abs(pay('kalkan')-1/17)<.001,'seviyesi artan kalkanın süren dolumu sıçramaz');
+  g=kur({vampir:3,patlama:3});g.kan=7.99;t.draw();ok(!aktif('kan')&&deger('kan')==='7/40','Kan Bombası eşiğin altında hazır görünmez');
+  g.kan=24;t.draw();ok(aktif('kan')&&deger('kan')==='24/40'&&pay('kan')===.6,'Kan Bombası gerçek miktarı ve oranı gösterir');
+  t.hurt(5,'Yürüyen');t.draw();ok(!aktif('kan')&&deger('kan')==='4/40','patlamadan sonra yalnızca harcanan miktar eksilir');
+  g=kur({ayna:3,kirilma:3,cok:3});g.F=[{x:g.p.x+54,y:g.p.y,vx:-100,vy:0,r:6,life:1,d:6}];ilerle(1);
+  ok(['ayna','kirik','salon'].every(k=>!aktif(k)&&pay(k)===0),'yansıtma Kırık Ayna ve Ayna Salonu sayaçlarını başlatır');
+  ilerle(67);ok(['ayna','kirik','salon'].every(aktif),'ayna ve birleşimleri birlikte yenilenir');
+  g=kur({ikiz:3,hirs:3,suru:3,girdap:3,iz:3,zincir:3});g.st=7;g.vk=4;g.hits=8;g.sk=2;t.draw();
+  ok(deger('ucuz')==='7/12'&&deger('ordu')==='7/12'&&deger('hirs')==='7/30'&&deger('suru')==='2/6'&&deger('zincir')==='3/5'&&deger('hortum')==='4/9'&&deger('girdap')==='4/9','seri, vuruş ve öldürme koşulları kendi sınırlarını kullanır');
+  g.st=14;ilerle(1);ok(aktif('ucuz')&&aktif('ordu')&&deger('ucuz')==='12/12','seri şartı tamamlandığında Üçüz ve Gölge Ordusu hazır');
+  t.hurt(5,'Yürüyen');ilerle(1);ok(deger('ordu')==='0/12'&&deger('hirs')==='0/30','hasar alınca seri sıfırlanır');
+  g=kur({ikiz:1,zincir:3,sabit:3});ilerle(65);ok(aktif('ikiz')&&aktif('paraton'),'hedef arama aralığı sahte geri sayım oluşturmaz');
+  dusman(g,120);ilerle(10);ok(!aktif('ikiz')&&!aktif('paraton'),'hedefe atıştan sonra gerçek bekleme gösterilir');
+  g=kur({ikiz:2,zehir:3,salgin:3,kumar:3,sekme:3},'testere');t.draw();
+  ok(el('varyant')&&el('ikramiye')&&!c.querySelector('.olcer')&&!el('kis')&&!el('kirpi'),'yeni turda eski etiket yok, şansa ve hedefe bağlı güçlerde sahte süre yok');
+  ok(!w.errors.length,lang+' alt çubukta sayfa hatası yok '+w.errors.join(';'));w.close()}
  console.log('Güç birleşimleri');
  {const Q=open(null,'tr-TR'),t=Q.__t,B=t.BIR,d=Q.document,$=i=>d.getElementById(i),es=(k,n=3)=>Object.fromEntries(B[k].es.map(q=>[q,n]));
   const kur=(b={},rb={},w='civi',final)=>{t.S.ar='meydan';t.S.rival={w:'civi',b:rb,hp:5000,gen:1};t.start(w);const G=t.G;Object.assign(G.b,b);G.spawn=1e9;G.magN=99;G.visDone=true;G.cd=1e9;t.inp.x=t.inp.y=0;if(final){G.t=G.run;t.step(1/60);G.boss.cd=1e9}return G},dusman=(G,x,ex)=>{const e={x:G.p.x+x,y:G.p.y,k:'dev',r:20,hp:1e6,max:1e6,sp:0,d:0,xp:1,cd:99,id:++G.id,h:{},...ex};G.E.push(e);return e},git=(G,sn,f)=>{for(let i=0;i<sn*60;i++){G.spawn=1e9;G.cd=1e9;G.xp=0;if(f)f(i);t.step(1/60)}};
