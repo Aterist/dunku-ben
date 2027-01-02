@@ -64,7 +64,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #chips .olcer::before{content:'';position:absolute;inset:0;z-index:-1;transform-origin:left;transform:scaleX(var(--pay,0));background:var(--dol);box-shadow:inset 0 -2px var(--iz)}
 #chips .olcer.hazir:not([data-guc=kan])::before{display:none}
 #chips .olcer b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;flex:none;width:5.3ch;text-align:center;line-height:1.2}
-#chips .olcer[data-guc=zincir] b,#chips .olcer[data-guc=hortum] b{width:3ch}
 #chips .olcer.hazir b{color:inherit}
 #chips .olcer[data-guc=kan]{--dol:#613740;--iz:#ff8790;--yazi:#ffb2b1}
 #chips .olcer[data-guc=kan]:not(.hazir){--dol:#493840;--iz:#cd8891;--yazi:#d1b5b6}
@@ -1801,8 +1800,7 @@ function sky(dt){if(G.ar!=='firtina')return;const p=G.p;G.skT=(G.skT??4)-dt;
 // ---------- Mayın, ikiz, girdap, kalkan ----------
 function blast(m,rad,d,src,proc){patla(m,rad,altin(src==='silah'?G.w:src));burst(m.x,m.y,'#ffe066',6);sfx('boom',.12);
  for(const e of G.E)if(!e.dead&&dist(m,e)<rad+e.r){hit(e,d,src,proc);if(G.over)return}}
-// Sayaçlarla oyun aynı eşikleri kullanır.
-const KALKAN=[0,17,13,9],SIPER=.35,ZINCIR_ADIM=5,HIRS_EN=30,girdapEsik=()=>24-5*lv('girdap');
+const KALKAN=[0,17,13,9];
 const GUC={ // birleşimlerin sayıları. Oyuncu: diken d hasar, ara aynı hedefe iki değme arası, r uzaklık, n kırılınca fırlayan, f onların hasarı; hortum d yanma (3. düzey ateş izininki kadar, ikisi üst üste vurmaz); paraton d hasar, ara iki yıldırım arası, r menzil, sac sıçrama; ucuz st gereken seri; kis can altına inince çalıştığı can payı, r menzil, sure donma (rakipte boss), ara iki donma arası, d hasar; ordu (Üçüz'ün ikinci gölgesi varken) n birden gelen, en aynı anda en çok gölge; gok dol düşen yıldırım başına kısalan kalkan süresi (sn), n kalkan kırılınca inen yıldırım, r menzili, d hasarı; kirik n saçılan cam, hiz ve om hızı ile ömrü (sn), sure değdiği yaratığın, boss rakibin uğursuz kaldığı süre, ara rakibin yeniden uğursuzlanabilmesi için geçen en az süre (uğursuzluğun başından); salon n geri yollanan merminin ayrıldığı parça (hasarı aralarında bölüşülür) ve dönen dalganın kırıldığı düşman, uz öbür iki hedefin arandığı uzaklık (px), ayri iki parçanın yönleri arasında aranan açının kosinüsü, boss rakibin uğursuz kaldığı süre (kirik.boss yerine); kan dolu birikebilen en çok can, az patlaması için gereken en az birikim, harca bir patlamanın en çok harcadığı, r patlamanın yarıçapı, d ve can harcanan her can için hasar ve geri verdiği can, it yaratığın, boss rakibin itildiği uzaklık (px)
  kirpi:{d:16,ara:.45,r:46,n:14,f:34},hortum:{d:21},paraton:{d:30,ara:.6,r:200,sac:42},ucuz:{st:12},kis:{can:.5,r:420,sure:2.4,boss:1.5,ara:12,d:30},ordu:{n:3,en:18},gok:{dol:.5,n:10,r:260,d:45},varyant:{ara:.5,yakin:5,en:3,pay:.45,art:.1,tavan:.8,deg:18,sure:3,vur:.15,ust:1.2},ikramiye:{p:.4,boss:2},kirik:{n:4,hiz:310,om:.6,sure:4,boss:2,ara:5},salon:{n:3,uz:430,ayri:.97,boss:3},kan:{dolu:40,az:8,harca:20,r:135,d:3,can:1,it:60,boss:40}};
 // Rakip: varyant r bulaşma uzaklığı, po kalan zehir (sn); ikramiye n fazladan dev mermi, ara aralarındaki süre; kirpi n diken, sp hız, d hasar; hortum r yanan orta, t uyarı, life süre; paraton n yıldırım, uz uzaklık, r alan, t uyarı, ara iki çember arası; ucuz n art arda vuruş, ara iki vuruş arası en çok, sure vuramazsa gölgenin gidişi, cd seyreltme; kis can altına inince çalıştığı can payı, r donan alan, t uyarı, sure yavaşlama, ara iki donma arası; ordu n bölününce çıkan yavru, uy uyanma süresi; gok n yıldırım, uz uzaklık, r alan, t uyarı; kirik sure oyuncunun uğursuz kaldığı süre, ara iki uğursuzluğun başı arasında geçen en az süre; salon n yelpaze atılan parça, aci aralarındaki açı (radyan), bek ardından silahının en az beklediği süre (üst üste binip kaçışı kapatmasın diye; nişan almışken de yelpaze atmaz); kan pay bombasının parçası değince azami canının dolan payı (Vampir'in her vuruştaki payına eklenir)
@@ -1823,8 +1821,8 @@ function golge(dt,g,q){const n=lv('ikiz'),w=G.w,T=TWIN[w],d=T.d+T.up*n,tw='tw'+q
    for(const e of G.E)if(!e.dead&&!(e[tw]>G.t)&&dist(b,e)<b.r+e.r){e[tw]=G.t+T.cd;hit(e,d,'ikiz');if(G.over)return}}
   return}
  G[tw]=(G[tw]??1)-dt;if(G[tw]>0)return;
- const e=near(g,T.see);if(!e||(w==='mayin'&&G.mines.filter(m=>m.src==='ikiz').length>3+2*n)){G[tw]=.15;if(!q)G.twIlk=0;return}
- G[tw]=T.cd-T.cut*n;if(!q)G.twIlk=G[tw];const a=Math.atan2(e.y-g.y,e.x-g.x),shot=(q,sp,life,o)=>G.B.push({x:g.x,y:g.y,vx:Math.cos(q)*sp,vy:Math.sin(q)*sp,d,life,r:5,b:0,last:null,src:'ikiz',...o});
+ const e=near(g,T.see);if(!e||(w==='mayin'&&G.mines.filter(m=>m.src==='ikiz').length>3+2*n)){G[tw]=.15;return}
+ G[tw]=T.cd-T.cut*n;const a=Math.atan2(e.y-g.y,e.x-g.x),shot=(q,sp,life,o)=>G.B.push({x:g.x,y:g.y,vx:Math.cos(q)*sp,vy:Math.sin(q)*sp,d,life,r:5,b:0,last:null,src:'ikiz',...o});
  if(w==='civi')shot(a,520,.8,{pr:2});
  else if(w==='sacma')for(let i=0;i<5;i++)shot(a+(i/4-.5)*.5,520+R()*90,.44,{pr:1,pb:1});
  else if(w==='dalga')G.rings.push({r:0,d,s:new Set(),o:{x:g.x,y:g.y},src:'ikiz'});
@@ -1844,7 +1842,7 @@ function extras(dt){const p=G.p;
  G.vor=G.vor.filter(v=>v.t>0);
  if(lv('kalkan')&&!G.sh){G.shT-=dt;if(G.shT<=0){G.sh=true;snd(500,.12,'sine',.04,760)}}
  if(G.sh&&bir('kirpi'))for(const e of G.E)if(!e.dead&&!(e.kr>G.t)&&dist(p,e)<GUC.kirpi.r+e.r){e.kr=G.t+GUC.kirpi.ara;if(!e.boss){const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*14;e.y+=Math.sin(a)*14}hit(e,GUC.kirpi.d,'diken',false);if(G.over)return}
- if(bir('paraton')&&(G.prT=(G.prT||0)-dt)<=0&&p.still>SIPER){const Q=GUC.paraton,u=G.E.filter(e=>!e.dead&&dist(p,e)<Q.r+e.r),e=u[R()*u.length|0];G.prAtis=!!e;G.prT=e?Q.ara:.15;
+ if(bir('paraton')&&(G.prT=(G.prT||0)-dt)<=0&&p.still>.35){const Q=GUC.paraton,u=G.E.filter(e=>!e.dead&&dist(p,e)<Q.r+e.r),e=u[R()*u.length|0];G.prT=e?Q.ara:.15;
   if(e){if(!G.sh&&bir('gok'))G.shT-=GUC.gok.dol;dusur(e,Q.d);if(G.over)return}}
  if(bir('kis')&&(G.ksT=(G.ksT||0)-dt)<=0&&p.hp<p.max*GUC.kis.can)ayaz()}
 // Varyant: zehirli canlı yanındakine bulaştırır (her geçişte azalır, en'in altında durur); rakipte bulaşacak yer yok, zehir sertleşir
@@ -1865,7 +1863,7 @@ function ayaz(){const p=G.p,Q=GUC.kis,u=G.E.filter(e=>!e.dead&&dist(p,e)<Q.r+e.r
 const AYNA={ara:[0,2.4,1.7,1.1],uz:64,d:22,up:14,dalga:{on:14,rad:300},r:{ara:[0,3.4,2.7,2.1],sp:270,d:11}};
 function ayna(dt){const p=G.p;G.ayT=(G.ayT||0)-dt;if(G.ayT>0)return;
  for(const f of G.F){if(!(f.life>0)||dist(f,p)>AYNA.uz+f.r)continue;const h=f.vx*f.vx+f.vy*f.vy||1,t=((p.x-f.x)*f.vx+(p.y-f.y)*f.vy)/h;if(t<=0||Math.hypot(f.x+f.vx*t-p.x,f.y+f.vy*t-p.y)>f.r+p.r+8)continue; // yanından geçecek olana harcanmaz
-  sildi(f,'ayna');f.life=0;G.ayT=G.ayIlk=AYNA.ara[lv('ayna')];const e=f.boss&&(G.boss||G.vis)||near(f,430),a=e?Math.atan2(e.y-f.y,e.x-f.x):Math.atan2(-f.vy,-f.vx),d=AYNA.d+AYNA.up*lv('ayna');
+  sildi(f,'ayna');f.life=0;G.ayT=AYNA.ara[lv('ayna')];const e=f.boss&&(G.boss||G.vis)||near(f,430),a=e?Math.atan2(e.y-f.y,e.x-f.x):Math.atan2(-f.vy,-f.vx),d=AYNA.d+AYNA.up*lv('ayna');
   if(bir('salon'))salon(f,e,a,d);else aynaAt(f.x,f.y,a,d);G.parts.push({x:f.x,y:f.y,ring:30,t:.2,vx:0,vy:0,c:'#cdeeff'});snd(1150,.1,'triangle',.05,1750);return}
  if(bir('kirik'))aynaDalga()}
 const aynaAt=(x,y,a,d,kar)=>G.B.push({x,y,vx:Math.cos(a)*520,vy:Math.sin(a)*520,d,life:.9,r:6,b:0,last:null,src:'ayna',pr:1,kar});
@@ -1875,7 +1873,7 @@ function salon(f,e,a,d){const Q=GUC.salon,A=[a],kar=new Set;if(e)for(const o of 
  for(let i=0;i<6;i++)G.parts.push({x:f.x,y:f.y,vx:Math.cos(a+i*TAU/6)*90,vy:Math.sin(a+i*TAU/6)*90,t:.22,c:'#e8f8ff'})}
 // Kırık Ayna rakibin dalgasını da karşılar: halka oyuncuya değmek üzereyken söner, oyuncunun çevresinden ayna hasarıyla geri açılır ve ilk değdiğinde kırılır. Halkanın boşluğundan geçene harcanmaz
 function aynaDalga(){const p=G.p,Q=AYNA.dalga;for(const r of G.fr){const u=dist(r,p),k=u-r.r;if(!(r.r>0)||r.hit||k<0||k>p.r+Q.on)continue;const a=Math.atan2(p.y-r.y,p.x-r.x),q=a-r.g;if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))<=(r.gap||.62))continue;
-  sildi({x:p.x-Math.cos(a)*k,y:p.y-Math.sin(a)*k,vx:Math.cos(a)*195,vy:Math.sin(a)*195,life:9,r:6,d:r.d||14,boss:1},'ayna');r.hit=1;r.max=0;G.ayT=G.ayIlk=AYNA.ara[lv('ayna')];
+  sildi({x:p.x-Math.cos(a)*k,y:p.y-Math.sin(a)*k,vx:Math.cos(a)*195,vy:Math.sin(a)*195,life:9,r:6,d:r.d||14,boss:1},'ayna');r.hit=1;r.max=0;G.ayT=AYNA.ara[lv('ayna')];
   G.rings.push({r:p.r,d:AYNA.d+AYNA.up*lv('ayna'),s:new Set(),o:{x:p.x,y:p.y},src:'ayna',max:Q.rad});G.parts.push({x:p.x,y:p.y,ring:40,t:.2,vx:0,vy:0,c:'#cdeeff'});snd(1150,.1,'triangle',.05,1750);sfx('dalga',.3);return}}
 // Kırık Ayna: geri yollanan mermi ilk vuruşunda kırılır, camları saçılır. Cam can götürmez; değdiğini uğursuz eder (ug: uğursuzluğun bittiği an, ugA: yeniden uğursuzlanabileceği an).
 // Uğursuz yaratık ıskalar: tükürüğü yana gider, dokunuşu vurmaz. Uğursuz rakibin silahı, gövdesi ve nişan alarak yolladığı her mermi (Ayna, Kumar, Kirpi dahil) ıskalar, sekmez; gölgesi, yer tehlikeleri ve imza hamlesi işler. Uğursuz oyuncunun yalnız silahı ıskalar; güçleri, gölgesi ve mermi silmesi işler. Zar atmaz.
@@ -1956,7 +1954,7 @@ function altinOldu(k){(G.altin=G.altin||[]).push(k);banner(L('{0} altın oldu!',
 function oldur(e,src,n){if(!src)return;const p=G.p,K=[],o=src==='silah';omur().k++;
  if(o)K.push(G.w);else if(UP[src]&&src!=='kalkan'&&src!=='buz')K.push(src);
  if(src==='zehir'&&e.zs)K.push('salgin');if(lv('buz')&&n.so)K.push('buz');if(n.kr>1)K.push('kirilma');if(n.ku>1)K.push('kumar');if(lv('cam')&&p.hp<p.max*.5)K.push('cam');
- if(o){if(lv('cok'))K.push('cok');if(lv('sabit')&&p.still>SIPER)K.push('sabit');if(lv('hirs')&&G.st>=10)K.push('hirs')}
+ if(o){if(lv('cok'))K.push('cok');if(lv('sabit')&&p.still>.35)K.push('sabit');if(lv('hirs')&&G.st>=10)K.push('hirs')}
  for(const k of K)sayac(k);if(K.some(altin))kivilcim(e.x,e.y,3)}
 // Altın olanın öldürdüğünden saçılan altın kıvılcımlar (yalnızca görüntü)
 function kivilcim(a,b,n){for(let i=0;i<n&&G.parts.length<200;i++){const q=V()*TAU,v=30+V()*90;G.parts.push({x:a,y:b,vx:Math.cos(q)*v,vy:Math.sin(q)*v-30,t:.35+V()*.35,c:ALT,yil:4+V()*5})}}
@@ -1991,7 +1989,7 @@ function hit(e,d,src,proc=true){
  if(proc){
   if(lv('zehir')){if(!(e.po>0)){sfx('zehir',.3);e.zs=0}e.po=Math.min(6*lv('zehir'),(e.po||0)+lv('zehir'));e.pt=3}
   if(lv('buz')&&!(e.fz>0)){e.ch=(e.ch||0)+lv('buz');e.ct=2;if(e.ch>=(e.boss?26:6)){e.ch=0;e.fz=e.boss?.8:1.6;sfx('buz',.1)}}
-  if(lv('zincir')&&++G.hits%ZINCIR_ADIM===0){let a=e;const done=new Set([e]);
+  if(lv('zincir')&&++G.hits%5===0){let a=e;const done=new Set([e]);
    for(let i=0;i<1+lv('zincir');i++){let b=null,bd=170;for(const q of G.E){if(q.dead||done.has(q))continue;const s=dist(a,q);if(s<bd){bd=s;b=q}}
     if(!b)break;done.add(b);G.bolts.push({a:{x:a.x,y:a.y},b:{x:b.x,y:b.y},t:.14});hit(b,13+5*lv('zincir'),'zincir',false);a=b}
    if(done.size===1&&e.boss)hit(e,13+5*lv('zincir'),'zincir',false);sfx('sok',.09)}
@@ -2005,12 +2003,12 @@ function kill(e,src,n={}){
  gore(e,src);{const k=gos();if(k&&!calm&&G.parts.length<GOS.kor&&isikVar())G.parts.push({x:e.x,y:e.y,vx:0,vy:0,t:.26,isi:(GOS.isik+e.r)*(.5+.5*k)})} // ölünce kısa bir ışık
  if(e.visit){burst(e.x,e.y,'#ff6552',18);G.wound=true;endVisit();doldur('yara',30);G.gems.push({x:e.x,y:e.y,v:Math.ceil(G.need*.8)});soyle('yara',.6);banner(L('Yaraladın! Finale eksik canla gelecek'));snd(500,.4,'triangle',.08,1000);return}
  if(e.boss){burst(e.x,e.y,'#ff6552',24);return finish(true)}
- G.gems.push({x:clamp(e.x,0,W),y:clamp(e.y,0,W),v:e.xp,h:R()<.012*(1+KOL.damla*G.kol)});G.st=Math.min(HIRS_EN,G.st+1);
+ G.gems.push({x:clamp(e.x,0,W),y:clamp(e.y,0,W),v:e.xp,h:R()<.012*(1+KOL.damla*G.kol)});G.st=Math.min(30,G.st+1);
  if(e.kacan){odul(e,OLAY.altin.pay,8);G.olay=null;banner(L('Altın koşucuyu yakaladın! Deneyim ve can'));kivilcim(e.x,e.y,16)}
  if(e.k==='bolu')for(let i=0;i<3;i++)spawn('yavru',false,{x:e.x+Math.cos(i*2.1)*14,y:e.y+Math.sin(i*2.1)*14});
  if(e.rk===1&&G.boss?.cl2&&rbir('ordu'))for(let i=0;i<RGUC.ordu.n&&G.E.length<14;i++){spawn('yavru',false,{x:clamp(e.x+(i?16:-16),20,W-20),y:e.y});Object.assign(G.E[G.E.length-1],{rk:2,uy:RGUC.ordu.uy})}
  if(e.k==='fitil')G.boom.push({x:e.x,y:e.y,r:72,d:30/(1+.05*(G.L-1)),t:.07,src:'cevre',foe:e.fu>0?e.d:0});
- if(lv('girdap')&&++G.vk>=girdapEsik()){G.vk=0;G.vor.push({x:e.x,y:e.y,r:150,t:1.1,ates:bir('hortum')});sfx('girdap',.4)}
+ if(lv('girdap')&&++G.vk>=24-5*lv('girdap')){G.vk=0;G.vor.push({x:e.x,y:e.y,r:150,t:1.1,ates:bir('hortum')});sfx('girdap',.4)}
  if(lv('suru')&&src!=='suru'&&++G.sk>=SURU.her[lv('suru')]&&G.dost.length<suruEn()){G.sk=0;for(let i=ordu()?Math.min(GUC.ordu.n,GUC.ordu.en-G.dost.length):1;i-->0;)G.dost.push({x:e.x+i*9,y:e.y+i*5,k:e.k,r:Math.min(e.r,17),t:SURU.t,id:e.id+i,a:0});burst(e.x,e.y,'#f6fbf4',8);snd(280,.2,'sine',.04,560)}
  if(lv('vampir')){const p=G.p,v=.35*lv('vampir'),h=p.hp;doldur('vampir',v);if(bir('kan')&&h+v>p.max)birik(h+v-p.max)}
  if(lv('patlama'))G.boom.push({x:e.x,y:e.y,r:46+14*lv('patlama'),d:9+7*lv('patlama'),t:.07});
@@ -2100,7 +2098,7 @@ function savur(p,dt){const D=MIZRAK.dip;if((G.dipT=(G.dipT||0)-dt)>0)return;cons
  G.savur={x:p.x,y:p.y,t:G.t};sfx('savur',.1)}
 function weapon(dt){
  const p=G.p,m=lv('cok'),pw=.88**m,ug=ugs(p);let rate=1;
- if(lv('sabit'))rate=p.still>SIPER?1+.45*lv('sabit'):.88;if(lv('hirs'))rate*=1+.009*lv('hirs')*G.st;
+ if(lv('sabit'))rate=p.still>.35?1+.45*lv('sabit'):.88;if(lv('hirs'))rate*=1+.009*lv('hirs')*G.st;
  if(G.w==='testere'){
   G.ang+=dt*4.2*rate;if(G.ang%(TAU/3)<dt*4.2*rate)sfx('don',.25);const n=3+m;G.blades=[];
   for(let i=0;i<n;i++){const a=G.ang+i*TAU/n,rad=52+26*Math.sin(G.t*2.4+i*TAU/n),b={x:p.x+Math.cos(a)*rad,y:p.y+Math.sin(a)*rad,r:17};G.blades.push(b);
@@ -2642,34 +2640,18 @@ $('reroll').onclick=()=>{if(G.rer>0){G.rer--;levelUp()}};
 // Altın etiketi ve kartın altın kenarı
 const altE=k=>altin(k)?` <span class="alt alte">${L('Altın')}</span>`:'',altK=k=>altin(k)?' altk':'';
 // Concept by Fırat Yıldırım | Developed with ChatGPT
-// Tek bir oyun saati var. Duraklatma, hızlanan kalkan ve seri kaybı da aynı değerlerden okunur.
+// Kirpi ve ona bağlı birleşim, hızlandırmalar dahil kalkanın gerçek süresini izler.
+function kalkanOlc(){return sureOlc(G.sh?0:G.shT,G.shIlk||KALKAN[lv('kalkan')])}
 const olcerler={
  kis:()=>sureOlc(G.ksT,GUC.kis.ara),
- kalkan:()=>sureOlc(G.sh?0:G.shT,G.shIlk||KALKAN[lv('kalkan')]),
- ayna:()=>sureOlc(G.ayT,G.ayIlk||AYNA.ara[lv('ayna')]),
- ikiz:()=>sureOlc(G.twIlk===0?0:G.tw??1,G.twIlk??1),
- sabit:siperOlc,
- paraton:()=>G.prAtis&&G.prT>0?sureOlc(G.prT,GUC.paraton.ara):siperOlc(),
- kan:()=>birikimOlc(G.kan||0,GUC.kan.dolu,GUC.kan.az),
- ucuz:()=>birikimOlc(G.st,GUC.ucuz.st),
- hirs:()=>birikimOlc(G.st,HIRS_EN),
- zincir:()=>birikimOlc(G.hits%ZINCIR_ADIM,ZINCIR_ADIM),
- girdap:()=>birikimOlc(G.vk,girdapEsik()),
- suru:()=>birikimOlc(G.sk,SURU.her[lv('suru')])
+ kalkan:kalkanOlc,kirpi:kalkanOlc,gok:kalkanOlc,
+ kan:()=>{const n=G.kan||0,q=GUC.kan;return[Math.floor(Math.min(q.dolu,n))+'/'+q.dolu,n/q.dolu,n>=q.az]}
 };
-// Aynı kaynağı kullanan birleşimler de alt satırda kendi adlarıyla güncellenir.
-olcerler.kirpi=olcerler.gok=olcerler.kalkan;
-olcerler.kirik=olcerler.salon=olcerler.ayna;
-olcerler.hortum=olcerler.girdap;
-olcerler.ordu=olcerler.ucuz;
-function siperOlc(){return G.p.still>0?sureOlc(SIPER-G.p.still,SIPER):['—',0,false]}
 function sureOlc(t,en){
  if(!(t>0))return['✓',1,true];
  // Yukarı yuvarla. Son karede 0 sn yazma, küsuratları bir saniyenin altında göster.
  const n=t<1?Math.max(1,Math.ceil(t*10-1e-8))/10:Math.ceil(t-1e-8);
  return[L('{0} sn',LANG==='tr'?String(n).replace('.',','):n),1-t/en,false]}
-function birikimOlc(n,en,esik=en){return[Math.floor(Math.min(en,n))+'/'+en,n/en,n>=esik]}
-// Silahların normal atışı, şansa ve tek bir hedefe bağlı etkiler ortak sayaç kullanmaz.
 let olculer=[];
 function olcerTik(){
  for(const o of olculer){
@@ -2683,7 +2665,7 @@ function chips(){
  const etiket=k=>{
   const birlesim=!!BIR[k],silah=k===G.w;
   const ad=birlesim?L(BIR[k].n):simge(k)+(silah?WEP[k].n:UP[k].n+' '+G.b[k]);
-  const oku=olcerler[k]&&!(k==='ikiz'&&G.w==='testere');
+  const oku=olcerler[k];
   return `<span data-guc="${k}" class="${birlesim?'bir':altin(k)?'alt':''}${oku?' olcer':''}">${ad}${oku?' <b></b>':''}</span>`};
  c.innerHTML=(G.got?`<span class="got">${G.got}</span>`:'')+[G.w,...Object.keys(G.b),...birler].map(etiket).join('');
  olculer=[...c.querySelectorAll('.olcer')].map(el=>({el,sayi:el.querySelector('b'),oku:olcerler[el.dataset.guc]}));
