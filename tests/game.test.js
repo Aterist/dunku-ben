@@ -548,6 +548,35 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
  const mt=K.document.getElementById('menu').textContent,me=E.document.getElementById('menu').textContent;
  ok(/güçlü/.test(mt)&&/zayıf/.test(mt)&&/Kim kimi yener/.test(mt),'menü karşılığı Türkçe gösteriyor');
  ok(/Strong against this rival/.test(me)&&/Who beats whom/.test(me)&&!TRCH.test(me.replace(/Ali|Ben|Dünkü Ben|Türkçe/g,'')),'menü karşılığı İngilizce gösteriyor');
+ console.log('Mızrak ve testere vuruşlarının çizimi');
+ // Concept by Fırat Yıldırım | Developed with ChatGPT
+ for(const sakin of [false,true]){
+  const M=open(null,'tr-TR',false,{zarSay:true,sakin}),t=M.__t;
+  t.S.ar='meydan';t.start('testere');const g=t.G;g.spawn=g.tcd=1e6;g.visDone=true;g.p.x=g.p.y=750;g.ang=0;
+  const hedef=(x,y,hp=120)=>{const o={k:'yuru',x,y,r:15,hp,max:hp,sp:0,d:0,xp:0,cd:99,id:800+g.E.length,h:{}};g.E.push(o);return o};
+  const e=hedef(802,750),f=hedef(922,750,1),q=hedef(750,920);
+  g.saws=[{x:940,y:750,vx:460,vy:0,t:.51,r:15,s:new Set()}];
+  t.step(1/60);
+  ok(e.bicak&&e.hp===90&&Math.abs(e.ca-g.ang-Math.PI/2)<1e-6,'dönen testerenin kesiği yörüngeye teğet');
+  ok(f.dead&&g.kesiler.some(i=>i.o===f)&&g.gibs.length===2&&g.gibs.every(i=>Math.abs(Math.abs(i.rot)-Math.PI)<1e-6),'geri gelen bıçak sola keser, iki yarı kesikle aynı açıdan ayrılır');
+  const n=g.kesiler.length;t.hit(q,1,'suru');ok(q.cut>0&&!q.bicak&&g.kesiler.length===n,'Sürü kendi kesik izini korur');
+  for(let i=0;i<20;i++)t.hit(q,1,'sekme',false,i*.2);
+  ok(g.kesiler.length===16,'yoğun vuruşta kesik sayısı sınırlı');
+  g.p.inv=0;t.rakipSapla({x:500,y:750},0,t.MIZRAK.r,5);
+  const s=g.sap[0];s.t=.1;const zar=M.__zar;t.draw();ok(zar===M.__zar&&s.v.includes(g.p),'efektler oynanış zarı kullanmaz');
+  g.E=[];g.saws=[];for(let i=0;i<16;i++)t.step(1/60);
+  ok(!g.kesiler.length&&!g.sap.length,'vuruş izleri zamanında silinir');
+  // Gerçek tuval yolunu ölç: nişan sütunda biter, uç tam uzar, sonra geri çekilir.
+  const H=t.SAHNE.mizrak(),R=t.MIZRAK.r,o={x:620,y:750},sap={...o,foe:1,ic:14,uz:180,t:.1,a:0,v:[]};
+  let iz=false,uc=0,hat=0;
+  const ctx=new Proxy(function(){},{get:(_,k)=>k==='canvas'?{}:k==='translate'?(x,y)=>{iz=x===o.x&&y===o.y}:k==='moveTo'?(x,y)=>{if(iz&&y===0)uc=Math.max(uc,x)}:k==='fillRect'?(x,y,w,h)=>{if(h===2*R.en&&y===-R.en)hat=Math.max(hat,w)}:ctx,apply:()=>ctx,set:()=>true});
+  t.SAHNE.dene=()=>({...H,vis:undefined,ar:'sutun',obs:[{x:830,y:750,r:30}],sap:[sap]});
+  const ciz=()=>{uc=0;t.resim({width:900,height:900,getContext:()=>ctx},'dene');return uc};
+  const tam=ciz();sap.t=.03;const son=ciz();
+  ok(tam===180&&(sakin?son===tam:son>14&&son<tam),'rakip saplaması tam uzar, yalnız hareket açıksa geri çekilir');
+  t.SAHNE.dene=()=>({...H,ar:'sutun',obs:[{x:830,y:750,r:30}],sap:[],rv:{w:'mizrak',b:{}},vis:{...o,r:26,mz:[0],cd:.25,mzT:.5,hp:10,max:10}});
+  ciz();ok(Math.abs(hat-(180-R.ic))<.01,'uyarı yakın güvenli alanı boş bırakır, sütunda biter ('+hat+')');
+  delete t.SAHNE.dene;M.close()}
  console.log('Mızrak');
  {const M=open(null,'tr-TR',false,{zarSay:true}),t=M.__t,Z=t.MIZRAK,kur=(w,rw,b)=>{t.D=null;t.S.ar='meydan';t.S.rival={w:rw||'civi',b:b||{},hp:2400,gen:0};t.start(w);const G=t.G;G.spawn=1e9;G.magN=99;G.visDone=true;G.p.x=G.p.y=750;return G},
    koy=(G,x,y,o)=>{const e={x,y,k:'dev',r:16,hp:1e6,max:1e6,sp:0,d:0,xp:0,cd:99,id:800+G.E.length,h:{},...o};G.E.push(e);return e},adim=n=>{for(let i=0;i<n;i++)t.step(1/60)};
