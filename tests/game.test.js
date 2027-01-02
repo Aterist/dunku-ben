@@ -771,6 +771,23 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   const m=t.S.hist.length;el('eMenu').click();await wait(60);ok(t.mode==='menu'&&el('end').hidden&&!el('menu').hidden&&!D1.querySelector('.ana').hidden&&el('ekB').hidden&&t.S.hist.length===m&&!P.history.state?.ek,'bitişten ana ekrana döner, geri düğmesi oyuna dönmez');
   E.document.getElementById('resume').click();E.__t.G.p.inv=0;E.__t.hurt(1e6,'Yürüyen');await wait(1300);ok(txt(E,'eMenu')==='Back to main menu'&&E.document.getElementById('eMenu').click()===undefined&&E.__t.mode==='menu','bitişteki tuş İngilizcede çevrili');
   ok(!P.errors.length,'sayfa hatası yok '+P.errors.join(';'))}
+ // Altı yuva ve alınmayan güçler
+ for(const dil of['tr-TR','en-US']){const P=open(null,dil),t=P.__t,en=dil==='en-US',D2=P.document,el=i=>D2.getElementById(i),G0=()=>{t.start('civi');const G=t.G;G.rv={...G.rv,b:{}};return G},ac=G=>{G.xp=G.need;for(let i=0;i<5&&t.mode!=='level';i++){G.p.hp=G.p.max;t.step(1/60)}},
+   yuva=()=>[...el('yuva').querySelectorAll('li')],bos=()=>yuva().filter(q=>/bos/.test(q.className)).length,liste=()=>[...el('kalanG').querySelectorAll('li')],sat=k=>liste().find(q=>q.dataset.k===k);
+  let G=G0();ac(G);ok(yuva().length===6&&bos()===6&&!el('own').hidden,dil+': ilk seviyede altı yuva da boş, ilk ipucu durur');
+  ok(liste().length===t.UK.length,'almadığın bütün güçler listede');
+  ok(['ayna','suru'].every(k=>/kapali/.test(sat(k).className)&&new RegExp(en?'generation '+t.ACIL[k]+'|'+t.ACIL[k]:t.ACIL[k]+'\\. nesilde açılır').test(sat(k).textContent))&&liste().filter(q=>/kapali/.test(q.className)).length===2,'açılmamış güçler kilitli ve kaçıncı nesilde açılacağı yazılı: '+sat('ayna').textContent);
+  ok(/sart/.test(sat('salgin').className)&&sat('salgin').textContent.includes(t.UP.zehir.n),'Salgın önce Zehir ister: '+sat('salgin').textContent);
+  ok(/kapali/.test(liste().at(-1).className),'kilitliler sonda');
+  t.take(G.offer[0]);G.b={zehir:2,buz:1};G.yasak=['iz'];G.rv.b={ayna:1};ac(G);
+  ok(yuva().length===6&&bos()===4&&yuva()[0].textContent.replace(/\s+/g,' ')===t.UP.zehir.n+' 2','alınan güç yuvada düzeyiyle: '+yuva()[0].textContent);
+  ok(el('yuva').getAttribute('aria-label')===(en?'Your power slots: 2 filled, 4 empty':'Güç yuvaların: 2 dolu, 4 boş'),'ekran okuyucu sayıyı söyler');
+  ok(!sat('zehir')&&!sat('buz')&&!/sart/.test(sat('salgin').className),'alınan listeden çıkar, ön şartı tamam olan açılır');
+  ok(/yasakli/.test(sat('iz').className)&&!/kapali/.test(sat('ayna').className),'yasaklanan ayrı görünür; rakibinde olan kilitli değildir, sana da çıkabilir');
+  ok(Object.values(t.BIR).every(b=>!el('kalanG').textContent.includes(b.n)&&!el('yuva').textContent.includes(b.n)),'birleşimlerin adı geçmez');
+  t.take(G.offer[0]);G.b=Object.fromEntries(['zehir','buz','zincir','cok','kumar','hirs'].map(k=>[k,1]));G.yasak=[];ac(G);
+  ok(!bos()&&yuva().length===6&&(en?/slots are full/:/Yuvaların dolu/).test(el('kalanG').textContent)&&G.offer.every(k=>G.b[k]),'altısı dolunca boş yuva kalmaz, liste artık çıkmayacaklarını söyler');
+  ok(!P.errors.length,'sayfa hatası yok '+P.errors.join(';'))}
  // Yasakla: run başına bir hak, iki adımlı; yasaklanan güç o run'da bir daha çıkmaz
  {const P=open(null,'tr-TR'),t=P.__t,el=i=>P.document.getElementById(i),kart=()=>[...el('picks').querySelectorAll('button')],ac=()=>{t.G.xp=t.G.need;for(let i=0;i<5&&t.mode!=='level';i++){t.G.p.hp=t.G.p.max;t.step(1/60)}};
   t.start('civi');t.G.rv={...t.G.rv,b:{}};ok(t.G.rer===4&&t.G.yas===1,'run 4 yeniden çekme ve 1 yasakla hakkıyla başlar');
@@ -1145,7 +1162,29 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
    await W.oyna();ok(!W.acik(),'ikinci kez çıkmaz');ok(W.__zar===zar&&!W.errors.length,'oynanış zarı atılmaz, hata yok '+W.errors.join(';'));
    W.document.querySelector('#weps button').click();ok(!W.$('hik').hidden,'ilk silahta hikâye yine gelir');W.close()}
   {const W=await ac();await W.oyna();W.$('yabG').click();ok(!W.acik()&&!W.__t.S.name&&W.kayit().yab===1,'Geç hemen kapatır, ad istemez');await W.oyna();ok(!W.acik(),'geçen oyuncuya bir daha çıkmaz');
-   W.$('resetB').click();W.$('resetB').click();await W.oyna();ok(!W.acik(),'rakibi sıfırlamak geri getirmez');W.close()}
+   W.$('resetB').click();await W.oyna();ok(!W.acik(),'sıfırlamaya bir kez basmak (onaylamamak) geri getirmez');W.close()}
+  // Rakip sıfırlanınca bir kez daha çıkar: kutuda oyuncunun adı durur, aynısını onaylamak hiçbir kaydı değiştirmez
+  const sifirla=W=>{if(W.__t.mode!=='menu')W.$('toMenu').click();W.$('resetB').click();W.$('resetB').click()},LISTE={g:'a'.repeat(32),k:'b'.repeat(16),ad:'Listedeki',s:1},iz=W=>{const s=JSON.parse(JSON.stringify(W.__t.S));delete s.yabT;delete s.hik;return JSON.stringify([s,W.__t.T])};
+  for(const [dil,lang,boy] of [['tr','tr-TR','25072,69166'],['en','en-US','19687,64408']]){
+   const o={name:'Can',yab:'Can',hik:1,enGen:4,omur:{a:84},pel:{k:'gok',v:{gok:50}},rival:{w:'dalga',b:{zehir:2},gen:3,hp:9000},hist:[{w:'civi',b:{},win:true,t:300,gen:3,vs:'',k:''}]},W=await ac(lang,{cal:true,zarSay:true,o});W.__now=5;
+   W.__t.T.liste={...LISTE};W.__t.T.oto=1;W.localStorage.setItem('dunkuben_sira',JSON.stringify(W.__t.T));
+   await W.oyna();ok(!W.acik(),dil+': sıfırlamadan çıkmaz');sifirla(W);const once=iz(W),zar=W.__zar,b=W.$('yabF').querySelector('button');
+   ok(!W.__t.S.rival.gen&&W.__t.S.enGen===4&&W.__t.kalan()===34&&W.__t.pel().k==='gok'&&W.__t.S.name==='Can',dil+': sıfırlamak açılmış olanı kapatmaz, ad kalır');
+   await W.oyna();ok(W.acik()&&txt(W,'yabT')===SORU[dil]&&W.__t.AUD.fx.yab===1,dil+': sıfırlayınca Yabancı yeniden sorar, kaydı çalar');
+   ok(W.$('yabA').value==='Can'&&!b.disabled&&b.textContent===(dil==='tr'?'Onayla':'Confirm')&&txt(W,'yabNot').startsWith(dil==='tr'?'Adın hazır.':'Your name is ready.'),dil+': ad kutuda hazır, olduğu gibi onaylanır: '+txt(W,'yabNot'));
+   W.yaz('Cem');ok(b.textContent===(dil==='tr'?'Söyle':'Tell him')&&txt(W,'yabNot').includes('Listedeki')&&(dil==='tr'||!TRCH.test(txt(W,'yabNot'))),dil+': ad değişirse listedeki adın kaldığını söyler: '+txt(W,'yabNot'));
+   W.yaz('');ok(b.disabled,'boş ad onaylanmaz');W.yaz('Can');ok(!b.disabled,'eski ada dönünce yine onaylanır');
+   W.soyle();await wait(30);ok(txt(W,'yabT')===SOYLE[dil].replace('{0}','Can')&&W.__t.AUD.fx.yab===2&&W.__coz.join()===boy,dil+': adı söyler, yanıtın kaydı da çalar: '+W.__coz.join());
+   await W.sonu();ok(iz(W)===once&&W.__zar===zar&&W.kayit().name==='Can'&&W.kayit().yab==='Can',dil+': aynı adı onaylamak kayda, listeye ve zara dokunmaz');
+   await W.oyna();ok(!W.acik(),dil+': sıfırlama başına bir kez çıkar');W.document.querySelector('#weps button').click();ok(W.$('hik').hidden&&W.__t.mode==='play'&&!W.errors.length,dil+': görülmüş hikâye geri gelmez, run başlar '+W.errors.join(';'));
+   W.__t.G.quit=true;W.__t.finish(false);sifirla(W);await W.oyna();ok(W.acik()&&W.$('yabA').value==='Can',dil+': yeniden sıfırlayınca yine çıkar');W.close()}
+  {const W=await ac('tr-TR',{o:{name:'Gercek Ad',yab:1}});sifirla(W);await W.oyna();W.soyle();W.$('yabG').click();ok(W.__t.S.name==='Gercek Ad'&&W.__t.S.yab===1,'Düello ekranında yazılan adı onaylamak onu listeye adaylamaz');
+   sifirla(W);await W.oyna();W.yaz('Rumuz');ok(txt(W,'yabNot')==='Takma ad yeter. Skor listesinde bu adla görünürsün.','listede olmayan adını değiştirirken listede görüneceğini okur');W.soyle();W.$('yabG').click();ok(W.__t.S.name==='Rumuz'&&W.__t.S.yab==='Rumuz'&&W.$('nick').value==='Rumuz','değiştirilen ad saklanır');
+   sifirla(W);await W.oyna();W.yaz('Baska');W.$('yabG').click();ok(W.__t.S.name==='Rumuz'&&!W.kayit().yabT,'Geç adı olduğu gibi bırakır');await W.oyna();ok(!W.acik(),'Geç diyene o sıfırlamada bir daha çıkmaz');W.close()}
+  {const W=await ac('tr-TR',{o:{name:'Z',yab:1,mute:true},cal:true});sifirla(W);await W.oyna();ok(W.acik()&&!W.$('yabF').querySelector('button').disabled&&!txt(W,'yabU'),'tek harflik eski ad da değiştirilmeden onaylanır');W.soyle();ok(txt(W,'yabT').startsWith('Z... ')&&W.__t.S.name==='Z'&&!W.__coz&&!W.__t.AUD.fx.yab,'ses kapalıyken sahne sessizce, yazıyla gelir');W.close()}
+  {const W=await ac('tr-TR',{o:{yab:1,enGen:2}});sifirla(W);await W.oyna();ok(W.acik()&&!W.$('yabA').value&&W.$('yabF').querySelector('button').disabled,'adı olmayana kutu boş gelir');W.close()}
+  {const W=await ac('tr-TR',{o:{name:'Can',yab:'Can'}});sifirla(W);W.$('snzA').click();await wait(60);ok(!W.acik(),'sınırsız modda çıkmaz');W.$('leave').click();await wait(30);W.$('geriB').click();await wait(60);await W.oyna();ok(W.acik(),'asıl oyuna basınca çıkar');
+   W.location.hash='d-1200000000000-3-1ul-41796c61-abc123';await wait(80);ok(!W.acik()&&W.__t.D&&W.__t.S.yabT===1,'düello onu kapatırsa görülmüş sayılmaz');W.close()}
   {const W=await ac();W.$('oynaB').click();W.$('yabG').click();ok(!W.acik(),'daha konuşmadan geçilebilir');await wait(60);ok(!W.acik()&&!txt(W,'yabT'),'geçilince sonradan konuşmaz');W.close()}
   {const W=await ac();await W.oyna();W.yaz('Can');W.soyle();W.$('yabG').click();ok(!W.acik()&&W.__t.S.name==='Can','Devam beklemeden kapatır, ad kalır');W.close()}
   {const W=await ac();await W.oyna();W.$('yabA').dispatchEvent(new W.KeyboardEvent('keydown',{code:'Escape',bubbles:true}));ok(!W.acik()&&W.__t.mode==='menu'&&!W.document.querySelector('[data-ek="silah"]').hidden,'Escape kutudayken de kapatır, silah ekranında kalır');W.close()}
@@ -1560,6 +1599,13 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const w=open(null,'tr-TR'),t=w.__t;t.face={me:{toDataURL:()=>''},rv:{toDataURL:()=>''},px:'0'.repeat(192)};t.D=t.snzD();t.start('civi');for(let i=0;i<60*600&&!t.G.over;i++)t.mode==='level'?t.take(t.G.offer[0]):t.step(1/60);ok(t.G.over&&t.G.t<480&&t.T.snz.p<5000,'hiç yürümeyen uzun dayanamaz: '+Math.round(t.G.t)+' sn');await wait(1300);ok(!w.document.getElementById('eSend').hidden&&w.document.getElementById('eFace').hidden,'yüz bağlantıyla gitmediği için sonuçta yüz tuşu çıkmaz');}
   {const w=open(null,'tr-TR'),t=w.__t,G=()=>t.G,kur=()=>{t.D=t.snzD();t.start('civi');t.spawn('azman',0,{x:1000,y:1000});const e=G().E[G().E.length-1];G().p.x=1000;G().p.y=1250;G().p.inv=0;G().spawn=99;e.cd=0;return e},
     yuru=(n,f)=>{for(let i=0;i<n;i++){G().spawn=99;G().cd=99;f?.();t.step(1/60)}};
+   // Hazine altını her dakika katlanır; kat çember açılırken belirlenir ve ekranda yazar
+   for(const dil of ['tr-TR','en-US']){const w=open(null,dil),t=w.__t,en=dil!=='tr-TR',kat=()=>txt(w,'kat');t.D=t.snzD();t.start('civi');const G=t.G;t.S.tips=new Proxy({},{get:()=>1});
+    const ad=n=>{for(let i=0;i<n*60;i++){G.spawn=1e9;G.magN=99;G.xp=-1e9;G.p.hp=G.p.max;G.E=[];t.step(1/60)}},al=sn=>{const a=t.omur().a;G.t=sn;G.dlg=t.dalgaNo();G.olay=null;G.parts=[];G.olP=[{k:'hazine',at:sn}];ad(.05);const acil=G.ban,o=G.olay;t.draw();const ust=kat();let para=0;for(let i=0;i<900&&G.olay;i++){G.p.x=o.x;G.p.y=o.y;ad(1/60)}para=G.parts.filter(q=>q.para).length;return{n:t.omur().a-a,acil,dolu:G.ban,ust,para}};
+    for(const [sn,k] of [[5,1],[65,2],[130,3],[200,4],[560,10],[1280,22]]){const r=al(sn),b=en?'Treasure x':'Hazine x';ok(r.n===14*k&&r.ust===b+k&&r.dolu.includes('+'+14*k)&&(k===1)===!/ \(x\d+\)$/.test(r.dolu)&&r.para===Math.min(14*k,42)&&(k===1||r.acil.endsWith('x'+k)),dil+' '+sn+'. saniyede hazine '+k+' kat: '+[r.n,r.ust,r.acil,r.dolu,r.para])}
+    {const r=al(238);ok(r.n===56,dil+' dolarken dakika dönerse açıldığı kat geçerli kalır: '+r.n)}
+    ok(!en||!TRCH.test([kat(),G.ban].join()),'kat yazıları çevrili');ok(!w.errors.length,'hata yok '+w.errors.join(';'));
+    t.D=null;t.S.rival=t.FIRST;t.start('civi');t.G.t=200;t.draw();ok(t.altinKat()===1&&w.document.getElementById('kat').hidden&&!kat(),'normal oyunda kat yoktur, yazısı görünmez');w.close()}
    kur();yuru(3);ok(G().vurgu.length===1,'Azman vuracağı yeri önceden işaretler');const can=G().p.hp;yuru(75);ok(G().p.hp<can,'çemberde kalan hasar alır');
    kur();yuru(3);const c2=G().p.hp;G().p.y=1420;yuru(70);ok(G().p.hp===c2&&!G().vurgu.length,'çemberden çıkan kurtulur');
    const e=kur();yuru(3);const c3=G().p.hp;t.kill(e,'silah');yuru(75);ok(G().p.hp===c3,'Azman ölürse vuruşu gelmez');
@@ -1736,6 +1782,14 @@ const setName=(w,n)=>{const e=w.document.getElementById('nick');e.value=n;e.disp
   {const G=kur('meydan',{suru:1}),n=t.SURU.her[1],ol=()=>{t.spawn('kos',false,{x:G.p.x+200,y:G.p.y});const e=G.E[G.E.length-1];t.kill(e,'silah');G.E=G.E.filter(q=>!q.dead)};
    for(let i=0;i<n-1;i++)ol();const once=G.dost.length;ol();ok(once===0&&G.dost.length===1,n+'. ölen yaratık yanına geçer');
    t.spawn('dev',false,{x:G.p.x+240,y:G.p.y});const e=G.E[G.E.length-1],h=e.hp;G.p.hp=G.p.max;adim(G,3,()=>{e.x=G.p.x+240;e.y=G.p.y});ok(e.hp<h&&G.dmg.suru>0&&G.dmg.suru<h,'dost yaratıklara vurur');adim(G,t.SURU.t);ok(!G.dost.length,'süresi dolunca dağılır');for(let i=0;i<n*(t.SURU.en[1]+2);i++)ol();ok(G.dost.length<=t.SURU.en[1],'sayısı sınırlı')}
+  // Gelen mermi gölgede durur
+  {const sah=(k,o={},n=1)=>{const G=kur('meydan',{suru:2}),p=G.p;G.E=[];p.hp=p.max;p.inv=0;G.dost=[{x:p.x+60,y:p.y,k,r:t.FOE[k].r,t:t.SURU.t,id:1,a:0}];for(let i=0;i<n;i++)G.F.push({x:p.x+110+i*12,y:p.y,vx:190,vy:0,d:8,life:3,r:6,b:0,...o,vx:-190});return G},dur=(G,sn)=>adim(G,sn,()=>{const o=G.dost[0];if(o){o.x=G.p.x+60;o.y=G.p.y}});
+   for(const [ad,o] of [['tükürük',{}],['rakibin mermisi',{boss:1}],['saçma tanesi',{boss:1,hv:1}],['rakibin bıçağı',{boss:1,saw:1,r:11}]]){const G=sah('yuru',o),p=G.p;G.ist.son=[];dur(G,.8);ok(!G.F.length&&p.hp===p.max&&G.ist.koru.suru>0&&Math.abs(G.dost[0].t-(t.SURU.t-.8-t.SURU.siper))<.05,ad+' gölgede durur, gölge '+t.SURU.siper+' saniye ömür verir')}
+   const fi=sah('fitil',{},12);fi.dost[0].fu=1;dur(fi,.35);ok(!fi.dost.length&&fi.F.length>=10,'yanan Fitilli gölgesi bedava siper olmaz: ilk mermide patlar '+fi.F.length);
+   const ciplak=sah('yuru');ciplak.dost=[];adim(ciplak,.8);ok(ciplak.p.hp<ciplak.p.max,'gölge yokken aynı mermi sana vurur');
+   const yan=sah('yuru');yan.F[0].y+=60;dur(yan,1);ok(yan.dost[0].t>t.SURU.t-1.1,'yanından geçen mermi gölgeye işlemez');
+   const cok=sah('yuru',{},9);dur(cok,1.6);ok(!cok.dost.length&&cok.p.hp<cok.p.max,'art arda mermi gölgeyi dağıtır, kalanlar geçer');
+   const bo=sah('bolu',{},1);bo.dost[0].t=1.5;dur(bo,.4);ok(bo.dost.length===3&&bo.dost.every(q=>q.k==='yavru'),'mermiyle dağılan Bölünen gölgesi yine yavrulara bölünür');}
   // Her gölge, öldüğü yaratık gibi saldırır
   {ok(Object.keys(t.FOE).every(k=>t.SURU.tur[k]),'her yaratığın gölgesinin bir saldırısı var');
    const dene=(k,sn,{uz=150,b={},n=1,can=100,yan}={})=>{const G=kur('meydan',{suru:3,...b}),p=G.p,E=[];p.hp=can;for(let i=0;i<n;i++){t.spawn('dev',false,{x:p.x+uz,y:p.y+i*50});const e=G.E[G.E.length-1];e.hp=e.max=1e6;E.push(e)}

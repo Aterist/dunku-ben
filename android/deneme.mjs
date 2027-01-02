@@ -290,6 +290,10 @@ try {
   sh('wm size 473x840'); await wait(2500); await yer('küçük telefon, yatay'); sh('settings put system user_rotation 0'); await wait(2500); await yer('küçük telefon, dik'); cek('2h-panel-kucuk-telefon');
   sh('wm size reset'); await wait(2500); await js('document.querySelector("#pause [data-y=beyaz]").click()');
   await js('(()=>{const G=__t.G;G.xp=G.need=1})()'); ok(await bekle(() => js('__t.mode==="level"'), 5), 'seviye ekranı açıldı'); await wait(500); cek('2g-seviye');
+  // Altı yuva ile üç seçenek kaydırmadan görünmeli; küçük telefonda ölçü yalnız yazılır, resmi alınır
+  const sev = () => js('(()=>{const q=s=>[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect()),y=q("#yuva li"),p=q("#picks button"),a=q("#yasB")[0];return JSON.stringify({yuva:y.length,ust:Math.round(y[0].top),secenekAlt:Math.round(p.at(-1).bottom),dugmeAlt:Math.round(a.bottom),ekran:innerHeight,tasan:y.some(r=>r.left<0||r.right>innerWidth)})})()').then(JSON.parse);
+  const s1 = await sev(); console.log('     seviye ekranı ' + JSON.stringify(s1)); ok(s1.yuva === 6 && s1.ust >= 0 && s1.secenekAlt <= s1.ekran && !s1.tasan, 'altı yuva ve üç seçenek kaydırmadan ekranda');
+  sh('wm size 473x840'); await wait(2500); console.log('     seviye ekranı, küçük telefon ' + JSON.stringify(await sev())); cek('2g2-seviye-kucuk-telefon'); sh('wm size reset'); await wait(2500);
   await js('__t.G.need=1e9;document.querySelector("#picks button").click()'); await dokun('#istB');
   geri(); ok(await bekle(() => js('__t.mode==="pause"'), 5), 'geri düğmesi run\'ı duraklattı'); cek('3-duraklat');
   await dokun('#pAyB'); ok(await js('!document.getElementById("pAyar").hidden'), 'duraklatmada ayarlar açıldı'); cek('3a-ayarlar');

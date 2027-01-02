@@ -373,7 +373,7 @@ const KOD = 'd-0110000000000-2-20g'; // civi, zehir 1 salgın 1, 2. nesil, 2608 
   {
     const src = fs.readFileSync(path.join(__dirname, '..', 'sunucu', 'worker.mjs'), 'utf8');
     const dizi = (ad) => JSON.parse(new RegExp(`\\b${ad}=(\\[[^\\]]*\\])`).exec(html)[1].replace(/'/g, '"')), UK = dizi('UK');
-    ok(src.includes(`SILAH = ${dizi('WK').length}, YUKSELTME = ${UK.length}, EN_COK = 6`) && html.includes('own.length<6'), 'silah ve yükseltme sayısı oyunla aynı');
+    ok(src.includes(`SILAH = ${dizi('WK').length}, YUKSELTME = ${UK.length}, EN_COK = 6`) && html.includes('YUVA=6;') && html.includes('own.length<YUVA'), 'silah ve yükseltme sayısı oyunla aynı');
     const gerek = [...html.matchAll(/^ (\w+):\{n:'[^']*',need:'(\w+)'/gm)].map((m) => [UK.indexOf(m[1]), UK.indexOf(m[2])]);
     ok(gerek.length > 0 && src.includes('GEREK = ' + JSON.stringify(gerek).replace(/,/g, ', ')), 'birbirine bağlı yükseltmeler oyunla aynı');
     const S = /const SKOR=\{kosu:(\[[^\]]*\]),duello:(\[[^\]]*\]),kazanan:([\d.]+),/.exec(html);
